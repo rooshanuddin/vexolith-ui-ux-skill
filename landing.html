@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Vexolith — Spatial UI/UX Skill for Agent Harnesses</title>
-  <meta name="description" content="Design original spatial websites and interactive Three.js experiences. Skill + MCP server for Claude Code, OpenCode, Cursor, Codex, Qwen Code, DeepSeek, Antigravity, ChatGPT. Design Genome Engine — evolve your design system with mutation, breeding, and fitness scoring." />
+  <meta name="description" content="Vexolith — Spatial UI/UX skill + MCP server for agent harnesses. Design original spatial websites and interactive Three.js experiences with the Design Genome Engine. Installable skill for Claude Code, OpenCode, Cursor, Codex, Qwen Code, DeepSeek, Antigravity, ChatGPT." />
   <meta name="theme-color" content="#050507" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
-    /* ===== Vexolith Design System — 2026 Immersive ===== */
+    /* ===== Vexolith Design System ===== */
     :root {
       --bg-canvas: #050507;
       --bg-surface: rgba(15, 15, 20, 0.6);
@@ -27,8 +27,8 @@
       --gradient-start: #00f2ff;
       --gradient-mid: #7000ff;
       --gradient-end: #8300e9;
-      --font-display: 'Space Grotesk', sans-serif;
-      --font-body: 'Inter', sans-serif;
+      --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --radius: 16px;
       --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
       --transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
@@ -147,7 +147,7 @@
     .hero {
       position: relative;
       z-index: 10;
-      padding: 7rem 0 4rem;
+      padding: 7rem 0 5rem;
     }
 
     .hero .container {
@@ -231,7 +231,7 @@
 
     .btn-primary:hover {
       background: linear-gradient(135deg, var(--accent-cta-hover), var(--gradient-end));
-      transform: translateY(-3px);
+      transform: translateY(-2px);
       box-shadow: 0 0 40px var(--accent-glow);
     }
 
@@ -253,9 +253,9 @@
       color: var(--accent-cta);
     }
 
-    /* ===== Features Grid ===== */
+    /* ===== Feature Grid ===== */
     .features {
-      background: var(--bg-canvas);
+      background: var(--bg-surface);
       position: relative;
       z-index: 10;
     }
@@ -280,7 +280,7 @@
     }
 
     .feature-card {
-      background: var(--bg-surface);
+      background: var(--bg-canvas);
       border: 1px solid var(--glass-border);
       border-radius: 24px;
       padding: 2.5rem;
@@ -392,7 +392,6 @@
       border-radius: 24px;
       padding: 2rem;
       box-shadow: var(--shadow);
-      backdrop-filter: blur(20px);
     }
 
     .split-card h4 {
@@ -406,16 +405,16 @@
       border-radius: 16px;
       padding: 1.5rem;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.75rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
       margin-top: 1rem;
       overflow-x: auto;
-      border: 1px solid var(--glass-border);
     }
 
     .split-code .kw { color: #ff7b72; }
     .split-code .str { color: #a5d6ff; }
     .split-code .prop { color: #d2a8ff; }
+    .split-code .comment { color: #8b949e; font-style: italic; }
 
     /* ===== Evidence Section ===== */
     .evidence {
@@ -507,6 +506,83 @@
       border: 1px solid rgba(0, 242, 255, 0.2);
       border-radius: 50px;
       color: var(--accent-cta);
+    }
+
+    /* ===== Live Demo Section ===== */
+    .live-demo {
+      background: var(--bg-canvas);
+      position: relative;
+      z-index: 10;
+    }
+
+    .live-demo .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .live-demo h2 {
+      text-align: center;
+      font-size: clamp(2rem, 4vw, 3rem);
+      margin-bottom: 1rem;
+    }
+
+    .live-demo p.sub {
+      text-align: center;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 3rem;
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 2rem;
+    }
+
+    .demo-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 2rem;
+      transition: var(--transition);
+      backdrop-filter: blur(10px);
+    }
+
+    .demo-card:hover {
+      border-color: var(--accent-cta);
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .demo-card h4 {
+      font-size: 1.1rem;
+      color: var(--accent-cta);
+      margin-bottom: 1rem;
+    }
+
+    .demo-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+    }
+
+    .demo-btn {
+      background: linear-gradient(135deg, var(--accent-cta), var(--gradient-mid));
+      color: var(--bg-canvas);
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: var(--transition);
+      border: none;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .demo-btn:hover {
+      background: linear-gradient(135deg, var(--accent-cta-hover), var(--gradient-end));
+      transform: translateY(-2px);
     }
 
     /* ===== CTA Section ===== */
@@ -624,6 +700,7 @@
       section { padding: 3rem 0; }
 
       .features-grid { grid-template-columns: 1fr; }
+      .evidence-grid { grid-template-columns: 1fr; }
     }
 
     /* Fade-in animation for sections */
