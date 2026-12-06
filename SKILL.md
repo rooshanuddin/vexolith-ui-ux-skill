@@ -2,9 +2,9 @@
 name: vexolith-ui-ux-skill
 description: >
   Designs original spatial websites and interactive Three.js experiences using conversion strategy,
-  reference research from Awwwards & Landing Love, 21st.dev component discovery, and accessibility
-  and performance validation. Use when designing immersive landing pages, 3D product experiences,
-  interactive interfaces, scroll-driven animations, shaders, or auditing WebGL sites.
+  reference research, 21st.dev component discovery, and accessibility and performance validation.
+  Use when designing immersive landing pages, 3D product experiences, interactive interfaces,
+  scroll-driven animations, shaders, or auditing WebGL sites.
 argument-hint: "[brief] [--brand-kit '{\"primaryColor\":\"#00f2ff\",\"secondaryColor\":\"#7000ff\",\"fontDisplay\":\"Space Grotesk\",\"fontBody\":\"Inter\"}]'"
 license: MIT
 ---
@@ -17,7 +17,20 @@ license: MIT
 
 **Invent, do not imitate.** References teach mechanics and principles; the visual direction must be original to the brand, audience, and conversion goal. 3D is optional and must earn its place.
 
-**Research first, design second.** Before drawing anything, you MUST inspect real sites from the reference library below. You cannot design in a vacuum. You must look at Awwwards and Landing Love for motion and layout inspiration, and 21st.dev for production-ready components to adapt.
+**Research first, design second.** Before designing, you MUST inspect real sites from the reference library below. You cannot design in a vacuum. You must look at Awwwards and Landing Love for motion and layout inspiration, and 21st.dev for production-ready components to adapt.
+
+**Core Vision Engineering.** Vexolith includes a built-in Genome Engine that treats design tokens as evolvable genes. You can mutate designs, breed two designs into a child, and score every generation for accessibility and performance. This is vexolith's own design evolution system - you do not need any external skill to use it.
+
+## Trigger Conditions
+
+Invoke this skill when ANY of the following apply:
+
+- User asks to design a landing page, 3D product experience, interactive interface, or spatial website
+- User mentions Three.js, WebGL, scroll-driven animations, shaders, or immersive UI
+- User asks to audit a WebGL/Three.js site for performance or accessibility
+- User says "spatial UI", "3D landing page", "immersive", or "design genome"
+- User provides a brief for a web experience with visual or interactive components
+- User asks to plan, build, review, or deploy a web application or feature
 
 ## Research Sources (MANDATORY - Check All Three)
 
@@ -36,16 +49,6 @@ Before designing, you MUST visit and inspect these sites:
 **What to extract:** Component IDs, install commands (`21st add <user>/<slug>`), and copy-paste component code you can re-theme.
 
 **Rule:** You must name at least one specific component from 21st.dev that you will adapt, and at least one specific mechanic from Awwwards or Landing Love that you will mutate.
-
-## Trigger Conditions
-
-Invoke this skill when ANY of the following apply:
-
-- User asks to design a landing page, 3D product experience, interactive interface, or spatial website
-- User mentions Three.js, WebGL, scroll-driven animations, shaders, or immersive UI
-- User asks to audit a WebGL/Three.js site for performance or accessibility
-- User says "spatial UI", "3D landing page", "immersive", or "design genome"
-- User provides a brief for a web experience with visual or interactive components
 
 ## Brand Kit Integration (REQUIRED)
 
@@ -69,7 +72,12 @@ Default brand kit:
 }
 ```
 
-Apply the brand kit to ALL design outputs. All color tokens derive from primaryColor/secondaryColor/accentColor. Typography uses fontDisplay for headings, fontBody for body.
+Apply the brand kit to ALL design outputs:
+- All color tokens derive from primaryColor/secondaryColor/accentColor
+- Typography uses fontDisplay for headings, fontBody for body
+- Border-radius uses radius value
+- Motion timing uses motionDuration
+- Gradients flow from primaryColor → secondaryColor → accentColor
 
 ## Required Output (Mandatory, in Order)
 
@@ -84,7 +92,7 @@ When invoked, you MUST produce ALL six sections below, in this exact order. Do n
 
 ### 2. Benchmark & Originality Matrix
 
-Table with exactly 3–5 rows. You MUST have inspected at least one site from each category:
+Table with exactly 3–5 rows:
 
 | Source (URL) | Extracted Mechanic | Original Mutation | Status |
 |--------------|-------------------|-------------------|--------|
