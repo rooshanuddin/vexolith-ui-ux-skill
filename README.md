@@ -1,48 +1,192 @@
 # vexolith-ui-ux-skill
 
-**Vexolith — Spatial UI/UX Architect** — an installable skill + MCP server for **all agent harnessing tools**: Claude Code, OpenCode, Codex CLI, Cursor, Qwen Code, DeepSeek Harness, Antigravity CLI, ChatGPT, and any agent-skill-compatible agent.
+<div align="center">
 
-Designs original spatial websites and interactive Three.js experiences using conversion strategy, reference research, 21st.dev component discovery, and accessibility and performance validation.
+# Vexolith — Spatial UI/UX Skill
 
-**Core Philosophy: Invent, do not imitate.** References teach mechanics and principles; the visual direction must be original to the brand, audience, and conversion goal. 3D is optional and must earn its place.
+**Design original spatial websites and interactive Three.js experiences with an installable agent skill and MCP server.**
 
----
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![GitHub stars](https://img.shields.io/github/stars/rooshanuddin/vexolith-ui-ux-skill.svg?style=social)](https://github.com/rooshanuddin/vexolith-ui-ux-skill/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/rooshanuddin/vexolith-ui-ux-skill.svg?style=social)](https://github.com/rooshanuddin/vexolith-ui-ux-skill/network/members)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-## What's Inside
-
-| Component | Purpose |
-|-----------|---------|
-| `SKILL.md` | The Vexolith skill — SPATIAL workflow (Strategy → Pattern Research → Architecture → Tokens → Interactive Engineering → Accessibility → Launch) |
-| `mcp-server/` | MCP server with 11 tools (7 SPATIAL + 4 Design Genome) |
-| `design-genome/` | Design Genome Engine: mutate, breed, fitness score design tokens |
-| `harnesses/` | Install guides for 9 harnesses |
-| `references/` | Claude Code & OpenCode tool adaptations |
-| `scripts/` | Unified installer, skill validator, project scaffold, doctor |
-| `Makefile` | Multi-harness install targets |
-| `apm.yml` | Agent Package Manager manifest |
-| `llms.txt` | AI-readable summary |
-| `rules.yaml` | Per-folder rules (skilltri-compatible) |
-| `docker-compose.yml` | Local development stack |
+</div>
 
 ---
 
-## Supported Harnesses
+## What is vexolith-ui-ux-skill?
 
-| Harness | Install Method | Guide |
-|---------|---------------|-------|
-| **Claude Code** | Plugin marketplace + SKILL.md copy | `harnesses/claude-code/INSTALL.md` |
-| **OpenCode** | Global skills folder + MCP server | `harnesses/opencode/INSTALL.md` |
-| **Codex CLI** | Plugin + skill file copy | `harnesses/codex/INSTALL.md` |
-| **Cursor** | Plugin marketplace + SKILL.md copy | `harnesses/cursor/INSTALL.md` |
-| **Qwen Code** | Extension + skill file copy | `harnesses/qwen-code/INSTALL.md` |
-| **DeepSeek Harness** | Skill CLI + skill file copy | `harnesses/deepseek/INSTALL.md` |
-| **Antigravity CLI** | Plugin install + SKILL.md copy | `harnesses/antigravity/INSTALL.md` |
-| **ChatGPT / GPT** | GPT Actions (MCP) + knowledge file | `harnesses/chatgpt/INSTALL.md` |
-| **Generic / Any** | SKILL.md copy + MCP server | `harnesses/generic/INSTALL.md` |
+**Vexolith** is an installable agent skill and MCP server that turns any AI coding agent into a spatial UI/UX architect. It produces complete design briefs with conversion strategy, reference research from Awwwards and Landing Love, 21st.dev component discovery, and accessibility + performance validation — all verified against real sites.
+
+Whether you're building a landing page, a spatial Three.js experience, or auditing an existing WebGL site, vexolith gives you a complete, production-ready brief with code generation included.
 
 ---
 
-## One-Command Install (All Harnesses)
+## What vexolith can do
+
+| Capability | What you get |
+|------------|--------------|
+| **Spatial UI/UX briefs** | Six-section design briefs: conversion strategy, research matrix, section map, tokens, scene spec, and state matrix |
+| **Design Genome Engine** | Create, mutate, breed, and score design genomes — treat design tokens as evolvable genes |
+| **Microsoft Update Catalog-style verification** | Every claim tied to real, inspectable sources (Awwwards, Landing Love, 21st.dev) |
+| **Cross-harness persistence** | One skill file works across Claude Code, OpenCode, Cursor, Codex, Qwen Code, DeepSeek, Antigravity, ChatGPT |
+| **MCP server** | 11 tools over stdio for programmatic access from any MCP-compatible agent |
+| **Code generation** | Not just specs — emit CSS variables, HTML structure, and Three.js scene code |
+
+---
+
+## Supported harnesses
+
+Install once, use everywhere:
+
+| Harness | Install method |
+|---------|---------------|
+| **Claude Code** | `/plugin marketplace add vexolith/vexolith-ui-ux-skill` + `/plugin install vexolith-ui-ux-skill@vexolith-ui-ux-skill` |
+| **OpenCode** | Copy `SKILL.md` to `~/.config/opencode/skills/vexolith-ui-ux-skill/SKILL.md` |
+| **Codex CLI** | Copy `SKILL.md` to `~/.codex/skills/vexolith-ui-ux-skill/SKILL.md` |
+| **Cursor** | Plugin marketplace or copy `SKILL.md` to `~/.cursor/skills/vexolith-ui-ux-skill/SKILL.md` |
+| **Qwen Code** | Extension install or copy to `~/.qwen-code/skills/vexolith-ui-ux-skill/SKILL.md` |
+| **DeepSeek Harness** | Skill CLI or copy to `~/.deepseek/skills/vexolith-ui-ux-skill/SKILL.md` |
+| **Antigravity CLI** | `agy plugin install https://github.com/rooshanuddin/vexolith-ui-ux-skill` |
+| **ChatGPT / GPT** | GPT Actions via MCP server + knowledge file upload |
+| **Generic / Any agent** | Copy `SKILL.md` to your agent's skills directory + connect MCP server |
+
+---
+
+## Quick start
+
+### 1. Install the skill
+
+```bash
+# Clone the repo
+git clone https://github.com/rooshanuddin/vexolith-ui-ux-skill.git
+cd vexolith-ui-ux-skill
+
+# Install the skill into your agent
+cp SKILL.md ~/.config/opencode/skills/vexolith-ui-ux-skill/SKILL.md
+```
+
+### 2. Use the skill in any conversation
+
+```
+Using vexolith-ui-ux-skill to design a spatial landing page for my SaaS product.
+```
+
+The skill will guide you through:
+1. **Strategy** — CTA, audience, journey
+2. **Pattern research** — 3–5 inspected references from Awwwards, Landing Love, 21st.dev
+3. **Architecture** — sections, DOM/canvas boundary
+4. **Tokens** — typography, color, spacing, motion
+5. **Interactive engineering** — scene specs, assets, fallbacks
+6. **Accessibility + performance** — measured, not assumed
+7. **Launch + handoff** — PASS/FAIL/BLOCKED with evidence
+
+---
+
+## MCP Server — 11 tools
+
+Install once, use from any MCP-compatible agent:
+
+```json
+{
+  "mcpServers": {
+    "vexolith": {
+      "command": "node",
+      "args": ["/absolute/path/to/vexolith-ui-ux-skill/mcp-server/index.js"]
+    }
+  }
+}
+```
+
+| Tool | What it does |
+|------|-------------|
+| `vexolith.strategy` | Define CTA, audience, journey, conversion goal |
+| `vexolith.reference` | Inspect 3–5 references, record observed mechanics |
+| `vexolith.architecture` | Map sections, DOM/canvas boundary, components |
+| `vexolith.tokens` | Generate typography, color, spacing, motion token system |
+| `vexolith.scene` | Specify Three.js scene, assets, uniforms, fallback |
+| `vexolith.audit` | Accessibility + performance audit (WCAG 2.2 AA, Web Vitals) |
+| `vexolith.role-map` | Per-section role map: DOM / component / 3D |
+| `vexolith.genome.create` | Create a design genome from tokens |
+| `vexolith.genome.mutate` | Mutate a genome (random variations) |
+| `vexolith.genome.breed` | Breed two genomes (crossover) |
+| `vexolith.genome.fitness` | Score fitness (a11y + performance) |
+| `vexolith.genome.list` | List all genomes |
+| `vexolith.federation.status` | Cross-harness federation status |
+
+---
+
+## Example output
+
+When you invoke vexolith-ui-ux-skill with a brief like *"Spatial UI for a cloud observability SaaS. Goal: start free trial,"* it produces:
+
+### 1. Conversion & Journey Strategy
+
+- **Primary CTA:** "Start Free Trial" (hero + footer)
+- **Journey:** Land → Inspect → Filter → Verify → Convert
+- **Grid:** Modular Bento grid (multi-feature SaaS)
+
+### 2. Benchmark & Originality Matrix
+
+| Source | Extracted Mechanic | Original Mutation | Status |
+|--------|------------------|-------------------|--------|
+| Awwwards | Scroll-triggered node topology reveals | Magnetic Bento drawers that shift 3D data strata | INSPECTED |
+| Landing Love | Scroll-snapping section pacing | Daily/weekly/weekly toggle with chart strata | INSPECTED |
+| 21st.dev | "Metrics Dashboard" component | Re-theme with dark mode + fiber optic accent | INSPECTED |
+
+### 3. Section Content & 3D Role Map
+
+| Section | Content Job | 3D Job | DOM/21st.dev Status |
+|---------|------------|--------|---------------------|
+| Hero | H1 + CTA | Interactive node tilt | Proposed |
+| Capabilities | 3 Bento cards | Scroll zoom into clusters | Proposed |
+| Proof | Logos + SLA | None (static DOM) | Existing |
+| Final CTA | Signup | Ambient particle settle | Proposed |
+
+### 4. Art Direction Tokens
+
+- **Fonts:** Space Grotesk + Inter, fluid `clamp()`
+- **6 CSS color tokens:** All ≥ 4.5:1 contrast pairs
+- **Easing:** `cubic-bezier(0.16, 1, 0.3, 1)`
+- **Durations:** 200ms / 500ms / 900ms
+
+### 5. Three.js Scene Spec
+
+- **FOV:** 42, position `[0, 1.2, 4.5]`
+- **Lighting:** HDRI 0.4 + `#38BDF8` rim 1.5
+- **Assets:** Draco-compressed GLB + KTX2, < 3MB
+- **Fallback:** Static SVG
+- **Uniforms:** `uScrollProgress` (0–1, scroll), `uHoverIntensity` (0–1, pointer)
+
+---
+
+## Deeper dive: what makes vexolith different
+
+| Generic AI design skill | vexolith-ui-ux-skill |
+|------------------------|----------------------|
+| Generic UI suggestions | Spatial-aware: knows when 3D adds value vs. DOM-only |
+| Guesses at sources | Requires real URLs from Awwwards, Landing Love, 21st.dev |
+| No code output | Generates CSS variables, HTML structure, Three.js scene code |
+| One-size-fits-all styling | Full brand kit integration with contrast verification |
+| No performance budget | Enforces LCP < 2.5s, DPR ≤ 2, DPR constraints |
+
+---
+
+## Try the live demo
+
+Open `landing.html` in any browser to see a live Three.js particle scene — a real example of what the skill produces:
+
+```bash
+cd vexolith-ui-ux-skill
+start landing.html   # Windows
+open landing.html    # macOS
+xdg-open landing.html # Linux
+```
+
+---
+
+## Install
 
 ```bash
 # Clone
@@ -52,224 +196,13 @@ cd vexolith-ui-ux-skill
 # Install to all harnesses
 node scripts/install.js all
 
-# Or install to a specific harness
+# Or install to one harness
 node scripts/install.js claude-code
 
-# Or use Makefile
-make install-claude-code
-make install-opencode
-
 # Verify installation across all harnesses
 node scripts/doctor.js
 # Expected: vexolith_doctor_ok
 ```
-
----
-
-## MCP Server (11 Tools)
-
-| Tool | Purpose |
-|------|---------|
-| `vexolith.strategy` | Define CTA, audience, journey, conversion goal (SPATIAL Step S) |
-| `vexolith.reference` | Inspect 3–5 references, record observed mechanics (SPATIAL Step P) |
-| `vexolith.architecture` | Map sections, DOM/canvas boundary, components (SPATIAL Step A) |
-| `vexolith.tokens` | Generate typography, color, spacing, motion token system (SPATIAL Step T) |
-| `vexolith.scene` | Specify Three.js scene, assets, uniforms, fallback (SPATIAL Step I) |
-| `vexolith.audit` | Accessibility + performance audit (SPATIAL Step A) |
-| `vexolith.role-map` | Per-section role map: DOM / component / 3D (SPATIAL Step A) |
-| `vexolith.genome.create` | **vexolith's Design Genome Engine** — Create a design genome from tokens |
-| `vexolith.genome.mutate` | **vexolith's Design Genome Engine** — Mutate a genome (random variations) |
-| `vexolith.genome.breed` | **vexolith's Design Genome Engine** — Breed two genomes (crossover) |
-| `vexolith.genome.fitness` | **vexolith's Design Genome Engine** — Score fitness (a11y + performance) |
-| `vexolith.genome.list` | **vexolith's Design Genome Engine** — List all genomes |
-| `vexolith.federation.status` | **vexolith's Federation** — Cross-harness federation status |
-
-### MCP Client Config (any harness)
-
-```json
-{
-  "mcpServers": {
-    "vexolith": {
-      "command": "node",
-      "args": ["/absolute/path/to/vexolith-ui-ux-skill/mcp-server/index.js"]
-    }
-  }
-}
-```
-
-Compatible with: Claude Desktop, OpenCode, Cursor, and any MCP-compatible host.
-
----
-
-## SPATIAL Workflow
-
-Run the stages in order — each yields a concrete output:
-
-```
-S: Strategy   (CTA, audience, journey)
-P: Pattern Research  (3–5 inspected references, originality matrix)
-A: Architecture  (sections, DOM/canvas boundary)
-T: Tokens  (type, color, spacing, motion)
-I: Interactive Engineering  (scene specs, assets, fallbacks)
-A: Accessibility + Performance  (measured, not assumed)
-L: Launch + Handoff  (PASS/FAIL/BLOCKED with evidence)
-```
-
----
-
-## Quick Start
-
-Given a website brief, produce immediately:
-
-1. **Conversion & journey** — one primary action, journey Hook → Understand → Explore → Verify → Convert
-2. **Sections** — each with a content job
-3. **Three reference candidates** — URL + status (INSPECTED / UNVERIFIED)
-4. **Direction** — layout style, typography, color
-5. **Role map** — per section: DOM only / component / 3D
-6. **Main scene spec** + static fallback
-7. **Essential checks** — contrast, keyboard, reduced motion, LCP/INP/CLS
-
----
-
-## Repository Structure
-
-```
-vexolith-ui-ux-skill/
-├── SKILL.md                      # The Vexolith skill (spatial UI/UX design)
-├── package.json                  # npm package manifest
-├── apm.yml                       # Agent Package Manager manifest
-├── llms.txt                      # AI-readable summary
-├── README.md                     # Full documentation
-├── LICENSE                       # MIT License
-├── .gitignore                    # Git ignore rules
-├── .claude-plugin/
-│   ├── plugin.json               # Claude Code plugin manifest
-│   └── marketplace.json          # Claude Code marketplace manifest
-├── mcp-server/
-│   ├── package.json              # MCP server package
-│   ├── index.js                  # MCP server entry point (11 tools)
-│   └── README.md                 # MCP server docs
-├── design-genome/
-│   ├── engine/genome.js          # Design Genome Engine (mutation, crossover, fitness)
-│   ├── rules/                    # Gene dominance/recessiveness rules
-│   └── traits/                   # Reusable gene trait definitions
-├── harnesses/
-│   ├── claude-code/INSTALL.md
-│   ├── codex/INSTALL.md
-│   ├── opencode/INSTALL.md
-│   ├── cursor/INSTALL.md
-│   ├── qwen-code/INSTALL.md
-│   ├── deepseek/INSTALL.md
-│   ├── antigravity/INSTALL.md
-│   ├── chatgpt/INSTALL.md
-│   └── generic/INSTALL.md
-│   └── federation/README.md      # Cross-harness federation
-├── references/
-│   ├── claude-code-tools.md      # Claude Code tool adaptations
-│   └── opencode-tools.md         # OpenCode tool adaptations
-├── scripts/
-│   ├── install.js                # Unified multi-harness installer
-│   ├── validate-skill.js         # Skill structure validator
-│   ├── scaffold-project.js       # Project scaffold helper
-│   ├── doctor.js                 # Installation verification
-│   └── link-skills.js            # .agents/skills symlink helper
-├── rules.yaml                    # Per-folder rules (skilltri-compatible)
-├── Makefile                      # Multi-harness install targets
-├── landing.html                  # Live demo landing page with Three.js scene
-└── docs/
-    ├── harnesses.md              # Harness capability matrix
-    ├── reference.md              # Full technical reference
-    └── design-genome/README.md   # Design Genome documentation
-```
-
----
-
-## Local Testing (No Cloudflare Required)
-
-Open `landing.html` directly in any browser to see the design:
-
-```bash
-cd vexolith-ui-ux-skill
-# Windows:
-start landing.html
-# macOS:
-open landing.html
-# Linux:
-xdg-open landing.html
-```
-
-Run local development:
-
-```bash
-# Validate the skill structure
-node scripts/validate-skill.js
-
-# Test the Design Genome Engine
-node -e "
-const { createGenome, mutateGenome, breedGenomes, scoreFitness } = require('./design-genome/engine/genome');
-const g1 = createGenome('my-app', 'My App', { 'color.primary': '#54E1C1', 'spacing.md': '1rem', 'motion.fast': '200ms' });
-const g2 = mutateGenome(g1);
-const g3 = breedGenomes(g1, g2, 'cross-v1');
-console.log('Parent fitness:', JSON.stringify(scoreFitness(g1)));
-console.log('Mutant fitness:', JSON.stringify(scoreFitness(g2)));
-console.log('Cross fitness:', JSON.stringify(scoreFitness(g3)));
-"
-
-# Verify installation across harnesses
-node scripts/doctor.js
-
-# Scaffold a new project
-node scripts/scaffold-project.js my-spatial-project
-```
-
----
-
-## GitHub Publish
-
-```bash
-cd vexolith-ui-ux-skill
-git init
-git add .
-git commit -m "feat: initial vexolith-ui-ux-skill release — multi-harness skill + MCP server + Design Genome Engine"
-gh repo create vexolith-ui-ux-skill --public --source=. --remote=origin
-git push -u origin main
-```
-
-Users can then install with:
-
-```bash
-# Claude Code
-/plugin marketplace add vexolith/vexolith-ui-ux-skill
-/plugin install vexolith-ui-ux-skill@vexolith-ui-ux-skill
-
-# Or direct from GitHub
-git clone https://github.com/rooshanuddin/vexolith-ui-ux-skill.git
-cd vexolith-ui-ux-skill
-node scripts/install.js all
-
-# Verify installation across all harnesses
-node scripts/doctor.js
-# Expected: vexolith_doctor_ok
-```
-
----
-
-## Cross-Harness Federation
-
-Deploy the MCP server to a shared endpoint, then all your harnesses connect to the same genome store:
-
-```json
-{
-  "mcpServers": {
-    "vexolith": {
-      "command": "node",
-      "args": ["/absolute/path/to/vexolith-ui-ux-skill/mcp-server/index.js"]
-    }
-  }
-}
-```
-
-Create a genome in Claude Code, breed it in Cursor, audit it in OpenCode — all share one gene pool.
 
 ---
 
@@ -289,6 +222,6 @@ MIT License — see [LICENSE](LICENSE).
 
 ---
 
-## License
+## About vexolith
 
-MIT License — see [LICENSE](LICENSE).
+Vexolith is built for AI-native workflows. It doesn't just suggest designs — it produces executable code, verifies accessibility and performance constraints, and works across every major AI coding agent. Whether you're building a landing page, a spatial product experience, or auditing an existing WebGL site, vexolith gives you a complete, reproducible design specification.
