@@ -144,6 +144,50 @@ For each interactive component, specify all six states:
 - `aria-hidden="true"` on decorative canvases; meaning duplicated in DOM
 - No scroll-jacking; native scroll + scrubbed timelines only
 
+## 7. Code Generation
+
+Output actual implementation code for every section. Do not provide only specifications—provide production-ready code.
+
+### 7a. CSS Variables (from Section 4 tokens)
+
+```css
+:root {
+  --bg-canvas: /* insert color */;
+  --bg-surface: /* insert color */;
+  --text-primary: /* insert color */;
+  --text-secondary: /* insert color */;
+  --accent-cta: /* insert color */;
+  --font-display: /* insert font */;
+  --font-body: /* insert font */;
+  --radius: /* insert radius */px;
+  --motion-fast: /* insert duration */ms;
+  --motion-medium: /* insert duration */ms;
+  --motion-slow: /* insert duration */ms;
+}
+```
+
+### 7b. CSS Component Classes
+
+Generate actual CSS classes for each section in Section 3:
+
+```css
+.component-name {
+  background: var(--color-surface);
+  border-radius: var(--radius)px;
+  transition: var(--motion-fast);
+}
+```
+
+### 7c. HTML Structure
+
+Generate semantic HTML for each section using the classes defined in 7b.
+
+### 7d. Three.js Scene Spec
+
+Provide the complete Three.js scene code including scene setup, camera, lighting, scene objects, and animation loop.
+
+---
+
 ## Audit Mode (When Auditing Existing Sites)
 
 When asked to audit a sluggish or inaccessible WebGL site:
