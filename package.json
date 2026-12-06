@@ -1,27 +1,13 @@
 {
   "name": "vexolith-ui-ux-skill",
   "version": "1.0.0",
-  "description": "Vexolith — Spatial UI/UX skill for Claude Code, OpenCode, and any agent-skill-compatible agent. Designs original spatial websites and interactive Three.js experiences.",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/vexolith/vexolith-ui-ux-skill.git"
+  "description": "Vexolith — Spatial UI/UX skill + MCP server for agent harnesses",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler pages dev landing.html",
+    "deploy": "wrangler pages deploy landing.html --project-name=vexolith-ui-ux-skill"
   },
-  "keywords": [
-    "claude-code",
-    "opencode",
-    "agent-skill",
-    "spatial-ui",
-    "threejs",
-    "webgl",
-    "ux-design",
-    "mcp"
-  ],
-  "files": [
-    "SKILL.md",
-    ".claude-plugin/",
-    "mcp-server/",
-    "references/",
-    "scripts/"
-  ]
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  }
 }

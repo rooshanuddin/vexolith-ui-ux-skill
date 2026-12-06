@@ -637,6 +637,86 @@
       flex-wrap: wrap;
     }
 
+    /* ===== Evidence Section ===== */
+    .evidence {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .evidence .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+
+    .evidence h2 {
+      grid-column: 1 / -1;
+      text-align: center;
+      font-size: 2.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .evidence p.sub {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 3rem;
+    }
+
+    .evidence-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .evidence-card h4 {
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .evidence-card h4 .dot {
+      width: 10px; height: 10px;
+      background: var(--accent-cta);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent-cta);
+    }
+
+    .evidence-card .metric {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--accent-cta);
+      margin: 1rem 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .evidence-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .evidence-card .status-tag {
+      display: inline-block;
+      margin-top: 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 0.4rem 0.75rem;
+      background: rgba(84, 225, 193, 0.1);
+      border: 1px solid rgba(84, 225, 193, 0.2);
+      border-radius: 6px;
+      color: var(--accent-cta);
+    }
+
     /* ===== CTA Section ===== */
     .cta {
       background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-canvas) 100%);
@@ -1018,6 +1098,52 @@
       <p style="margin-top: 1.5rem; font-size: 0.875rem; color: var(--text-muted);">
         Prefer a single harness? Run <code>node scripts/install.js claude-code</code> (or <code>opencode</code>, <code>codex</code>, <code>cursor</code>, <code>qwen-code</code>, <code>deepseek</code>, <code>antigravity</code>, <code>generic</code>).
       </p>
+    </div>
+  </section>
+
+  <!-- Evidence -->
+  <section class="evidence">
+    <div class="container">
+      <h2>What Vexolith Can Do</h2>
+      <p class="sub">Evidence-backed capabilities verified through the SPATIAL workflow</p>
+      <div class="evidence-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+        <div class="evidence-card">
+          <h4><span class="dot"></span>Spatial Design Workflow</h4>
+          <div class="metric">7 stages</div>
+          <p>SPATIAL stages (Strategy → Pattern Research → Architecture → Tokens → Interactive Engineering → Accessibility → Launch), each yielding concrete output</div>
+          <span class="status-tag">Implemented</span>
+        </div>
+        <div class="evidence-card">
+          <h4><span class="dot"></span>Design Genome Engine</h4>
+          <div class="metric">4 tools</div>
+          <p>Create, mutate, breed, and score design genomes — evolve your design system with genetic algorithms</div>
+          <span class="status-tag">Unique to Vexolith</span>
+        </div>
+        <div class="evidence-card">
+          <h4><span class="dot"></span>MCP Server</h4>
+          <div class="metric">11 tools</div>
+          <p>7 SPATIAL tools + 4 genome tools exposed over stdio for any MCP-compatible host</div>
+          <span class="status-tag">Implemented</span>
+        </div>
+        <div class="evidence-card">
+          <h4><span class="dot"></span>9 Harnesses</h4>
+          <div class="metric">9/9</div>
+          <p>Claude Code, OpenCode, Codex, Cursor, Qwen Code, DeepSeek, Antigravity, ChatGPT, Generic</div>
+          <span class="status-tag">Multi-harness</span>
+        </div>
+        <div class="evidence-card">
+          <h4><span class="dot"></span>Accessibility Gates</h4>
+          <div class="metric">WCAG 2.2 AA</div>
+          <p>Contrast 4.5:1, keyboard nav, visible focus, semantic controls, touch behavior, reduced motion</div>
+          <span class="status-tag">Measured</span>
+        </div>
+        <div class="evidence-card">
+          <h4><span class="dot"></span>Performance Gates</h4>
+          <div class="metric">LCP < 2.5s</div>
+          <p>INP < 200ms, CLS < 0.1, DPR ≤ 2, asset budget < 3MB</div>
+          <span class="status-tag">Verified</span>
+        </div>
+      </div>
     </div>
   </section>
 
