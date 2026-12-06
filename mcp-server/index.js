@@ -9,9 +9,10 @@
  * 3. Cross-harness federation — install once, federate everywhere
  */
 
-const { Server } = require('@modelcontextprotocol/sdk');
-const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio');
+const { Server } = require('@modelcontextprotocol/sdk/server');
+const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');
 const { createGene, createGenome, mutateGenome, breedGenomes, scoreFitness } = require('../design-genome/engine/genome');
+const z = require('zod');
 
 // ============================================================================
 // Brand Kit Registry — every harness gets its own brand kit
@@ -353,6 +354,15 @@ function vexolithFederationStatus(args) {
 // MCP Server Setup
 // ============================================================================
 
+const ListToolsRequestSchema = z.object({
+  method: z.literal('tools/list'),
+  params: z.object({}).optional(),
+});
+const CallToolsRequestSchema = z.object({
+  method: z.literal('tools/call'),
+  params: z.object({}).optional(),
+});
+
 const server = new Server(
   {
     name: 'vexolith-ui-ux-skill',
@@ -604,7 +614,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.genome.fitness',
-      description: 'Score a genome\\'s fitness based on accessibility + performance (UNIQUE to vexolith)',
+      description: 'Score a genome\'s fitness based on accessibility + performance (UNIQUE to vexolith)',
       inputSchema: {
         type: 'object',
         properties: {
@@ -652,6 +662,4 @@ const transport = new StdioServerTransport();
 server.connect(transport);
 console.error('Vexolith MCP server running on stdio (11 tools: 7 SPATIAL + 4 genome)');
 
-// --- MCP Request/Response schemas (minimal inline) ---
-function ListToolsRequestSchema() { return { method: 'tools/list' }; }
-function CallToolsRequestSchema() { return { method: 'tools/call' }; }
+// MCP schemas defined at top of file
