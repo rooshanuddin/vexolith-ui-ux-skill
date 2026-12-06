@@ -1,0 +1,11 @@
+node_modules/
+dist/
+build/
+*.log
+.env
+.DS_Thumbs
+Thumbs.db
+coverage/
+.nyc_output/
+*.local
+mcp-server/node_modules/

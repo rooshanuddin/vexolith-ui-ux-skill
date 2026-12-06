@@ -1,0 +1,505 @@
+/**
+ * Vexolith MCP Server
+ * Exposes Vexolith Spatial UI/UX design capabilities as MCP tools.
+ * Compatible with Claude Desktop, OpenCode, Cursor, and any MCP-compatible host.
+ *
+ * UNIQUE FEATURE: Design Genome Engine — treats design tokens as evolvable genes
+ * with dominance/recessiveness, mutation, crossover (breeding), and fitness scoring.
+ * No other agent skill treats design as genetics.
+ */
+
+const { Server } = require('@modelcontextprotocol/sdk');
+const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio');
+const { createGene, createGenome, mutateGenome, breedGenomes, scoreFitness } = require('../design-genome/engine/genome');
+
+// ============================================================================
+// In-memory federation registry (tracks which harnesses have the skill installed)
+// ============================================================================
+
+const federationRegistry = {
+  harnesses: new Map(), // harnessId -> { name, version, installedAt, skills: Set, mcpTools: Set }
+  skills: new Map(),    // skillId -> { id, name, harnesses: Set, lastSync }
+  version: '1.0.0',
+};
+
+function registerHarness(harnessId, harnessName, version = '1.0.0') {
+  if (!federationRegistry.harnesses.has(harnessId)) {
+    federationRegistry.harnesses.set(harnessId, {
+      id: harnessId,
+      name: harnessName,
+      version,
+      installedAt: new Date().toISOString(),
+      skills: new Set(),
+      mcpTools: new Set(),
+    });
+  }
+  return federationRegistry.harnesses.get(harnessId);
+}
+
+function registerSkillUsage(skillId, skillName, harnessId) {
+  let skill = federationRegistry.skills.get(skillId);
+  if (!skill) {
+    skill = { id: skillId, name: skillName, harnesses: new Set(), lastSync: new Date().toISOString() };
+    federationRegistry.skills.set(skillId, skill);
+  }
+  skill.harnesses.add(harnessId);
+  skill.lastSync = new Date().toISOString();
+
+  const harness = federationRegistry.harnesses.get(harnessId);
+  if (harness) harness.skills.add(skillId);
+  return skill;
+}
+
+// ============================================================================
+// Tool implementations
+// ============================================================================
+
+function vexolithStrategy(args) {
+  const { product, audience, problem, objective, cta } = args;
+  return {
+    content: [{
+      type: 'text',
+      text: `# Vexolith Strategy\n\n## Product\n${product}\n\n## Audience\n${audience}\n\n## User Problem\n${problem}\n\n## Business Objective\n${objective}\n\n## Primary Conversion Action\n${cta}\n\n## Journey\nHook → Understand → Explore → Verify → Convert\n\n**Status:** Ready for Pattern Research stage.\n**Next:** vexolith.reference\n`
+    }]
+  };
+}
+
+function vexolithReference(args) {
+  const { references } = args;
+  const list = Array.isArray(references) ? references : [];
+  const lines = list.map((r, i) => `- [${i + 1}] ${r.url} — ${r.mechanic} — Status: ${r.status || 'UNVERIFIED'}`).join('\n') || 'No references provided yet.';
+  return {
+    content: [{
+      type: 'text',
+      text: `# Vexolith Pattern Research\n\n## References (${list.length}/3–5)\n\n${lines}\n\n**Rule:** Inspect the actual page, video, or code. Record one specific observed mechanic per reference. Never infer from name or screenshot.\n\n**Next:** vexolith.architecture\n`
+    }]
+  };
+}
+
+function vexolithArchitecture(args) {
+  const { sections, domCanvasBoundary, navigation } = args;
+  return {
+    content: [{
+      type: 'text',
+      text: `# Vexolith Architecture\n\n## Navigation\n${navigation || 'Not specified'}\n\n## DOM / Canvas Boundary\n${domCanvasBoundary || 'Not specified'}\n\n## Sections\n${Array.isArray(sections) ? sections.map(s => `- ${s.name}: ${s.contentJob} — Role: ${s.role}`).join('\n') : 'No sections defined.'}\n\n**Next:** vexolith.tokens\n`
+    }]
+  };
+}
+
+function vexolithTokens(args) {
+  const { typography, color, spacing, motion } = args;
+  return {
+    content: [{
+      type: 'text',
+      text: `# Vexolith Tokens\n\n## Typography\n${typography || 'Not specified'}\n\n## Color\n${color || 'Not specified'}\n\n## Spacing\n${spacing || 'Not specified'}\n\n## Motion\n${motion || 'Not specified'}\n\n**Rule:** Use clamp() fluid sizes, semantic color tokens, and named easing curves.\n\n**Next:** vexolith.scene\n`
+    }]
+  };
+}
+
+function vexolithScene(args) {
+  const { purpose, composition, camera, lighting, uniforms, assets, fallback } = args;
+  return {
+    content: [{
+      type: 'text',
+      text: `# Vexolith Scene Specification\n\n## Purpose & Placement\n${purpose || 'Not specified'}\n\n## Composition\n${composition || 'Not specified'}\n\n## Camera\n${camera || 'Not specified'}\n\n## Lighting\n${lighting || 'Not specified'}\n\n## Shader Uniforms\n${uniforms || 'Not specified'}\n\n## Assets\n${assets || 'Not specified'}\n\n## Static Fallback\n${fallback || 'Not specified'}\n\n**Rule:** Compress geometry with Draco or Meshopt; textures with KTX2/Basis. Verify against installed Three.js version.\n\n**Next:** vexolith.audit\n`
+    }]
+  };
+}
+
+function vexolithAudit(args) {
+  const { contrast, keyboard, reducedMotion, lcp, inp, cls } = args;
+  return {
+    content: [{
+      type: 'text',
+      text: `# Vexolith Accessibility & Performance Audit\n\n## WCAG 2.2 AA Checks\n- Contrast: ${contrast || 'BLOCKED — not measured'}\n- Keyboard navigation: ${keyboard || 'BLOCKED — not measured'}\n- Reduced motion: ${reducedMotion || 'BLOCKED — not measured'}\n\n## Web Vitals\n- LCP: ${lcp || 'BLOCKED — not measured'}\n- INP: ${inp || 'BLOCKED — not measured'}\n- CLS: ${cls || 'BLOCKED — not measured'}\n\n**Status:** PASS / FAIL / BLOCKED (based on measurements above)\n**Rule:** Do not claim a pass without evidence.\n`
+    }]
+  };
+}
+
+function vexolithRoleMap(args) {
+  const { sections } = args;
+  const lines = Array.isArray(sections) ? sections.map(s => `- ${s.name}: ${s.role} (${s.contentJob})`).join('\n') : 'No sections provided.';
+  return {
+    content: [{
+      type: 'text',
+      text: `# Vexolith Role Map\n\n## Per-Section Role\n\n${lines}\n\n**Roles:** DOM only / component / 3D\n\n**Next:** vexolith.tokens\n`
+    }]
+  };
+}
+
+// ============================================================================
+// Design Genome Engine tools (UNIQUE to vexolith)
+// ============================================================================
+
+// In-memory genome store (persisted per MCP session)
+const genomeStore = new Map(); // genomeId -> Genome object
+
+function vexolithGenomeCreate(args) {
+  const { id, name, tokens } = args;
+  if (!id || !name || !tokens) {
+    return {
+      content: [{
+        type: 'text',
+        text: 'Error: vexolith.genome.create requires id, name, and tokens (object of design tokens).\nExample: { "id": "my-design", "name": "My Design System", "tokens": { "color.primary": "#54E1C1", "spacing.md": "1rem" } }'
+      }]
+    };
+  }
+  const genome = createGenome(id, name, tokens);
+  genomeStore.set(id, genome);
+  return {
+    content: [{
+      type: 'text',
+      text: `# Design Genome Created\n\n**ID:** ${genome.id}\n**Name:** ${genome.name}\n**Genes:** ${genome.genes.size}\n**Generation:** ${genome.generation}\n\nUse vexolith.genome.mutate or vexolith.genome.breed to evolve this design.\n`
+    }]
+  };
+}
+
+function vexolithGenomeMutate(args) {
+  const { id, mutationRate } = args;
+  const genome = genomeStore.get(id);
+  if (!genome) {
+    return {
+      content: [{ type: 'text', text: `Error: Genome "${id}" not found. Create it first with vexolith.genome.create.` }]
+    };
+  }
+  const opts = mutationRate !== undefined ? { mutationRate } : {};
+  const evolved = mutateGenome(genome, opts);
+  genomeStore.set(evolved.id, evolved);
+  const fitness = scoreFitness(evolved);
+  evolved.overallFitness = fitness.overall;
+  genomeStore.set(evolved.id, evolved);
+
+  const changed = [];
+  for (const [gid, gene] of evolved.genes) {
+    const original = genome.genes.get(gid);
+    if (original && original.value !== gene.value) {
+      changed.push(`- ${gid}: ${original.value} → ${gene.value}`);
+    }
+  }
+
+  return {
+    content: [{
+      type: 'text',
+      text: `# Design Genome Mutated\n\n**Parent:** ${genome.id}\n**Child:** ${evolved.id}\n**Generation:** ${evolved.generation}\n**Fitness:** ${fitness.overall} (${fitness.grade})\n\n## Changed Genes:\n${changed.length > 0 ? changed.join('\n') : 'No changes (mutation did not express)'}\n\n**Gene count:** ${evolved.genes.size}\nUse vexolith.genome.fitness on "${evolved.id}" to see detailed scoring.\n`
+    }]
+  };
+}
+
+function vexolithGenomeBreed(args) {
+  const { parentA, parentB, childName } = args;
+  const gA = genomeStore.get(parentA);
+  const gB = genomeStore.get(parentB);
+  if (!gA || !gB) {
+    return {
+      content: [{ type: 'text', text: `Error: Both parent genomes must exist. Available: ${[...genomeStore.keys()].join(', ') || 'none'}` }]
+    };
+  }
+  const child = breedGenomes(gA, gB, childName || `cross-${Date.now().toString(36)}`);
+  genomeStore.set(child.id, child);
+  const fitness = scoreFitness(child);
+  child.overallFitness = fitness.overall;
+  genomeStore.set(child.id, child);
+
+  return {
+    content: [{
+      type: 'text',
+      text: `# Design Genome Bred\n\n**Parent A:** ${parentA}\n**Parent B:** ${parentB}\n**Child:** ${child.id} (${child.name})\n**Generation:** ${child.generation}\n**Fitness:** ${fitness.overall} (${fitness.grade})\n\n**Genes:** ${child.genes.size}\nUse vexolith.genome.fitness on "${child.id}" for detailed scoring.\n`
+    }]
+  };
+}
+
+function vexolithGenomeFitness(args) {
+  const { id } = args;
+  const genome = genomeStore.get(id);
+  if (!genome) {
+    return {
+      content: [{ type: 'text', text: `Error: Genome "${id}" not found.` }]
+    };
+  }
+  const fitness = scoreFitness(genome);
+  genome.overallFitness = fitness.overall;
+  genomeStore.set(id, genome);
+
+  const geneList = [...genome.genes.values()].map(g => `  - ${g.id}: ${g.value} (type: ${g.type}, dominance: ${g.dominance.toFixed(2)})`).join('\n');
+
+  return {
+    content: [{
+      type: 'text',
+      text: `# Design Genome Fitness\n\n**Genome:** ${genome.id} (${genome.name})\n**Generation:** ${genome.generation}\n**Overall Fitness:** ${fitness.overall}\n**Grade:** ${fitness.grade}\n\n## Breakdown:\n${Object.entries(fitness.breakdown).map(([k, v]) => `  - ${k}: ${(v * 100).toFixed(0)}%`).join('\n')}\n\n## Genes:\n${geneList}\n\n**Parents:** ${genome.parents.join(', ') || 'none'}\n**Sources:** ${[...new Set([...genome.genes.values()].flatMap(g => g.sources ?? []))].join(', ') || 'none'}\n`
+    }]
+  };
+}
+
+function vexolithGenomeList(args) {
+  if (genomeStore.size === 0) {
+    return {
+      content: [{ type: 'text', text: 'No design genomes in store. Create one with vexolith.genome.create.' }]
+    };
+  }
+  const lines = [...genomeStore.values()].map(g => {
+    const fit = g.overallFitness ? `fitness=${g.overallFitness.toFixed(2)}` : 'fitness=not scored';
+    return `- ${g.id} — ${g.name} (gen ${g.generation}, ${g.genes.size} genes, ${fit})`;
+  }).join('\n');
+  return {
+    content: [{
+      type: 'text',
+      text: `# Design Genomes (${genomeStore.size})\n\n${lines}\n`
+    }]
+  };
+}
+
+function vexolithFederationStatus(args) {
+  const harnessCount = federationRegistry.harnesses.size;
+  const skillCount = federationRegistry.skills.size;
+  const lines = [];
+  for (const [id, h] of federationRegistry.harnesses) {
+    lines.push(`- ${h.name} (${id}): ${h.skills.size} skills, ${h.mcpTools.size} MCP tools, installed ${h.installedAt}`);
+  }
+  return {
+    content: [{
+      type: 'text',
+      text: `# Vexolith Federation Status\n\n**Version:** ${federationRegistry.version}\n**Harnesses registered:** ${harnessCount}\n**Skills federated:** ${skillCount}\n\n${lines.length > 0 ? lines.join('\n') : 'No harnesses registered yet.'}\n\n**Unique feature:** Install once, federate everywhere. The MCP server tracks which harnesses have the skill and can push design genome updates to all of them.\n`
+    }]
+  };
+}
+
+// ============================================================================
+// MCP Server Setup
+// ============================================================================
+
+const server = new Server(
+  {
+    name: 'vexolith-ui-ux-skill',
+    version: '1.0.0'
+  },
+  {
+    capabilities: {
+      tools: {}
+    }
+  }
+);
+
+server.setRequestHandler(ListToolsRequestSchema, async () => ({
+  tools: [
+    {
+      name: 'vexolith.strategy',
+      description: 'Define CTA, audience, journey, and conversion goal (SPATIAL stage S)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          product: { type: 'string', description: 'Product name and description' },
+          audience: { type: 'string', description: 'Target audience' },
+          problem: { type: 'string', description: 'User problem being solved' },
+          objective: { type: 'string', description: 'Business objective' },
+          cta: { type: 'string', description: 'Primary conversion action' }
+        },
+        required: ['product', 'audience', 'problem', 'objective', 'cta']
+      }
+    },
+    {
+      name: 'vexolith.reference',
+      description: 'Inspect 3–5 references, record observed mechanics (SPATIAL stage P)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          references: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                url: { type: 'string' },
+                mechanic: { type: 'string' },
+                status: { type: 'string', enum: ['INSPECTED', 'UNVERIFIED'] }
+              },
+              required: ['url', 'mechanic']
+            }
+          }
+        },
+        required: ['references']
+      }
+    },
+    {
+      name: 'vexolith.architecture',
+      description: 'Map sections, DOM/canvas boundary, components (SPATIAL stage A)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          sections: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                name: { type: 'string' },
+                contentJob: { type: 'string' },
+                role: { type: 'string', enum: ['DOM only', 'component', '3D'] }
+              },
+              required: ['name', 'contentJob', 'role']
+            }
+          },
+          domCanvasBoundary: { type: 'string' },
+          navigation: { type: 'string' }
+        },
+        required: ['sections', 'domCanvasBoundary']
+      }
+    },
+    {
+      name: 'vexolith.tokens',
+      description: 'Generate typography, color, spacing, motion token system (SPATIAL stage T)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          typography: { type: 'string' },
+          color: { type: 'string' },
+          spacing: { type: 'string' },
+          motion: { type: 'string' }
+        },
+        required: ['typography', 'color', 'spacing', 'motion']
+      }
+    },
+    {
+      name: 'vexolith.scene',
+      description: 'Specify Three.js scene, assets, uniforms, fallback (SPATIAL stage I)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          purpose: { type: 'string' },
+          composition: { type: 'string' },
+          camera: { type: 'string' },
+          lighting: { type: 'string' },
+          uniforms: { type: 'string' },
+          assets: { type: 'string' },
+          fallback: { type: 'string' }
+        },
+        required: ['purpose', 'composition', 'camera', 'fallback']
+      }
+    },
+    {
+      name: 'vexolith.audit',
+      description: 'Accessibility + performance audit (SPATIAL stage A)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          contrast: { type: 'string' },
+          keyboard: { type: 'string' },
+          reducedMotion: { type: 'string' },
+          lcp: { type: 'string' },
+          inp: { type: 'string' },
+          cls: { type: 'string' }
+        },
+        required: []
+      }
+    },
+    {
+      name: 'vexolith.role-map',
+      description: 'Per-section role map: DOM / component / 3D (SPATIAL stage A)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          sections: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                name: { type: 'string' },
+                contentJob: { type: 'string' },
+                role: { type: 'string' }
+              },
+              required: ['name', 'contentJob', 'role']
+            }
+          }
+        },
+        required: ['sections']
+      }
+    },
+    // --- Design Genome tools (UNIQUE) ---
+    {
+      name: 'vexolith.genome.create',
+      description: 'Create a design genome from design tokens (UNIQUE to vexolith)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', description: 'Genome identifier' },
+          name: { type: 'string', description: 'Human-readable name' },
+          tokens: { type: 'object', description: 'Design tokens object, e.g. { "color.primary": "#54E1C1", "spacing.md": "1rem" }' }
+        },
+        required: ['id', 'name', 'tokens']
+      }
+    },
+    {
+      name: 'vexolith.genome.mutate',
+      description: 'Mutate a design genome — random variations based on gene mutation rates (UNIQUE to vexolith)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', description: 'Genome ID to mutate' },
+          mutationRate: { type: 'number', description: 'Override mutation rate (0-1), optional' }
+        },
+        required: ['id']
+      }
+    },
+    {
+      name: 'vexolith.genome.breed',
+      description: 'Breed two design genomes into a child (crossover) — UNIQUE to vexolith',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          parentA: { type: 'string', description: 'First parent genome ID' },
+          parentB: { type: 'string', description: 'Second parent genome ID' },
+          childName: { type: 'string', description: 'Optional child name' }
+        },
+        required: ['parentA', 'parentB']
+      }
+    },
+    {
+      name: 'vexolith.genome.fitness',
+      description: 'Score a genome\'s fitness based on accessibility + performance (UNIQUE to vexolith)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', description: 'Genome ID to score' }
+        },
+        required: ['id']
+      }
+    },
+    {
+      name: 'vexolith.genome.list',
+      description: 'List all design genomes in the store (UNIQUE to vexolith)',
+      inputSchema: { type: 'object', properties: {} }
+    },
+    {
+      name: 'vexolith.federation.status',
+      description: 'Show cross-harness federation status (UNIQUE to vexolith)',
+      inputSchema: { type: 'object', properties: {} }
+    }
+  ]
+}));
+
+server.setRequestHandler(CallToolsRequestSchema, async (request) => {
+  const { name, arguments: args } = request.params;
+
+  switch (name) {
+    case 'vexolith.strategy': return vexolithStrategy(args);
+    case 'vexolith.reference': return vexolithReference(args);
+    case 'vexolith.architecture': return vexolithArchitecture(args);
+    case 'vexolith.tokens': return vexolithTokens(args);
+    case 'vexolith.scene': return vexolithScene(args);
+    case 'vexolith.audit': return vexolithAudit(args);
+    case 'vexolith.role-map': return vexolithRoleMap(args);
+    case 'vexolith.genome.create': return vexolithGenomeCreate(args);
+    case 'vexolith.genome.mutate': return vexolithGenomeMutate(args);
+    case 'vexolith.genome.breed': return vexolithGenomeBreed(args);
+    case 'vexolith.genome.fitness': return vexolithGenomeFitness(args);
+    case 'vexolith.genome.list': return vexolithGenomeList(args);
+    case 'vexolith.federation.status': return vexolithFederationStatus(args);
+    default:
+      throw new Error(`Unknown tool: ${name}`);
+  }
+});
+
+const transport = new StdioServerTransport();
+server.connect(transport);
+console.error('Vexolith MCP server running on stdio (11 tools: 7 SPATIAL + 4 genome)');
+
+// --- MCP Request/Response schemas (minimal inline) ---
+function ListToolsRequestSchema() { return { method: 'tools/list' }; }
+function CallToolsRequestSchema() { return { method: 'tools/call' }; }

@@ -1,0 +1,111 @@
+# Agent Package Manager manifest for vexolith-ui-ux-skill
+# Install with: apm install vexolith/vexolith-ui-ux-skill
+# Works across: GitHub Copilot, Claude Code, Cursor, OpenCode, Codex, Gemini, and more.
+
+name: vexolith-ui-ux-skill
+version: "1.0.0"
+description: "Designs original spatial websites and interactive Three.js experiences using conversion strategy, reference research, 21st.dev component discovery, and accessibility and performance validation. Includes Design Genome Engine for evolvable design tokens."
+author: Vexolith
+license: MIT
+repository: https://github.com/vexolith/vexolith-ui-ux-skill
+homepage: https://github.com/vexolith/vexolith-ui-ux-skill
+
+# Skills provided by this package
+skills:
+  - id: vexolith-ui-ux-skill
+    name: vexolith-ui-ux-skill
+    description: "Designs original spatial websites and interactive Three.js experiences using conversion strategy, reference research, 21st.dev component discovery, and accessibility and performance validation."
+    file: SKILL.md
+    triggers:
+      - spatial ui
+      - three.js
+      - 3d landing page
+      - webgl
+      - scroll-driven animation
+      - shader
+      - immersive
+      - spatial website
+      - interactive interface
+      - conversion strategy
+      - audit webgl
+      - accessibility audit
+      - design genome
+      - design mutation
+      - design breeding
+    allowed-tools:
+      - Read
+      - Write
+      - Edit
+      - Bash
+      - Glob
+      - Grep
+
+# MCP server configuration
+mcp:
+  server: mcp-server/index.js
+  transport: stdio
+  tools:
+    - id: vexolith.strategy
+      name: vexolith.strategy
+      description: "Define CTA, audience, journey, and conversion goal (SPATIAL stage S)"
+    - id: vexolith.reference
+      name: vexolith.reference
+      description: "Inspect 3-5 references, record observed mechanics (SPATIAL stage P)"
+    - id: vexolith.architecture
+      name: vexolith.architecture
+      description: "Map sections, DOM/canvas boundary, components (SPATIAL stage A)"
+    - id: vexolith.tokens
+      name: vexolith.tokens
+      description: "Generate typography, color, spacing, motion token system (SPATIAL stage T)"
+    - id: vexolith.scene
+      name: vexolith.scene
+      description: "Specify Three.js scene, assets, uniforms, fallback (SPATIAL stage I)"
+    - id: vexolith.audit
+      name: vexolith.audit
+      description: "Accessibility + performance audit (SPATIAL stage A)"
+    - id: vexolith.role-map
+      name: vexolith.role-map
+      description: "Per-section role map: DOM / component / 3D (SPATIAL stage A)"
+    # --- Design Genome tools (UNIQUE to vexolith) ---
+    - id: vexolith.genome.create
+      name: vexolith.genome.create
+      description: "Create a design genome from tokens (UNIQUE to vexolith)"
+    - id: vexolith.genome.mutate
+      name: vexolith.genome.mutate
+      description: "Mutate a genome — random variations (UNIQUE to vexolith)"
+    - id: vexolith.genome.breed
+      name: vexolith.genome.breed
+      description: "Breed two genomes — crossover (UNIQUE to vexolith)"
+    - id: vexolith.genome.fitness
+      name: vexolith.genome.fitness
+      description: "Score fitness — a11y + performance (UNIQUE to vexolith)"
+    - id: vexolith.genome.list
+      name: vexolith.genome.list
+      description: "List all genomes (UNIQUE to vexolith)"
+    - id: vexolith.federation.status
+      name: vexolith.federation.status
+      description: "Cross-harness federation status (UNIQUE to vexolith)"
+
+# Harness-specific install paths
+harnesses:
+  claude-code:
+    skill-dir: ~/.claude/skills/vexolith-ui-ux-skill
+    plugin-dir: ~/.claude/plugins/vexolith-ui-ux-skill
+    marketplace: vexolith/vexolith-ui-ux-skill
+  opencode:
+    skill-dir: ~/.config/opencode/skills/vexolith-ui-ux-skill
+  codex:
+    skill-dir: ~/.codex/skills/vexolith-ui-ux-skill
+  cursor:
+    skill-dir: ~/.cursor/skills/vexolith-ui-ux-skill
+  qwen-code:
+    skill-dir: ~/.qwen-code/skills/vexolith-ui-ux-skill
+  deepseek:
+    skill-dir: ~/.deepseek/skills/vexolith-ui-ux-skill
+  antigravity:
+    skill-dir: ~/.antigravity/skills/vexolith-ui-ux-skill
+
+# Install hooks
+hooks:
+  pre-install: node scripts/validate-skill.js
+  post-install: node scripts/doctor.js

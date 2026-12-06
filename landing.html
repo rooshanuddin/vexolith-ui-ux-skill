@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vexolith — Spatial UI/UX Skill for Claude Code, OpenCode & Every Agent Harness</title>
+  <meta name="description" content="Design original spatial websites and interactive Three.js experiences. Skill + MCP server for Claude Code, OpenCode, Cursor, Codex, Qwen Code, DeepSeek, Antigravity, ChatGPT. With Design Genome Engine — evolve your design system with mutation, breeding, and fitness scoring." />
+  <meta name="theme-color" content="#080B12" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== Design System ===== */
+    :root {
+      --bg-canvas: #080B12;
+      --bg-surface: #0F172A;
+      --bg-elevated: #111E2B;
+      --text-primary: #F4F7FB;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent-cta: #54E1C1;
+      --accent-cta-hover: #4ADFA8;
+      --accent-glow: rgba(84, 225, 193, 0.15);
+      --border: rgba(248, 250, 252, 0.08);
+      --border-glow: rgba(84, 225, 193, 0.25);
+      --font-display: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --radius: 12px;
+      --shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; }
+
+    a { color: var(--accent-cta); text-decoration: none; transition: color 0.2s ease; }
+    a:hover { color: var(--accent-cta-hover); }
+
+    /* ===== Layout ===== */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    section { padding: 5rem 0; position: relative; }
+
+    .grid { display: grid; gap: 2rem; }
+
+    /* ===== Background Gradient Mesh ===== */
+    .mesh {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 10% 20%, rgba(84, 225, 193, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(99, 102, 241, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 50% 10%, rgba(16, 185, 129, 0.04) 0%, transparent 35%);
+      pointer-events: none;
+    }
+
+    /* ===== Nav ===== */
+    nav {
+      position: fixed;
+      top: 0; left: 0; width: 100%;
+      z-index: 100;
+      padding: 1.25rem 0;
+      background: rgba(8, 11, 18, 0.7);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    nav .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--text-primary);
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo .mark {
+      color: var(--accent-cta);
+      font-size: 1.4rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover { color: var(--accent-cta); }
+
+    .btn-nav {
+      background: var(--accent-cta);
+      color: var(--bg-canvas) !important;
+      padding: 0.6rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-nav:hover {
+      background: var(--accent-cta-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    /* ===== Hero ===== */
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(84, 225, 193, 0.1);
+      border: 1px solid rgba(84, 225, 193, 0.2);
+      color: var(--accent-cta);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1.5rem;
+      width: fit-content;
+    }
+
+    .hero-badge .dot {
+      width: 8px; height: 8px;
+      background: var(--accent-cta);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent-cta);
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      line-height: 1.1;
+      margin-bottom: 1.25rem;
+      color: var(--text-primary);
+    }
+
+    .hero h1 .highlight { color: var(--accent-cta); }
+
+    .hero p {
+      font-size: 1.125rem;
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      max-width: 480px;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--accent-cta);
+      color: var(--bg-canvas);
+      padding: 1rem 2rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: all 0.2s ease;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-cta-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px var(--accent-glow);
+    }
+
+    .btn-secondary {
+      background: rgba(248, 250, 252, 0.05);
+      color: var(--text-primary);
+      padding: 1rem 2rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-cta);
+      background: rgba(84, 225, 193, 0.05);
+      color: var(--accent-cta);
+    }
+
+    .hero-visual {
+      position: relative;
+      height: 400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-cta), transparent);
+      opacity: 0.5;
+    }
+
+    .hero-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      color: var(--accent-cta);
+    }
+
+    .hero-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .hero-code {
+      background: var(--bg-surface);
+      border-radius: 10px;
+      padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      overflow-x: auto;
+    }
+
+    .hero-code .kw { color: #ff7b72; }
+    .hero-code .str { color: #a5d6ff; }
+    .hero-code .prop { color: #d2a8ff; }
+
+    /* ===== Features Grid ===== */
+    .features {
+      background: var(--bg-surface);
+    }
+
+    .features h2 {
+      text-align: center;
+      font-size: 2.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .features p.sub {
+      text-align: center;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 3rem;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .feature-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      border-color: var(--accent-cta);
+      transform: translateY(-4px);
+      box-shadow: 0 10px 30px -10px rgba(84, 225, 193, 0.1);
+    }
+
+    .feature-icon {
+      width: 48px; height: 48px;
+      background: rgba(84, 225, 193, 0.1);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-cta);
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .feature-card h4 {
+      font-size: 1.1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text-primary);
+    }
+
+    .feature-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .feature-tag {
+      display: inline-block;
+      margin-top: 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .feature-tag.genome { color: #a5d6ff; }
+    .feature-tag.mcp { color: #ff7b72; }
+    .feature-tag.plugin { color: #d2a8ff; }
+
+    /* ===== Split Section ===== */
+    .split {
+      background: var(--bg-canvas);
+    }
+
+    .split .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .split h2 {
+      font-size: 2.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .split p {
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      line-height: 1.7;
+    }
+
+    .split ul {
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+
+    .split li {
+      margin-bottom: 1rem;
+      font-size: 1rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .split li .check {
+      color: var(--accent-cta);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .split-visual {
+      position: relative;
+    }
+
+    .split-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .split-card h4 {
+      font-size: 1.1rem;
+      color: var(--accent-cta);
+      margin-bottom: 1rem;
+    }
+
+    .split-code {
+      background: var(--bg-surface);
+      border-radius: 12px;
+      padding: 1.5rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 1rem;
+      overflow-x: auto;
+    }
+
+    .split-code .kw { color: #ff7b72; }
+    .split-code .str { color: #a5d6ff; }
+    .split-code .prop { color: #d2a8ff; }
+    .split-code .comment { color: #8b949e; font-style: italic; }
+
+    /* ===== Genome Section ===== */
+    .genome {
+      background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-canvas) 100%);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .genome .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .genome h2 {
+      font-size: 2.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .genome p {
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      line-height: 1.7;
+    }
+
+    .genome-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+
+    .stat-number {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--accent-cta);
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .genome-visual {
+      position: relative;
+    }
+
+    .genome-node {
+      position: absolute;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      padding: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .genome-node.n1 { top: 20%; left: 15%; width: 140px; height: 140px; }
+    .genome-node.n2 { top: 50%; right: 20%; width: 120px; height: 120px; }
+    .genome-node.n3 { bottom: 20%; left: 40%; width: 100px; height: 100px; }
+
+    .genome-node h4 {
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-primary);
+    }
+
+    .genome-node p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* ===== Grid/Table Section ===== */
+    .comparison {
+      background: var(--bg-surface);
+    }
+
+    .comparison h2 {
+      text-align: center;
+      font-size: 2.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .comparison p.sub {
+      text-align: center;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 3rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-canvas);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      font-weight: 600;
+      text-align: left;
+      padding: 1.25rem 1rem;
+      font-size: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tr:hover { background: rgba(84, 225, 193, 0.03); }
+
+    .check { color: var(--accent-cta); font-weight: 700; }
+    .cross { color: var(--text-muted); }
+
+    .harness-cell {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-family: var(--font-display);
+    }
+
+    /* ===== Install Section ===== */
+    .install {
+      background: var(--bg-surface);
+    }
+
+    .install .container {
+      max-width: 700px;
+      text-align: center;
+    }
+
+    .install h2 {
+      font-size: 2.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .install p {
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+    }
+
+    .install-block {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem;
+      text-align: left;
+    }
+
+    .install-block h4 {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .install-code {
+      background: var(--bg-surface);
+      border-radius: 12px;
+      padding: 1.5rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      overflow-x: auto;
+    }
+
+    .install-code .kw { color: #ff7b72; }
+    .install-code .str { color: #a5d6ff; }
+    .install-code .comment { color: #8b949e; font-style: italic; }
+
+    .install-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+
+    /* ===== CTA Section ===== */
+    .cta {
+      background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-canvas) 100%);
+      border-top: 1px solid var(--border);
+    }
+
+    .cta .container {
+      text-align: center;
+      padding: 4rem 1.5rem;
+    }
+
+    .cta h2 {
+      font-size: 2.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .cta p {
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      font-size: 1.125rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .cta-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* ===== Footer ===== */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem 0;
+      background: var(--bg-canvas);
+    }
+
+    footer .container {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      align-items: center;
+      text-align: center;
+    }
+
+    footer .logo {
+      color: var(--text-primary);
+    }
+
+    footer p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      transition: color 0.2s ease;
+    }
+
+    .footer-links a:hover { color: var(--accent-cta); }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 768px) {
+      .hero .container,
+      .split .container,
+      .genome .container {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .hero h1 { font-size: 2.25rem; }
+
+      .hero-actions {
+        flex-direction: column;
+      }
+
+      .btn-primary, .btn-secondary {
+        width: 100%;
+        text-align: center;
+      }
+
+      .nav-links { display: none; }
+
+      section { padding: 3rem 0; }
+
+      .genome-stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="mesh"></div>
+
+  <nav>
+    <div class="container">
+      <a href="#" class="logo">
+        <span class="mark">◐</span> Vexolith
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#genome">Genome</a>
+        <a href="#harnesses">Harnesses</a>
+        <a href="#install">Install</a>
+        <a href="#cta" class="btn-nav">GitHub Repo</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <span class="hero-badge">
+          <span class="dot"></span> Skill + MCP Server
+        </span>
+        <h1>Design spatial <span class="highlight">websites</span> that evolve.</h1>
+        <p>
+          Vexolith is an installable agent skill and MCP server for designing original spatial websites and interactive
+          Three.js experiences. Built for Claude Code, OpenCode, Cursor, Codex, Qwen Code, DeepSeek, Antigravity, and
+          ChatGPT. With the <strong>Design Genome Engine</strong> — treat your design tokens as evolvable genes: mutate,
+          breed, and score them for accessibility and performance.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="location.href='#install'">Install Vexolith</button>
+          <a href="#cta" class="btn-secondary">View on GitHub</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card">
+          <h3>MCP Server — 11 Tools</h3>
+          <p>Strategy · Reference · Architecture · Tokens · Scene · Audit · Role Map · Genome Create · Genome Mutate · Genome Breed · Genome Fitness</p>
+          <div class="hero-code">
+            <span class="kw">const</span> <span class="str">genome</span> = <span class="kw">createGenome</span>(<span class="str">'my-app'</span>, <span class="str">'My Design'</span>, {
+              <span class="prop">'color.primary'</span>: <span class="str">'#54E1C1'</span>,
+              <span class="prop">'spacing.md'</span>: <span class="str">'1rem'</span>,
+              <span class="prop">'motion.fast'</span>: <span class="str">'200ms'</span>
+            });
+            <br />
+            <span class="kw">mutateGenome</span>(<span class="str">genome</span>); <span class="comment">// random variation</span>
+            <br />
+            <span class="kw">breedGenomes</span>(<span class="str">genomeA</span>, <span class="str">genomeB</span>); <span class="comment">// crossover</span>
+            <br />
+            <span class="kw">scoreFitness</span>(<span class="str">genome</span>); <span class="comment">// accessibility + performance</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features" id="features">
+    <div class="container">
+      <h2>Designed for AI coding agents</h2>
+      <p class="sub">Everything you need to design, evolve, and ship spatial UI across every agent harness you use.</p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">◐</div>
+          <h4>SPATIAL Workflow</h4>
+          <p>Strategy → Pattern Research → Architecture → Tokens → Interactive Engineering → Accessibility → Launch. Seven stages, each yields a concrete output.</p>
+          <span class="feature-tag genome">SPATIAL</span>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🧬</div>
+          <h4>Design Genome Engine</h4>
+          <p>Treat design tokens as genes: mutate colors, spacing, typography, motion; breed two design systems into a child; score fitness for WCAG 2.2 AA contrast and performance.</p>
+          <span class="feature-tag genome">Genome</span>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔌</div>
+          <h4>MCP Server</h4>
+          <p>11 tools exposed over stdio — compatible with Claude Desktop, OpenCode, Cursor, Cursor, and any MCP-compatible host.</p>
+          <span class="feature-tag mcp">MCP</span>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔌</div>
+          <h4>Agent Skill</h4>
+          <p>Installable SKILL.md for Claude Code, OpenCode, Cursor, Codex, Qwen Code, DeepSeek, Antigravity, and generic agent-skill-compatible harnesses.</p>
+          <span class="feature-tag plugin">Skill</span>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌐</div>
+          <h4>Cross-Harness Federation</h4>
+          <p>Install once, federate everywhere. The MCP server tracks which harnesses have the skill active and can share design genomes across all of them.</p>
+          <span class="feature-tag mcp">Federation</span>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">♿</div>
+          <h4>Accessibility First</h4>
+          <p>WCAG 2.2 AA contrast, keyboard navigation, visible focus, semantic controls, touch behavior, and reduced motion — measured, not assumed.</p>
+          <span class="feature-tag plugin">A11y</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Split: Strategy + Architecture -->
+  <section class="split" id="strategy">
+    <div class="container">
+      <div class="split-content">
+        <h2>Conversion First, 3D Second</h2>
+        <p>
+          Vexolith forces you to define the primary conversion action and user journey before any visual design. 3D is
+          optional — it must earn its place by supporting comprehension, usability, storytelling, trust, or conversion.
+        </p>
+        <ul>
+          <li><span class="check">✓</span> Primary CTA in the DOM (hero + footer), never trapped in canvas</p>
+          <li><span class="check">✓</span> 5-beat journey: Hook → Understand → Explore → Verify → Convert</li>
+          <li><span class="check">✓</span> DOM/canvas boundary clearly defined per section</li>
+          <li><span class="check">✓</span> 3D only where it adds measurable value</li>
+        </ul>
+      </div>
+      <div class="split-visual">
+        <div class="split-card">
+          <h4>Example: AI Spatial Audio Workstation</h4>
+          <div class="split-code">
+<span class="kw">CTA</span>: <span class="str">Download Free Beta</span><br />
+<span class="kw">Journey</span>: problem → engine → spatial demo → proof → download<br />
+<span class="kw">Tokens</span>: Space Grotesk + Inter, bg <span class="str">#080B12</span>, accent <span class="str">#54E1C1</span><br />
+<span class="kw">Scene</span>: perspective camera FOV 42, three emitters, <span class="prop">uChapterProgress</span> drives chapters<br />
+<span class="kw">Fallback</span>: static WebP, CTA stays in DOM
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Genome Section -->
+  <section class="genome" id="genome">
+    <div class="container">
+      <div class="genome-content">
+        <h2>Evolve Your Design System</h2>
+        <p>
+          Most design systems are static. Vexolith treats them as living organisms. Create a genome from your tokens,
+          mutate it to explore variations, breed two designs to combine their best traits, and score every generation for
+          accessibility and performance.
+        </p>
+        <div class="genome-stats">
+          <div class="stat-card">
+            <div class="stat-number">4</div>
+            <div class="stat-label">Genome tools</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">WCAG 2.2 AA</div>
+            <div class="stat-label">Contrast target</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">A–D</div>
+            <div class="stat-label">Fitness grade</div>
+          </div>
+        </div>
+      </div>
+      <div class="genome-visual">
+        <div class="genome-node n1">
+          <h4>Create</h4>
+          <p>Define tokens as genes with dominance and mutation rates.</p>
+        </div>
+        <div class="genome-node n2">
+          <h4>Mutate</h4>
+          <p>Random variations based on per-gene mutation rates.</p>
+        </div>
+        <div class="genome-node n3">
+          <h4>Breed</h4>
+          <p>Crossover two genomes into a child with dominant/recessive inheritance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Harness Comparison -->
+  <section class="comparison" id="harnesses">
+    <div class="container">
+      <h2>Works Everywhere You Code</h2>
+      <p class="sub">One skill, nine harnesses. Install via skill file, plugin marketplace, or MCP server.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Harness</th>
+            <th>Skill File</th>
+            <th>Plugin</th>
+            <th>MCP Server</th>
+            <th>Marketplace</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="harness-cell">Claude Code</td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+          <tr>
+            <td class="harness-cell">OpenCode</td>
+            <td><span class="check">✓</span></td>
+            <td><span class="cross">–</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="cross">–</span></td>
+          </tr>
+          <tr>
+            <td class="harness-cell">Codex CLI</td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="cross">–</span></td>
+          </tr>
+          <tr>
+            <td class="harness-cell">Cursor</td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+          <tr>
+            <td class="harness-cell">Qwen Code</td>
+            <td><span class="check">✓</span></td>
+            <td><span class="cross">–</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="cross">–</span></td>
+          </tr>
+          <tr>
+            <td class="harness-cell">DeepSeek</td>
+            <td><span class="check">✓</span></td>
+            <td><span class="cross">–</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="cross">–</span></td>
+          </tr>
+          <tr>
+            <td class="harness-cell">Antigravity</td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="cross">–</span></td>
+          </tr>
+          <tr>
+            <td class="harness-cell">ChatGPT / GPT</td>
+            <td><span class="check">✓</span></td>
+            <td><span class="cross">–</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="cross">–</span></td>
+          </tr>
+          <tr>
+            <td class="harness-cell">Generic / Any</td>
+            <td><span class="check">✓</span></td>
+            <td><span class="cross">–</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="cross">–</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Install -->
+  <section class="install" id="install">
+    <div class="container">
+      <h2>Install in 30 Seconds</h2>
+      <p>One command installs vexolith-ui-ux-skill into every supported agent harness.</p>
+      <div class="install-block">
+        <h4>Option 1: All Harnesses (Recommended)</h4>
+        <div class="install-code">
+<span class="kw">git clone</span> https://github.com/vexolith/vexolith-ui-ux-skill.git<br />
+<span class="kw">cd</span> vexolith-ui-ux-skill<br />
+<span class="kw">node</span> scripts/install.js <span class="str">all</span><br />
+<span class="kw">node</span> scripts/doctor.js
+        </div>
+        <div class="install-actions">
+          <button class="btn-primary" onclick="location.href='#cta'">View on GitHub</button>
+          <button class="btn-secondary" onclick="location.href='#features'">Explore Features</button>
+        </div>
+      </div>
+      <p style="margin-top: 1.5rem; font-size: 0.875rem; color: var(--text-muted);">
+        Prefer a single harness? Run <code>node scripts/install.js claude-code</code> (or <code>opencode</code>, <code>codex</code>, <code>cursor</code>, <code>qwen-code</code>, <code>deepseek</code>, <code>antigravity</code>, <code>generic</code>).
+      </p>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" id="cta">
+    <div class="container">
+      <h2>Ready to design spatial UI?</h2>
+      <p>
+        Install vexolith-ui-ux-skill into your agent harness and start designing original, conversion-focused spatial
+        websites with an evolvable design genome.
+      </p>
+      <div class="cta-actions">
+        <a href="https://github.com/vexolith/vexolith-ui-ux-skill" class="btn-primary" target="_blank" rel="noopener noreferrer">Star on GitHub</a>
+        <a href="#install" class="btn-secondary">Install Now</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <a href="#" class="logo">
+        <span class="mark">◐</span> Vexolith
+      </a>
+      <p>MIT Licensed · Built for AI coding agents · <a href="https://github.com/vexolith/vexolith-ui-ux-skill" target="_blank" rel="noopener noreferrer">GitHub Repo</a></p>
+      <div class="footer-links">
+        <a href="#features">Features</a>
+        <a href="#genome">Design Genome</a>
+        <a href="#harnesses">Harnesses</a>
+        <a href="#install">Install</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

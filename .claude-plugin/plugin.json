@@ -1,0 +1,53 @@
+{
+  "name": "vexolith-ui-ux-skill",
+  "version": "1.0.0",
+  "description": "Designs original spatial websites and interactive Three.js experiences using conversion strategy, reference research, 21st.dev component discovery, and accessibility and performance validation. Includes Design Genome Engine for evolvable design tokens.",
+  "author": "Vexolith",
+  "license": "MIT",
+  "homepage": "https://github.com/vexolith/vexolith-ui-ux-skill",
+  "repository": "https://github.com/vexolith/vexolith-ui-ux-skill.git",
+  "skills": [
+    {
+      "id": "vexolith-ui-ux-skill",
+      "name": "vexolith-ui-ux-skill",
+      "description": "Designs original spatial websites and interactive Three.js experiences using conversion strategy, reference research, 21st.dev component discovery, and accessibility and performance validation.",
+      "file": "SKILL.md",
+      "triggers": [
+        "spatial ui",
+        "three.js",
+        "3d landing page",
+        "webgl",
+        "scroll-driven animation",
+        "shader",
+        "immersive",
+        "spatial website",
+        "interactive interface",
+        "conversion strategy",
+        "audit webgl",
+        "accessibility audit",
+        "design genome",
+        "design mutation",
+        "design breeding"
+      ],
+      "allowed-tools": ["Read", "Write", "Edit", "Bash", "Glob", "Grep"]
+    }
+  ],
+  "mcp": {
+    "server": "mcp-server/index.js",
+    "tools": [
+      "vexolith.strategy",
+      "vexolith.reference",
+      "vexolith.architecture",
+      "vexolith.tokens",
+      "vexolith.scene",
+      "vexolith.audit",
+      "vexolith.role-map",
+      "vexolith.genome.create",
+      "vexolith.genome.mutate",
+      "vexolith.genome.breed",
+      "vexolith.genome.fitness",
+      "vexolith.genome.list",
+      "vexolith.federation.status"
+    ]
+  }
+}

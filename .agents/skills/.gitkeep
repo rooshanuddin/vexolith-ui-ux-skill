@@ -1,0 +1,3 @@
+# This directory holds skill symlinks for harnesses that read from .agents/skills
+# (Codex CLI, Gemini CLI, OpenCode, Cursor, GitHub Copilot CLI, Amp).
+# skilltri-style per-folder rules can be added here as .skilltri.json.

@@ -1,0 +1,33 @@
+# vexolith-ui-ux-skill — Per-folder rules (skilltri-compatible)
+# Rules decide where each skill/MCP tool is active.
+# Modes: only | tree | not | not-tree
+#
+# No rules = active everywhere.
+# Excludes win. Nearest level decides.
+# Paths compared after ~ expansion and symlink resolution.
+
+version: 1
+
+servers:
+  vexolith:
+    type: stdio
+    command: node
+    args: [mcp-server/index.js]
+    rules:
+      - path: ~/dev
+        mode: tree
+      - path: ~/dev/private
+        mode: not-tree
+
+skills:
+  vexolith-ui-ux-skill:
+    file: SKILL.md
+    rules:
+      - path: ~/dev/spatial
+        mode: tree
+      - path: ~/dev/legacy
+        mode: not
+
+# Example: activate only in specific project folders
+#   - path: ~/dev/my-spatial-project
+#     mode: only

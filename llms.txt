@@ -1,0 +1,200 @@
+# vexolith-ui-ux-skill
+
+Vexolith — Spatial UI/UX Architect. An installable agent skill + MCP server for designing original spatial websites and interactive Three.js experiences across all agent harnesses.
+
+## Core Philosophy
+
+**Invent, do not imitate.** References teach mechanics and principles; the visual direction must be original to the brand, audience, and conversion goal. 3D is optional and must earn its place.
+
+## 🧬 Unique Feature: Design Genome Engine
+
+No other agent skill treats design as genetics. Vexolith's Design Genome Engine lets you evolve your design system:
+
+- **Mutate** a design — random variations on colors, spacing, typography, motion
+- **Breed** two designs — combine the best traits of two parent systems
+- **Score fitness** — WCAG 2.2 AA contrast, spacing consistency, typography scale, motion sanity (0–1, grade A–D)
+- **Federate** — share genomes across all your agent harnesses via one MCP server
+
+## What It Does
+
+Designs original spatial websites and interactive Three.js experiences using:
+- Conversion strategy (CTA, audience, journey)
+- Reference research (3-5 inspected references, originality matrix)
+- 21st.dev component discovery
+- Accessibility and performance validation (WCAG 2.2 AA, Web Vitals)
+
+## SPATIAL Workflow
+
+Seven stages, each yields a concrete output:
+
+| Stage | Name | Output |
+|-------|------|--------|
+| S | Strategy | CTA, audience, journey, business objective |
+| P | Pattern research | 3-5 inspected references with observed mechanics |
+| A | Architecture | Sections, content jobs, DOM/canvas boundary |
+| T | Tokens | Typography, color, spacing, motion token system |
+| I | Interactive engineering | Scene specs, assets, uniforms, fallback |
+| A | Accessibility | WCAG 2.2 AA contrast, keyboard, reduced motion |
+| L | Launch | PASS/FAIL/BLOCKED with evidence |
+
+## MCP Tools (11 total: 7 SPATIAL + 4 genome)
+
+| Tool | Purpose |
+|------|---------|
+| vexolith.strategy | Define CTA, audience, journey, conversion goal |
+| vexolith.reference | Inspect references, record observed mechanics |
+| vexolith.architecture | Map sections, DOM/canvas boundary |
+| vexolith.tokens | Generate design token system |
+| vexolith.scene | Specify Three.js scene, assets, uniforms |
+| vexolith.audit | Accessibility + performance audit |
+| vexolith.role-map | Per-section role map: DOM / component / 3D |
+| vexolith.genome.create | **UNIQUE** — Create a design genome from tokens |
+| vexolith.genome.mutate | **UNIQUE** — Mutate a genome (random variations) |
+| vexolith.genome.breed | **UNIQUE** — Breed two genomes (crossover) |
+| vexolith.genome.fitness | **UNIQUE** — Score fitness (a11y + performance) |
+| vexolith.genome.list | **UNIQUE** — List all genomes |
+| vexolith.federation.status | **UNIQUE** — Cross-harness federation status |
+
+## Supported Harnesses
+
+| Harness | Install Method | Guide |
+|---------|---------------|-------|
+| Claude Code | Plugin marketplace + SKILL.md copy | harnesses/claude-code/INSTALL.md |
+| OpenCode | Global skills folder + MCP server | harnesses/opencode/INSTALL.md |
+| Codex CLI | Plugin + skill file copy | harnesses/codex/INSTALL.md |
+| Cursor | Plugin marketplace + SKILL.md copy | harnesses/cursor/INSTALL.md |
+| Qwen Code | Extension + skill file copy | harnesses/qwen-code/INSTALL.md |
+| DeepSeek Harness | Skill CLI + skill file copy | harnesses/deepseek/INSTALL.md |
+| Antigravity CLI | Plugin install + SKILL.md copy | harnesses/antigravity/INSTALL.md |
+| ChatGPT / GPT | GPT Actions (MCP) + knowledge file | harnesses/chatgpt/INSTALL.md |
+| Generic / Any | SKILL.md copy + MCP server | harnesses/generic/INSTALL.md |
+
+## Quick Install
+
+```bash
+# Clone
+git clone https://github.com/vexolith/vexolith-ui-ux-skill.git
+cd vexolith-ui-ux-skill
+
+# Install to all harnesses
+node scripts/install.js all
+
+# Or install to a specific harness
+node scripts/install.js claude-code
+
+# Or use Makefile
+make install-claude-code
+make install-opencode
+make doctor
+```
+
+## MCP Server Connection
+
+```json
+{
+  "mcpServers": {
+    "vexolith": {
+      "command": "node",
+      "args": ["/absolute/path/to/vexolith-ui-ux-skill/mcp-server/index.js"]
+    }
+  }
+}
+```
+
+## Repository Structure
+
+```
+vexolith-ui-ux-skill/
+├── SKILL.md              # The Vexolith skill definition
+├── package.json          # npm package manifest
+├── apm.yml               # Agent Package Manager manifest
+├── llms.txt              # This file - AI-readable summary
+├── README.md             # Full documentation
+├── LICENSE               # MIT License
+├── .gitignore            # Git ignore rules
+├── .claude-plugin/
+│   ├── plugin.json       # Claude Code plugin manifest
+│   └── marketplace.json  # Claude Code marketplace manifest
+├── mcp-server/
+│   ├── index.js          # MCP server entry point (11 tools)
+│   ├── package.json      # MCP server package
+│   └── README.md         # MCP server docs
+├── harnesses/
+│   ├── claude-code/INSTALL.md
+│   ├── codex/INSTALL.md
+│   ├── opencode/INSTALL.md
+│   ├── cursor/INSTALL.md
+│   ├── qwen-code/INSTALL.md
+│   ├── deepseek/INSTALL.md
+│   ├── antigravity/INSTALL.md
+│   ├── chatgpt/INSTALL.md
+│   ├── generic/INSTALL.md
+│   └── federation/README.md   # Cross-harness federation
+├── design-genome/
+│   ├── engine/genome.js   # Design Genome Engine (mutation, crossover, fitness)
+│   ├── rules/             # Gene dominance/recessiveness rules
+│   └── traits/            # Reusable gene trait definitions
+├── references/
+│   ├── claude-code-tools.md
+│   └── opencode-tools.md
+├── scripts/
+│   ├── install.js         # Unified multi-harness installer
+│   ├── validate-skill.js  # Skill structure validator
+│   ├── scaffold-project.js # Project scaffold helper
+│   ├── doctor.js          # Installation verification
+│   └── link-skills.js     # .agents/skills symlink helper
+├── rules.yaml             # Per-folder rules (skilltri-compatible)
+├── Makefile               # Multi-harness install targets
+└── docs/
+    ├── harnesses.md       # Harness capability matrix
+    ├── reference.md       # Full technical reference
+    └── design-genome/
+        └── README.md      # Design Genome documentation
+```
+
+## Examples
+
+### Example 1: Spatial product landing page
+
+Input: "Design a landing page for an AI spatial audio workstation. Audience: music producers. Primary conversion: download free beta."
+
+- CTA: Download Free Beta
+- Journey: problem → engine → spatial demo → proof → download
+- Tokens: Space Grotesk + Inter, bg #080B12, accent #54E1C1
+- Scene: perspective camera FOV 42, three emitters, uChapterProgress drives chapters
+
+### Example 2: Three.js website audit
+
+Input: "Audit a page with a 14 MB GLB mascot and white text on bright animated clouds."
+
+- Finding: 14 MB GLB — size observed, optimize with Meshopt and KTX2
+- Finding: Default shadcn cards — re-theme to approved tokens
+- Finding: White text over clouds — add stable surface or scrim
+- Status: BLOCKED until runtime verification completes
+
+### Example 3: Design Genome (UNIQUE)
+
+Create a design, mutate it, breed two designs, score fitness:
+
+```js
+const { createGenome, mutateGenome, breedGenomes, scoreFitness } = require('./design-genome/engine/genome');
+const g1 = createGenome('app-v1', 'App v1', { 'color.primary': '#54E1C1', 'spacing.md': '1rem' });
+const g2 = mutateGenome(g1);           // random variation
+const g3 = breedGenomes(g1, g2);       // crossover
+console.log(scoreFitness(g3));         // { overall: 0.85, grade: 'A', ... }
+```
+
+## Best Practices
+
+- Design for user and product before adding effects
+- Preserve existing codebase conventions and tokens
+- Research real references, document only verified observations
+- Keep primary actions and critical content in the DOM
+- Use 3D only where it adds value; bind each shader uniform to a named purpose
+- Lazy-load nonessential 3D, defer scenes below the fold
+- Design mobile as its own composition
+- Claim performance/accessibility pass only with measurement
+
+## License
+
+MIT License
