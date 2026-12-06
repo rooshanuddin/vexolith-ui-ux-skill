@@ -3,9 +3,10 @@
  * Exposes Vexolith Spatial UI/UX design capabilities as MCP tools.
  * Compatible with Claude Desktop, OpenCode, Cursor, and any MCP-compatible host.
  *
- * UNIQUE FEATURE: Design Genome Engine — treats design tokens as evolvable genes
- * with dominance/recessiveness, mutation, crossover (breeding), and fitness scoring.
- * No other agent skill treats design as genetics.
+ * UNIQUE FEATURES:
+ * 1. Design Genome Engine — treats design tokens as evolvable genes
+ * 2. Brand Kit Federation — every harness gets its own brand kit; genomes inherit brand colors
+ * 3. Cross-harness federation — install once, federate everywhere
  */
 
 const { Server } = require('@modelcontextprotocol/sdk');
@@ -13,12 +14,80 @@ const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio
 const { createGene, createGenome, mutateGenome, breedGenomes, scoreFitness } = require('../design-genome/engine/genome');
 
 // ============================================================================
-// In-memory federation registry (tracks which harnesses have the skill installed)
+// Brand Kit Registry — every harness gets its own brand kit
+// ============================================================================
+
+const brandKitRegistry = new Map(); // harnessId -> BrandKit
+
+const DEFAULT_BRAND_KIT = {
+  primaryColor: '#00f2ff',
+  secondaryColor: '#7000ff',
+  accentColor: '#8300e9',
+  bgColor: '#050507',
+  surfaceColor: '#0f172a',
+  textPrimary: '#ffffff',
+  textSecondary: '#c8c8b3',
+  fontDisplay: 'Space Grotesk',
+  fontBody: 'Inter',
+  radius: 16,
+  motionDuration: 400,
+};
+
+function getBrandKit(harnessId) {
+  if (!brandKitRegistry.has(harnessId)) {
+    brandKitRegistry.set(harnessId, { ...DEFAULT_BRAND_KIT });
+  }
+  return brandKitRegistry.get(harnessId);
+}
+
+function setBrandKit(harnessId, brandKit) {
+  const existing = brandKitRegistry.get(harnessId) || { ...DEFAULT_BRAND_KIT };
+  brandKitRegistry.set(harnessId, { ...existing, ...brandKit });
+  return brandKitRegistry.get(harnessId);
+}
+
+function brandKitToCSS(bk) {
+  return `
+:root {
+  --bg-canvas: ${bk.bgColor};
+  --bg-surface: ${bk.surfaceColor};
+  --bg-elevated: rgba(20, 20, 28, 0.7);
+  --glass: rgba(255, 255, 255, 0.03);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --text-primary: ${bk.textPrimary};
+  --text-secondary: ${bk.textSecondary};
+  --text-muted: #6b6b76;
+  --accent-cta: ${bk.primaryColor};
+  --accent-cta-hover: ${bk.secondaryColor};
+  --accent-glow: rgba(${hexToRgb(bk.primaryColor).r}, ${hexToRgb(bk.primaryColor).g}, ${hexToRgb(bk.primaryColor).b}, 0.25);
+  --gradient-start: ${bk.primaryColor};
+  --gradient-mid: ${bk.secondaryColor};
+  --gradient-end: ${bk.accentColor};
+  --font-display: ${bk.fontDisplay};
+  --font-body: ${bk.fontBody};
+  --radius: ${bk.radius}px;
+  --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  --transition: all ${bk.motionDuration}ms cubic-bezier(0.23, 1, 0.32, 1);
+}`;
+}
+
+function hexToRgb(hex) {
+  const clean = hex.replace('#', '');
+  const padded = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+  return {
+    r: parseInt(padded.slice(0, 2), 16),
+    g: parseInt(padded.slice(2, 4), 16),
+    b: parseInt(padded.slice(4, 6), 16),
+  };
+}
+
+// ============================================================================
+// In-memory federation registry
 // ============================================================================
 
 const federationRegistry = {
-  harnesses: new Map(), // harnessId -> { name, version, installedAt, skills: Set, mcpTools: Set }
-  skills: new Map(),    // skillId -> { id, name, harnesses: Set, lastSync }
+  harnesses: new Map(),
+  skills: new Map(),
   version: '1.0.0',
 };
 
@@ -31,6 +100,7 @@ function registerHarness(harnessId, harnessName, version = '1.0.0') {
       installedAt: new Date().toISOString(),
       skills: new Set(),
       mcpTools: new Set(),
+      brandKit: null,
     });
   }
   return federationRegistry.harnesses.get(harnessId);
@@ -44,7 +114,6 @@ function registerSkillUsage(skillId, skillName, harnessId) {
   }
   skill.harnesses.add(harnessId);
   skill.lastSync = new Date().toISOString();
-
   const harness = federationRegistry.harnesses.get(harnessId);
   if (harness) harness.skills.add(skillId);
   return skill;
@@ -87,21 +156,23 @@ function vexolithArchitecture(args) {
 }
 
 function vexolithTokens(args) {
-  const { typography, color, spacing, motion } = args;
+  const { typography, color, spacing, motion, brandKit } = args;
+  const bk = brandKit ? { ...DEFAULT_BRAND_KIT, ...brandKit } : DEFAULT_BRAND_KIT;
   return {
     content: [{
       type: 'text',
-      text: `# Vexolith Tokens\n\n## Typography\n${typography || 'Not specified'}\n\n## Color\n${color || 'Not specified'}\n\n## Spacing\n${spacing || 'Not specified'}\n\n## Motion\n${motion || 'Not specified'}\n\n**Rule:** Use clamp() fluid sizes, semantic color tokens, and named easing curves.\n\n**Next:** vexolith.scene\n`
+      text: `# Vexolith Tokens\n\n## Typography\n- Display: ${bk.fontDisplay}, fluid clamp(2rem, 5vw, 4rem)\n- Body: ${bk.fontBody}, fluid clamp(1rem, 1.5vw, 1.25rem)\n\n## Color\n- Primary: ${bk.primaryColor}\n- Secondary: ${bk.secondaryColor}\n- Accent: ${bk.accentColor}\n- BG Canvas: ${bk.bgColor}\n- BG Surface: ${bk.surfaceColor}\n- Text Primary: ${bk.textPrimary}\n- Text Secondary: ${bk.textSecondary}\n\n## Spacing\n- --space-xs: 0.5rem, --space-sm: 1rem, --space-md: 2rem, --space-lg: 4rem\n\n## Motion\n- Easing: cubic-bezier(0.16, 1, 0.3, 1)\n- Duration Fast: ${bk.motionDuration}ms\n- Duration Medium: ${bk.motionDuration * 1.5}ms\n- Duration Slow: ${bk.motionDuration * 2.25}ms\n\n## Radius\n- --radius: ${bk.radius}px\n\n**Rule:** Use clamp() fluid sizes, semantic color tokens, and named easing curves.\n\n**CSS Output:**\n\`\`\`css\n${brandKitToCSS(bk)}\n\`\`\`\n\n**Next:** vexolith.scene\n`
     }]
   };
 }
 
 function vexolithScene(args) {
-  const { purpose, composition, camera, lighting, uniforms, assets, fallback } = args;
+  const { purpose, composition, camera, lighting, uniforms, assets, fallback, brandKit } = args;
+  const bk = brandKit ? { ...DEFAULT_BRAND_KIT, ...brandKit } : DEFAULT_BRAND_KIT;
   return {
     content: [{
       type: 'text',
-      text: `# Vexolith Scene Specification\n\n## Purpose & Placement\n${purpose || 'Not specified'}\n\n## Composition\n${composition || 'Not specified'}\n\n## Camera\n${camera || 'Not specified'}\n\n## Lighting\n${lighting || 'Not specified'}\n\n## Shader Uniforms\n${uniforms || 'Not specified'}\n\n## Assets\n${assets || 'Not specified'}\n\n## Static Fallback\n${fallback || 'Not specified'}\n\n**Rule:** Compress geometry with Draco or Meshopt; textures with KTX2/Basis. Verify against installed Three.js version.\n\n**Next:** vexolith.audit\n`
+      text: `# Vexolith Scene Specification\n\n## Purpose & Placement\n${purpose || 'Not specified'}\n\n## Composition\n${composition || 'Not specified'}\n\n## Camera\n${camera || 'Not specified'}\n\n## Lighting\n${lighting || 'Not specified'}\n\n## Shader Uniforms\n${uniforms || 'Not specified'}\n\n## Assets\n${assets || 'Not specified'}\n\n## Static Fallback\n${fallback || 'Not specified'}\n\n## Brand Colors Applied\n- Primary: ${bk.primaryColor}\n- Secondary: ${bk.secondaryColor}\n- Accent: ${bk.accentColor}\n\n**Rule:** Compress geometry with Draco or Meshopt; textures with KTX2/Basis. Verify against installed Three.js version.\n\n**Next:** vexolith.audit\n`
     }]
   };
 }
@@ -131,11 +202,10 @@ function vexolithRoleMap(args) {
 // Design Genome Engine tools (UNIQUE to vexolith)
 // ============================================================================
 
-// In-memory genome store (persisted per MCP session)
 const genomeStore = new Map(); // genomeId -> Genome object
 
 function vexolithGenomeCreate(args) {
-  const { id, name, tokens } = args;
+  const { id, name, tokens, brandKit } = args;
   if (!id || !name || !tokens) {
     return {
       content: [{
@@ -144,7 +214,9 @@ function vexolithGenomeCreate(args) {
       }]
     };
   }
-  const genome = createGenome(id, name, tokens);
+  // Apply brand kit to tokens if provided
+  const finalTokens = brandKit ? { ...tokens, ...brandKit } : tokens;
+  const genome = createGenome(id, name, finalTokens);
   genomeStore.set(id, genome);
   return {
     content: [{
@@ -186,7 +258,7 @@ function vexolithGenomeMutate(args) {
 }
 
 function vexolithGenomeBreed(args) {
-  const { parentA, parentB, childName } = args;
+  const { parentA, parentB, childName, brandKit } = args;
   const gA = genomeStore.get(parentA);
   const gB = genomeStore.get(parentB);
   if (!gA || !gB) {
@@ -195,6 +267,17 @@ function vexolithGenomeBreed(args) {
     };
   }
   const child = breedGenomes(gA, gB, childName || `cross-${Date.now().toString(36)}`);
+  // Apply brand kit to child if provided
+  if (brandKit) {
+    for (const [key, value] of Object.entries(brandKit)) {
+      if (child.genes.has(key)) {
+        const gene = child.genes.get(key);
+        gene.value = value;
+        gene.dominant = value;
+        gene.recessive = value;
+      }
+    }
+  }
   genomeStore.set(child.id, child);
   const fitness = scoreFitness(child);
   child.overallFitness = fitness.overall;
@@ -203,7 +286,7 @@ function vexolithGenomeBreed(args) {
   return {
     content: [{
       type: 'text',
-      text: `# Design Genome Bred\n\n**Parent A:** ${parentA}\n**Parent B:** ${parentB}\n**Child:** ${child.id} (${child.name})\n**Generation:** ${child.generation}\n**Fitness:** ${fitness.overall} (${fitness.grade})\n\n**Genes:** ${child.genes.size}\nUse vexolith.genome.fitness on "${child.id}" for detailed scoring.\n`
+      text: `# Design Genome Bred\n\n**Parent A:** ${parentA}\n**Parent B:** ${parentB}\n**Child:** ${child.id} (${child.name})\n**Generation:** ${child.generation}\n**Fitness:** ${fitness.overall} (${fitness.grade})\n\n**Genes:** ${child.genes.size}\nUse vexolith.genome.fitness on "${child.id}" to see detailed scoring.\n`
     }]
   };
 }
@@ -254,11 +337,14 @@ function vexolithFederationStatus(args) {
   const lines = [];
   for (const [id, h] of federationRegistry.harnesses) {
     lines.push(`- ${h.name} (${id}): ${h.skills.size} skills, ${h.mcpTools.size} MCP tools, installed ${h.installedAt}`);
+    if (h.brandKit) {
+      lines.push(`    Brand Kit: primary=${h.brandKit.primaryColor}, font=${h.brandKit.fontDisplay}`);
+    }
   }
   return {
     content: [{
       type: 'text',
-      text: `# Vexolith Federation Status\n\n**Version:** ${federationRegistry.version}\n**Harnesses registered:** ${harnessCount}\n**Skills federated:** ${skillCount}\n\n${lines.length > 0 ? lines.join('\n') : 'No harnesses registered yet.'}\n\n**Unique feature:** Install once, federate everywhere. The MCP server tracks which harnesses have the skill and can push design genome updates to all of them.\n`
+      text: `# Vexolith Federation Status\n\n**Version:** ${federationRegistry.version}\n**Harnesses registered:** ${harnessCount}\n**Skills federated:** ${skillCount}\n\n${lines.length > 0 ? lines.join('\n') : 'No harnesses registered yet.'}\n\n**Unique feature:** Install once, federate everywhere. The MCP server tracks which harnesses have the skill and can share design genomes across all of them.\n`
     }]
   };
 }
@@ -344,21 +430,38 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.tokens',
-      description: 'Generate typography, color, spacing, motion token system (SPATIAL stage T)',
+      description: 'Generate typography, color, spacing, motion token system (SPATIAL stage T). Accepts brandKit for custom colors/fonts.',
       inputSchema: {
         type: 'object',
         properties: {
-          typography: { type: 'string' },
-          color: { type: 'string' },
-          spacing: { type: 'string' },
-          motion: { type: 'string' }
+          typography: { type: 'string', description: 'Typography specification' },
+          color: { type: 'string', description: 'Color specification' },
+          spacing: { type: 'string', description: 'Spacing specification' },
+          motion: { type: 'string', description: 'Motion specification' },
+          brandKit: {
+            type: 'object',
+            description: 'Brand kit for custom colors, fonts, radius, motion duration',
+            properties: {
+              primaryColor: { type: 'string' },
+              secondaryColor: { type: 'string' },
+              accentColor: { type: 'string' },
+              bgColor: { type: 'string' },
+              surfaceColor: { type: 'string' },
+              textPrimary: { type: 'string' },
+              textSecondary: { type: 'string' },
+              fontDisplay: { type: 'string' },
+              fontBody: { type: 'string' },
+              radius: { type: 'number' },
+              motionDuration: { type: 'number' }
+            }
+          }
         },
         required: ['typography', 'color', 'spacing', 'motion']
       }
     },
     {
       name: 'vexolith.scene',
-      description: 'Specify Three.js scene, assets, uniforms, fallback (SPATIAL stage I)',
+      description: 'Specify Three.js scene, assets, uniforms, fallback (SPATIAL stage I). Accepts brandKit for custom colors.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -368,7 +471,22 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
           lighting: { type: 'string' },
           uniforms: { type: 'string' },
           assets: { type: 'string' },
-          fallback: { type: 'string' }
+          fallback: { type: 'string' },
+          brandKit: {
+            type: 'object',
+            description: 'Brand kit for custom colors in scene',
+            properties: {
+              primaryColor: { type: 'string' },
+              secondaryColor: { type: 'string' },
+              accentColor: { type: 'string' },
+              bgColor: { type: 'string' },
+              surfaceColor: { type: 'string' },
+              fontDisplay: { type: 'string' },
+              fontBody: { type: 'string' },
+              radius: { type: 'number' },
+              motionDuration: { type: 'number' }
+            }
+          }
         },
         required: ['purpose', 'composition', 'camera', 'fallback']
       }
@@ -414,13 +532,30 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     // --- Design Genome tools (UNIQUE) ---
     {
       name: 'vexolith.genome.create',
-      description: 'Create a design genome from design tokens (UNIQUE to vexolith)',
+      description: 'Create a design genome from design tokens (UNIQUE to vexolith). Accepts brandKit for custom colors.',
       inputSchema: {
         type: 'object',
         properties: {
           id: { type: 'string', description: 'Genome identifier' },
           name: { type: 'string', description: 'Human-readable name' },
-          tokens: { type: 'object', description: 'Design tokens object, e.g. { "color.primary": "#54E1C1", "spacing.md": "1rem" }' }
+          tokens: { type: 'object', description: 'Design tokens object, e.g. { "color.primary": "#54E1C1", "spacing.md": "1rem" }' },
+          brandKit: {
+            type: 'object',
+            description: 'Brand kit to apply to genome genes',
+            properties: {
+              primaryColor: { type: 'string' },
+              secondaryColor: { type: 'string' },
+              accentColor: { type: 'string' },
+              bgColor: { type: 'string' },
+              surfaceColor: { type: 'string' },
+              textPrimary: { type: 'string' },
+              textSecondary: { type: 'string' },
+              fontDisplay: { type: 'string' },
+              fontBody: { type: 'string' },
+              radius: { type: 'number' },
+              motionDuration: { type: 'number' }
+            }
+          }
         },
         required: ['id', 'name', 'tokens']
       }
@@ -439,20 +574,37 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.genome.breed',
-      description: 'Breed two design genomes into a child (crossover) — UNIQUE to vexolith',
+      description: 'Breed two design genomes into a child (crossover) — UNIQUE to vexolith. Accepts brandKit to apply brand colors to child.',
       inputSchema: {
         type: 'object',
         properties: {
           parentA: { type: 'string', description: 'First parent genome ID' },
           parentB: { type: 'string', description: 'Second parent genome ID' },
-          childName: { type: 'string', description: 'Optional child name' }
+          childName: { type: 'string', description: 'Optional child name' },
+          brandKit: {
+            type: 'object',
+            description: 'Brand kit to apply to child genome',
+            properties: {
+              primaryColor: { type: 'string' },
+              secondaryColor: { type: 'string' },
+              accentColor: { type: 'string' },
+              bgColor: { type: 'string' },
+              surfaceColor: { type: 'string' },
+              textPrimary: { type: 'string' },
+              textSecondary: { type: 'string' },
+              fontDisplay: { type: 'string' },
+              fontBody: { type: 'string' },
+              radius: { type: 'number' },
+              motionDuration: { type: 'number' }
+            }
+          }
         },
         required: ['parentA', 'parentB']
       }
     },
     {
       name: 'vexolith.genome.fitness',
-      description: 'Score a genome\'s fitness based on accessibility + performance (UNIQUE to vexolith)',
+      description: 'Score a genome\\'s fitness based on accessibility + performance (UNIQUE to vexolith)',
       inputSchema: {
         type: 'object',
         properties: {
