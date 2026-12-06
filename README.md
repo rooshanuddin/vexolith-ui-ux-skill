@@ -197,6 +197,46 @@ vexolith-ui-ux-skill/
 
 ---
 
+## Local Testing (No Cloudflare Required)
+
+Open `landing.html` directly in any browser to see the design:
+
+```bash
+cd vexolith-ui-ux-skill
+# Windows:
+start landing.html
+# macOS:
+open landing.html
+# Linux:
+xdg-open landing.html
+```
+
+## Local Development
+
+Run the skill validation and genome example:
+
+```bash
+# Validate the skill structure
+node scripts/validate-skill.js
+
+# Test the Design Genome Engine
+node -e "
+const { createGenome, mutateGenome, breedGenomes, scoreFitness } = require('./design-genome/engine/genome');
+const g1 = createGenome('my-app', 'My App', { 'color.primary': '#54E1C1', 'spacing.md': '1rem', 'motion.fast': '200ms' });
+const g2 = mutateGenome(g1);
+const g3 = breedGenomes(g1, g2, 'cross-v1');
+console.log('Parent fitness:', JSON.stringify(scoreFitness(g1)));
+console.log('Mutant fitness:', JSON.stringify(scoreFitness(g2)));
+console.log('Cross fitness:', JSON.stringify(scoreFitness(g3)));
+"
+
+# Verify installation across harnesses
+node scripts/doctor.js
+
+# Scaffold a new project
+node scripts/scaffold-project.js my-spatial-project
+```
+
 ## GitHub Publish
 
 ```bash
@@ -223,32 +263,6 @@ node scripts/install.js all
 # Verify installation across all harnesses
 node scripts/doctor.js
 # Expected: vexolith_doctor_OK
-
-# Try the unique Design Genome feature
-node -e "
-const { createGenome, mutateGenome, breedGenomes, scoreFitness } = require('./design-genome/engine/genome');
-const g = createGenome('my-app', 'My App', { 'color.primary': '#54E1C1', 'spacing.md': '1rem' });
-console.log(scoreFitness(g));
-"
-```
-
-## Cross-Harness Federation
-
-Deploy the MCP server to a shared endpoint, then all your harnesses connect to the same genome store:
-
-```json
-{
-  "mcpServers": {
-    "vexolith": {
-      "command": "node",
-      "args": ["https://your-deployed-vexolith-mcp-server.com/mcp"]
-    }
-  }
-}
-```
-
-Create a genome in Claude Code, breed it in Cursor, audit it in OpenCode — all share one gene pool.
-
 ```
 
 ---
