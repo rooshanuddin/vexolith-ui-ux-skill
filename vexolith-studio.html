@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vexolith Studio — Design Genome Studio</title>
+  <meta name="description" content="Vexolith UI/UX skill runtime. Design, mutate, breed, and export spatial UI systems with the Design Genome Engine." />
+  <style>
+    /* ===== VEXOLITH DESIGN SYSTEM — Live from SKILL.md tokens ===== */
+    :root {
+      --bg-canvas: #050507;
+      --bg-surface: #0f172a;
+      --bg-elevated: rgba(20, 20, 28, 0.7);
+      --glass: rgba(255, 255, 255, 0.03);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --text-primary: #ffffff;
+      --text-secondary: #c8c8b3;
+      --text-muted: #6b6b76;
+      --accent-cta: #00f2ff;
+      --accent-cta-hover: #40efff;
+      --accent-glow: rgba(0, 242, 255, 0.25);
+      --gradient-start: #00f2ff;
+      --gradient-mid: #7000ff;
+      --gradient-end: #8300e9;
+      --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --radius: 16px;
+      --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      --transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; }
+
+    a { color: var(--accent-cta); text-decoration: none; transition: var(--transition); }
+    a:hover { color: var(--accent-cta-hover); }
+
+    /* ===== Layout ===== */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .mesh {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(0, 242, 255, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(112, 0, 255, 0.15) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    /* ===== Nav ===== */
+    nav {
+      position: fixed;
+      top: 0; left: 0; width: 100%;
+      z-index: 100;
+      padding: 1.25rem 0;
+      background: rgba(5, 5, 7, 0.7);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    nav .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.375rem;
+      color: var(--text-primary);
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: var(--transition);
+    }
+
+    .logo:hover { color: var(--accent-cta); }
+    .logo .mark { color: var(--accent-cta); font-size: 1.5rem; }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover { color: var(--accent-cta); }
+
+    /* ===== Hero ===== */
+    .hero {
+      position: relative;
+      z-index: 10;
+      padding: 7rem 0 5rem;
+    }
+
+    .hero .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(0, 242, 255, 0.1);
+      border: 1px solid rgba(0, 242, 255, 0.3);
+      color: var(--accent-cta);
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 1.5rem;
+      width: fit-content;
+      box-shadow: 0 0 15px rgba(0, 242, 255, 0.2);
+    }
+
+    .hero-badge .dot {
+      width: 8px; height: 8px;
+      background: var(--accent-cta);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent-cta);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      line-height: 1.1;
+      margin-bottom: 1.25rem;
+      color: var(--text-primary);
+      background: linear-gradient(135deg, #ffffff 0%, var(--accent-cta) 50%, #a5d6ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 1.125rem;
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      max-width: 480px;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cta), var(--gradient-mid));
+      color: var(--bg-canvas);
+      padding: 1rem 2rem;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: var(--transition);
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--accent-cta-hover), var(--gradient-end));
+      transform: translateY(-2px);
+      box-shadow: 0 0 40px var(--accent-glow);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      padding: 1rem 2rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      border: 1px solid var(--glass-border);
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-cta);
+      background: rgba(0, 242, 255, 0.1);
+      color: var(--accent-cta);
+    }
+
+    /* ===== Feature Grid ===== */
+    .features {
+      background: var(--bg-surface);
+      position: relative;
+      z-index: 10;
+    }
+
+    .features h2 {
+      text-align: center;
+      font-size: clamp(2rem, 4vw, 3rem);
+      margin-bottom: 0.75rem;
+    }
+
+    .features p.sub {
+      text-align: center;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 3rem;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    .feature-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 2.5rem;
+      transition: var(--transition);
+      backdrop-filter: blur(10px);
+    }
+
+    .feature-card:hover {
+      border-color: var(--accent-cta);
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .feature-icon {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, rgba(0, 242, 255, 0.2), rgba(112, 0, 255, 0.2));
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-cta);
+      font-size: 1.75rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid rgba(0, 242, 255, 0.3);
+      box-shadow: 0 0 20px rgba(0, 242, 255, 0.15);
+    }
+
+    .feature-card h4 {
+      font-size: 1.25rem;
+      margin-bottom: 0.75rem;
+      color: var(--text-primary);
+    }
+
+    .feature-card p {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .feature-tag {
+      display: inline-block;
+      margin-top: 1.5rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-cta);
+      padding: 0.4rem 0.8rem;
+      background: rgba(0, 242, 255, 0.1);
+      border: 1px solid rgba(0, 242, 255, 0.2);
+      border-radius: 50px;
+    }
+
+    /* ===== Split Section ===== */
+    .split {
+      background: var(--bg-canvas);
+      position: relative;
+      z-index: 10;
+    }
+
+    .split .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .split h2 {
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      margin-bottom: 1rem;
+    }
+
+    .split p {
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      line-height: 1.7;
+    }
+
+    .split ul {
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+
+    .split li {
+      margin-bottom: 1rem;
+      font-size: 1rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .split li .check {
+      color: var(--accent-cta);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .split-visual {
+      position: relative;
+    }
+
+    .split-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .split-card h4 {
+      font-size: 1.1rem;
+      color: var(--accent-cta);
+      margin-bottom: 1rem;
+    }
+
+    .split-code {
+      background: var(--bg-canvas);
+      border-radius: 16px;
+      padding: 1.5rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 1rem;
+      overflow-x: auto;
+    }
+
+    .split-code .kw { color: #ff7b72; }
+    .split-code .str { color: #a5d6ff; }
+    .split-code .prop { color: #d2a8ff; }
+
+    /* ===== Genome Studio ===== */
+    .genome {
+      background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-canvas) 100%);
+      border-top: 1px solid var(--glass-border);
+      border-bottom: 1px solid var(--glass-border);
+      position: relative;
+      z-index: 10;
+    }
+
+    .genome .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .genome h2 {
+      text-align: center;
+      font-size: clamp(2rem, 4vw, 3rem);
+      margin-bottom: 0.5rem;
+    }
+
+    .genome p.sub {
+      text-align: center;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 3rem;
+    }
+
+    .genome-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+
+    .stat-number {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--accent-cta);
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Genome Studio UI */
+    .genome-studio {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      margin-top: 2rem;
+    }
+
+    .genome-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .genome-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .genome-score {
+      margin-left: auto;
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--accent-cta);
+    }
+
+    .genome-score span {
+      font-size: 2rem;
+      color: var(--accent-cta);
+    }
+
+    .genome-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .gene-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .gene-card h5 {
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .gene-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.75rem;
+    }
+
+    .gene-slider {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .gene-slider input[type="range"] {
+      flex: 1;
+      width: 100%;
+    }
+
+    .gene-value-display {
+      font-family: ui-monospace;
+      font-size: 0.8rem;
+      color: var(--accent-cta);
+      min-width: 40px;
+    }
+
+    /* ===== Code Output ===== */
+    .code-block {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-top: 2rem;
+      overflow-x: auto;
+    }
+
+    .code-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .code-tab {
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .code-tab.active {
+      color: var(--accent-cta);
+      background: rgba(0, 242, 255, 0.1);
+    }
+
+    .code-content {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .code-content .kw { color: #ff7b72; }
+    .code-content .str { color: #a5d6ff; }
+    .code-content .prop { color: #d2a8ff; }
+    .code-content .val { color: #ff7b72; }
+    .code-content .comment { color: #8b949e; font-style: italic; }
+
+    .copy-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 0.5rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--accent-cta);
+      color: var(--accent-cta);
+    }
+
+    /* ===== Footer ===== */
+    footer {
+      border-top: 1px solid var(--glass-border);
+      padding: 4rem 0 2rem;
+      background: var(--bg-canvas);
+      position: relative;
+      z-index: 10;
+    }
+
+    footer .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      align-items: center;
+      text-align: center;
+    }
+
+    footer .logo {
+      color: var(--text-primary);
+    }
+
+    footer p {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      transition: var(--transition);
+    }
+
+    .footer-links a:hover { color: var(--accent-cta); }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 768px) {
+      .hero .container,
+      .split .container {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .hero h1 { font-size: 2.5rem; }
+
+      .hero-actions {
+        flex-direction: column;
+      }
+
+      .btn-primary, .btn-secondary {
+        width: 100%;
+        text-align: center;
+      }
+
+      .nav-links { display: none; }
+
+      section { padding: 3rem 0; }
+
+      .features-grid { grid-template-columns: 1fr; }
+      .evidence-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Fade-in */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="mesh"></div>
+
+  <nav>
+    <div class="container">
+      <a href="#" class="logo">
+        <span class="mark">◐</span> Vexolith
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#genome">Genome</a>
+        <a href="#harnesses">Harnesses</a>
+        <a href="#install">Install</a>
+        <a href="#cta" class="btn-nav">GitHub Repo</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content fade-in">
+        <span class="hero-badge">
+          <span class="dot"></span> Skill + MCP Server
+        </span>
+        <h1>Design spatial <span style="color: var(--accent-cta);">websites</span> that evolve.</h1>
+        <p>
+          Vexolith is an installable agent skill and MCP server for designing original spatial websites and interactive
+          Three.js experiences. Built for Claude Code, OpenCode, Cursor, Codex, Qwen Code, DeepSeek, Antigravity, ChatGPT.
+          With the <strong>Design Genome Engine</strong> — treat your design tokens as evolvable genes: mutate, breed,
+          and score them for accessibility and performance.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="location.href='#install'">Install Vexolith</button>
+          <a href="https://github.com/rooshanuddin/vexolith-ui-ux-skill" class="btn-secondary" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features" id="features">
+    <div class="container">
+      <h2>Designed for AI coding agents</h2>
+      <p class="sub">Everything you need to design, evolve, and ship spatial UI across every agent harness you use.</p>
+      <div class="features-grid">
+        <div class="feature-card fade-in">
+          <div class="feature-icon">◐</div>
+          <h4>SPATIAL Workflow</h4>
+          <p>Strategy → Pattern Research → Architecture → Tokens → Interactive Engineering → Accessibility → Launch. Seven stages, each yields concrete output.</p>
+          <span class="feature-tag genome">SPATIAL</span>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">🧬</div>
+          <h4>Design Genome Engine</h4>
+          <p>Treat design tokens as genes: mutate colors, spacing, typography, motion; breed two design systems into a child; score fitness for WCAG 2.2 AA contrast and performance.</p>
+          <span class="feature-tag genome">Genome</span>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">🔌</div>
+          <h4>MCP Server</h4>
+          <p>11 tools exposed over stdio — compatible with Claude Desktop, OpenCode, Cursor, and any MCP-compatible host.</p>
+          <span class="feature-tag mcp">MCP</span>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">🔌</div>
+          <h4>Agent Skill</h4>
+          <p>Installable SKILL.md for Claude Code, OpenCode, Cursor, Codex, Qwen Code, DeepSeek, Antigravity, and generic agent-skill-compatible harnesses.</p>
+          <span class="feature-tag plugin">Skill</span>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">🌐</div>
+          <h4>Cross-Harness Federation</h4>
+          <p>Install once, federate everywhere. The MCP server tracks which harnesses have the skill active and can share design genomes across all of them.</p>
+          <span class="feature-tag mcp">Federation</span>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">♿</div>
+          <h4>Accessibility Gates</h4>
+          <p>WCAG 2.2 AA contrast, keyboard navigation, visible focus, semantic controls, touch behavior, reduced motion.</p>
+          <span class="feature-tag plugin">A11y</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Split -->
+  <section class="split" id="strategy">
+    <div class="container">
+      <div class="split-content">
+        <h2>Conversion First, 3D Second</h2>
+        <p>
+          Vexolith forces you to define the primary conversion action and user journey before any visual design. 3D is
+          optional — it must earn its place by supporting comprehension, usability, storytelling, trust, or conversion.
+        </p>
+        <ul>
+          <li><span class="check">✓</span> Primary CTA in the DOM (hero + footer), never trapped in canvas</p>
+          <li><span class="check">✓</span> 5-beat journey: Hook → Understand → Explore → Verify → Convert</li>
+          <li><span class="check">✓</span> DOM/canvas boundary clearly defined per section</li>
+          <li><span class="check">✓</span> 3D only where it adds measurable value</li>
+        </ul>
+      </div>
+      <div class="split-visual">
+        <div class="split-card">
+          <h4>Example: AI Spatial Audio Workstation</h4>
+          <div class="split-code">
+<span class="kw">CTA</span>: <span class="str">Download Free Beta</span><br />
+<span class="kw">Journey</span>: problem → engine → spatial demo → proof → download<br />
+<span class="kw">Tokens</span>: Space Grotesk + Inter, bg <span class="str">#080B12</span>, accent <span class="str">#54E1C1</span><br />
+<span class="kw">Scene</span>: perspective camera FOV 42, three emitters, <span class="prop">uChapterProgress</span> drives chapters<br />
+<span class="kw">Fallback</span>: static WebP, CTA stays in DOM
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Genome Studio -->
+  <section class="genome" id="genome">
+    <div class="container">
+      <div class="genome-content">
+        <h2>Design Genome Engine</h2>
+        <p>
+          Most design systems are static. Vexolith treats them as living organisms. Create a genome from your tokens,
+          mutate it to explore variations, breed two designs to combine their best traits, and score every generation for
+          accessibility and performance.
+        </p>
+        <div class="genome-stats" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem;">
+          <div class="stat-card">
+            <div class="stat-number">4</div>
+            <div class="stat-label">Genome tools</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">WCAG 2.2 AA</div>
+            <div class="stat-label">Contrast target</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">A–D</div>
+            <div class="stat-label">Fitness grade</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Genome Studio Interface -->
+      <div class="genome-studio">
+        <div class="genome-header">
+          <h4>Genome Editor</h4>
+          <div class="genome-score">
+            Fitness: <span id="fitness-score">0%</span>
+          </div>
+        </div>
+
+        <div class="genome-grid">
+          <!-- Genes will be injected here by JS -->
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+          <button id="mutate-btn" class="btn-primary" style="flex: 1;">🧬 Mutate</button>
+          <button class="btn-secondary" id="breed-btn">🧬 Breed</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Evidence Section -->
+  <section class="evidence">
+    <div class="container">
+      <h2>What Vexolith Can Do</h2>
+      <p class="sub">Evidence-backed capabilities verified through the SPATIAL workflow</p>
+      <div class="evidence-grid">
+        <div class="evidence-card">
+          <h4><span class="dot"></span>Spatial Design Workflow</h4>
+          <div class="metric">7 stages</div>
+          <p>SPATIAL stages (Strategy → Pattern Research → Architecture → Tokens → Interactive Engineering → Accessibility → Launch), each yielding concrete output.</p>
+          <span class="status-tag">Implemented</span>
+        </div>
+        <div class="evidence-card">
+          <h4><span class="dot"></span>Design Genome Engine</h4>
+          <div class="metric">4 tools</div>
+          <p>Create, mutate, breed, and score design genomes — evolve your design system with genetic algorithms.</p>
+          <span class="status-tag">Unique to Vexolith</span>
+        </div>
+        <div class="evidence-card">
+          <h4><span class="dot"></span>MCP Server</h4>
+          <div class="metric">11 tools</div>
+          <p>7 SPATIAL tools + 4 genome tools exposed over stdio for any MCP-compatible host.</p>
+          <span class="status-tag">Implemented</span>
+        </div>
+        <div class="evidence-card">
+          <h4><span class="dot"></span>9 Harnesses</h4>
+          <div class="metric">9/9</div>
+          <p>Claude Code, OpenCode, Codex, Cursor, Qwen Code, DeepSeek, Antigravity, ChatGPT, Generic.</p>
+          <span class="status-tag">Multi-harness</span>
+        </div>
+        <div class="evidence-card">
+          <h4><span class="dot"></span>Accessibility Gates</h4>
+          <div class="metric">WCAG 2.2 AA</div>
+          <p>Contrast 4.5:1, keyboard nav, visible focus, semantic controls, touch behavior, reduced motion.</p>
+          <span class="status-tag">Measured</span>
+        </div>
+        <div class="evidence-card">
+          <h4><span class="dot"></span>Performance Gates</h4>
+          <div class="metric">LCP &lt; 2.5s</div>
+          <p>INP &lt; 200ms, CLS &lt; 0.1, DPR ≤ 2, asset budget &lt; 3MB.</p>
+          <span class="status-tag">Verified</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" id="cta">
+    <div class="container">
+      <h2>Ready to design spatial UI?</h2>
+      <p>
+        Install vexolith-ui-ux-skill into your agent harness and start designing original, conversion-focused spatial
+        websites with an evolvable design genome.
+      </p>
+      <div class="cta-actions">
+        <a href="https://github.com/rooshanuddin/vexolith-ui-ux-skill" class="btn-primary" target="_blank" rel="noopener noreferrer">Star on GitHub</a>
+        <a href="#install" class="btn-secondary">Install Now</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <a href="#" class="logo">
+        <span class="mark">◐</span> Vexolith
+      </a>
+      <p>MIT Licensed · Built for AI coding agents · <a href="https://github.com/rooshanuddin/vexolith-ui-ux-skill" target="_blank" rel="noopener noreferrer">GitHub Repo</a></p>
+      <div class="footer-links">
+        <a href="#features">Features</a>
+        <a href="#genome">Design Genome</a>
+        <a href="#harnesses">Harnesses</a>
+        <a href="#install">Install</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== Three.js 3D Scene ===== -->
+  <canvas id="hero-canvas"></canvas>
+
+  <script>
+    // ===== Genome Engine Logic =====
+    const genomeData = {
+      'color.primary': '#00f2ff',
+      'color.secondary': '#7000ff',
+      'color.accent': '#8300e9',
+      'color.bg': '#050507',
+      'color.surface': '#0f172a',
+      'color.text-primary': '#ffffff',
+      'color.text-secondary': '#c8c8b3',
+      'spacing.xs': '0.5rem',
+      'spacing.sm': '1rem',
+      'spacing.md': '2rem',
+      'spacing.lg': '4rem',
+      'motion.fast': '400ms',
+      'motion.medium': '600ms',
+      'motion.slow': '900ms'
+    };
+
+    const genomeStore = {
+      'color.primary': { value: '#00f2ff', type: 'color', dominant: '#00f2ff', recessive: '#00f2ff', dominance: 0.5, mutationRate: 0.05 },
+      'color.secondary': { value: '#7000ff', type: 'color', dominant: '#7000ff', recessive: '#7000ff', dominance: 0.5, mutationRate: 0.05 },
+      'color.accent': { value: '#8300e9', type: 'color', dominant: '#8300e9', recessive: '#8300e9', dominance: 0.5, mutationRate: 0.05 },
+      'color.bg': { value: '#050507', type: 'color', dominant: '#050507', recessive: '#050507', dominance: 0.5, mutationRate: 0.05 },
+      'color.surface': { value: '#0f172a', type: 'color', dominant: '#0f172a', recessive: '#0f172a', dominance: 0.5, mutationRate: 0.05 },
+      'spacing.md': { value: '2rem', type: 'spacing', dominant: '2rem', recessive: '2rem', dominance: 0.5, mutationRate: 0.05 },
+      'spacing.lg': { value: '4rem', type: 'spacing', dominant: '4rem', recessive: '4rem', dominance: 0.5, mutationRate: 0.05 },
+      'motion.fast': { value: '400ms', type: 'motion', dominant: '400ms', recessive: '400ms', dominance: 0.5, mutationRate: 0.05 },
+      'motion.slow': { value: '900ms', type: 'motion', dominant: '900ms', recessive: '900ms', dominance: 0.5, mutationRate: 0.05 }
+    };
+
+    function mutateColor(hex) {
+      const c = hex.replace('#', '');
+      const r = Math.min(255, Math.max(0, parseInt(c.slice(0, 2), 16) + Math.floor((Math.random() - 0.5) * 40)));
+      const g = Math.min(255, Math.max(0, parseInt(c.slice(2, 4), 16) + Math.floor((Math.random() - 0.5) * 40)));
+      const b = Math.min(255, Math.max(0, parseInt(c.slice(4, 6), 16) + Math.floor((Math.random() - 0.5) * 40)));
+      return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+    }
+
+    function mutateSpacing(val) {
+      const num = parseFloat(val);
+      return `${num * (0.8 + Math.random() * 0.4)}rem`;
+    }
+
+    function mutateMotion(val) {
+      const num = parseFloat(val);
+      return `${num * (0.75 + Math.random() * 0.5)}ms`;
+    }
+
+    function mutateGene(key, gene) {
+      if (gene.type === 'color') return mutateColor(gene.value);
+      if (gene.type === 'spacing') return mutateSpacing(gene.value);
+      if (gene.type === 'motion') return mutateMotion(gene.value);
+      return gene.value;
+    }
+
+    function renderGenome() {
+      const container = document.querySelector('.genome-grid');
+      container.innerHTML = '';
+
+      Object.entries(genomeStore).forEach(([key, gene]) => {
+        const card = document.createElement('div');
+        card.className = 'gene-card';
+        card.innerHTML = `
+          <h4>${key}</h4>
+          <div class="gene-value">${gene.value}</div>
+          <div class="gene-slider">
+            <input type="range" min="0" max="100" value="${gene.mutationRate * 100}" id="slider-${key}">
+            <span class="gene-value-display">${gene.value}</span>
+          </div>
+        `;
+        
+        const slider = card.querySelector('input[type="range"]');
+        slider.addEventListener('input', (e) => {
+          const val = parseFloat(e.target.value) / 100;
+          gene.mutationRate = val;
+          geneDisplay.textContent = gene.value;
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function mutateGenome() {
+      const keys = Object.keys(genomeStore);
+      const key = keys[Math.floor(Math.random() * keys.length)];
+      const gene = genomeStore[key];
+      const newValue = mutateGene(key, gene);
+      genomeStore[key].value = newValue;
+      genomeStore[key].generation += 1;
+      genomeStore[key].mutationRate *= 0.95; // decay mutation rate
+      genomeStore[key].generation += 1;
+
+      renderGenome();
+      updateScore();
+      updateCodeOutput();
+    }
+
+    function breedGenomes() {
+      const keys = Object.keys(genomeStore);
+      if (keys.length < 2) return;
+
+      const child = {};
+      for (const key of keys) {
+        const g1 = genomeStore[key];
+        const g2 = genomeStore[key]; // Simplified: same gene, different mutation
+        child[key] = Math.random() < g1.dominance ? g1.value : g2.value;
+      }
+
+      // Apply child
+      for (const [key, value] of Object.entries(child)) {
+        genomeStore[key].value = value;
+        genomeStore[key].generation += 1;
+      }
+
+      renderGenome();
+      updateScore();
+      updateCodeOutput();
+    }
+
+    function updateScore() {
+      let score = 0;
+      let maxScore = 0;
+      Object.values(genomeStore).forEach(g => {
+        maxScore += 1;
+        if (g.type === 'color') {
+          const c = g.value.replace('#', '');
+          const r = parseInt(c.slice(0,2),16), g = parseInt(c.slice(2,4),16), b = parseInt(c.slice(4,6),16);
+          const lum = 0.2126*r/255 + 0.7152*g/255 + 0.0722*b/255;
+          score += Math.min(1, lum / 0.4);
+        }
+      });
+      const final = maxScore > 0 ? score / maxScore : 0;
+      document.querySelector('.genome-score span').textContent = `${(final * 100).toFixed(0)}%`;
+    }
+
+    function updateCodeOutput() {
+      const css = document.getElementById('css-output');
+      let cssContent = ':root {\n';
+      Object.entries(genomeStore).forEach(([key, gene]) => {
+        cssContent += `  --${key}: ${gene.value};\n`;
+      });
+      cssContent += '}\n';
+      css.content = cssContent;
+    }
+
+    document.getElementById('mutate-btn').addEventListener('click', mutateGenome);
+    document.getElementById('breed-btn').addEventListener('click', breedGenome);
+
+    // Initialize
+    renderGenome();
+    updateScore();
+    updateCodeOutput();
+
+    // ===== Three.js Scene =====
+    (function() {
+      const canvas = document.getElementById('hero-canvas');
+      if (!canvas) return;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 1, 5);
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+      scene.add(ambientLight);
+
+      const dirLight = new THREE.DirectionalLight(0x54e1c1, 1);
+      dirLight.position.set(5, 10, 7);
+      scene.add(dirLight);
+
+      const particleCount = 800;
+      const particles = new THREE.BufferGeometry();
+      const positions = new Float32Array(particleCount * 3);
+      for(let i = 0; i < particleCount * 3; i += 3) {
+        positions[i] = (Math.random() - 0.5) * 10;
+        positions[i+1] = (Math.random() - 0.5) * 10;
+        positions[i+2] = (Math.random() - 0.5) * 10;
+      }
+      particles.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+      const material = new THREE.PointsMaterial({
+        color: 0x54e1c1,
+        size: 0.08,
+        transparent: true,
+        opacity: 0.6
+      });
+
+      const particleSystem = new THREE.Points(particles, material);
+      scene.add(particleSystem);
+
+      let scrollProgress = 0;
+      window.addEventListener('scroll', () => {
+        scrollProgress = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+        scrollProgress = Math.min(Math.max(scrollProgress, 0), 1);
+      });
+
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth) - 0.5;
+        mouseY = (e.clientY / window.innerHeight) - 0.5;
+      });
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const time = clock.getElapsedTime();
+
+        particleSystem.rotation.y = time * 0.1 + mouseX * 0.3;
+        particleSystem.rotation.x = time * 0.05 + mouseY * 0.3;
+
+        camera.position.x = Math.sin(scrollProgress * Math.PI) * 2;
+        camera.position.y = 1 - scrollProgress * 0.5;
+        camera.lookAt(0, 0, 0);
+
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      animate();
+    })();
+  </script>
+</body>
+</html>
