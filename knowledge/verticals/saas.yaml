@@ -1,0 +1,25 @@
+vertical: saas
+primary_conversion: signup_trial_or_demo
+secondary_conversions: [pricing_review, documentation, product_tour]
+visitor_questions:
+  - What problem does the product solve?
+  - How does the actual product work?
+  - Is it suitable and worth the price?
+recommended_sections:
+  - product_value_hero
+  - product_interface_demo
+  - workflows_and_use_cases
+  - feature_details
+  - integrations
+  - trust_security_and_proof
+  - pricing
+  - faq_and_conversion
+visual_direction:
+  emphasis: product_interface_as_the_main_visual_asset
+  imagery: real_or_truthfully_labelled_product_screens
+  motion: animate_product_state_changes_to_explain_benefits
+webgl: optional; interface choreography usually communicates more clearly
+avoid:
+  - fabricated_testimonials
+  - fake_dashboard_data_presented_as_customer_evidence
+  - obscuring_pricing_or_signup_terms

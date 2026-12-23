@@ -1,0 +1,24 @@
+vertical: restaurant
+primary_conversion: reservation_order_or_visit
+secondary_conversions: [menu_view, directions, event_inquiry]
+visitor_questions:
+  - What food and experience should I expect?
+  - What is on the menu and what does it cost?
+  - Where is the restaurant and when can I visit?
+recommended_sections:
+  - atmosphere_hero
+  - cuisine_and_experience
+  - signature_dishes
+  - mobile_friendly_menu
+  - reservations_or_ordering
+  - location_hours_and_contact
+  - events_and_private_dining_when_relevant
+visual_direction:
+  emphasis: hospitality_photography_and_clear_local_information
+  imagery: real_dishes_interiors_and_people_with_permission
+  motion: restrained_cinematic_reveals_and_fast_navigation
+webgl: rare; photography and menu usability usually deliver more value
+avoid:
+  - inaccessible_pdf_only_menu
+  - hidden_hours_or_location
+  - decorative_effects_delaying_reservation_or_ordering

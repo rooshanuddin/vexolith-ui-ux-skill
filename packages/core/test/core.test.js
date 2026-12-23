@@ -1,0 +1,115 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+
+const {
+  createProject, validateReference, transitionProject, addReference, addArtifact,
+  ProjectStore, safeId, getVerticalPolicy, evaluateWebGLNeed, getReferencePriority
+} = require('../index');
+
+test('creates a normalized project for a supported vertical', () => {
+  const project = createProject({
+    name: 'Prime N Tech', vertical: 'agency',
+    objective: 'Generate qualified project inquiries'
+  }, { now: () => '2026-12-23T12:00:00.000Z' });
+  assert.equal(project.id, 'prime-n-tech');
+  assert.equal(project.phase, 'brief');
+  assert.equal(project.schemaVersion, 1);
+});
+
+test('rejects unknown verticals and missing business objectives', () => {
+  assert.throws(() => createProject({ name: 'Test', vertical: 'crypto', objective: 'Sell' }), /vertical/);
+  assert.throws(() => createProject({ name: 'Test', vertical: 'agency' }), /objective/);
+});
+
+test('an observed reference requires captured evidence', () => {
+  assert.throws(() => validateReference({
+    url: 'https://example.com', status: 'observed', observation: 'A pinned hero sequence'
+  }), /evidence artifact/);
+  assert.equal(validateReference({
+    url: 'https://example.com', status: 'observed', observation: 'A pinned hero sequence',
+    evidence: { capturedAt: '2026-12-23T12:00:00Z', artifacts: ['captures/hero.png'] }
+  }), true);
+});
+
+test('inferred references are not promoted to observed', () => {
+  const project = createProject({ name: 'Test', vertical: 'saas', objective: 'Explain the product' });
+  const next = addReference(project, {
+    url: 'https://example.com', status: 'inferred',
+    observation: 'Likely uses a staged product reveal'
+  });
+  assert.equal(next.references.length, 1);
+  assert.equal(next.references[0].status, 'inferred');
+});
+
+test('phase transitions must be sequential', () => {
+  const project = createProject({ name: 'Test', vertical: 'fashion', objective: 'Sell the collection' });
+  assert.throws(() => transitionProject(project, 'design'), /invalid phase transition/);
+  const next = transitionProject(project, 'research');
+  assert.equal(next.phase, 'research');
+  assert.deepEqual(next.completedPhases, ['brief']);
+});
+
+test('artifact paths cannot escape the project directory', () => {
+  const project = createProject({ name: 'Test', vertical: 'restaurant', objective: 'Drive table reservations' });
+  assert.throws(() => addArtifact(project, 'spec', '../outside.md'), /safe project-relative/);
+  assert.throws(() => safeId('../escape'), /lowercase alphanumeric/);
+});
+
+test('vertical policy is specific and rejects unknown categories', () => {
+  assert.equal(getVerticalPolicy('restaurant').motion, 'restrained');
+  assert.equal(getVerticalPolicy('paas').primaryConversion, 'start-building');
+  assert.throws(() => getVerticalPolicy('generic'), /unsupported vertical/);
+});
+
+test('WebGL is rejected unless value, budget, and fallback are present', () => {
+  const denied = evaluateWebGLNeed({
+    storytellingValue: 1, spatialValue: 1, interactionValue: 1, brandValue: 1,
+    performanceBudgetAvailable: false, fallbackAvailable: true
+  });
+  assert.equal(denied.justified, false);
+  assert.ok(denied.reasons.length > 0);
+  const allowed = evaluateWebGLNeed({
+    storytellingValue: 0.9, spatialValue: 0.9, interactionValue: 0.8, brandValue: 0.9,
+    performanceBudgetAvailable: true, fallbackAvailable: true
+  });
+  assert.equal(allowed.justified, true);
+});
+
+test('reference priority is stable and OpenRouter remains first', () => {
+  const references = getReferencePriority();
+  assert.equal(references[0].id, 'openrouter-universe');
+  assert.deepEqual(references.map(x => x.priority), [1, 2, 3]);
+});
+
+test('project store persists state and protects project identity', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-test-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const first = new ProjectStore(root);
+  const created = await first.create({
+    name: 'Persistent Project', vertical: 'paas',
+    objective: 'Explain the developer platform'
+  });
+  assert.equal(created.id, 'persistent-project');
+  await assert.rejects(first.update('persistent-project', draft => {
+    draft.id = 'other-project';
+  }), /immutable/);
+  const second = new ProjectStore(root);
+  const loaded = await second.get('persistent-project');
+  assert.equal(loaded.name, 'Persistent Project');
+  assert.equal(loaded.vertical, 'paas');
+});
+
+test('concurrent creation cannot silently overwrite the same project', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-lock-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const store = new ProjectStore(root);
+  const input = { name: 'One Project', vertical: 'agency', objective: 'Generate inquiries' };
+  const outcomes = await Promise.allSettled([store.create(input), store.create(input)]);
+  assert.equal(outcomes.filter(x => x.status === 'fulfilled').length, 1);
+  assert.equal(outcomes.filter(x => x.status === 'rejected').length, 1);
+});

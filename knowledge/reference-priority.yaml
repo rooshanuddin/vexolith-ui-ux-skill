@@ -1,0 +1,31 @@
+version: 1
+research_order:
+  - id: openrouter-universe
+    priority: 1
+    url: https://openrouter.ai/openrouter-universe
+    study:
+      - campaign-like digital storytelling
+      - hero composition and art direction
+      - personal or product data as narrative
+      - progression between scenes and sections
+    evidence_policy: Publicly observable behavior only; record login walls and unavailable routes.
+  - id: awwwards
+    priority: 2
+    url: https://www.awwwards.com/
+    study:
+      - visual craft and graphic composition
+      - creative direction by business category
+      - interaction and WebGL techniques
+      - originality and technical execution
+  - id: landing-love
+    priority: 3
+    url: https://www.landing.love/
+    study:
+      - full-page storytelling and section pacing
+      - hero-to-content transitions
+      - scroll choreography and responsive sequencing
+      - motion details visible in recordings
+evidence:
+  required_fields: [url, captured_at, viewport, artifacts, observation, status]
+  statuses: [observed, inferred, unavailable, unverified]
+  rule: An observed claim requires at least one captured evidence artifact.

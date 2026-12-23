@@ -1,0 +1,24 @@
+vertical: freelancer
+primary_conversion: contact_or_hire
+secondary_conversions: [project_case_study, resume_or_profile]
+visitor_questions:
+  - What does this person personally do well?
+  - What did they actually contribute?
+  - Can I trust them with this work?
+recommended_sections:
+  - personal_positioning
+  - selected_projects
+  - detailed_case_studies
+  - capabilities_and_tools
+  - working_process
+  - experience_and_credentials
+  - contact
+visual_direction:
+  emphasis: editorial_identity_and_specific_craft
+  imagery: real_project_screens_and_process_artifacts
+  motion: restrained_navigation_and_project_transitions
+webgl: optional; one signature object only when it expresses the creator's discipline
+avoid:
+  - skill_logo_walls_as_the_main_proof
+  - unsupported_claims_of_expertise
+  - animation_that_hides_project_outcomes
