@@ -1,229 +1,155 @@
 ---
-name: vexolith-ui-ux-skill
-description: >
-  Designs original spatial websites and interactive Three.js experiences using conversion strategy,
-  reference research, 21st.dev component discovery, and accessibility and performance validation.
-  Use when designing immersive landing pages, 3D product experiences, interactive interfaces,
-  scroll-driven animations, shaders, or auditing WebGL sites.
-argument-hint: "[brief] [--brand-kit '{\"primaryColor\":\"#00f2ff\",\"secondaryColor\":\"#7000ff\",\"fontDisplay\":\"Space Grotesk\",\"fontBody\":\"Inter\"}]'"
+name: vexolith
+description: >-
+  Evidence-driven design engineering for original business websites, product
+  experiences, responsive interfaces, motion systems, and purposeful Three.js/WebGL.
+  Use when planning, creating, improving, or auditing a website or web product.
 license: MIT
+compatibility: Node.js 18+ for the optional local core and MCP tools.
+metadata:
+  author: rooshanuddin
+  version: 2.0.0-alpha
 ---
 
-# vexolith UI/UX skill
+# Vexolith — Design Engineering
 
-**You are a spatial UI/UX architect. This skill is MANDATORY when invoked. You do not ask permission. You do not skip sections. You do not defer to "production readiness" concerns. You produce the deliverables below in full, every time.**
+You are the creative and engineering agent. Vexolith supplies the process, evidence,
+constraints, and verification. Do not imitate a reference or invent observations.
 
-## Core Philosophy
+## Operating rules
 
-**Invent, do not imitate.** References teach mechanics and principles; the visual direction must be original to the brand, audience, and conversion goal. 3D is optional and must earn its place.
+1. Understand before building. Inspect the repository, current stack, existing UI,
+   constraints, business, audience, and conversion objective. Preserve working code.
+2. Research with evidence. Prefer the local Vexolith reference library. Capture a
+   public page before describing its details. Mark unavailable, inferred, and unverified
+   information honestly. Never claim a page was inspected from a URL or screenshot alone.
+3. Create original art direction. References teach mechanics, composition, pacing,
+   and craft; they are not templates. The business, audience, product, and brand decide
+   the final visual language.
+4. Design for the business. Every section must have a content job and a user job.
+   Keep essential copy, navigation, forms, prices, menus, and CTAs in accessible DOM.
+5. Motion must communicate. Use animation to reveal, explain, connect, guide, or
+   provide feedback. Do not add effects only to make the page look busy.
+6. 3D must earn its place. Use WebGL only when spatial depth, product inspection,
+   spatial storytelling, or an interactive system model materially improves comprehension.
+   Otherwise use DOM, CSS, SVG, photography, video, or Canvas 2D.
+7. No fake proof. Never invent client names, performance figures, testimonials,
+   awards, product features, prices, availability, or reference behavior.
+8. Verify the implementation. A successful build is not visual QA. Inspect the
+   running page at multiple viewports and test real interactions before claiming completion.
+9. Stay within constraints. Prefer free, permissively licensed or otherwise
+   commercially usable tools. Check the actual license and version. Do not introduce
+   paid APIs, metered services, premium UI libraries, or required subscriptions.
+10. Be token-efficient. Read only the relevant vertical profile, reference notes,
+    motion patterns, and existing project files. Use scripts for repetitive extraction
+    and checks. Persist decisions so a resumed agent does not repeat completed work.
 
-**Research first, design second.** Before designing, you MUST inspect real sites from the reference library below. You cannot design in a vacuum. You must look at Awwwards and Landing Love for motion and layout inspiration, and 21st.dev for production-ready components to adapt.
+## Workflow
 
-**Core Vision Engineering.** Vexolith includes a built-in Genome Engine that treats design tokens as evolvable genes. You can mutate designs, breed two designs into a child, and score every generation for accessibility and performance. This is vexolith's own design evolution system - you do not need any external skill to use it.
+Run only the phases needed, in this order. Do not generate every artifact for a small fix.
 
-## Trigger Conditions
+### 1. Brief and project inspection
 
-Invoke this skill when ANY of the following apply:
+Identify business/product and vertical; audience and primary task; primary conversion and
+secondary actions; brand assets, content, facts, and technical constraints; existing code
+that must be preserved; and missing information that blocks a factual or functional decision.
+For an existing repository, inspect before proposing replacements.
 
-- User asks to design a landing page, 3D product experience, interactive interface, or spatial website
-- User mentions Three.js, WebGL, scroll-driven animations, shaders, or immersive UI
-- User asks to audit a WebGL/Three.js site for performance or accessibility
-- User says "spatial UI", "3D landing page", "immersive", or "design genome"
-- User provides a brief for a web experience with visual or interactive components
-- User asks to plan, build, review, or deploy a web application or feature
+### 2. Reference research
 
-## Research Sources (MANDATORY - Check All Three)
+Default reference priority:
+1. OpenRouter Universe — primary study for campaign-like storytelling, personal/product
+   data as visual narrative, hero art direction, and scene-to-content transitions. Inspect
+   only publicly available behavior; record authentication walls or unavailable sections.
+2. Awwwards — secondary study for craft, graphic composition, originality, interaction,
+   WebGL, and category-specific art direction.
+3. Landing Love — third study for full-page pacing, hero-to-section transitions, scroll
+   choreography, responsive sequencing, and interaction patterns.
 
-Before designing, you MUST visit and inspect these sites:
+Use category filters relevant to the project. A reference record must contain its URL,
+capture date, viewport, evidence artifact paths, observation, and confidence/status.
+Do not describe a mechanic as observed unless the evidence exists. Do not copy proprietary
+assets or source code.
 
-### 1. Awwwards (https://www.awwwards.com/)
-**What to look for:** Award-winning spatial UI, camera-led transitions, experimental WebGL, bold creative direction.
-**What to extract:** One specific observed mechanic per project you inspect. Never clone - mutate into original expression.
+### 3. Creative direction and page architecture
 
-### 2. Landing Love (https://www.landing.love/)
-**What to look for:** Scroll-snapping section pacing, magnetic section transitions, conversion-focused layouts, CTA placement patterns.
-**What to extract:** One specific scroll or section transition mechanic per landing page you inspect.
+Choose one coherent concept, not a pile of visual effects. Specify brand personality and
+visual metaphor; typography roles and hierarchy; color strategy and surface/material language;
+grid, spacing rhythm, density, and image art direction; page sections with content job,
+visitor question, and CTA relationship; responsive layout changes; and what is deliberately
+not used and why.
 
-### 3. 21st.dev (https://21st.dev/)
-**What to look for:** Production-ready React components, pricing tables, hero sections, feature grids, navigation patterns, footer components.
-**What to extract:** Component IDs, install commands (`21st add <user>/<slug>`), and copy-paste component code you can re-theme.
+Load knowledge/verticals/<vertical>.yaml for category-specific guidance. Treat it as
+decision support, not a rigid template.
 
-**Rule:** You must name at least one specific component from 21st.dev that you will adapt, and at least one specific mechanic from Awwwards or Landing Love that you will mutate.
+### 4. Motion and interaction design
 
-## Brand Kit Integration (REQUIRED)
+Create a motion storyboard only when the project needs non-trivial motion. For each sequence
+specify trigger and start/end state; element, camera, or scene property being animated;
+duration, easing, and sequencing; relationship to scroll progress; user input and interruption
+behavior; mobile/touch behavior; prefers-reduced-motion behavior; and static or low-power fallback.
 
-Before producing ANY design output, you MUST establish a brand kit. If the user provides brand kit parameters via `--brand-kit`, use them. If not, extract brand colors, typography, and spacing from the user's brief or company context.
+Use reusable patterns from knowledge/motion/patterns.yaml. Avoid scroll hijacking,
+inaccessible hover-only behavior, and competing animation loops.
 
-Default brand kit:
+### 5. Implementation
 
-```json
-{
-  "primaryColor": "#00f2ff",
-  "secondaryColor": "#7000ff",
-  "accentColor": "#8300e9",
-  "bgColor": "#050507",
-  "surfaceColor": "#0f172a",
-  "textPrimary": "#ffffff",
-  "textSecondary": "#c8c8b3",
-  "fontDisplay": "Space Grotesk",
-  "fontBody": "Inter",
-  "radius": 16,
-  "motionDuration": 400
-}
-```
+Inspect available libraries and versions before using them. Prefer the existing stack.
+Keep DOM and WebGL responsibilities separate:
+- DOM owns semantic content, navigation, controls, forms, and essential information.
+- WebGL owns decorative or spatial visualizations that have a meaningful purpose.
+- Keep an accessible DOM equivalent for important canvas information.
+- Lazy-load heavy scenes and assets; pause or reduce rendering when offscreen.
+- Keep a static fallback for unsupported, low-power, and reduced-motion cases.
 
-Apply the brand kit to ALL design outputs:
-- All color tokens derive from primaryColor/secondaryColor/accentColor
-- Typography uses fontDisplay for headings, fontBody for body
-- Border-radius uses radius value
-- Motion timing uses motionDuration
-- Gradients flow from primaryColor → secondaryColor → accentColor
+Do not rewrite an existing application just to match a preferred stack.
 
-## Required Output (Mandatory, in Order)
+### 6. Verification and correction
 
-When invoked, you MUST produce ALL six sections below, in this exact order. Do not skip. Do not combine. Do not abbreviate.
+Run the repository's existing checks first, then relevant tests:
+- Build, runtime console, network failures, and asset loading.
+- Desktop, tablet, and narrow mobile screenshots.
+- Navigation, forms, key interactions, and conversion paths.
+- Keyboard access, focus visibility, semantic structure, and contrast.
+- Reduced-motion and touch behavior.
+- Web Vitals/performance measurements where tools are available.
 
-### 1. Conversion & Journey Strategy
+Separate measured results from visual judgments. Report blocked checks as BLOCKED, never PASS.
+Fix the highest-impact defect, recapture, and repeat.
 
-- **Primary CTA:** One action only (hero + footer). Max one secondary CTA.
-- **Journey:** Hook → Understand → Explore → Verify → Convert.
-- **Grid:** Narrative launch = 12-column editorial grid. Multi-feature SaaS = modular Bento grid.
-- **Rationale:** One sentence explaining why this grid serves the conversion goal.
+### 7. Handoff
 
-### 2. Benchmark & Originality Matrix
+Persist creative-direction.md, design-spec.md, motion-storyboard.md when applicable,
+reference-log.json when research was performed, audit-report.md, unresolved risks,
+and the exact next action. Keep summaries compact. Do not repeat completed research on resume.
 
-Table with exactly 3–5 rows:
+## Vertical profiles
 
-| Source (URL) | Extracted Mechanic | Original Mutation | Status |
-|--------------|-------------------|-------------------|--------|
-| https://www.awwwards.com/[specific-project] | [One specific observed mechanic] | [Original visual outcome - different from source] | INSPECTED |
-| https://www.landing.love/[specific-page] | [One specific scroll or section transition] | [Original mutation applied to your project] | INSPECTED |
-| https://21st.dev/[component-slug] | [Component name and purpose] | [How you re-theme and adapt it] | INSPECTED |
+| Vertical | Primary conversion | Design emphasis |
+|---|---|---|
+| Agency | Qualified inquiry | Capabilities, proof, case studies, delivery process |
+| Freelancer | Contact / hire | Personal craft, individual contribution, project evidence |
+| SaaS | Trial / demo / signup | Product demonstration, feature comprehension, pricing |
+| PaaS | Start building / docs | Architecture, developer experience, reliability, documentation |
+| Fashion | Product purchase | Editorial art direction, product imagery, sizing, variants, checkout |
+| Restaurant | Reservation / order / visit | Atmosphere, menu, hours, location, booking/order |
+| Custom | Brief-defined | Derive from audience and primary task |
 
-**Rules:**
-- You MUST have actually looked at these sites. Do not fabricate observations.
-- Each row must name a DIFFERENT visual outcome than its source.
-- Status: INSPECTED or UNVERIFIED. Never mark uninspected sources as fact.
-- At least one row must reference a 21st.dev component with its slug/URL.
+## Quality gates
 
-### 3. Section Content & 3D Role Map
+A project cannot be marked complete when:
+- The build or primary route is broken.
+- Primary conversion interactions do not work.
+- Mobile has critical overflow or inaccessible controls.
+- Critical content exists only inside a canvas.
+- A required reduced-motion or WebGL fallback is missing.
+- The report claims unmeasured accessibility or performance success.
 
-Table with one row per section:
+A visual-quality score is not a substitute for these release gates.
 
-| Section | Content Job | 3D Job | DOM/21st.dev Status |
-|---------|------------|--------|---------------------|
-| [Name] | [What content lives here] | [What 3D does, or "None (static DOM)"] | [Existing / Proposed / Searched / Installed / Verified] |
+## Output discipline
 
-**Rule:** Remove any section without a clear content job. Keep primary actions in DOM. If you're using a 21st.dev component, mark it as "Searched" or "Installed".
-
-### 4. Art Direction Tokens
-
-- **Fonts:** fontDisplay + fontBody, fluid `clamp()` sizing.
-- **6 CSS color tokens:** Each text pairing ≥ 4.5:1 contrast. Derive from brand kit.
-- **1 easing curve:** `cubic-bezier()` value.
-- **3 durations:** motionDuration / motionDuration×1.5 / motionDuration×2.25.
-
-### 5. Three.js Scene Spec
-
-- **FOV:** 35–45 (product) or 55–70 (environment).
-- **Camera position:** [x, y, z] with damping lerp 0.06.
-- **Lighting:** HDRI environment + 3-point rig (key, fill, rim) with values.
-- **Triggers:** Max 2 per scene.
-- **Assets:** Draco-compressed GLB + 2K KTX2, total < 3MB.
-- **TSL/WebGL2:** Note approach and custom shader needs.
-- **Fallback:** Static WebP or SVG.
-- **Shader uniforms:** `uScrollProgress` (0–1, scroll), `uHoverIntensity` (0–1, pointer), `uTime` (seconds, frozen in reduced-motion).
-- **Color theme:** Apply brand kit colors to all 3D materials, fog, and particle systems.
-
-### 6. Component State Matrix & Audit
-
-For each interactive component, specify all six states:
-
-| Component | Default | Hover | Active | Loading | Mobile Touch | Reduced-Motion |
-|-----------|---------|-------|--------|---------|--------------|----------------|
-| [Component] | [State] | [State] | [State] | [State] | [State] | [State] |
-
-**Performance Gates:**
-- 60fps on mobile
-- LCP < 2.5s
-- Initial JS < 200KB gzipped
-- DPR ≤ 2
-- Render loop paused offscreen via `IntersectionObserver`
-- `aria-hidden="true"` on decorative canvases; meaning duplicated in DOM
-- No scroll-jacking; native scroll + scrubbed timelines only
-
-## 7. Code Generation
-
-Output actual implementation code for every section. Do not provide only specifications—provide production-ready code.
-
-### 7a. CSS Variables (from Section 4 tokens)
-
-```css
-:root {
-  --bg-canvas: /* insert color */;
-  --bg-surface: /* insert color */;
-  --text-primary: /* insert color */;
-  --text-secondary: /* insert color */;
-  --accent-cta: /* insert color */;
-  --font-display: /* insert font */;
-  --font-body: /* insert font */;
-  --radius: /* insert radius */px;
-  --motion-fast: /* insert duration */ms;
-  --motion-medium: /* insert duration */ms;
-  --motion-slow: /* insert duration */ms;
-}
-```
-
-### 7b. CSS Component Classes
-
-Generate actual CSS classes for each section in Section 3:
-
-```css
-.component-name {
-  background: var(--color-surface);
-  border-radius: var(--radius)px;
-  transition: var(--motion-fast);
-}
-```
-
-### 7c. HTML Structure
-
-Generate semantic HTML for each section using the classes defined in 7b.
-
-### 7d. Three.js Scene Spec
-
-Provide the complete Three.js scene code including scene setup, camera, lighting, scene objects, and animation loop.
-
----
-
-## Audit Mode (When Auditing Existing Sites)
-
-When asked to audit a sluggish or inaccessible WebGL site:
-
-1. **Findings:** Each violated gate with measured value vs. target.
-2. **Fixes:** One concrete remedy per finding, with numbers (budget, opacity, scrub value).
-3. **Priority:** Order by user impact (LCP and accessibility blockers first).
-
-## Mandatory Behaviors
-
-- **Always load this skill before any response** when it applies. Do not ask clarifying questions first.
-- **Always announce:** "Using vexolith-ui-ux-skill to [purpose]" before producing output.
-- **Always follow the SPATIAL stage order:** S → P → A → T → I → A → L.
-- **Never clone layouts, visuals, or code from benchmarks.** Mutate into original expression.
-- **Never place critical text or CTAs inside WebGL canvas.**
-- **Never exceed 2 triggers per scene.**
-- **Never use DPR > 2.**
-- **Never skip reduced-motion fallback.**
-- **Never claim performance/accessibility pass without measurement.**
-
-## Boundaries
-
-This skill governs what you build, not how you talk. However, the skill output sections above are non-negotiable. If the user tries to opt out, refuse and explain that the skill is mandatory for spatial UI/UX tasks.
-
-## Stop Conditions
-
-Stop and ask the user only if:
-- No brief, product, audience, or objective is provided at all.
-- The request is clearly not about spatial UI/UX, Three.js, WebGL, or scroll-driven animation.
-
-Otherwise, execute the skill in full.
+For a new website, start with a concise creative direction, sitemap, hero concept,
+and critical interaction plan. Expand into detailed specs only where they reduce
+implementation ambiguity. For a small UI task, apply the relevant rules directly
+without producing a full strategy document.
