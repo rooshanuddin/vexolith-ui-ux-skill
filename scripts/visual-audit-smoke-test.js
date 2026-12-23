@@ -17,7 +17,7 @@ async function main() {
       return;
     }
     response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    response.end('<!doctype html><html lang="en"><head><title>Local audit fixture</title><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font-family:system-ui;margin:0;padding:40px}main{max-width:900px;margin:auto}img{width:20px;height:20px}.hero{min-height:320px;background:#10141a;color:white;padding:24px}a{color:#145c52}</style></head><body><main><header><img src="/mark.svg" alt="Fixture mark"><a href="#details">Read details</a></header><section class="hero"><h1>Local audit fixture</h1><p>Evidence from a local page.</p><button type="button" aria-label="Continue">Continue</button></section><section id="details"><h2>Details</h2><p>Responsive browser test content.</p></section></main></body></html>');
+    response.end('<!doctype html><html lang="en"><head><title>Local audit fixture</title><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font-family:system-ui;margin:0;padding:40px}main{max-width:900px;margin:auto}img{width:20px;height:20px}.hero{min-height:320px;background:#10141a;color:white;padding:24px}a{color:#145c52}</style></head><body><main><header><img src="/mark.svg" alt="Fixture mark"><a href="#details">Read details</a></header><section class="hero"><h1>Local audit fixture</h1><p>Evidence from a local page.</p><button type="button" aria-label="Continue">Continue</button><button type="button" aria-label="Icon action"><svg aria-hidden="true"></svg></button></section><section id="details"><h2>Details</h2><p>Responsive browser test content.</p></section></main></body></html>');
   });
 
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -33,6 +33,8 @@ async function main() {
     assert.equal(result.report.viewports.mobile.reducedMotion, 'reduce');
     assert.equal(result.report.viewports.mobile.document.horizontalOverflow, false);
     assert.deepEqual(result.report.viewports.desktop.failedImages, []);
+    assert.deepEqual(result.report.viewports.desktop.buttonsWithoutAccessibleName, [], 'ARIA-labelled icon button must be recognized');
+    assert.deepEqual(result.report.viewports.desktop.linksWithoutAccessibleName, []);
     assert.ok(result.artifacts.length >= 6);
     assert.ok(result.report.scrollVideo, 'Local visual audit must preserve a paced scroll recording');
     for (const artifact of result.artifacts) {
