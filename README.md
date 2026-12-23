@@ -25,7 +25,7 @@ Requirements: Node.js 20+ and Git.
 Clone the current development branch:
 
 ~~~bash
-git clone --branch feat/unified-design-engine https://github.com/rooshanuddin/vexolith-ui-ux-skill.git
+git clone --branch master https://github.com/rooshanuddin/vexolith-ui-ux-skill.git
 cd vexolith-ui-ux-skill
 ~~~
 
@@ -57,7 +57,7 @@ Start the local stdio MCP server:
 node mcp-server/index.js
 ~~~
 
-The MCP server exposes 30 tools. Project data defaults to the current working directory's
+The MCP server exposes 31 tools. Project data defaults to the current working directory's
 \`.vexolith/projects/\` folder; set \`VEXOLITH_PROJECT_ROOT\` to an explicit project data
 directory when the host runs from a different working directory.
 
