@@ -13,7 +13,7 @@ const { Server } = require('@modelcontextprotocol/sdk/server');
 const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');
 const { createGene, createGenome, mutateGenome, breedGenomes, scoreFitness } = require('../design-genome/engine/genome');
 const z = require('zod');
-const { ProjectStore, transitionProject, addReference, recordSubmission, getVerticalPolicy, evaluateWebGLNeed, evaluateContrast, validateTokenSystem, validatePageArchitecture, validateMotionPlan, evaluateReleaseReadiness, getDistributionTargets, evaluateDistributionReadiness, PHASES, VERTICALS } = require('../packages/core');
+const { ProjectStore, transitionProject, addReference, recordSubmission, addDecision, getVerticalPolicy, evaluateWebGLNeed, evaluateContrast, validateTokenSystem, validatePageArchitecture, validateMotionPlan, evaluateReleaseReadiness, getDistributionTargets, evaluateDistributionReadiness, PHASES, VERTICALS } = require('../packages/core');
 const projectStore = new ProjectStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
 const { captureReference } = require('../reference-engine/capture');
 
@@ -393,6 +393,13 @@ function vexolithWebGLEvaluate(args) {
   return vexolithCoreResult({ ok: true, decision: evaluateWebGLNeed(args) });
 }
 
+
+async function vexolithDecisionAdd(args) {
+  const project = await projectStore.update(args.projectId, draft =>
+    addDecision(draft, args.decision)
+  );
+  return vexolithCoreResult({ ok: true, project });
+}
 
 async function vexolithProjectList(args = {}) {
   const result = await projectStore.list({
@@ -882,6 +889,29 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       }
     },
     {
+      name: 'vexolith.decision.add',
+      description: 'Persist a unique design or engineering decision with its rationale, alternatives, and evidence references.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          projectId: { type: 'string' },
+          decision: {
+            type: 'object',
+            properties: {
+              id: { type: 'string' },
+              summary: { type: 'string' },
+              rationale: { type: 'string' },
+              alternatives: { type: 'array', items: { type: 'string' } },
+              evidence: { type: 'array', items: { type: 'string' } },
+              owner: { type: 'string' }
+            },
+            required: ['id', 'summary']
+          }
+        },
+        required: ['projectId', 'decision']
+      }
+    },
+    {
       name: 'vexolith.project.list',
       description: 'List locally persisted projects, optionally filtered by vertical and workflow phase.',
       inputSchema: {
@@ -1028,6 +1058,7 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
     case 'vexolith.reference.add': return vexolithReferenceAdd(args);
     case 'vexolith.vertical.get': return vexolithVerticalGet(args);
     case 'vexolith.webgl.evaluate': return vexolithWebGLEvaluate(args);
+    case 'vexolith.decision.add': return vexolithDecisionAdd(args);
     case 'vexolith.project.list': return vexolithProjectList(args);
     case 'vexolith.design.contrast': return vexolithContrastCheck(args);
     case 'vexolith.design.tokens.validate': return vexolithTokenValidate(args);
@@ -1044,6 +1075,6 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
 
 const transport = new StdioServerTransport();
 server.connect(transport);
-console.error('Vexolith MCP server running on stdio (29 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 16 shared-core)');
+console.error('Vexolith MCP server running on stdio (30 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 17 shared-core)');
 
 // MCP schemas defined at top of file
