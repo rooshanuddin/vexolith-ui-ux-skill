@@ -159,7 +159,6 @@ async function main() {
     const reloaded = await callTool(8, 'vexolith.project.get', { id: 'mcp-smoke-project' });
     assert.equal(reloaded.project.phase, 'research');
     assert.equal(reloaded.project.references.length, 1);
-    assert.equal(reloaded.project.decisions.length, 1);
 
     const decision = await callTool(9, 'vexolith.decision.add', {
       projectId: 'mcp-smoke-project',
@@ -172,6 +171,8 @@ async function main() {
       }
     });
     assert.equal(decision.project.decisions.length, 1);
+    const afterDecision = await callTool(28, 'vexolith.project.get', { id: 'mcp-smoke-project' });
+    assert.equal(afterDecision.project.decisions.length, 1);
 
     const listedProjects = await callTool(18, 'vexolith.project.list', { vertical: 'developer-tool' });
     assert.equal(listedProjects.projects.length, 1);
@@ -231,6 +232,13 @@ async function main() {
       submission: { id: 'claude-directory', status: 'prepared', notes: 'Package checklist started.' }
     });
     assert.equal(submission.project.submissions.length, 1);
+    await assert.rejects(
+      callTool(29, 'vexolith.distribution.record', {
+        projectId: 'mcp-smoke-project',
+        submission: { id: 'openai-directory', status: 'submitted' }
+      }),
+      /External submission statuses require explicit confirmation/
+    );
 
     console.log('Vexolith MCP smoke test passed: 30 tools, project listing/persistence, design contracts, release gates, distribution readiness, and local submission tracking.');
   } finally {
