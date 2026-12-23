@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+'use strict';
+
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('../reference-engine/node_modules/playwright');
+
+async function main() {
+  const root = path.resolve(__dirname, '..');
+  const browser = await chromium.launch({ headless: true });
+  const errors = [];
+
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto(pathToFileURL(path.join(root, 'landing.html')).href, { waitUntil: 'load' });
+
+    assert.equal(await page.title(), 'Vexolith — Design engineering for the agents that build the web');
+    const heading = await page.locator('h1').innerText();
+    assert.match(heading, /Design engineering for the/);
+    assert.match(heading, /agents/);
+    assert.equal(await page.locator('.tool-list code').count(), 30);
+    assert.equal(await page.locator('.ecosystem-card').count(), 9);
+    assert.ok(await page.locator('a[href="SKILL.md"]').count());
+    assert.ok(await page.locator('a[href="distribution/submission-plan.md"]').count());
+
+    const image = page.locator('.brand img').first();
+    await image.waitFor({ state: 'visible' });
+    assert.equal(await image.evaluate(el => el.complete && el.naturalWidth > 0), true);
+
+    await page.locator('.layer[data-layer="2"]').click();
+    assert.equal(await page.locator('#arch-title').innerText(), 'Observe the page before describing it.');
+
+    await page.locator('#tab-windows').click();
+    assert.equal(await page.locator('#tab-windows').getAttribute('aria-selected'), 'true');
+    assert.match(await page.locator('#command-output').innerText(), /git clone/);
+
+    const firstFaq = page.locator('.faq-question').first();
+    assert.equal(await firstFaq.getAttribute('aria-expanded'), 'true');
+    await firstFaq.click();
+    assert.equal(await firstFaq.getAttribute('aria-expanded'), 'false');
+    assert.equal(await firstFaq.locator('xpath=following-sibling::*[1]').getAttribute('hidden'), '');
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload({ waitUntil: 'load' });
+    const dimensions = await page.evaluate(() => ({
+      viewport: window.innerWidth,
+      document: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth
+    }));
+    assert.ok(dimensions.document <= dimensions.viewport, 'document overflows mobile viewport: ' + JSON.stringify(dimensions));
+    assert.ok(dimensions.body <= dimensions.viewport, 'body overflows mobile viewport: ' + JSON.stringify(dimensions));
+
+    const toggle = page.locator('#mobile-toggle');
+    assert.equal(await toggle.isVisible(), true);
+    await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+    assert.equal(await page.locator('#primary-navigation').evaluate(el => el.classList.contains('open')), true);
+    await page.locator('#primary-navigation a[href="#capabilities"]').click();
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const scrollBehavior = await page.locator('html').evaluate(el => getComputedStyle(el).scrollBehavior);
+    assert.equal(scrollBehavior, 'auto');
+
+    assert.deepEqual(errors, [], 'Landing page emitted runtime or console errors');
+    console.log('Vexolith landing smoke test passed: content, 30-tool catalog, local asset, interactions, mobile layout and reduced motion.');
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch(error => {
+  console.error(error.stack || error.message);
+  process.exitCode = 1;
+});
