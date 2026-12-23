@@ -7,6 +7,7 @@ const VERTICAL_POLICY = Object.freeze({
   freelancer: { motion: 'medium', webgl: 'optional', primaryConversion: 'contact' },
   saas: { motion: 'medium', webgl: 'optional', primaryConversion: 'trial-or-demo' },
   paas: { motion: 'medium-high', webgl: 'selective', primaryConversion: 'start-building' },
+  'developer-tool': { motion: 'medium-high', webgl: 'selective', primaryConversion: 'install-or-connect' },
   fashion: { motion: 'editorial', webgl: 'optional', primaryConversion: 'purchase' },
   restaurant: { motion: 'restrained', webgl: 'rare', primaryConversion: 'reservation-or-order' },
   custom: { motion: 'brief-led', webgl: 'brief-led', primaryConversion: 'brief-led' }
