@@ -149,12 +149,13 @@
       background: rgba(121,211,196,.09); box-shadow: 0 0 46px rgba(121,211,196,.08);
     }
     .visual-origin span { display: block; color: var(--mint); font: 9px var(--mono); }
+    .visual-core-mark { display: block; width: 30px; height: 30px; margin: 0 auto 8px; border-radius: 8px; box-shadow: 0 0 22px rgba(121,211,196,.16); }
     .visual-origin strong { display: block; margin-top: 4px; font-size: 13px; letter-spacing: -.02em; }
     .flow-connect { position: absolute; left: 50%; top: 76px; width: 1px; height: 27px; background: linear-gradient(var(--mint), rgba(121,211,196,.12)); }
     .flow-rail { width: 75%; height: 1px; margin: 0 auto 22px; background: linear-gradient(90deg, transparent, rgba(121,211,196,.55), transparent); position: relative; }
     .flow-rail::before, .flow-rail::after { content: ""; position: absolute; top: 0; width: 1px; height: 19px; background: rgba(121,211,196,.42); }
     .flow-rail::before { left: 0; } .flow-rail::after { right: 0; }
-    .visual-modules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .visual-modules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
     .module {
       min-height: 112px; padding: 13px 10px 12px; border: 1px solid var(--line-strong);
       border-radius: 12px; background: rgba(13,19,25,.78); position: relative;
@@ -416,7 +417,8 @@
       .hero h1 { font-size: clamp(38px, 12vw, 52px); }
       .hero-copy { font-size: 13px; }
       .hero-visual { min-height: 390px; padding: 13px; }
-      .visual-modules { gap: 7px; }
+      .visual-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .flow-rail, .module::before { display: none; }
       .module { padding: 10px 7px; min-height: 108px; }
       .module strong { font-size: 9px; }
       .module small { font-size: 7px; }
@@ -510,6 +512,7 @@
             </div>
             <div class="visual-board">
               <div class="visual-origin">
+                <img class="visual-core-mark" src="assets/vexolith-mark.svg" alt="">
                 <span>01 / AGENT INPUT</span>
                 <strong>Brief + repository</strong>
               </div>
@@ -530,6 +533,11 @@
                   <div class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 18V6m0 12h16M7 15l4-5 3 2 5-7"/></svg></div>
                   <strong>Validation</strong>
                   <small>Motion / release gates</small>
+                </div>
+                <div class="module">
+                  <div class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></div>
+                  <strong>Build + ship</strong>
+                  <small>Code / MCP / plugins</small>
                 </div>
               </div>
               <div class="visual-base">
