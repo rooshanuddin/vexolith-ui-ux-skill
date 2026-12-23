@@ -93,6 +93,32 @@ class ProjectStore {
     return this.read(id);
   }
 
+  async list(options = {}) {
+    await this.init();
+    const entries = await fs.readdir(this.storeDir, { withFileTypes: true });
+    const records = [];
+    const errors = [];
+    for (const entry of entries) {
+      if (!entry.isFile() || !entry.name.endsWith('.json')) continue;
+      const id = entry.name.slice(0, -5);
+      try {
+        const project = await this.read(id);
+        if (!project) continue;
+        if (options.vertical && project.vertical !== options.vertical) continue;
+        if (options.phase && project.phase !== options.phase) continue;
+        records.push(project);
+      } catch (error) {
+        errors.push({ id, error: error.message });
+      }
+    }
+    records.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+    const limit = options.limit === undefined ? 100 : Number(options.limit);
+    if (!Number.isInteger(limit) || limit < 1 || limit > 500) {
+      throw new TypeError('limit must be an integer between 1 and 500');
+    }
+    return { projects: records.slice(0, limit), errors };
+  }
+
   async update(id, mutator) {
     safeId(id);
     if (typeof mutator !== 'function') throw new TypeError('mutator must be a function');
