@@ -1,43 +1,32 @@
-# vexolith-mcp-server
+# Vexolith MCP server (legacy adapter)
 
-MCP server for the vexolith-ui-ux-skill. Exposes spatial UI/UX design capabilities as MCP tools for use with Claude Desktop, OpenCode, Cursor, and any MCP-compatible host.
+The existing MCP server exposes the original SPATIAL and experimental Design Genome tools.
+It remains available while the new shared core is integrated.
 
 ## Install
 
-```bash
+~~~bash
 cd mcp-server
 npm install
-```
+~~~
 
 ## Run
 
-```bash
-npm start
-```
+~~~bash
+node index.js
+~~~
 
-## Tools
+## Current tool inventory
 
-| Tool | Description |
-|------|-------------|
-| `vexolith.strategy` | Define CTA, audience, journey, conversion goal |
-| `vexolith.reference` | Inspect references, record observed mechanics |
-| `vexolith.architecture` | Map sections, DOM/canvas boundary |
-| `vexolith.tokens` | Generate design token system |
-| `vexolith.scene` | Specify Three.js scene, assets, uniforms |
-| `vexolith.audit` | Accessibility + performance audit |
-| `vexolith.role-map` | Per-section role map |
+The server declares 13 tools:
+- 7 SPATIAL tools: strategy, reference, architecture, tokens, scene, audit, role-map.
+- 5 genome tools: create, mutate, breed, fitness, list.
+- 1 federation-status tool.
+
+Genome and federation state is currently in memory only. It is not persistent across
+server restarts. The new project store is local and is not yet connected to this adapter.
 
 ## Connect
 
-Add to your MCP client configuration:
-
-```json
-{
-  "mcpServers": {
-    "vexolith": {
-      "command": "node",
-      "args": ["/path/to/vexolith-ui-ux-skill/mcp-server/index.js"]
-    }
-  }
-}
-```
+Configure the host with the absolute path to mcp-server/index.js, using the MCP format
+documented by the respective coding agent.
