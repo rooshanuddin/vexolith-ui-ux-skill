@@ -8,7 +8,7 @@ const path = require('node:path');
 
 const {
   createProject, validateReference, transitionProject, addReference, addArtifact,
-  ProjectStore, safeId, getVerticalPolicy, evaluateWebGLNeed, getReferencePriority
+  ProjectStore, safeId, getVerticalPolicy, evaluateWebGLNeed, getReferencePriority, PHASES
 } = require('../index');
 
 test('creates a normalized project for a supported vertical', () => {
@@ -102,6 +102,26 @@ test('project store persists state and protects project identity', async (t) => 
   const loaded = await second.get('persistent-project');
   assert.equal(loaded.name, 'Persistent Project');
   assert.equal(loaded.vertical, 'paas');
+});
+
+test('workflow phases continue through production readiness and distribution', () => {
+  assert.deepEqual(PHASES.slice(-2), ['production', 'distribution']);
+  const project = createProject({ name: 'Release Test', vertical: 'saas', objective: 'Ship the product' });
+  assert.throws(() => transitionProject(project, 'production'), /invalid phase transition/);
+});
+
+test('project store lists valid records with optional vertical and phase filters', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-list-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const store = new ProjectStore(root);
+  await store.create({ name: 'Agency Project', vertical: 'agency', objective: 'Get leads' });
+  await store.create({ name: 'SaaS Project', vertical: 'saas', objective: 'Start trials' });
+  const all = await store.list();
+  assert.equal(all.projects.length, 2);
+  const agency = await store.list({ vertical: 'agency' });
+  assert.equal(agency.projects.length, 1);
+  assert.equal(agency.projects[0].vertical, 'agency');
+  await assert.rejects(store.list({ limit: 0 }), /between 1 and 500/);
 });
 
 test('concurrent creation cannot silently overwrite the same project', async (t) => {
