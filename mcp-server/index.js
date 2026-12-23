@@ -425,9 +425,18 @@ async function vexolithReferenceCapture(args) {
     finalUrl: captured.report.finalUrl,
     accessBoundary: captured.report.accessBoundary,
     robots: captured.report.robots,
+    evidenceSummary: {
+      headings: captured.report.facts.headings.slice(0, 12),
+      sections: captured.report.facts.counts.sections,
+      links: captured.report.facts.counts.links,
+      images: captured.report.facts.counts.images,
+      canvasElements: captured.report.facts.landmarks.canvas,
+      technologyHints: captured.report.facts.technologyHints,
+      accessibilitySignals: captured.report.facts.accessibilitySignals
+    },
     artifacts: captured.evidence.artifacts,
     project: project ? { id: project.id, referenceCount: project.references.length } : null,
-    note: 'Inspect the screenshots and report before describing reference mechanics. Do not copy protected assets.'
+    note: 'Capture status remains unverified until the agent reviews the screenshot and report. Resource URL hints are not proof of implementation details. Do not copy protected assets.'
   });
 }
 
