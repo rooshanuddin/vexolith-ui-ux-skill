@@ -68,6 +68,8 @@ mcp:
       name: vexolith.decision.add
     - id: vexolith.reference.capture
       name: vexolith.reference.capture
+    - id: vexolith.visual.audit
+      name: vexolith.visual.audit
     - id: vexolith.reference.add
       name: vexolith.reference.add
     - id: vexolith.vertical.get
