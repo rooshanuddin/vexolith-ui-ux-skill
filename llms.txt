@@ -61,7 +61,7 @@ measurement or objective visual-quality score.
 Requirements: Node.js 20+.
 
 ~~~bash
-git clone --branch feat/unified-design-engine https://github.com/rooshanuddin/vexolith-ui-ux-skill.git
+git clone --branch master https://github.com/rooshanuddin/vexolith-ui-ux-skill.git
 cd vexolith-ui-ux-skill
 npm ci --prefix mcp-server
 npm ci --prefix reference-engine
@@ -100,7 +100,7 @@ across repeated trials; do not claim quality or token savings without measuremen
 - `SKILL.md` — canonical workflow.
 - `landing.html` — product site.
 - `packages/core/` — shared contracts.
-- `mcp-server/` — 30-tool local MCP adapter.
+- `mcp-server/` — 31-tool local MCP adapter.
 - `reference-engine/` — browser capture.
 - `distribution/submission-plan.md` — post-production provider plan.
 - `benchmarks/README.md` — same-model benchmark protocol.
