@@ -1,6 +1,6 @@
 # Agent Package Manager manifest for Vexolith Design Engineering
 name: vexolith-ui-ux-skill
-version: "2.1.0-alpha.2"
+version: "2.2.0-alpha.1"
 description: "Evidence-driven design engineering for coding agents: research, architecture, design validation, browser capture, release gates and provider packaging."
 author: Rooshan Uddin Shaikh
 license: MIT
