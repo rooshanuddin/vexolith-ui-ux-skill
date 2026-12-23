@@ -66,10 +66,17 @@ Default reference priority:
 3. Landing Love — third study for full-page pacing, hero-to-section transitions, scroll
    choreography, responsive sequencing, and interaction patterns.
 
-Use category filters relevant to the project. A reference record must contain its URL,
-capture date, viewport, evidence artifact paths, observation, and confidence/status.
-Do not describe a mechanic as observed unless the evidence exists. Do not copy proprietary
-assets or source code.
+Use category filters relevant to the project. When the `vexolith.reference.capture`
+MCP tool is available, use it for one public page at a time. Review the saved viewport and
+full-page screenshots plus `report.json`; use the scroll recording when available to inspect
+motion sequencing. The tool records a new capture as `captured_unverified`. Do not promote
+a claim to observed until you have personally inspected the relevant evidence.
+
+A reference record must contain its URL, capture date, viewport, evidence artifact paths,
+observation, and confidence/status. Do not describe a mechanic as observed unless the evidence
+exists. If a page redirects to authentication or blocks access, record the boundary. Never
+log in, bypass a gate, submit forms, crawl a gallery, or download a full site's asset library.
+Do not copy proprietary assets or source code.
 
 ### 3. Creative direction and page architecture
 
