@@ -1,37 +1,34 @@
 # Agent Package Manager manifest for vexolith-ui-ux-skill
-# Install with: apm install vexolith/vexolith-ui-ux-skill
+# Install from: https://github.com/rooshanuddin/vexolith-ui-ux-skill
 # Works across: GitHub Copilot, Claude Code, Cursor, OpenCode, Codex, Gemini, and more.
 
 name: vexolith-ui-ux-skill
-version: "1.0.0"
-description: "Designs original spatial websites and interactive Three.js experiences using conversion strategy, reference research, 21st.dev component discovery, and accessibility and performance validation. Includes Design Genome Engine for evolvable design tokens."
-author: Vexolith
+version: "2.0.0-alpha.1"
+description: "Evidence-driven design engineering for original websites, product experiences, motion systems, and purposeful Three.js/WebGL."
+author: Rooshan Uddin Shaikh
 license: MIT
-repository: https://github.com/vexolith/vexolith-ui-ux-skill
-homepage: https://github.com/vexolith/vexolith-ui-ux-skill
+repository: https://github.com/rooshanuddin/vexolith-ui-ux-skill
+homepage: https://github.com/rooshanuddin/vexolith-ui-ux-skill
 
 # Skills provided by this package
 skills:
-  - id: vexolith-ui-ux-skill
-    name: vexolith-ui-ux-skill
-    description: "Designs original spatial websites and interactive Three.js experiences using conversion strategy, reference research, 21st.dev component discovery, and accessibility and performance validation."
+  - id: vexolith
+    name: vexolith
+    description: "Create original business and product websites using evidence-backed references, category-specific design guidance, motion planning, and implementation verification."
     file: SKILL.md
     triggers:
-      - spatial ui
+      - website design
+      - web design
+      - landing page
       - three.js
-      - 3d landing page
       - webgl
       - scroll-driven animation
-      - shader
-      - immersive
-      - spatial website
-      - interactive interface
-      - conversion strategy
-      - audit webgl
-      - accessibility audit
-      - design genome
-      - design mutation
-      - design breeding
+      - motion design
+      - saas website
+      - agency website
+      - fashion ecommerce
+      - restaurant website
+      - website audit
     allowed-tools:
       - Read
       - Write
@@ -85,6 +82,24 @@ mcp:
     - id: vexolith.federation.status
       name: vexolith.federation.status
       description: "Cross-harness federation status (UNIQUE to vexolith)"
+    - id: vexolith.project.create
+      name: vexolith.project.create
+      description: "Create a validated local Vexolith project"
+    - id: vexolith.project.get
+      name: vexolith.project.get
+      description: "Load persisted project state"
+    - id: vexolith.project.advance
+      name: vexolith.project.advance
+      description: "Advance one validated workflow phase"
+    - id: vexolith.reference.add
+      name: vexolith.reference.add
+      description: "Attach a reference and its evidence status"
+    - id: vexolith.vertical.get
+      name: vexolith.vertical.get
+      description: "Retrieve vertical-specific design policy"
+    - id: vexolith.webgl.evaluate
+      name: vexolith.webgl.evaluate
+      description: "Evaluate WebGL justification and fallback requirements"
 
 # Harness-specific install paths
 harnesses:
