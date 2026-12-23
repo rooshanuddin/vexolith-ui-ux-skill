@@ -21,19 +21,21 @@ The server declares 31 tools:
 - 7 SPATIAL tools: strategy, reference, architecture, tokens, scene, audit, role-map.
 - 5 experimental genome tools: create, mutate, breed, fitness, list.
 - 1 legacy federation-status tool (in-memory only).
-- 17 shared-core tools: project.create, project.get, project.list, project.advance, decision.add, reference.capture, reference.add, vertical.get, webgl.evaluate, design.contrast, design.tokens.validate, architecture.validate, motion.validate, release.evaluate, distribution.targets, distribution.readiness, distribution.record.
+- 18 shared-core tools: project.create, project.get, project.list, project.advance, decision.add, reference.capture, visual.audit, reference.add, vertical.get, webgl.evaluate, design.contrast, design.tokens.validate, architecture.validate, motion.validate, release.evaluate, distribution.targets, distribution.readiness, distribution.record.
 
 Project files are persisted locally under .vexolith/projects/ in the configured project
 root. Set VEXOLITH_PROJECT_ROOT when the MCP server's working directory is not the project
 root. Genome and legacy federation registries remain in-memory only.
 
-## Public reference capture
+## Public reference capture and local visual audit
 
 Install the local browser dependencies with `npm ci --prefix reference-engine` and
 `reference-engine/node_modules/.bin/playwright install chromium`. The reference.capture
 tool records one public URL at a time under `.vexolith/references/`. It checks robots.txt,
 blocks private-network targets, does not authenticate or crawl links, and records captures
 as unverified until the agent reviews the evidence.
+
+The visual.audit tool is restricted to the exact localhost origin. It captures desktop, tablet, mobile and reduced-motion screenshots, checks overflow, asset loading, unnamed controls, duplicate IDs and runtime errors, and writes artifacts under .vexolith/audits/. Its output requires manual visual review and is not a WCAG certification or automatic design score.
 
 ## Project and design tools
 
