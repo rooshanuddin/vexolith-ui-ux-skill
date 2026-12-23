@@ -316,7 +316,8 @@ async function extractPageFacts(page) {
         canvas: document.querySelectorAll('canvas').length
       },
       accessibilitySignals: {
-        imagesMissingAlt: [...document.images].filter(image => !image.hasAttribute('alt') || image.alt.trim() === '').length,
+        imagesWithoutAltAttribute: [...document.images].filter(image => !image.hasAttribute('alt')).length,
+        imagesWithEmptyAlt: [...document.images].filter(image => image.hasAttribute('alt') && image.alt.trim() === '').length,
         linksMissingName: [...document.querySelectorAll('a[href]')].filter(element =>
           !clean(element.innerText || element.getAttribute('aria-label') || element.getAttribute('title'))
         ).length,
