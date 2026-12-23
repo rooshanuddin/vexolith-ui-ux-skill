@@ -1,7 +1,7 @@
 # Vexolith — Design Engineering for Coding Agents
 
 Vexolith is a model-independent design engineering system for coding agents. It combines a
-canonical skill, shared project/design/release core, public reference capture, 30 local MCP
+canonical skill, shared project/design/release core, public reference capture and local visual audit, 31 local MCP
 tools and provider-specific package templates.
 
 ## Product status
