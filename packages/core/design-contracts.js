@@ -1,0 +1,338 @@
+'use strict';
+
+const CONTRAST_THRESHOLDS = Object.freeze({
+  normalText: 4.5,
+  largeText: 3,
+  nonText: 3
+});
+
+const RELEASE_GATES = Object.freeze([
+  'build',
+  'runtime',
+  'primaryConversion',
+  'responsive',
+  'keyboard',
+  'accessibility',
+  'reducedMotion',
+  'security',
+  'performance',
+  'legal',
+  'documentation',
+  'support'
+]);
+
+function parseHexColor(value) {
+  if (typeof value !== 'string') throw new TypeError('color must be a hex string');
+  const match = value.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (!match) throw new TypeError('invalid hex color: ' + value);
+  let hex = match[1];
+  if (hex.length === 3) hex = hex.split('').map(char => char + char).join('');
+  return [
+    parseInt(hex.slice(0, 2), 16),
+    parseInt(hex.slice(2, 4), 16),
+    parseInt(hex.slice(4, 6), 16)
+  ];
+}
+
+function linearizeChannel(channel) {
+  const value = channel / 255;
+  return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+}
+
+function relativeLuminance(color) {
+  const [red, green, blue] = parseHexColor(color).map(linearizeChannel);
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+function contrastRatio(foreground, background) {
+  const first = relativeLuminance(foreground);
+  const second = relativeLuminance(background);
+  const light = Math.max(first, second);
+  const dark = Math.min(first, second);
+  return Number(((light + 0.05) / (dark + 0.05)).toFixed(2));
+}
+
+function evaluateContrast(foreground, background, usage = 'normalText') {
+  if (!Object.hasOwn(CONTRAST_THRESHOLDS, usage)) {
+    throw new TypeError('usage must be normalText, largeText, or nonText');
+  }
+  const ratio = contrastRatio(foreground, background);
+  const required = CONTRAST_THRESHOLDS[usage];
+  return { foreground, background, usage, ratio, required, passes: ratio >= required };
+}
+
+function validateTokenSystem(tokens) {
+  const errors = [];
+  const warnings = [];
+  const contrastChecks = [];
+
+  if (!tokens || typeof tokens !== 'object' || Array.isArray(tokens)) {
+    return { valid: false, errors: ['tokens must be an object'], warnings, contrastChecks };
+  }
+
+  const colors = tokens.colors || {};
+  if (!colors || typeof colors !== 'object' || Array.isArray(colors)) {
+    errors.push('colors must be an object');
+  } else {
+    for (const [role, value] of Object.entries(colors)) {
+      try {
+        parseHexColor(value);
+      } catch (error) {
+        errors.push('colors.' + role + ': ' + error.message);
+      }
+    }
+  }
+
+  const pairs = Array.isArray(tokens.contrastPairs) ? tokens.contrastPairs : [];
+  for (const pair of pairs) {
+    if (!pair || typeof pair !== 'object') {
+      errors.push('contrastPairs entries must be objects');
+      continue;
+    }
+    const foreground = colors[pair.foreground];
+    const background = colors[pair.background];
+    if (!foreground || !background) {
+      errors.push('contrast pair references an unknown color role');
+      continue;
+    }
+    try {
+      const result = evaluateContrast(foreground, background, pair.usage || 'normalText');
+      contrastChecks.push({ ...result, roles: { foreground: pair.foreground, background: pair.background } });
+      if (!result.passes) {
+        errors.push(
+          'contrast ' + pair.foreground + ' on ' + pair.background +
+          ' is ' + result.ratio + ':1; requires ' + result.required + ':1 for ' + result.usage
+        );
+      }
+    } catch (error) {
+      errors.push(error.message);
+    }
+  }
+
+  const typography = tokens.typography || {};
+  if (!typography || typeof typography !== 'object' || Array.isArray(typography)) {
+    errors.push('typography must be an object');
+  } else if (!Object.keys(typography).length) {
+    warnings.push('typography roles are not defined');
+  } else {
+    for (const [role, spec] of Object.entries(typography)) {
+      const size = Number(spec && spec.sizePx);
+      if (!Number.isFinite(size) || size < 10 || size > 120) {
+        errors.push('typography.' + role + '.sizePx must be between 10 and 120');
+      }
+      const lineHeight = Number(spec && spec.lineHeight);
+      if (!Number.isFinite(lineHeight) || lineHeight < 1 || lineHeight > 2.2) {
+        errors.push('typography.' + role + '.lineHeight must be between 1 and 2.2');
+      }
+      if (!spec || typeof spec.family !== 'string' || !spec.family.trim()) {
+        errors.push('typography.' + role + '.family is required');
+      }
+    }
+  }
+
+  const spacing = tokens.spacing || {};
+  if (!spacing || typeof spacing !== 'object' || Array.isArray(spacing)) {
+    errors.push('spacing must be an object');
+  } else if (!Object.keys(spacing).length) {
+    warnings.push('spacing scale is not defined');
+  } else {
+    for (const [role, raw] of Object.entries(spacing)) {
+      const numeric = typeof raw === 'number' ? raw : Number(String(raw).replace(/px$/, ''));
+      if (!Number.isFinite(numeric) || numeric <= 0 || numeric > 512) {
+        errors.push('spacing.' + role + ' must be a positive px value up to 512');
+      }
+    }
+  }
+
+  const motion = tokens.motion || {};
+  if (!motion || typeof motion !== 'object' || Array.isArray(motion)) {
+    errors.push('motion must be an object');
+  } else {
+    if (motion.reducedMotion !== 'static' && motion.reducedMotion !== 'simplified') {
+      errors.push('motion.reducedMotion must be static or simplified');
+    }
+    if (motion.staticFallback !== true) {
+      errors.push('motion.staticFallback must be true');
+    }
+    for (const [name, duration] of Object.entries(motion.durations || {})) {
+      const value = Number(duration);
+      if (!Number.isFinite(value) || value < 0 || value > 2000) {
+        errors.push('motion.durations.' + name + ' must be between 0 and 2000ms');
+      }
+    }
+  }
+
+  if (!Object.keys(colors).length) warnings.push('color roles are not defined');
+  return { valid: errors.length === 0, errors, warnings, contrastChecks };
+}
+
+function validatePageArchitecture(architecture) {
+  const errors = [];
+  const warnings = [];
+  if (!architecture || typeof architecture !== 'object' || Array.isArray(architecture)) {
+    return { valid: false, errors: ['architecture must be an object'], warnings };
+  }
+
+  if (typeof architecture.primaryConversion !== 'string' || !architecture.primaryConversion.trim()) {
+    errors.push('primaryConversion is required');
+  }
+  if (!Array.isArray(architecture.sections) || !architecture.sections.length) {
+    errors.push('sections must be a non-empty array');
+    return { valid: false, errors, warnings };
+  }
+
+  const ids = new Set();
+  let hasHero = false;
+  let conversionFound = false;
+  for (const [index, section] of architecture.sections.entries()) {
+    const prefix = 'sections[' + index + ']';
+    if (!section || typeof section !== 'object') {
+      errors.push(prefix + ' must be an object');
+      continue;
+    }
+    if (!section.id || typeof section.id !== 'string') errors.push(prefix + '.id is required');
+    else if (ids.has(section.id)) errors.push(prefix + '.id duplicates ' + section.id);
+    else ids.add(section.id);
+
+    if (!section.title || !String(section.title).trim()) errors.push(prefix + '.title is required');
+    if (!section.visitorQuestion || !String(section.visitorQuestion).trim()) {
+      errors.push(prefix + '.visitorQuestion is required');
+    }
+    if (!section.contentJob || !String(section.contentJob).trim()) {
+      errors.push(prefix + '.contentJob is required');
+    }
+    if (!['dom', 'canvas', 'mixed'].includes(section.rendering)) {
+      errors.push(prefix + '.rendering must be dom, canvas, or mixed');
+    }
+    if (section.type === 'hero') hasHero = true;
+    if (section.type === 'conversion' && Array.isArray(section.actions) &&
+        section.actions.some(action => action && action.id === architecture.primaryConversion)) {
+      conversionFound = true;
+    }
+    if (section.essentialInformation === true && section.rendering === 'canvas') {
+      errors.push(prefix + ' contains essential information only in canvas; provide an accessible DOM equivalent');
+    }
+    if (section.actions && !Array.isArray(section.actions)) errors.push(prefix + '.actions must be an array');
+  }
+
+  if (!hasHero) warnings.push('No section is designated as the hero');
+  if (architecture.primaryConversion && !conversionFound) {
+    errors.push('primaryConversion must match an action id in a conversion section');
+  }
+  return { valid: errors.length === 0, errors, warnings };
+}
+
+function validateMotionPlan(plan) {
+  const errors = [];
+  const warnings = [];
+  if (!plan || typeof plan !== 'object' || Array.isArray(plan)) {
+    return { valid: false, errors: ['motion plan must be an object'], warnings };
+  }
+  if (!Array.isArray(plan.sequences)) {
+    return { valid: false, errors: ['sequences must be an array'], warnings };
+  }
+
+  const ids = new Set();
+  for (const [index, sequence] of plan.sequences.entries()) {
+    const prefix = 'sequences[' + index + ']';
+    if (!sequence || typeof sequence !== 'object') {
+      errors.push(prefix + ' must be an object');
+      continue;
+    }
+    if (!sequence.id || typeof sequence.id !== 'string') errors.push(prefix + '.id is required');
+    else if (ids.has(sequence.id)) errors.push(prefix + '.id duplicates ' + sequence.id);
+    else ids.add(sequence.id);
+
+    if (!['load', 'scroll', 'hover', 'click', 'pointer', 'time', 'state'].includes(sequence.trigger)) {
+      errors.push(prefix + '.trigger is invalid');
+    }
+    const duration = Number(sequence.durationMs);
+    if (!Number.isFinite(duration) || duration < 0 || duration > 2000) {
+      errors.push(prefix + '.durationMs must be between 0 and 2000');
+    }
+    if (!sequence.reducedMotion || !['static', 'simplified'].includes(sequence.reducedMotion)) {
+      errors.push(prefix + '.reducedMotion must be static or simplified');
+    }
+    if (!sequence.fallback || !String(sequence.fallback).trim()) {
+      errors.push(prefix + '.fallback is required');
+    }
+    if (!sequence.mobileBehavior || !String(sequence.mobileBehavior).trim()) {
+      errors.push(prefix + '.mobileBehavior is required');
+    }
+    if (sequence.trigger === 'scroll') {
+      if (sequence.nativeScroll !== true) errors.push(prefix + ' must preserve native scrolling');
+      if (sequence.scrollHijack === true) errors.push(prefix + ' must not hijack scrolling');
+    }
+    if (sequence.essentialContentBlocked === true) {
+      errors.push(prefix + ' blocks essential content during motion');
+    }
+    if (sequence.durationMs > 1200) warnings.push(prefix + ' uses a long animation; justify the duration');
+  }
+
+  return { valid: errors.length === 0, errors, warnings };
+}
+
+function evaluateReleaseReadiness(report) {
+  const errors = [];
+  const blocked = [];
+  const failures = [];
+  const gates = report && report.gates;
+  if (!gates || typeof gates !== 'object' || Array.isArray(gates)) {
+    return {
+      productionReady: false,
+      status: 'blocked',
+      errors: ['gates must be an object'],
+      blocked: RELEASE_GATES.slice(),
+      failures: []
+    };
+  }
+
+  for (const id of RELEASE_GATES) {
+    const gate = gates[id];
+    if (!gate || typeof gate !== 'object') {
+      blocked.push(id);
+      continue;
+    }
+    if (!['pass', 'fail', 'blocked', 'not_applicable'].includes(gate.status)) {
+      errors.push('gate ' + id + ' has invalid status');
+      blocked.push(id);
+      continue;
+    }
+    if (gate.status === 'pass' && (!Array.isArray(gate.evidence) || !gate.evidence.length)) {
+      errors.push('gate ' + id + ' is marked pass without evidence');
+      blocked.push(id);
+      continue;
+    }
+    if (gate.status === 'not_applicable' && (!gate.reason || !String(gate.reason).trim())) {
+      errors.push('gate ' + id + ' is not_applicable without a reason');
+      blocked.push(id);
+      continue;
+    }
+    if (gate.status === 'fail') failures.push(id);
+    if (gate.status === 'blocked') blocked.push(id);
+  }
+
+  const productionReady = errors.length === 0 && blocked.length === 0 && failures.length === 0;
+  return {
+    productionReady,
+    status: productionReady ? 'ready' : failures.length ? 'failed' : 'blocked',
+    errors,
+    blocked,
+    failures,
+    passed: RELEASE_GATES.filter(id => gates[id] && gates[id].status === 'pass'),
+    notApplicable: RELEASE_GATES.filter(id => gates[id] && gates[id].status === 'not_applicable')
+  };
+}
+
+module.exports = {
+  CONTRAST_THRESHOLDS,
+  RELEASE_GATES,
+  parseHexColor,
+  relativeLuminance,
+  contrastRatio,
+  evaluateContrast,
+  validateTokenSystem,
+  validatePageArchitecture,
+  validateMotionPlan,
+  evaluateReleaseReadiness
+};
