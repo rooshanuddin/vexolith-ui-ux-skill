@@ -35,7 +35,7 @@ function checkVersion(manifest, relative) {
 }
 
 const providers = [
-  'agent-plugin', 'openai-skills', 'antigravity', 'claude',
+  'agent-plugin', 'qwen-code', 'openai-skills', 'antigravity', 'claude',
   'cursor', 'gemini-cli', 'opencode', 'cline'
 ];
 
@@ -72,6 +72,14 @@ if (agent && agent.$schema !== 'https://agent-plugins.org/schemas/1.0.0/plugin.s
 const portableMcp = json('agent-plugin/mcp.json');
 if (portableMcp && portableMcp.mcpServers?.vexolith?.type !== 'stdio') {
   errors.push('Portable Agent Plugin must declare the local MCP transport as stdio');
+}
+
+const qwen = json('qwen-code/plugin.json');
+checkVersion(qwen, 'qwen-code/plugin.json');
+if (qwen && qwen.name !== 'vexolith') errors.push('Qwen Code bundle must use the portable Vexolith plugin identity');
+const qwenMcp = json('qwen-code/mcp.json');
+if (qwenMcp && qwenMcp.mcpServers?.vexolith?.type !== 'stdio') {
+  errors.push('Qwen Code bundle must declare a local stdio MCP transport');
 }
 
 const openai = json('openai-skills/plugin.json');
