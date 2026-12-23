@@ -1,0 +1,212 @@
+'use strict';
+
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const { URL } = require('node:url');
+const { slugify } = require('../packages/core/contracts');
+
+function parseLocalUrl(rawUrl) {
+  let url;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    throw new TypeError('Local audit requires a valid absolute URL');
+  }
+  if (!['http:', 'https:'].includes(url.protocol)) {
+    throw new Error('Local audit supports HTTP and HTTPS only');
+  }
+  if (url.username || url.password) {
+    throw new Error('Local audit URL must not contain embedded credentials');
+  }
+  const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (!['localhost', '127.0.0.1', '::1'].includes(host)) {
+    throw new Error('Local visual audit is restricted to localhost, 127.0.0.1, or ::1');
+  }
+  return url;
+}
+
+async function collectBrowserFacts(page) {
+  return page.evaluate(() => {
+    const clean = value => String(value || '').replace(/\s+/g, ' ').trim();
+    const images = [...document.images].map(image => ({
+      src: image.currentSrc || image.src,
+      loaded: image.complete && image.naturalWidth > 0,
+      width: image.naturalWidth,
+      height: image.naturalHeight,
+      alt: image.getAttribute('alt')
+    }));
+    const links = [...document.querySelectorAll('a[href]')].map(anchor => ({
+      href: anchor.href,
+      name: clean(anchor.innerText || anchor.getAttribute('aria-label') || anchor.title)
+    }));
+    const buttons = [...document.querySelectorAll('button,[role="button"],input[type="submit"]')].map(button => ({
+      name: clean(button.innerText || button.value || button.getAttribute('aria-label') || button.title)
+    }));
+    const duplicateIds = [...document.querySelectorAll('[id]')].map(node => node.id)
+      .filter((id, index, ids) => ids.indexOf(id) !== index);
+    const headings = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')]
+      .map(node => ({ level: Number(node.tagName.slice(1)), text: clean(node.innerText) }));
+    const nav = performance.getEntriesByType('navigation')[0];
+    const resources = performance.getEntriesByType('resource');
+    const viewportWidth = window.innerWidth;
+    const documentWidth = Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0);
+    return {
+      title: document.title,
+      viewport: { width: viewportWidth, height: window.innerHeight },
+      document: {
+        width: documentWidth,
+        height: Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0),
+        horizontalOverflow: documentWidth > viewportWidth
+      },
+      counts: {
+        headings: headings.length,
+        links: links.length,
+        buttons: buttons.length,
+        images: images.length,
+        canvas: document.querySelectorAll('canvas').length,
+        svg: document.querySelectorAll('svg').length,
+        animatedElements: document.getAnimations({ subtree: true }).length
+      },
+      headings,
+      images,
+      linksWithoutAccessibleName: links.filter(link => !link.name),
+      buttonsWithoutAccessibleName: buttons.filter(button => !button.name),
+      duplicateIds: [...new Set(duplicateIds)],
+      failedImages: images.filter(image => !image.loaded),
+      fonts: {
+        status: document.fonts ? document.fonts.status : 'unsupported',
+        count: document.fonts ? document.fonts.size : null
+      },
+      navigationTiming: nav ? {
+        responseStartMs: Math.round(nav.responseStart),
+        domContentLoadedMs: Math.round(nav.domContentLoadedEventEnd),
+        loadEventMs: Math.round(nav.loadEventEnd),
+        transferSizeBytes: nav.transferSize || null
+      } : null,
+      resourceCount: resources.length,
+      resourceTransferBytes: resources.reduce((sum, item) => sum + (item.transferSize || 0), 0)
+    };
+  });
+}
+
+async function auditLocalPage(input, options = {}) {
+  if (!input || typeof input !== 'object') throw new TypeError('Audit input must be an object');
+  const url = parseLocalUrl(input.url);
+  const projectRoot = path.resolve(options.projectRoot || process.cwd());
+  const slug = slugify(input.slug || url.hostname + '-' + url.pathname) || 'local-page';
+  const base = path.join(projectRoot, '.vexolith', 'audits');
+  const outputDir = path.join(base, slug);
+  if (!outputDir.startsWith(base + path.sep)) throw new Error('Audit output path escaped the project directory');
+  await fs.mkdir(outputDir, { recursive: true });
+
+  let chromium;
+  try {
+    ({ chromium } = require('playwright'));
+  } catch {
+    throw new Error('Playwright is not installed. Install the reference-engine dependencies first.');
+  }
+
+  const browser = await chromium.launch({ headless: true });
+  const errors = [];
+  const failedRequests = [];
+  const blockedExternalRequests = [];
+  const viewports = [
+    { id: 'desktop', width: 1440, height: 960, reducedMotion: 'no-preference' },
+    { id: 'tablet', width: 768, height: 1024, reducedMotion: 'no-preference' },
+    { id: 'mobile', width: 390, height: 844, reducedMotion: 'reduce' },
+    { id: 'small-mobile', width: 360, height: 780, reducedMotion: 'reduce' }
+  ];
+  const reports = {};
+
+  try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+    const page = await context.newPage();
+    page.on('console', message => {
+      if (message.type() === 'error' && errors.length < 50) errors.push(message.text().slice(0, 400));
+    });
+    page.on('pageerror', error => {
+      if (errors.length < 50) errors.push(error.message.slice(0, 400));
+    });
+    page.on('requestfailed', request => {
+      if (failedRequests.length < 50) failedRequests.push({
+        url: request.url(),
+        reason: (request.failure()?.errorText || 'request failed').slice(0, 300)
+      });
+    });
+    await page.route('**/*', async route => {
+      const requestUrl = route.request().url();
+      if (/^(data|blob|about):/i.test(requestUrl)) return route.continue();
+      let request;
+      try { request = new URL(requestUrl); } catch { return route.abort('blockedbyclient'); }
+      if (request.origin !== url.origin) {
+        blockedExternalRequests.push(requestUrl);
+        return route.abort('blockedbyclient');
+      }
+      return route.continue();
+    });
+
+    await page.goto(url.toString(), { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page.evaluate(() => Promise.race([
+      document.fonts ? document.fonts.ready : Promise.resolve(),
+      new Promise(resolve => setTimeout(resolve, 1800))
+    ]));
+
+    for (const viewport of viewports) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await page.emulateMedia({ reducedMotion: viewport.reducedMotion });
+      await page.waitForTimeout(120);
+      const facts = await collectBrowserFacts(page);
+      const screenshot = path.join(outputDir, viewport.id + '.png');
+      await page.screenshot({ path: screenshot, fullPage: false, animations: 'disabled' });
+      reports[viewport.id] = {
+        ...facts,
+        reducedMotion: viewport.reducedMotion,
+        screenshot: path.relative(projectRoot, screenshot).replace(/\\/g, '/')
+      };
+    }
+
+    const fullPageHeight = reports.desktop.document.height;
+    let fullPageScreenshot = null;
+    if (fullPageHeight <= 16000) {
+      const fullPath = path.join(outputDir, 'full-page.png');
+      await page.setViewportSize({ width: 1440, height: 960 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.screenshot({ path: fullPath, fullPage: true, animations: 'disabled', timeout: 20000 });
+      fullPageScreenshot = path.relative(projectRoot, fullPath).replace(/\\/g, '/');
+    }
+
+    const report = {
+      schemaVersion: 1,
+      source: 'vexolith-local-visual-audit',
+      status: 'browser_evidence_captured_review_required',
+      url: url.toString(),
+      capturedAt: new Date().toISOString(),
+      viewports: reports,
+      fullPageScreenshot,
+      consoleErrors: errors,
+      failedRequests,
+      blockedExternalRequests: [...new Set(blockedExternalRequests)],
+      reviewRequired: [
+        'Inspect screenshots for composition, hierarchy, spacing, typography, visual consistency and responsive quality.',
+        'Exercise links, forms, tabs, menus and other product-specific workflows manually.',
+        'This automated report is not a WCAG audit, visual-quality score, or production-readiness approval.'
+      ]
+    };
+    const reportPath = path.join(outputDir, 'report.json');
+    await fs.writeFile(reportPath, JSON.stringify(report, null, 2) + '\n', 'utf8');
+    return {
+      slug,
+      outputDir,
+      report,
+      artifacts: [
+        ...Object.values(reports).map(item => item.screenshot),
+        fullPageScreenshot,
+        path.relative(projectRoot, reportPath).replace(/\\/g, '/')
+      ].filter(Boolean)
+    };
+  } finally {
+    await browser.close();
+  }
+}
+
+module.exports = { auditLocalPage, parseLocalUrl, collectBrowserFacts };
