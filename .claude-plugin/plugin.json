@@ -1,30 +1,35 @@
 {
   "name": "vexolith-ui-ux-skill",
-  "version": "2.0.0-alpha.1",
-  "description": "Evidence-driven design engineering for original websites, product experiences, motion systems, and purposeful Three.js/WebGL.",
+  "version": "2.1.0-alpha.2",
+  "description": "Evidence-driven design engineering for websites, developer tools, agent platforms and MCP ecosystems.",
   "author": "Rooshan Uddin Shaikh",
   "license": "MIT",
   "homepage": "https://github.com/rooshanuddin/vexolith-ui-ux-skill",
-  "repository": "https://github.com/rooshanuddin/vexolith-ui-ux-skill.git",
+  "repository": "https://github.com/rooshanuddin/vexolith-ui-ux-skill",
   "skills": [
     {
       "id": "vexolith",
       "name": "vexolith",
-      "description": "Design original business and product websites using evidence-backed research, vertical design guidance, motion planning, and implementation verification.",
+      "description": "Inspect, research, design, implement, verify and release original websites and developer products using evidence-backed contracts.",
       "file": "SKILL.md",
       "triggers": [
         "website design",
         "web design",
         "landing page",
+        "developer tool",
+        "agent platform",
+        "design engineering",
         "three.js",
         "webgl",
         "scroll-driven animation",
         "motion design",
-        "saas website",
-        "agency website",
-        "fashion ecommerce",
-        "restaurant website",
-        "website audit"
+        "product architecture",
+        "mcp server",
+        "mcp plugin",
+        "reference research",
+        "accessibility validation",
+        "production release",
+        "marketplace distribution"
       ],
       "allowed-tools": [
         "Read",
@@ -54,11 +59,21 @@
       "vexolith.federation.status",
       "vexolith.project.create",
       "vexolith.project.get",
+      "vexolith.project.list",
       "vexolith.project.advance",
+      "vexolith.decision.add",
+      "vexolith.reference.capture",
       "vexolith.reference.add",
       "vexolith.vertical.get",
       "vexolith.webgl.evaluate",
-      "vexolith.reference.capture"
+      "vexolith.design.contrast",
+      "vexolith.design.tokens.validate",
+      "vexolith.architecture.validate",
+      "vexolith.motion.validate",
+      "vexolith.release.evaluate",
+      "vexolith.distribution.targets",
+      "vexolith.distribution.readiness",
+      "vexolith.distribution.record"
     ]
   }
 }
