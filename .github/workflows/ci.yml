@@ -23,6 +23,12 @@ jobs:
       - name: Validate skill and knowledge structure
         run: node scripts/validate-skill.js
 
+      - name: Build and validate provider plugin packages
+        run: |
+          node scripts/build-plugins.js
+          node scripts/validate-plugin-packages.js
+
+
       - name: Run dependency-free core tests
         run: npm test
 
@@ -57,6 +63,8 @@ jobs:
           node -c reference-engine/test/capture-policy.test.js
           node -c scripts/reference-smoke-test.js
           node -c scripts/validate-skill.js
+          node -c scripts/build-plugins.js
+          node -c scripts/validate-plugin-packages.js
           node -c scripts/mcp-smoke-test.js
           node -c mcp-server/index.js
 
