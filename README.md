@@ -1,128 +1,197 @@
-# Vexolith — Design Engineering System
+# Vexolith — Design Engineering for Coding Agents
 
-Vexolith is an evidence-driven design engineering skill and toolchain for AI coding agents.
-It helps agents plan, design, implement, and verify original websites and product experiences.
-Its core principle is **invent, do not imitate**: study references for techniques and craft,
-then create an original direction based on the client's brand, audience, and conversion goal.
+Vexolith is a model-independent design engineering system for AI coding agents. It turns
+design intent into a traceable workflow: inspect the product and repository, research real
+references, define original art direction, validate the architecture and motion, implement
+the work, and evaluate production readiness with evidence.
 
-The repository is evolving from the original Spatial UI/UX skill into a unified system.
-The current alpha introduces a shared local core, project-state contracts, vertical profiles,
-reference evidence rules, and a conservative WebGL decision policy. Existing MCP tools and
-the Design Genome experiment remain available while their migration is tested.
+The product landing page is \`landing.html\`. The current branch is an internal alpha; it is
+not a production release and has not been approved or published in provider marketplaces.
 
-## Reference priority
+## Product principles
 
-1. OpenRouter Universe — primary reference for campaign-like storytelling and visual narrative.
-2. Awwwards — secondary reference for visual craft, interaction, category direction, and WebGL.
-3. Landing Love — third reference for page pacing, section transitions, and motion choreography.
+- **Evidence before assertion.** A URL is not evidence that an interaction has been inspected.
+- **Original art direction.** Learn from references, then design for the actual product and audience.
+- **Shared engineering contracts.** Keep project state, design validators and release logic in one core.
+- **Local-first by default.** Project data and browser evidence are written locally.
+- **Motion with a purpose.** Preserve native scroll, mobile access and reduced-motion behavior.
+- **Release with proof.** A missing quality gate is blocked, not passed.
+- **Distribution after production.** Marketplace submissions happen only after a production release and provider-specific tests.
 
-Research only publicly accessible behavior. Record access restrictions and unavailable routes.
-Do not claim a reference was inspected without saved evidence. Do not copy proprietary assets.
+## Start here
 
-## Supported design categories
+Requirements: Node.js 20+ and Git.
 
-- Software agencies
-- Freelancer and creative portfolios
-- SaaS products
-- PaaS and developer platforms
-- Fashion and clothing commerce
-- Restaurants and hospitality
-- Custom web experiences
-
-See knowledge/verticals/ for compact decision guidance. Profiles are not rigid templates.
-
-## Core alpha
-
-The shared core is dependency-light and uses Node.js built-ins.
-
-- Project contracts and validated lifecycle phases
-- Evidence-backed reference status
-- Local project persistence under .vexolith/projects/
-- Safe relative artifact paths
-- Vertical-specific conversion and motion defaults
-- Explicit WebGL justification gate requiring value, performance budget, and fallback
-
-The local project store is not a remote synchronization or multi-user federation service.
-
-## Quick start
-
-Requirements: Node.js 18.18+ for the dependency-light core; Node.js 20+ for the Playwright reference engine.
-
-Install the skill into OpenCode:
+Clone the current development branch:
 
 ~~~bash
-mkdir -p ~/.config/opencode/skills/vexolith
-cp SKILL.md ~/.config/opencode/skills/vexolith/SKILL.md
+git clone --branch feat/unified-design-engine https://github.com/rooshanuddin/vexolith-ui-ux-skill.git
+cd vexolith-ui-ux-skill
 ~~~
 
-For Claude Code, use the repository's Claude plugin marketplace configuration or copy the
-skill into the supported skills directory. See harnesses/claude-code/INSTALL.md.
+Install the local MCP and browser-capture dependencies:
 
-For Antigravity, see harnesses/antigravity/INSTALL.md. Host support and CLI commands should
-be verified against the installed Antigravity version rather than assumed.
+~~~bash
+npm ci --prefix mcp-server
+npm ci --prefix reference-engine
+reference-engine/node_modules/.bin/playwright install chromium
+~~~
 
-Run the dependency-free core checks:
+Run the deterministic core tests and build/validate the nine local provider packages:
 
 ~~~bash
 npm run check
 ~~~
 
-The optional browser capture engine is under reference-engine/. Install its pinned free Playwright dependency and Chromium browser with:
+Run the integration smoke tests:
 
 ~~~bash
-npm ci --prefix reference-engine
-reference-engine/node_modules/.bin/playwright install chromium
+node scripts/mcp-smoke-test.js
+node scripts/reference-smoke-test.js
+node scripts/landing-smoke-test.js
 ~~~
 
-The MCP server remains under mcp-server/ and has its own dependency installation:
+Start the local stdio MCP server:
 
 ~~~bash
-cd mcp-server
-npm install
-node index.js
+node mcp-server/index.js
 ~~~
 
-MCP host configuration examples are in the harness-specific install guides.
+The MCP server exposes 30 tools. Project data defaults to the current working directory's
+\`.vexolith/projects/\` folder; set \`VEXOLITH_PROJECT_ROOT\` to an explicit project data
+directory when the host runs from a different working directory.
+
+## What's in this alpha
+
+### Canonical skill
+
+\`SKILL.md\` defines an 11-phase workflow:
+
+1. Brief and repository inspection
+2. Evidence-led reference research
+3. Product strategy and positioning
+4. Creative direction and design system
+5. Information and product architecture
+6. Motion and interaction design
+7. Implementation and engineering
+8. Verification and correction
+9. Production readiness
+10. Marketplace distribution after production
+11. Handoff and resume
+
+The default research priority is OpenRouter Universe, Awwwards, then Landing Love. NestJS
+was used separately as a developer-product information-architecture reference for Vexolith's
+own landing page; no NestJS visual identity, wording, code or artwork is reused.
+
+### Shared core
+
+- Versioned project contracts and workflow phases through distribution.
+- Local persistence, project listing and auditable decisions.
+- Reference evidence states: observed, inferred, unavailable and unverified.
+- Vertical profiles for agencies, freelancers, SaaS, PaaS, developer tools, fashion,
+  restaurants and custom products.
+- Contrast, design-token, page-architecture and motion-plan validators.
+- Conservative WebGL justification policy.
+- Evidence-backed production release gates.
+- Provider-specific distribution readiness and local submission tracking.
+
+### Browser reference capture
+
+The local Playwright engine captures one public HTTP(S) page at a time and stores:
+- Initial viewport screenshot.
+- Full-page screenshot within the configured height limit.
+- Optional scripted scroll recording.
+- Structured page facts and observations.
+- Console errors and failed requests.
+
+It checks \`robots.txt\`, rejects private/reserved destinations, and does not sign in, bypass
+access controls, submit forms, crawl a gallery or download a full site's asset library.
+Captures remain \`captured_unverified\` until the agent reviews the artifacts.
+
+### MCP tool inventory
+
+| Group | Tools | Count |
+|---|---|---:|
+| Project and decisions | project.create, project.get, project.list, project.advance, decision.add, vertical.get | 6 |
+| Research and evidence | reference.capture, reference.add, webgl.evaluate | 3 |
+| Design validation | design.contrast, design.tokens.validate, architecture.validate, motion.validate | 4 |
+| Release and distribution | release.evaluate, distribution.targets, distribution.readiness, distribution.record | 4 |
+| Original SPATIAL tools | strategy, reference, architecture, tokens, scene, audit, role-map | 7 |
+| Experimental Design Genome / legacy federation | genome.create, genome.mutate, genome.breed, genome.fitness, genome.list, federation.status | 6 |
+| **Total** | | **30** |
+
+The Design Genome fitness value is a token heuristic. It is not a browser performance
+measurement, WCAG certification or objective measure of visual quality. The SPATIAL and
+Design Genome tools are retained as legacy/experimental surfaces while the shared core evolves.
+
+### Provider packages
+
+\`npm run build:plugins\` generates nine separate local package targets under \`.dist/plugins/\`:
+
+- Portable Agent Plugin
+- Qwen Code portable package
+- OpenAI skills-only directory draft
+- Antigravity native plugin
+- Claude Code plugin
+- Cursor plugin
+- Gemini CLI extension
+- OpenCode native command plugin
+- Cline MCP setup/submission guide
+
+\`npm run validate:plugins\` checks the generated manifests, skills, local MCP paths and
+package contents. The templates are not provider approvals or public listings.
+
+## Production and marketplace policy
+
+Marketplace distribution is a post-production phase. Before a submission, Vexolith needs a
+release report with evidence for build, runtime, primary conversion, responsive behavior,
+keyboard and accessibility checks, reduced motion, security, performance, legal/licensing,
+documentation and support.
+
+The current MCP server is local stdio; no hosted multi-tenant remote MCP endpoint exists yet.
+Public remote connector submissions may require HTTPS transport, authentication/OAuth, domain
+verification, a production site, privacy/terms/support pages, a demo and provider-specific
+positive/negative test cases. The OpenAI public directory draft therefore contains the skill
+only; it does not pretend a local stdio server is a universal public connector.
+
+See:
+- \`distribution/submission-plan.md\`
+- \`distribution/target-research-sources.md\`
+- \`knowledge/marketplace/targets.json\`
+
+No official provider approval, partnership, marketplace listing, external customer count,
+token saving or design-quality benchmark is currently claimed.
+
+## Benchmark protocol
+
+The first product-site benchmark is Vexolith's own landing page. Its fixed brief, creative
+direction, page architecture and motion storyboard live under
+\`benchmarks/reference-outputs/vexolith/\`.
+
+The benchmark compares the same underlying coding model:
+- without Vexolith
+- with the Vexolith skill
+- with the skill and MCP
+- with the full workflow and browser verification
+
+Run repeated trials and report medians/ranges. Do not claim improved design quality or lower
+token consumption without measurements.
 
 ## Repository map
 
-- SKILL.md — concise model-facing workflow.
-- packages/core/ — project contracts, local state, and deterministic design policies.
-- knowledge/reference-priority.yaml — OpenRouter-first research order and evidence contract.
-- knowledge/verticals/ — six business profiles plus custom.
-- knowledge/motion/patterns.yaml — reusable motion patterns and constraints.
-- reference-engine/ — local Playwright capture engine and evidence artifacts.
-- mcp-server/ — existing MCP server, retained during migration.
-- design-genome/ — experimental token mutation and crossover engine.
-- harnesses/ — host-specific installation and integration guidance.
-- benchmarks/ — same-model benchmark protocol.
-- docs/architecture/ — system boundaries and migration notes.
-
-## Current MCP tools
-
-The existing MCP source declares 20 tools: 7 SPATIAL tools, 5 Design Genome tools,
-1 legacy federation-status tool, and 7 shared-core project/decision/reference tools. Some legacy documentation previously reported 11; this is
-corrected here. The MCP adapter now exposes public reference capture, shared project persistence, evidence
-records, vertical policy, and WebGL decision tools. The local Playwright reference engine
-captures screenshots, page facts, and optional scroll recordings without authentication. The original SPATIAL and Design Genome tools
-remain legacy modules during migration.
-
-The Design Genome fitness function is a token heuristic. It is not a browser performance
-measurement, a complete WCAG audit, or an objective score of website visual quality.
-
-## Benchmark before claims
-
-Vexolith's goal is to improve output quality and reduce token consumption for the same model.
-This must be demonstrated through controlled, repeated benchmarks. See benchmarks/README.md.
-Do not claim that Vexolith makes every small model equivalent to a larger model without data.
-
-## Free-software policy
-
-Prefer free and commercially usable tools. Check each dependency's license and version.
-Do not add paid APIs, metered hosted services, premium UI libraries, or mandatory subscriptions.
-Production domains, hosting, payment processing, and optional managed infrastructure may
-still carry business costs.
+- \`landing.html\` — Vexolith product landing page.
+- \`SKILL.md\` — canonical agent workflow.
+- \`packages/core/\` — project, design and release contracts.
+- \`mcp-server/\` — local stdio MCP server.
+- \`reference-engine/\` — local Playwright reference capture.
+- \`knowledge/verticals/\` — business and developer-tool profiles.
+- \`knowledge/motion/\` — motion patterns and constraints.
+- \`knowledge/marketplace/\` — official distribution routes and prerequisites.
+- \`distribution/templates/\` — provider-specific package templates.
+- \`scripts/build-plugins.js\` — provider package builder.
+- \`scripts/validate-plugin-packages.js\` — generated package validation.
+- \`benchmarks/\` — fixed Vexolith product task and benchmark protocol.
 
 ## License
 
-MIT. See LICENSE.
+MIT. See \`LICENSE\`.
