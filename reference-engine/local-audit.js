@@ -37,13 +37,13 @@ async function collectBrowserFacts(page) {
     }));
     const links = [...document.querySelectorAll('a[href]')].map(anchor => ({
       href: anchor.href,
-      name: clean(anchor.innerText || anchor.getAttribute('aria-label') || anchor.title)
+      name: clean(anchor.innerText) || clean(anchor.getAttribute('aria-label')) || clean(anchor.title)
     }));
     const buttons = [...document.querySelectorAll('button,[role="button"],input[type="submit"]')].map(button => ({
       tag: button.tagName.toLowerCase(),
       id: button.id || null,
       className: typeof button.className === 'string' ? button.className : '',
-      name: clean(button.innerText || button.value || button.getAttribute('aria-label') || button.title),
+      name: clean(button.innerText) || clean(button.value) || clean(button.getAttribute('aria-label')) || clean(button.title),
       ariaLabel: button.getAttribute('aria-label'),
       title: button.title || null,
       text: clean(button.innerText),
