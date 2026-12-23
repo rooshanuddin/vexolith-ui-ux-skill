@@ -17,7 +17,7 @@ node index.js
 
 ## Current tool inventory
 
-The server declares 30 tools:
+The server declares 31 tools:
 - 7 SPATIAL tools: strategy, reference, architecture, tokens, scene, audit, role-map.
 - 5 experimental genome tools: create, mutate, breed, fitness, list.
 - 1 legacy federation-status tool (in-memory only).
