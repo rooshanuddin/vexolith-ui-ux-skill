@@ -45,6 +45,17 @@ test('distribution URLs must be public HTTPS values', () => {
   assert.ok(result.missing.some(item => item.id === 'remoteMcpEndpoint'));
 });
 
+test('distribution target facts must be explicit, not inferred', () => {
+  const result = evaluateDistributionReadiness('official-mcp-registry', {
+    productionReleasePassed: true,
+    mcpPublicPackageOrEndpoint: true,
+    mcpRegistryNamespaceVerified: true
+  });
+  assert.equal(result.readyToSubmit, false);
+  assert.ok(result.missing.some(item => item.id === 'mcpServerJsonValid'));
+  assert.ok(result.missing.some(item => item.id === 'mcpPublisherPublished'));
+});
+
 test('unknown distribution target fails with a clear error', () => {
   assert.throws(() => getDistributionTarget('unknown-marketplace'), /unknown distribution target/);
 });
