@@ -29,7 +29,7 @@ async function main() {
     const heading = await page.locator('h1').innerText();
     assert.match(heading, /Design engineering for the/);
     assert.match(heading, /agents/);
-    assert.equal(await page.locator('.tool-list code').count(), 30);
+    assert.equal(await page.locator('.tool-list code').count(), 31);
     assert.equal(await page.locator('#ecosystem .ecosystem-card').count(), 10);
     assert.ok(await page.locator('a[href="SKILL.md"]').count());
     assert.ok(await page.locator('a[href="distribution/submission-plan.md"]').count());
