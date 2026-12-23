@@ -17,15 +17,23 @@ node index.js
 
 ## Current tool inventory
 
-The server declares 19 tools:
+The server declares 20 tools:
 - 7 SPATIAL tools: strategy, reference, architecture, tokens, scene, audit, role-map.
 - 5 experimental genome tools: create, mutate, breed, fitness, list.
 - 1 legacy federation-status tool (in-memory only).
-- 6 shared-core tools: project.create, project.get, project.advance, reference.add, vertical.get, webgl.evaluate.
+- 7 shared-core tools: reference.capture, project.create, project.get, project.advance, reference.add, vertical.get, webgl.evaluate.
 
 Project files are persisted locally under .vexolith/projects/ in the configured project
 root. Set VEXOLITH_PROJECT_ROOT when the MCP server's working directory is not the project
 root. Genome and legacy federation registries remain in-memory only.
+
+## Public reference capture
+
+Install the local browser dependencies with `npm ci --prefix reference-engine` and
+`reference-engine/node_modules/.bin/playwright install chromium`. The reference.capture
+tool records one public URL at a time under `.vexolith/references/`. It checks robots.txt,
+blocks private-network targets, does not authenticate or crawl links, and records captures
+as unverified until the agent reviews the evidence.
 
 ## Project tools
 
