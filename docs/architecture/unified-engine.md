@@ -30,7 +30,7 @@ capabilities. Do not implement design logic separately in each adapter.
 3. Core validates project state and design contracts.
 4. Reference engine captures public references and audits the local implementation; both store local browser evidence artifacts.
 5. Shared design contracts validate tokens, page architecture and motion plans.
-6. MCP exposes shared project, evidence, design, release and distribution operations to agents.
+6. MCP exposes shared project, reference evidence, local visual audit, design, release and distribution operations to agents.
 7. The release evaluator checks evidence-backed gates; provider packages are built only as
    local candidates and still require clean host installation tests.
 
