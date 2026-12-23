@@ -66,14 +66,14 @@ function createUrlGuard(options = {}) {
     if (url.username || url.password) {
       throw new Error('Reference URLs containing embedded credentials are not allowed');
     }
+    if (allowPrivateNetwork) return url;
+
     if (url.port && !['80', '443'].includes(url.port)) {
       throw new Error('Non-standard ports are blocked by the public-reference capture policy');
     }
 
     const hostname = url.hostname.toLowerCase().replace(/\.$/, '');
     if (!hostname) throw new Error('Reference URL must include a hostname');
-
-    if (allowPrivateNetwork) return url;
 
     if (hostname === 'localhost' || hostname.endsWith('.localhost') || hostname.endsWith('.local')) {
       throw new Error('Local and private network hosts are blocked by the reference capture policy');
