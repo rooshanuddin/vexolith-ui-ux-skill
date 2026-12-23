@@ -27,6 +27,18 @@ Prime N Tech agency homepage:
 - working primary inquiry interaction
 - free and commercially usable dependencies
 
+## First Vexolith design-task fixture
+
+The initial design-spec dry run is stored in:
+- `benchmarks/briefs/prime-n-tech.yaml`
+- `benchmarks/reference-outputs/prime-n-tech/creative-direction.md`
+- `benchmarks/reference-outputs/prime-n-tech/motion-storyboard.md`
+
+These files are planning artifacts only. They are not a generated website, browser QA report,
+or proof of design superiority. The next acceptance step is to implement the prototype using
+the Vexolith workflow, inspect it with the reference and preview tools, and record the actual
+browser evidence before scoring it.
+
 ## Measurements
 
 Record input/output tokens, tool calls, elapsed active execution time, build attempts,
