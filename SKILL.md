@@ -9,7 +9,7 @@ license: MIT
 compatibility: Node.js 20+ for the reference engine and MCP tools.
 metadata:
   author: rooshanuddin
-  version: 2.1.0-alpha.2
+  version: 2.2.0-alpha.1
 ---
 
 # Vexolith — Design Engineering System
@@ -162,6 +162,30 @@ Load only the relevant profile from \`knowledge/verticals/<vertical>.yaml\`. For
 use \`developer-tool.yaml\`; for a custom product, derive the strategy from the brief instead of
 forcing an unrelated profile.
 
+#### Visual craft acceptance
+
+For marketing pages, portfolios, product showcases, and any project where visual quality is
+part of the product promise, read and apply knowledge/visual-craft/acceptance.md. This is a
+release requirement, not optional inspiration.
+
+- Establish a distinctive art direction before writing page markup.
+- Design the first viewport as a complete composition: product promise, audience, outcome,
+  primary/secondary action, and a product-specific visual demonstration.
+- Create an asset manifest. Verify every local image, SVG, font, video, and model path exists
+  and loads. Never invent asset paths or use a text/emoji substitute for a real brand mark.
+- Define section-level hierarchy and visual variety; do not turn every section into the same
+  card grid.
+- Specify at least one purposeful interaction and one coherent motion sequence when the page
+  benefits from them. Include keyboard, touch, and reduced-motion behavior.
+- Keep essential content in the DOM. A canvas or WebGL scene is supporting media, never the
+  only way to understand the product.
+- Use only free/open-source dependencies and assets with compatible licenses unless the owner
+  explicitly approves a cost.
+
+A valid build and passing functional smoke test do not establish visual quality. Capture and
+inspect real desktop/mobile screenshots and a paced scroll recording. Fix visual defects and
+repeat the browser review before calling the design complete.
+
 ### 5. Information architecture and product architecture
 
 Every section must answer a real visitor question and perform a defined content job. Map:
@@ -221,6 +245,8 @@ publish a remote MCP connector until the endpoint is stable, authenticated where
 isolated per user/workspace, monitored, rate-limited, and tested.
 
 ### 8. Verification and correction
+
+For visual products, follow the full browser proof workflow in knowledge/visual-craft/acceptance.md; a selector-only smoke test must be labelled functional, not visual QA.
 
 Run existing checks first, then add task-specific tests:
 - Build, syntax, unit, integration, and MCP protocol tests.
@@ -317,6 +343,8 @@ Update the project state and advance one valid phase at a time. On resume, read 
 and next-action summary before researching again.
 
 ## Quality gates
+
+For Vexolith itself, apply the self-demonstration rule in knowledge/visual-craft/acceptance.md. The product landing page is a flagship test of the skill and must not be approved below the standard expected for a client project.
 
 Never mark complete when:
 - The main route or build is broken.
