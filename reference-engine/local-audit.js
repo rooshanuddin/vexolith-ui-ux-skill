@@ -119,7 +119,10 @@ async function auditLocalPage(input, options = {}) {
   const reports = {};
 
   try {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 960 },
+      recordVideo: { dir: outputDir, size: { width: 1440, height: 960 } }
+    });
     const page = await context.newPage();
     page.on('console', message => {
       if (message.type() === 'error' && errors.length < 50) errors.push(message.text().slice(0, 400));
@@ -175,6 +178,28 @@ async function auditLocalPage(input, options = {}) {
       fullPageScreenshot = path.relative(projectRoot, fullPath).replace(/\\/g, '/');
     }
 
+    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.evaluate(async () => {
+      const height = Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0);
+      const step = Math.max(480, Math.floor(window.innerHeight * 0.72));
+      const count = Math.min(14, Math.ceil(height / step));
+      for (let index = 0; index < count; index += 1) {
+        window.scrollTo(0, Math.min(height, index * step));
+        await new Promise(resolve => setTimeout(resolve, 420));
+      }
+      window.scrollTo(0, 0);
+      await new Promise(resolve => setTimeout(resolve, 220));
+    });
+
+    await context.close();
+    const recordedVideoPath = await page.video().path();
+    const scrollVideoPath = path.join(outputDir, 'scroll.webm');
+    await fs.rename(recordedVideoPath, scrollVideoPath).catch(async () => {
+      await fs.copyFile(recordedVideoPath, scrollVideoPath);
+      await fs.rm(recordedVideoPath, { force: true });
+    });
+
     const report = {
       schemaVersion: 1,
       source: 'vexolith-local-visual-audit',
@@ -183,6 +208,7 @@ async function auditLocalPage(input, options = {}) {
       capturedAt: new Date().toISOString(),
       viewports: reports,
       fullPageScreenshot,
+      scrollVideo: path.relative(projectRoot, scrollVideoPath).replace(/\\/g, '/'),
       consoleErrors: errors,
       failedRequests,
       blockedExternalRequests: [...new Set(blockedExternalRequests)],
@@ -201,6 +227,7 @@ async function auditLocalPage(input, options = {}) {
       artifacts: [
         ...Object.values(reports).map(item => item.screenshot),
         fullPageScreenshot,
+        path.relative(projectRoot, scrollVideoPath).replace(/\\/g, '/'),
         path.relative(projectRoot, reportPath).replace(/\\/g, '/')
       ].filter(Boolean)
     };
