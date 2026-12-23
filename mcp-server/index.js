@@ -16,6 +16,7 @@ const z = require('zod');
 const { ProjectStore, transitionProject, addReference, recordSubmission, addDecision, getVerticalPolicy, evaluateWebGLNeed, evaluateContrast, validateTokenSystem, validatePageArchitecture, validateMotionPlan, evaluateReleaseReadiness, getDistributionTargets, evaluateDistributionReadiness, PHASES, VERTICALS } = require('../packages/core');
 const projectStore = new ProjectStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
 const { captureReference } = require('../reference-engine/capture');
+const { auditLocalPage } = require('../reference-engine/local-audit');
 
 // ============================================================================
 // Brand Kit Registry — every harness gets its own brand kit
@@ -92,7 +93,7 @@ function hexToRgb(hex) {
 const federationRegistry = {
   harnesses: new Map(),
   skills: new Map(),
-  version: '1.0.0',
+  version: '2.2.0-alpha.1',
 };
 
 function registerHarness(harnessId, harnessName, version = '1.0.0') {
@@ -478,6 +479,42 @@ async function vexolithDistributionRecord(args) {
 
 
 
+// Audit a locally running product page. Network access is restricted to the exact local origin.
+async function vexolithVisualAudit(args) {
+  const audited = await auditLocalPage({
+    url: args.url,
+    slug: args.slug
+  }, {
+    projectRoot: process.env.VEXOLITH_PROJECT_ROOT || process.cwd()
+  });
+
+  const viewports = Object.fromEntries(
+    Object.entries(audited.report.viewports).map(([name, report]) => [name, {
+      viewport: report.viewport,
+      document: report.document,
+      counts: report.counts,
+      failedImages: report.failedImages.length,
+      linksWithoutAccessibleName: report.linksWithoutAccessibleName.length,
+      buttonsWithoutAccessibleName: report.buttonsWithoutAccessibleName.length,
+      duplicateIds: report.duplicateIds.length,
+      screenshot: report.screenshot
+    }])
+  );
+
+  return vexolithCoreResult({
+    ok: true,
+    status: audited.report.status,
+    url: audited.report.url,
+    capturedAt: audited.report.capturedAt,
+    viewports,
+    consoleErrors: audited.report.consoleErrors,
+    failedRequests: audited.report.failedRequests,
+    blockedExternalRequests: audited.report.blockedExternalRequests,
+    artifacts: audited.artifacts,
+    reviewRequired: audited.report.reviewRequired
+  });
+}
+
 // Capture one public reference page. No login, crawler, or access-control bypass.
 async function vexolithReferenceCapture(args) {
   const captured = await captureReference({
@@ -808,6 +845,18 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       inputSchema: { type: 'object', properties: {} }
     },
     {
+      name: 'vexolith.visual.audit',
+      description: 'Run a local-only Playwright visual and responsive audit at desktop, tablet and mobile sizes, capture screenshots, inspect asset loading and DOM accessibility signals. Only localhost URLs are allowed; report requires manual visual review.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          url: { type: 'string', description: 'Local development URL, e.g. http://localhost:5173' },
+          slug: { type: 'string', description: 'Optional safe artifact folder name' }
+        },
+        required: ['url']
+      }
+    },
+    {
       name: 'vexolith.reference.capture',
       description: 'Capture one publicly accessible reference page into local evidence artifacts. Does not log in, bypass access controls, or crawl links.',
       inputSchema: {
@@ -1051,6 +1100,7 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
     case 'vexolith.genome.fitness': return vexolithGenomeFitness(args);
     case 'vexolith.genome.list': return vexolithGenomeList(args);
     case 'vexolith.federation.status': return vexolithFederationStatus(args);
+    case 'vexolith.visual.audit': return vexolithVisualAudit(args);
     case 'vexolith.reference.capture': return vexolithReferenceCapture(args);
     case 'vexolith.project.create': return vexolithProjectCreate(args);
     case 'vexolith.project.get': return vexolithProjectGet(args);
@@ -1075,6 +1125,6 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
 
 const transport = new StdioServerTransport();
 server.connect(transport);
-console.error('Vexolith MCP server running on stdio (30 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 17 shared-core)');
+console.error('Vexolith MCP server running on stdio (31 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 18 shared-core)');
 
 // MCP schemas defined at top of file
