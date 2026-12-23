@@ -5,7 +5,7 @@
   "description": "Model-independent design engineering core for Vexolith",
   "license": "MIT",
   "engines": {
-    "node": ">=18.18.0"
+    "node": ">=20"
   },
   "scripts": {
     "test": "node --test packages/core/test/*.test.js reference-engine/test/*.test.js",
