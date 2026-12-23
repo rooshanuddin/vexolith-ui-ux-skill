@@ -29,6 +29,15 @@ jobs:
       - name: Install MCP dependencies
         run: npm ci --prefix mcp-server
 
+      - name: Install reference-engine dependencies
+        run: npm ci --prefix reference-engine
+
+      - name: Install Playwright Chromium
+        run: reference-engine/node_modules/.bin/playwright install chromium
+
+      - name: Exercise browser reference capture
+        run: node scripts/reference-smoke-test.js
+
       - name: Exercise MCP stdio tools end-to-end
         run: node scripts/mcp-smoke-test.js
 
@@ -40,6 +49,8 @@ jobs:
           node -c packages/core/index.js
           node -c packages/core/test/core.test.js
           node -c packages/core/test/decision-policy.test.js
+          node -c reference-engine/capture.js
+          node -c scripts/reference-smoke-test.js
           node -c scripts/validate-skill.js
           node -c scripts/mcp-smoke-test.js
           node -c mcp-server/index.js
@@ -57,6 +68,6 @@ jobs:
           const fs = require('node:fs');
           const source = fs.readFileSync('mcp-server/index.js', 'utf8');
           const count = source.split("name: 'vexolith.").length - 1;
-          if (count !== 19) throw new Error('Expected 19 declared MCP tools, found ' + count);
-          if (!source.includes('19 tools')) throw new Error('MCP startup tool-count message is stale');
+          if (count !== 20) throw new Error('Expected 20 declared MCP tools, found ' + count);
+          if (!source.includes('20 tools')) throw new Error('MCP startup tool-count message is stale');
           NODE
