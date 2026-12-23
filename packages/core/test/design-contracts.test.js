@@ -12,6 +12,27 @@ const {
   RELEASE_GATES
 } = require('../design-contracts');
 
+test('token validator rejects malformed colors and typography ranges', () => {
+  const result = validateTokenSystem({
+    colors: { ink: 'navy' },
+    contrastPairs: [],
+    typography: { body: { family: 'Inter', sizePx: 8, lineHeight: 3 } },
+    spacing: { sm: -1 },
+    motion: { reducedMotion: 'none', staticFallback: false, durations: { slow: 5000 } }
+  });
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.length >= 5);
+});
+
+test('release gate rejects not-applicable status without an explanation', () => {
+  const gates = {};
+  for (const id of RELEASE_GATES) gates[id] = { status: 'pass', evidence: ['verified/' + id] };
+  gates.legal = { status: 'not_applicable' };
+  const result = evaluateReleaseReadiness({ gates });
+  assert.equal(result.productionReady, false);
+  assert.ok(result.errors.some(error => error.includes('not_applicable without a reason')));
+});
+
 test('contrast ratio follows WCAG relative luminance calculation', () => {
   assert.equal(contrastRatio('#000000', '#ffffff'), 21);
   assert.equal(evaluateContrast('#777777', '#ffffff').passes, false);
