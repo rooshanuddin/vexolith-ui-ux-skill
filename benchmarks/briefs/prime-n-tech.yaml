@@ -1,0 +1,82 @@
+project:
+  id: prime-n-tech-flagship
+  name: Prime N Tech
+  vertical: agency
+  stage: internal-design-benchmark
+
+business:
+  positioning: premium software engineering partner
+  audience:
+    - small and medium businesses
+    - established businesses
+    - enterprise buyers
+  services:
+    - business websites
+    - mobile applications
+    - web applications
+    - company, staff, and client dashboards
+    - custom management systems
+    - integrations and workflow automation
+  positioning_constraints:
+    - Do not make the company look like a fresher portfolio or hobby startup.
+    - Communicate engineering capability and dependable delivery.
+    - Do not overstate team size, years of experience, client count, or delivery metrics.
+    - Keep service and inquiry information immediately understandable.
+
+conversion:
+  primary: qualified_project_inquiry
+  primary_cta: Discuss a project
+  secondary: inspect_selected_work
+  secondary_cta: Explore our work
+
+brand:
+  logo_composition: horizontal_icon_and_wordmark
+  confirmed_canvas_reference: "#ebeae8"
+  palette_status: provisional_until_brand_assets_are_reviewed
+  typography_status: provisional_until_brand_assets_are_reviewed
+  do_not_reinvent_logo: true
+
+design_direction:
+  concept: business_systems_as_digital_architecture
+  personality:
+    - premium
+    - precise
+    - confident
+    - technically_capable
+  avoid:
+    - generic neon gradient agency templates
+    - random floating spheres
+    - fake client logos or testimonials
+    - fabricated performance statistics
+    - 3D decoration without a content job
+
+motion:
+  desired_language:
+    - scroll-linked scene progression
+    - controlled camera and object choreography
+    - precise typography transitions
+    - product-interface transformations
+  webgl: only if the design gate passes with a declared performance budget and fallback
+  reduced_motion: mandatory
+  mobile_fallback: mandatory
+
+technical_constraints:
+  budget: zero paid developer tools, APIs, component libraries, or required subscriptions
+  preferred_stack:
+    - React
+    - TypeScript
+    - Vite
+    - Three.js
+    - GSAP
+    - CSS
+  deployment_and_hosting_costs: report separately; do not assume production infrastructure is free
+
+reference_priority:
+  - OpenRouter Universe
+  - Awwwards
+  - Landing Love
+
+evidence_rules:
+  - Mark prior research separately from fresh local capture evidence.
+  - Do not label a reference mechanic observed without screenshot/recording evidence.
+  - Record sign-in walls and access restrictions; never bypass them.
