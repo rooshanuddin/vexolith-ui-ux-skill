@@ -57,7 +57,8 @@
       "vexolith.project.advance",
       "vexolith.reference.add",
       "vexolith.vertical.get",
-      "vexolith.webgl.evaluate"
+      "vexolith.webgl.evaluate",
+      "vexolith.reference.capture"
     ]
   }
 }
