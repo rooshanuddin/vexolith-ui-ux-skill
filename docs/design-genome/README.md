@@ -15,7 +15,7 @@ This module is experimental and remains separate from the new shared core.
 - vexolith.federation.status — report the current in-memory registry.
 
 The MCP server currently exposes seven SPATIAL tools and these six genome/federation
-tools: 13 tools total.
+tools: 19 tools total.
 
 ## Important limits
 
