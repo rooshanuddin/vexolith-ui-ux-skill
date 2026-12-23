@@ -20,8 +20,12 @@ const PHASES = Object.freeze([
   'motion',
   'implementation',
   'verification',
-  'handoff'
+  'handoff',
+  'production',
+  'distribution'
 ]);
+
+const SUBMISSION_STATUSES = Object.freeze(['draft', 'prepared', 'submitted', 'in_review', 'approved', 'rejected', 'published', 'blocked']);
 
 const REFERENCE_STATUSES = Object.freeze([
   'observed',
@@ -73,6 +77,8 @@ function createProject(input, options = {}) {
     artifacts: {},
     references: [],
     decisions: [],
+    submissions: [],
+    releaseReports: [],
     createdAt: now,
     updatedAt: now
   };
@@ -126,6 +132,21 @@ function validateProject(project) {
     throw new TypeError('project.references must be an array');
   }
   project.references.forEach(validateReference);
+  if (!Array.isArray(project.decisions)) throw new TypeError('project.decisions must be an array');
+  if (project.submissions !== undefined && !Array.isArray(project.submissions)) {
+    throw new TypeError('project.submissions must be an array');
+  }
+  if (project.releaseReports !== undefined && !Array.isArray(project.releaseReports)) {
+    throw new TypeError('project.releaseReports must be an array');
+  }
+  for (const submission of project.submissions || []) {
+    if (!submission || typeof submission.id !== 'string' || !submission.id.trim()) {
+      throw new TypeError('submission.id is required');
+    }
+    if (!SUBMISSION_STATUSES.includes(submission.status)) {
+      throw new TypeError('submission.status is invalid');
+    }
+  }
   return true;
 }
 
@@ -157,6 +178,39 @@ function addReference(project, reference, options = {}) {
   return next;
 }
 
+function addDecision(project, decision, options = {}) {
+  validateProject(project);
+  if (!decision || typeof decision !== 'object' || Array.isArray(decision)) {
+    throw new TypeError('decision must be an object');
+  }
+  if (!decision.id || !String(decision.id).trim()) throw new TypeError('decision.id is required');
+  if (!decision.summary || !String(decision.summary).trim()) throw new TypeError('decision.summary is required');
+  const next = JSON.parse(JSON.stringify(project));
+  if (next.decisions.some(item => item.id === decision.id)) {
+    throw new Error('decision already exists: ' + decision.id);
+  }
+  next.decisions.push(JSON.parse(JSON.stringify(decision)));
+  next.updatedAt = (options.now || (() => new Date().toISOString()))();
+  validateProject(next);
+  return next;
+}
+
+function recordSubmission(project, submission, options = {}) {
+  validateProject(project);
+  if (!submission || typeof submission !== 'object' || Array.isArray(submission)) {
+    throw new TypeError('submission must be an object');
+  }
+  if (!submission.id || !String(submission.id).trim()) throw new TypeError('submission.id is required');
+  if (!SUBMISSION_STATUSES.includes(submission.status)) throw new TypeError('submission.status is invalid');
+  const next = JSON.parse(JSON.stringify(project));
+  const index = next.submissions.findIndex(item => item.id === submission.id);
+  if (index >= 0) next.submissions[index] = JSON.parse(JSON.stringify(submission));
+  else next.submissions.push(JSON.parse(JSON.stringify(submission)));
+  next.updatedAt = (options.now || (() => new Date().toISOString()))();
+  validateProject(next);
+  return next;
+}
+
 function addArtifact(project, key, relativePath, options = {}) {
   validateProject(project);
   if (!key || typeof key !== 'string') throw new TypeError('artifact key is required');
@@ -176,11 +230,14 @@ module.exports = {
   VERTICALS,
   PHASES,
   REFERENCE_STATUSES,
+  SUBMISSION_STATUSES,
   slugify,
   createProject,
   validateReference,
   validateProject,
   transitionProject,
   addReference,
+  addDecision,
+  recordSubmission,
   addArtifact
 };
