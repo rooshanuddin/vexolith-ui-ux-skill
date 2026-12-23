@@ -46,7 +46,7 @@ The local project store is not a remote synchronization or multi-user federation
 
 ## Quick start
 
-Requirements: Node.js 18.18 or later.
+Requirements: Node.js 18.18+ for the dependency-light core; Node.js 20+ for the Playwright reference engine.
 
 Install the skill into OpenCode:
 
@@ -65,6 +65,13 @@ Run the dependency-free core checks:
 
 ~~~bash
 npm run check
+~~~
+
+The optional browser capture engine is under reference-engine/. Install its pinned free Playwright dependency and Chromium browser with:
+
+~~~bash
+npm ci --prefix reference-engine
+reference-engine/node_modules/.bin/playwright install chromium
 ~~~
 
 The MCP server remains under mcp-server/ and has its own dependency installation:
