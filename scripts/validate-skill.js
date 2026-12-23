@@ -82,8 +82,10 @@ const requiredPaths = [
   'packages/core/test/design-contracts.test.js',
   'packages/core/test/distribution-policy.test.js',
   'reference-engine/capture.js',
+  'reference-engine/local-audit.js',
   'mcp-server/index.js',
-  'scripts/mcp-smoke-test.js'
+  'scripts/mcp-smoke-test.js',
+  'scripts/visual-audit-smoke-test.js'
 ];
 for (const relative of requiredPaths) exists(relative);
 
