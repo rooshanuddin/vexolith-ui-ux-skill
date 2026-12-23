@@ -46,16 +46,19 @@ async function main() {
     assert.equal(await firstFaq.getAttribute('aria-expanded'), 'false');
     assert.equal(await firstFaq.locator('xpath=following-sibling::*[1]').getAttribute('hidden'), '');
 
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.reload({ waitUntil: 'load' });
-    const dimensions = await page.evaluate(() => ({
-      viewport: window.innerWidth,
-      document: document.documentElement.scrollWidth,
-      body: document.body.scrollWidth
-    }));
-    assert.ok(dimensions.document <= dimensions.viewport, 'document overflows mobile viewport: ' + JSON.stringify(dimensions));
-    assert.ok(dimensions.body <= dimensions.viewport, 'body overflows mobile viewport: ' + JSON.stringify(dimensions));
+    for (const width of [1280, 768, 390, 360]) {
+      await page.setViewportSize({ width, height: width <= 768 ? 844 : 960 });
+      await page.waitForTimeout(80);
+      const dimensions = await page.evaluate(() => ({
+        viewport: window.innerWidth,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth
+      }));
+      assert.ok(dimensions.document <= dimensions.viewport, 'document overflows ' + width + 'px viewport: ' + JSON.stringify(dimensions));
+      assert.ok(dimensions.body <= dimensions.viewport, 'body overflows ' + width + 'px viewport: ' + JSON.stringify(dimensions));
+    }
 
+    await page.setViewportSize({ width: 390, height: 844 });
     const toggle = page.locator('#mobile-toggle');
     assert.equal(await toggle.isVisible(), true);
     await toggle.click();
