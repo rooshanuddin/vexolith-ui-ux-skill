@@ -84,6 +84,7 @@ MCP host configuration examples are in the harness-specific install guides.
 - knowledge/reference-priority.yaml — OpenRouter-first research order and evidence contract.
 - knowledge/verticals/ — six business profiles plus custom.
 - knowledge/motion/patterns.yaml — reusable motion patterns and constraints.
+- reference-engine/ — local Playwright capture engine and evidence artifacts.
 - mcp-server/ — existing MCP server, retained during migration.
 - design-genome/ — experimental token mutation and crossover engine.
 - harnesses/ — host-specific installation and integration guidance.
@@ -92,10 +93,11 @@ MCP host configuration examples are in the harness-specific install guides.
 
 ## Current MCP tools
 
-The existing MCP source declares 19 tools: 7 SPATIAL tools, 5 Design Genome tools,
-1 legacy federation-status tool, and 6 shared-core project/decision tools. Some legacy documentation previously reported 11; this is
-corrected here. The MCP adapter now exposes the shared core's project persistence, reference evidence,
-vertical policy, and WebGL decision tools. The original SPATIAL and Design Genome tools
+The existing MCP source declares 20 tools: 7 SPATIAL tools, 5 Design Genome tools,
+1 legacy federation-status tool, and 7 shared-core project/decision/reference tools. Some legacy documentation previously reported 11; this is
+corrected here. The MCP adapter now exposes public reference capture, shared project persistence, evidence
+records, vertical policy, and WebGL decision tools. The local Playwright reference engine
+captures screenshots, page facts, and optional scroll recordings without authentication. The original SPATIAL and Design Genome tools
 remain legacy modules during migration.
 
 The Design Genome fitness function is a token heuristic. It is not a browser performance
