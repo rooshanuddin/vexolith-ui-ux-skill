@@ -129,7 +129,7 @@ async function main() {
       assert.deepEqual(audit.report.viewports[viewport].failedImages, [], 'Local visual audit found a broken image at ' + viewport);
     }
     assert.equal(audit.report.viewports.mobile.reducedMotion, 'reduce');
-    assert.equal(audit.report.viewports.small-mobile.reducedMotion, 'reduce');
+    assert.equal(audit.report.viewports['small-mobile'].reducedMotion, 'reduce');
     assert.equal(audit.report.consoleErrors.length, 0, 'Local visual audit captured console errors');
     assert.ok(audit.report.scrollVideo, 'Local visual audit did not record a scroll walkthrough');
     for (const artifact of audit.artifacts) await fs.access(path.join(auditRoot, artifact));
