@@ -13,6 +13,8 @@ const { Server } = require('@modelcontextprotocol/sdk/server');
 const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');
 const { createGene, createGenome, mutateGenome, breedGenomes, scoreFitness } = require('../design-genome/engine/genome');
 const z = require('zod');
+const { ProjectStore, transitionProject, addReference, getVerticalPolicy, evaluateWebGLNeed, PHASES, VERTICALS } = require('../packages/core');
+const projectStore = new ProjectStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
 
 // ============================================================================
 // Brand Kit Registry — every harness gets its own brand kit
@@ -351,6 +353,45 @@ function vexolithFederationStatus(args) {
 }
 
 // ============================================================================
+
+
+// ============================================================================
+// Shared-core project and decision tools
+// ============================================================================
+
+function vexolithCoreResult(value) {
+  return { content: [{ type: 'text', text: JSON.stringify(value, null, 2) }] };
+}
+
+async function vexolithProjectCreate(args) {
+  const project = await projectStore.create(args);
+  return vexolithCoreResult({ ok: true, project });
+}
+
+async function vexolithProjectGet(args) {
+  const project = await projectStore.get(args.id);
+  if (!project) return vexolithCoreResult({ ok: false, error: 'project_not_found', id: args.id });
+  return vexolithCoreResult({ ok: true, project });
+}
+
+async function vexolithProjectAdvance(args) {
+  const project = await projectStore.update(args.id, draft => transitionProject(draft, args.nextPhase));
+  return vexolithCoreResult({ ok: true, project });
+}
+
+async function vexolithReferenceAdd(args) {
+  const project = await projectStore.update(args.id, draft => addReference(draft, args.reference));
+  return vexolithCoreResult({ ok: true, project });
+}
+
+function vexolithVerticalGet(args) {
+  return vexolithCoreResult({ ok: true, policy: getVerticalPolicy(args.vertical) });
+}
+
+function vexolithWebGLEvaluate(args) {
+  return vexolithCoreResult({ ok: true, decision: evaluateWebGLNeed(args) });
+}
+
 // MCP Server Setup
 // ============================================================================
 
@@ -630,8 +671,89 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.federation.status',
-      description: 'Show cross-harness federation status (UNIQUE to vexolith)',
+      description: 'Show legacy in-memory cross-harness registry status',
       inputSchema: { type: 'object', properties: {} }
+    },
+    {
+      name: 'vexolith.project.create',
+      description: 'Create a locally persisted Vexolith project with a validated vertical and business objective.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          name: { type: 'string' },
+          vertical: { type: 'string', enum: VERTICALS },
+          objective: { type: 'string' },
+          audience: { type: 'string' },
+          constraints: { type: 'array', items: { type: 'string' } }
+        },
+        required: ['name', 'vertical', 'objective']
+      }
+    },
+    {
+      name: 'vexolith.project.get',
+      description: 'Load a locally persisted Vexolith project and its phase, references, decisions, and artifacts.',
+      inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] }
+    },
+    {
+      name: 'vexolith.project.advance',
+      description: 'Advance a project exactly one validated workflow phase.',
+      inputSchema: {
+        type: 'object',
+        properties: { id: { type: 'string' }, nextPhase: { type: 'string', enum: PHASES } },
+        required: ['id', 'nextPhase']
+      }
+    },
+    {
+      name: 'vexolith.reference.add',
+      description: 'Attach a reference to a project. Observed references require a capture timestamp and evidence artifact paths.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          reference: {
+            type: 'object',
+            properties: {
+              url: { type: 'string' },
+              status: { type: 'string', enum: ['observed', 'inferred', 'unavailable', 'unverified'] },
+              observation: { type: 'string' },
+              evidence: {
+                type: 'object',
+                properties: {
+                  capturedAt: { type: 'string' },
+                  artifacts: { type: 'array', items: { type: 'string' } }
+                }
+              }
+            },
+            required: ['url', 'status']
+          }
+        },
+        required: ['id', 'reference']
+      }
+    },
+    {
+      name: 'vexolith.vertical.get',
+      description: 'Retrieve category-specific conversion and motion defaults for a supported business vertical.',
+      inputSchema: {
+        type: 'object',
+        properties: { vertical: { type: 'string', enum: VERTICALS } },
+        required: ['vertical']
+      }
+    },
+    {
+      name: 'vexolith.webgl.evaluate',
+      description: 'Evaluate whether WebGL has justified value, a confirmed performance budget, and a fallback.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          storytellingValue: { type: 'number', minimum: 0, maximum: 1 },
+          spatialValue: { type: 'number', minimum: 0, maximum: 1 },
+          interactionValue: { type: 'number', minimum: 0, maximum: 1 },
+          brandValue: { type: 'number', minimum: 0, maximum: 1 },
+          performanceBudgetAvailable: { type: 'boolean' },
+          fallbackAvailable: { type: 'boolean' }
+        },
+        required: ['performanceBudgetAvailable', 'fallbackAvailable']
+      }
     }
   ]
 }));
@@ -653,6 +775,12 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
     case 'vexolith.genome.fitness': return vexolithGenomeFitness(args);
     case 'vexolith.genome.list': return vexolithGenomeList(args);
     case 'vexolith.federation.status': return vexolithFederationStatus(args);
+    case 'vexolith.project.create': return vexolithProjectCreate(args);
+    case 'vexolith.project.get': return vexolithProjectGet(args);
+    case 'vexolith.project.advance': return vexolithProjectAdvance(args);
+    case 'vexolith.reference.add': return vexolithReferenceAdd(args);
+    case 'vexolith.vertical.get': return vexolithVerticalGet(args);
+    case 'vexolith.webgl.evaluate': return vexolithWebGLEvaluate(args);
     default:
       throw new Error(`Unknown tool: ${name}`);
   }
@@ -660,6 +788,6 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
 
 const transport = new StdioServerTransport();
 server.connect(transport);
-console.error('Vexolith MCP server running on stdio (13 tools: 7 SPATIAL + 5 genome + 1 federation)');
+console.error('Vexolith MCP server running on stdio (19 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 6 shared-core)');
 
 // MCP schemas defined at top of file
