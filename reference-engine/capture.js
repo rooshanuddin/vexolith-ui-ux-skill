@@ -184,7 +184,7 @@ function clampViewport(input = {}) {
 
 async function extractPageFacts(page) {
   return page.evaluate(() => {
-    const clean = value => String(value || '').replace(/\s+/g, ' ').trim().slice(0, 240);
+    const clean = (value, limit = 240) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, limit);
     const visible = element => {
       const style = getComputedStyle(element);
       const rect = element.getBoundingClientRect();
@@ -198,20 +198,57 @@ async function extractPageFacts(page) {
       .filter(visible)
       .slice(0, 40)
       .map(element => ({ level: element.tagName.toLowerCase(), text: clean(element.innerText) }));
+
+    const sectionNodes = [...document.querySelectorAll('main section, main article, section, article, [data-section]')]
+      .filter(visible)
+      .slice(0, 24);
+    const sections = sectionNodes.map((element, index) => {
+      const rect = element.getBoundingClientRect();
+      const heading = element.querySelector('h1,h2,h3,h4');
+      const style = getComputedStyle(element);
+      return {
+        index,
+        tag: element.tagName.toLowerCase(),
+        id: element.id || null,
+        heading: heading ? clean(heading.innerText) : null,
+        text: clean(element.innerText, 1100),
+        top: Math.round(rect.top + window.scrollY),
+        height: Math.round(rect.height),
+        background: style.backgroundColor,
+        backgroundImagePresent: style.backgroundImage !== 'none',
+        imageCount: element.querySelectorAll('img,picture,video').length
+      };
+    });
+
     const links = [...document.querySelectorAll('a[href]')]
       .filter(visible)
       .slice(0, 60)
-      .map(element => ({ text: clean(element.innerText || element.getAttribute('aria-label')), href: element.href }));
+      .map(element => ({
+        text: clean(element.innerText || element.getAttribute('aria-label')),
+        href: element.href
+      }));
     const buttons = [...document.querySelectorAll('button,[role="button"],input[type="submit"]')]
       .filter(visible)
       .slice(0, 40)
-      .map(element => ({ text: clean(element.innerText || element.value || element.getAttribute('aria-label')) }));
+      .map(element => ({
+        text: clean(element.innerText || element.value || element.getAttribute('aria-label')),
+        role: element.getAttribute('role') || element.tagName.toLowerCase()
+      }));
     const images = [...document.images].slice(0, 80).map(image => ({
       alt: clean(image.alt),
       src: image.currentSrc || image.src,
       width: image.naturalWidth || 0,
-      height: image.naturalHeight || 0
+      height: image.naturalHeight || 0,
+      loading: image.loading || null
     }));
+    const videos = [...document.querySelectorAll('video')].slice(0, 20).map(video => ({
+      src: video.currentSrc || video.src || null,
+      poster: video.poster || null,
+      autoplay: video.autoplay,
+      muted: video.muted,
+      controls: video.controls
+    }));
+
     const bodyStyle = getComputedStyle(document.body);
     const h1 = document.querySelector('h1');
     const h1Style = h1 ? getComputedStyle(h1) : null;
@@ -224,19 +261,44 @@ async function extractPageFacts(page) {
       buttonBackground: sampleColor('button,[role="button"]', 'backgroundColor')
     };
     const resourceEntries = performance.getEntriesByType('resource');
+    const resourceUrls = resourceEntries.map(entry => entry.name);
+    const scriptUrls = [...document.querySelectorAll('script[src]')].map(script => script.src);
+    const libraryPatterns = [
+      ['three.js', /(?:three(?:\.min)?\.js|\/three\/|three\.module)/i],
+      ['gsap', /gsap/i],
+      ['lenis', /lenis/i],
+      ['locomotive-scroll', /locomotive-scroll/i],
+      ['framer-motion', /framer-motion|motion\.esm/i],
+      ['barba.js', /barba/i],
+      ['swiper', /swiper/i],
+      ['lottie', /lottie/i]
+    ];
+    const technologyHints = libraryPatterns
+      .filter(([, pattern]) => resourceUrls.some(url => pattern.test(url)) || scriptUrls.some(url => pattern.test(url)))
+      .map(([name]) => ({ name, basis: 'Matching public script/resource URL; not proof that the library controls the observed effect.' }));
+
     const nav = performance.getEntriesByType('navigation')[0];
     const passwordFields = document.querySelectorAll('input[type="password"]').length;
-    const leadingText = clean(document.body ? document.body.innerText : '').slice(0, 1800);
+    const bodyText = clean(document.body ? document.body.innerText : '', 8000);
     const accessWallHint = passwordFields > 0 ||
-      /sign in to continue|log in to continue|authentication required|sign-in required/i.test(leadingText);
+      /sign in to continue|log in to continue|authentication required|sign-in required/i.test(bodyText.slice(0, 1800));
+
     return {
       title: document.title || '',
       description: document.querySelector('meta[name="description"]')?.content || '',
+      openGraph: {
+        title: document.querySelector('meta[property="og:title"]')?.content || null,
+        description: document.querySelector('meta[property="og:description"]')?.content || null,
+        image: document.querySelector('meta[property="og:image"]')?.content || null
+      },
       language: document.documentElement.lang || '',
+      bodyTextExcerpt: bodyText,
       headings,
+      sections,
       links,
       buttons,
       images,
+      videos,
       fonts: {
         body: bodyStyle.fontFamily,
         heading: fontHead,
@@ -245,11 +307,30 @@ async function extractPageFacts(page) {
         headingWeight: h1Style ? h1Style.fontWeight : null
       },
       colors,
+      technologyHints,
+      landmarks: {
+        header: document.querySelectorAll('header,[role="banner"]').length,
+        navigation: document.querySelectorAll('nav,[role="navigation"]').length,
+        main: document.querySelectorAll('main,[role="main"]').length,
+        footer: document.querySelectorAll('footer,[role="contentinfo"]').length,
+        canvas: document.querySelectorAll('canvas').length
+      },
+      accessibilitySignals: {
+        imagesMissingAlt: [...document.images].filter(image => !image.hasAttribute('alt') || image.alt.trim() === '').length,
+        linksMissingName: [...document.querySelectorAll('a[href]')].filter(element =>
+          !clean(element.innerText || element.getAttribute('aria-label') || element.getAttribute('title'))
+        ).length,
+        buttonsMissingName: [...document.querySelectorAll('button,[role="button"],input[type="submit"]')].filter(element =>
+          !clean(element.innerText || element.value || element.getAttribute('aria-label') || element.getAttribute('title'))
+        ).length
+      },
       counts: {
         headings: headings.length,
+        sections: sections.length,
         links: links.length,
         buttons: buttons.length,
         images: images.length,
+        videos: videos.length,
         resources: resourceEntries.length
       },
       performanceNavigation: nav ? {
