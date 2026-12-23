@@ -117,6 +117,17 @@ if (targets) {
   }
 }
 
+const assetManifest = parseJson('assets/manifest.json');
+if (assetManifest) {
+  if (!Array.isArray(assetManifest.assets)) {
+    errors.push('Asset manifest must contain an assets array');
+  } else {
+    for (const asset of assetManifest.assets) {
+      if (!asset.path || !exists(asset.path)) errors.push('Asset manifest path is missing: ' + (asset.path || 'unnamed'));
+    }
+  }
+}
+
 const rootPackage = parseJson('package.json');
 if (rootPackage && rootPackage.version !== '2.2.0-alpha.1') {
   errors.push('Root package version does not match the skill version');
@@ -124,7 +135,7 @@ if (rootPackage && rootPackage.version !== '2.2.0-alpha.1') {
 const mcpSource = read('mcp-server/index.js');
 const toolCount = mcpSource.split("name: 'vexolith.").length - 1;
 if (toolCount !== 31) errors.push('Expected 31 MCP tools, found ' + toolCount);
-if (!mcpSource.includes('30 tools')) errors.push('MCP startup tool inventory message is stale');
+if (!mcpSource.includes('31 tools')) errors.push('MCP startup tool inventory message is stale');
 
 if (skill.includes('Prime N Tech')) warnings.push('Legacy Prime N Tech benchmark text still appears in the skill');
 
