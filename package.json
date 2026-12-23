@@ -1,6 +1,6 @@
 {
   "name": "vexolith-design-engineering",
-  "version": "2.0.0-alpha.1",
+  "version": "2.1.0-alpha.2",
   "private": true,
   "description": "Model-independent design engineering core for Vexolith",
   "license": "MIT",
