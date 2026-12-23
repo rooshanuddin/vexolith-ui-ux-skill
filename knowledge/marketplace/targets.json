@@ -1,0 +1,519 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-23",
+  "policy": "Only list a provider as an official marketplace target when a current official submission or publishing route is documented. Otherwise mark the route as community distribution, package publication, automatic indexing, or manual configuration.",
+  "targets": [
+    {
+      "id": "openai-chatgpt-codex",
+      "name": "OpenAI — ChatGPT and Codex Plugin Directory",
+      "routeType": "formal_plugin_directory",
+      "submissionUrl": "https://developers.openai.com/plugins/deploy/submission",
+      "guidelinesUrl": "https://developers.openai.com/plugins/plugin-guidelines",
+      "installType": "Agent Plugins package ZIP; remote HTTPS MCP preferred",
+      "routeSummary": "Upload a plugin ZIP through the Plugins directory, resolve validation and safety findings, submit for review, then publish after approval. A remote MCP listing needs public HTTPS, domain verification, privacy/support/terms/product URLs, demo recording, five positive and three negative test cases, and verified publisher identity. Local stdio MCP submissions are limited to allowlisted partners.",
+      "requiredChecks": [
+        {
+          "id": "productionReleasePassed",
+          "label": "Production release gate passed"
+        },
+        {
+          "id": "verifiedPublisherIdentity",
+          "label": "Developer or business identity verified"
+        },
+        {
+          "id": "pluginZipBuilt",
+          "label": "Agent Plugins ZIP built and inspected"
+        },
+        {
+          "id": "packageSecurityScanPassed",
+          "label": "All bundled skill/package safety scans passed"
+        },
+        {
+          "id": "productionWebsite",
+          "label": "Production Vexolith website",
+          "type": "httpsUrl"
+        },
+        {
+          "id": "supportUrl",
+          "label": "Public support page",
+          "type": "httpsUrl"
+        },
+        {
+          "id": "privacyPolicyUrl",
+          "label": "Public privacy policy",
+          "type": "httpsUrl"
+        },
+        {
+          "id": "termsOfServiceUrl",
+          "label": "Public terms of service",
+          "type": "httpsUrl"
+        },
+        {
+          "id": "demoRecordingUrl",
+          "label": "Public demo recording",
+          "type": "httpsUrl"
+        },
+        {
+          "id": "remoteMcpEndpoint",
+          "label": "Stable public HTTPS MCP endpoint",
+          "type": "httpsUrl"
+        },
+        {
+          "id": "mcpDomainVerified",
+          "label": "MCP domain verification completed"
+        },
+        {
+          "id": "mcpToolScanPassed",
+          "label": "MCP tool scan and setup checks passed"
+        },
+        {
+          "id": "positiveTestsCount5",
+          "label": "Exactly five positive MCP test cases documented"
+        },
+        {
+          "id": "negativeTestsCount3",
+          "label": "Exactly three negative MCP test cases documented"
+        },
+        {
+          "id": "releaseNotes",
+          "label": "Submission release notes prepared",
+          "type": "nonEmpty"
+        }
+      ],
+      "caveats": [
+        "A local stdio-only server cannot be treated as a normal public remote MCP plugin. OpenAI documents a separate desktop-only route and limits local MCP submissions to approved partners.",
+        "A skills-only ZIP is a different submission shape; if MCP is included, it must be present in the initial package."
+      ]
+    },
+    {
+      "id": "anthropic-claude-directory",
+      "name": "Anthropic — Claude Plugin Directory",
+      "routeType": "formal_plugin_directory",
+      "submissionUrl": "https://claude.ai/directory/manage",
+      "guidelinesUrl": "https://claude.com/resources/articles/build-plugins-for-claude",
+      "installType": "Remote MCP connector or GitHub-hosted plugin bundle with MCP and Agent Skills",
+      "routeSummary": "Submit a single remote MCP connector or a GitHub plugin bundle through Anthropic's directory submission portal. The portal validates and safety-scans the submission, reports review feedback, and allows publication after approval.",
+      "requiredChecks": [
+        {
+          "id": "productionReleasePassed",
+          "label": "Production release gate passed"
+        },
+        {
+          "id": "paidClaudePlanAccess",
+          "label": "Paid Claude plan with directory submission access"
+        },
+        {
+          "id": "claudePluginBundleReady",
+          "label": "Claude plugin bundle or remote connector prepared"
+        },
+        {
+          "id": "claudeSkillValidationPassed",
+          "label": "Skill instructions and package validation passed"
+        },
+        {
+          "id": "claudeSafetyReviewPassed",
+          "label": "Safety review completed"
+        },
+        {
+          "id": "productionWebsite",
+          "label": "Production website",
+          "type": "httpsUrl"
+        },
+        {
+          "id": "publicRepository",
+          "label": "Public GitHub repository",
+          "type": "httpsUrl"
+        },
+        {
+          "id": "supportUrl",
+          "label": "Support contact or support page",
+          "type": "nonEmpty"
+        },
+        {
+          "id": "privacyPolicyUrl",
+          "label": "Privacy policy",
+          "type": "httpsUrl"
+        }
+      ],
+      "caveats": [
+        "Claude Code's legacy official marketplace repository is not the third-party submission route; use the directory portal.",
+        "An approval in another provider's marketplace does not transfer to Claude."
+      ]
+    },
+    {
+      "id": "google-antigravity",
+      "name": "Google — Antigravity Marketplace",
+      "routeType": "partner_intake",
+      "submissionUrl": "https://forms.gle/2EX5RFYPoJe1UgxR9",
+      "guidelinesUrl": "https://antigravity.google/docs/build-plugins/",
+      "installType": "Native Antigravity plugin directory with skill, MCP, rules, agents, and hooks",
+      "routeSummary": "Bundle the native plugin, validate it with agy plugin validate, include the required plugin.json fields, README, and bundled square logo, then submit the partner intake form.",
+      "requiredChecks": [
+        {
+          "id": "productionReleasePassed",
+          "label": "Production release gate passed"
+        },
+        {
+          "id": "antigravityPluginManifestValid",
+          "label": "Antigravity plugin.json complete and valid"
+        },
+        {
+          "id": "agyPluginValidationPassed",
+          "label": "agy plugin validate completed without errors or unresolved Antigravity warnings"
+        },
+        {
+          "id": "antigravityReadmePresent",
+          "label": "Marketplace README present"
+        },
+        {
+          "id": "antigravityLogoPresent",
+          "label": "Bundled 1:1 square logo present"
+        },
+        {
+          "id": "antigravitySuggestedPromptsPresent",
+          "label": "Up to three relevant starter prompts present"
+        },
+        {
+          "id": "antigravityMcpValidated",
+          "label": "Bundled MCP connection validated"
+        },
+        {
+          "id": "partnerIntakeDetailsReady",
+          "label": "Partner intake details and contact prepared"
+        }
+      ],
+      "caveats": [
+        "Do not include plaintext OAuth client secrets in the plugin. Use the documented partner intake route or a Google partner contact for confidential client credentials."
+      ]
+    },
+    {
+      "id": "cursor-marketplace",
+      "name": "Anysphere — Cursor Marketplace",
+      "routeType": "formal_plugin_submission",
+      "submissionUrl": "https://cursor.com/marketplace/publish",
+      "guidelinesUrl": "https://prod.cursor.com/blog/marketplace",
+      "installType": "Cursor plugin bundling skills, subagents, MCP servers, hooks, and rules",
+      "routeSummary": "Cursor accepts plugin submissions through its Marketplace publishing route. The public plugin model combines one or more agent primitives.",
+      "requiredChecks": [
+        {
+          "id": "productionReleasePassed",
+          "label": "Production release gate passed"
+        },
+        {
+          "id": "cursorPluginPackageReady",
+          "label": "Cursor plugin package includes required components and metadata"
+        },
+        {
+          "id": "cursorMarketplaceSubmissionReady",
+          "label": "Cursor Marketplace submission details prepared"
+        },
+        {
+          "id": "publicRepository",
+          "label": "Public source repository",
+          "type": "httpsUrl"
+        },
+        {
+          "id": "cursorInstallTestPassed",
+          "label": "Clean Cursor installation and workflow test passed"
+        },
+        {
+          "id": "supportUrl",
+          "label": "Support URL",
+          "type": "httpsUrl"
+        },
+        {
+          "id": "privacyPolicyUrl",
+          "label": "Privacy policy",
+          "type": "httpsUrl"
+        }
+      ],
+      "caveats": [
+        "Cursor's marketplace began with a curated set, but the official site now explicitly invites plugin submissions. Do not equate community submission with acceptance."
+      ]
+    },
+    {
+      "id": "opencode-npm",
+      "name": "OpenCode — npm plugin distribution",
+      "routeType": "package_registry",
+      "submissionUrl": "https://opencode.ai/docs/build/plugins/",
+      "guidelinesUrl": "https://opencode.ai/docs/plugins/",
+      "installType": "Versioned npm package plus OpenCode skill and MCP configuration",
+      "routeSummary": "Publish a compatible OpenCode plugin as an npm package and configure it by package name in opencode.json. OpenCode also discovers local skill and plugin directories. No separate curated Vexolith partner-intake marketplace form was identified.",
+      "requiredChecks": [
+        {
+          "id": "productionReleasePassed",
+          "label": "Production release gate passed"
+        },
+        {
+          "id": "opencodePluginApiCompatible",
+          "label": "Plugin built against the target OpenCode plugin API"
+        },
+        {
+          "id": "npmPackageName",
+          "label": "Public npm package name",
+          "type": "nonEmpty"
+        },
+        {
+          "id": "npmPublishAccess",
+          "label": "npm publisher access and package ownership verified"
+        },
+        {
+          "id": "npmPackagePublished",
+          "label": "Versioned package published to npm"
+        },
+        {
+          "id": "opencodeInstalledPackageTestPassed",
+          "label": "Installed published package tested against target OpenCode version"
+        },
+        {
+          "id": "opencodeSkillInstalledTestPassed",
+          "label": "Vexolith skill discovery and loading tested"
+        }
+      ],
+      "caveats": [
+        "This is package publication and discoverability, not acceptance into a centrally curated OpenCode app marketplace."
+      ]
+    },
+    {
+      "id": "gemini-cli-gallery",
+      "name": "Google — Gemini CLI Extension Gallery",
+      "routeType": "automatic_github_index",
+      "submissionUrl": "https://github.com/google-gemini/gemini-cli/blob/main/docs/extensions/releasing.md",
+      "guidelinesUrl": "https://github.com/google-gemini/gemini-cli/blob/main/docs/extensions/index.md",
+      "installType": "Public GitHub extension repository indexed by the official gallery",
+      "routeSummary": "Publish a valid public Gemini CLI extension repository and add the gemini-cli-extension GitHub topic. The gallery automatically indexes public repositories with that topic; no separate issue or email submission is required.",
+      "requiredChecks": [
+        {
+          "id": "productionReleasePassed",
+          "label": "Production release gate passed"
+        },
+        {
+          "id": "geminiExtensionValid",
+          "label": "Gemini CLI extension manifest and bundled components validated"
+        },
+        {
+          "id": "publicRepository",
+          "label": "Public GitHub repository",
+          "type": "httpsUrl"
+        },
+        {
+          "id": "geminiCliExtensionTopic",
+          "label": "gemini-cli-extension repository topic added"
+        },
+        {
+          "id": "geminiInstallTestPassed",
+          "label": "Clean gemini extensions install test passed"
+        },
+        {
+          "id": "geminiREADMEComplete",
+          "label": "README includes install, prerequisites, and workflow examples"
+        }
+      ],
+      "caveats": [
+        "The gallery is an automatic community index, not a bespoke partnership approval. A valid extension can be installed from a GitHub URL even before indexing."
+      ]
+    },
+    {
+      "id": "cline-marketplace",
+      "name": "Cline — MCP Marketplace",
+      "routeType": "issue_submission",
+      "submissionUrl": "https://github.com/cline/mcp-marketplace/issues/new?template=mcp-server-submission.yml",
+      "guidelinesUrl": "https://github.com/cline/mcp-marketplace",
+      "installType": "MCP server listing with a 400x400 logo and agent-readable install guide",
+      "routeSummary": "Open the official marketplace submission issue with the repository URL, 400x400 PNG logo, and reason for addition. Confirm that Cline can install the server using only README.md or llms-install.md. Cline reviews adoption, maintainer credibility, maturity, and security.",
+      "requiredChecks": [
+        {
+          "id": "productionReleasePassed",
+          "label": "Production release gate passed"
+        },
+        {
+          "id": "publicRepository",
+          "label": "Public MCP server repository",
+          "type": "httpsUrl"
+        },
+        {
+          "id": "clineLogo400",
+          "label": "400x400 PNG marketplace logo present"
+        },
+        {
+          "id": "clineReadmeInstallTestPassed",
+          "label": "Cline clean-install test from README or llms-install.md passed"
+        },
+        {
+          "id": "clineSecurityReviewPassed",
+          "label": "Security and trust review evidence prepared"
+        },
+        {
+          "id": "clineSubmissionIssueCreated",
+          "label": "Official marketplace submission issue created"
+        }
+      ],
+      "caveats": [
+        "Marketplace inclusion is reviewed; it is not guaranteed by opening an issue."
+      ]
+    },
+    {
+      "id": "official-mcp-registry",
+      "name": "Model Context Protocol — Official MCP Registry",
+      "routeType": "official_metadata_registry",
+      "submissionUrl": "https://modelcontextprotocol.io/registry/about",
+      "guidelinesUrl": "https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/quickstart.mdx",
+      "installType": "Published package or public remote MCP endpoint plus server.json",
+      "routeSummary": "Publish the MCP package or expose a public remote endpoint, add registry metadata and a verified namespace, then use mcp-publisher to validate and publish server.json. This registry is intended as a discovery source for downstream aggregators.",
+      "requiredChecks": [
+        {
+          "id": "productionReleasePassed",
+          "label": "Production MCP release gate passed"
+        },
+        {
+          "id": "mcpPublicPackageOrEndpoint",
+          "label": "Public installable package or public remote endpoint"
+        },
+        {
+          "id": "mcpRegistryNamespaceVerified",
+          "label": "GitHub or DNS namespace ownership verified"
+        },
+        {
+          "id": "mcpServerJsonValid",
+          "label": "server.json validates against official registry schema"
+        },
+        {
+          "id": "mcpPublisherAuthenticated",
+          "label": "mcp-publisher authenticated to the official registry"
+        },
+        {
+          "id": "mcpPublisherPublished",
+          "label": "mcp-publisher publish completed successfully"
+        },
+        {
+          "id": "mcpRegistryLookupConfirmed",
+          "label": "Published server confirmed by registry search"
+        }
+      ],
+      "caveats": [
+        "The registry is currently in preview. It stores metadata rather than hosting package artifacts, and it does not replace individual host marketplace submissions."
+      ]
+    },
+    {
+      "id": "qwen-code",
+      "name": "Alibaba — Qwen Code Extensions",
+      "routeType": "portable_extension_distribution",
+      "submissionUrl": "https://qwenlm.github.io/qwen-code-docs/en/users/extension/introduction/",
+      "guidelinesUrl": "https://github.com/QwenLM/qwen-code/blob/main/docs/users/extension/extension-releasing.md",
+      "installType": "Portable extension via GitHub, GitHub Releases, npm, or a user-added marketplace source",
+      "routeSummary": "Qwen Code supports the portable extension format and can install from GitHub, GitHub Releases, npm, Gemini CLI Gallery, Claude Code Marketplace, and compatible Agent Plugins. Publish a tested extension through a supported package/repository channel; no separate Qwen-owned global submission queue was identified.",
+      "requiredChecks": [
+        {
+          "id": "productionReleasePassed",
+          "label": "Production release gate passed"
+        },
+        {
+          "id": "qwenExtensionValid",
+          "label": "Qwen extension package validated"
+        },
+        {
+          "id": "publicRepository",
+          "label": "Public GitHub repository or release",
+          "type": "httpsUrl"
+        },
+        {
+          "id": "qwenInstallTestPassed",
+          "label": "Clean Qwen Code installation test passed"
+        },
+        {
+          "id": "qwenREADMEComplete",
+          "label": "Qwen install and use instructions complete"
+        }
+      ],
+      "caveats": [
+        "Distribution is compatible with several shared extension catalogs; do not describe it as an approved Qwen-owned marketplace listing without one."
+      ]
+    },
+    {
+      "id": "vscode-marketplace",
+      "name": "Microsoft — Visual Studio Marketplace / Open VSX",
+      "routeType": "extension_registry",
+      "submissionUrl": "https://code.visualstudio.com/api/working-with-extensions/publishing-extension",
+      "guidelinesUrl": "https://code.visualstudio.com/api/working-with-extensions/publishing-extension",
+      "installType": "Thin VS Code extension wrapper for skill installation, MCP configuration, diagnostics, and commands",
+      "routeSummary": "Create a verified publisher identity, package a real VS Code extension with vsce, and publish it to the Visual Studio Marketplace. Open VSX can be targeted separately for compatible editors.",
+      "requiredChecks": [
+        {
+          "id": "productionReleasePassed",
+          "label": "Production release gate passed"
+        },
+        {
+          "id": "vscodeExtensionImplemented",
+          "label": "Useful VS Code extension wrapper implemented"
+        },
+        {
+          "id": "vscodePublisherCreated",
+          "label": "Visual Studio Marketplace publisher created"
+        },
+        {
+          "id": "vscodeVsixPackaged",
+          "label": "VSIX package passes validation"
+        },
+        {
+          "id": "vscodeExtensionPublished",
+          "label": "Extension published through vsce"
+        }
+      ],
+      "caveats": [
+        "A documentation-only skill is not a VS Code extension. Build and validate a meaningful editor integration before submitting this route."
+      ]
+    },
+    {
+      "id": "roo-code",
+      "name": "Roo Code — Marketplace and MCP configuration",
+      "routeType": "manual_or_community_route_unconfirmed",
+      "submissionUrl": "https://roocodeinc.github.io/Roo-Code/features/marketplace/",
+      "guidelinesUrl": "https://roocodeinc.github.io/Roo-Code/features/marketplace/",
+      "installType": "MCP configuration, custom mode, or community marketplace item",
+      "routeSummary": "Roo Code provides a curated Marketplace for MCPs and modes, but its public documentation reviewed for this plan does not specify a third-party submission form or repository. Keep a tested manual MCP install and ask Roo Code maintainers for the current community contribution route before claiming official listing.",
+      "requiredChecks": [
+        {
+          "id": "productionReleasePassed",
+          "label": "Production release gate passed"
+        },
+        {
+          "id": "rooMcpInstallTestPassed",
+          "label": "Manual Roo Code MCP installation tested"
+        },
+        {
+          "id": "rooCommunitySubmissionRouteConfirmed",
+          "label": "Current official community submission route confirmed by maintainers"
+        }
+      ],
+      "caveats": [
+        "No unsupported submission URL is invented. This target stays blocked until maintainers confirm the official path."
+      ]
+    },
+    {
+      "id": "windsurf",
+      "name": "Windsurf — MCP integration",
+      "routeType": "manual_integration_route",
+      "submissionUrl": "https://docs.windsurf.com/windsurf/cascade/mcp",
+      "guidelinesUrl": "https://docs.windsurf.com/windsurf/cascade/mcp",
+      "installType": "User-configured MCP server",
+      "routeSummary": "Support documented MCP configuration and provide a ready-to-copy connection guide. No public third-party marketplace submission route was verified in this review.",
+      "requiredChecks": [
+        {
+          "id": "productionReleasePassed",
+          "label": "Production release gate passed"
+        },
+        {
+          "id": "windsurfMcpInstallTestPassed",
+          "label": "Windsurf MCP installation tested"
+        },
+        {
+          "id": "windsurfSubmissionRouteConfirmed",
+          "label": "Official marketplace route confirmed if one becomes available"
+        }
+      ],
+      "caveats": [
+        "Manual integration availability is not the same as a marketplace listing."
+      ]
+    }
+  ]
+}
