@@ -1,70 +1,106 @@
-# Vexolith — Design Engineering System
+# Vexolith — Design Engineering for Coding Agents
 
-An evidence-driven design engineering skill and toolchain for AI coding agents.
+Vexolith is a model-independent design engineering system for coding agents. It combines a
+canonical skill, shared project/design/release core, public reference capture, 30 local MCP
+tools and provider-specific package templates.
 
-## Purpose
+## Product status
 
-Help coding agents create original, conversion-aware websites and product experiences with
-reliable visual research, brand-specific art direction, motion planning, implementation
-constraints, and browser-based verification.
+Internal alpha. Not production-ready and not officially listed or approved by any provider.
+The landing page is `landing.html`. The current release uses local stdio MCP transport and
+local project persistence. There is no hosted multi-tenant MCP endpoint or remote federation.
 
-## Design philosophy
+## Product workflow
 
-- Invent, do not imitate.
-- Research real references and record evidence; never hallucinate inspected behavior.
-- Treat OpenRouter Universe as the primary storytelling reference, Awwwards second, and
-  Landing Love third for full-page and motion patterns.
-- Select visual direction from the business, brand, audience, and conversion objective.
-- Use Three.js/WebGL only when it has a clear job, a performance budget, and a fallback.
-- Keep essential content and interactions in accessible DOM.
-- Load only the relevant project profile and knowledge to reduce context and token use.
-- Use deterministic scripts and browser checks for repeatable work.
+1. Inspect the product, audience, conversion goal, repository and constraints.
+2. Research public references with screenshots and evidence records.
+3. Define positioning, creative direction, tokens and page architecture.
+4. Plan motion with mobile and reduced-motion behavior.
+5. Implement against the existing stack and preserve working code.
+6. Verify real browser behavior and deterministic contracts.
+7. Evaluate production readiness with evidence.
+8. Only after production, prepare provider-specific marketplace submissions.
 
-## Supported verticals
+## Reference priority
 
-Agency, freelancer portfolio, SaaS, PaaS/developer platform, fashion/clothing commerce,
-restaurant/hospitality, and custom web experiences.
+1. OpenRouter Universe — campaign-like visual storytelling.
+2. Awwwards — craft, originality, interaction and technical art direction.
+3. Landing Love — full-page pacing, transitions and scroll choreography.
 
-## Current alpha capabilities
+Reference captures begin as `captured_unverified`; agents must inspect screenshots/recordings
+before claiming an interaction was observed. Do not copy protected assets or bypass access
+controls.
 
-- Compact conditional design workflow in SKILL.md.
-- Shared project contracts and phase transitions.
-- Local project persistence under .vexolith/projects/.
-- Optional Playwright 1.66.1/Chromium reference capture: viewport/full-page screenshots, scroll recording, DOM summary, robots.txt check, and private-network guard.
-- Evidence-aware reference records: observed, inferred, unavailable, unverified.
-- Vertical-specific conversion and design guidance.
-- Motion pattern catalog.
-- Conservative WebGL decision policy.
-- MCP tools for local project state, evidence attachment, vertical policy, and WebGL gate.
-- Legacy SPATIAL and experimental Design Genome tools retained during migration.
+## Current capabilities
+
+- 11-phase canonical skill workflow.
+- Business vertical profiles including a dedicated developer-tool profile.
+- Local project persistence, sequential phases, project decisions and evidence records.
+- Playwright/Chromium capture of one public HTTP(S) page at a time; robots and private-network checks.
+- Contrast, design token, page architecture and motion validators.
+- Conservative WebGL justification.
+- Twelve evidence-backed production release gates.
+- Provider-specific distribution readiness registry.
+- Nine generated local package targets.
 
 ## MCP tool inventory
 
-20 tools total:
-- 7 SPATIAL tools.
-- 5 experimental Design Genome tools.
-- 1 legacy in-memory federation status tool.
-- 7 shared-core tools: public reference capture, project state, evidence attachment, vertical policy, and WebGL evaluation.
+30 declared tools:
+- Project/decisions: create, get, list, advance, decision.add, vertical.get.
+- Research: reference.capture, reference.add, webgl.evaluate.
+- Design: design.contrast, design.tokens.validate, architecture.validate, motion.validate.
+- Release/distribution: release.evaluate, distribution.targets, distribution.readiness, distribution.record.
+- Legacy SPATIAL: strategy, reference, architecture, tokens, scene, audit, role-map.
+- Experimental Design Genome/legacy federation: create, mutate, breed, fitness, list, federation.status.
 
-Project state is local to the configured project root. It is not a remote sync service.
-Legacy genome/federation registries remain in memory and reset on process restart.
+Design Genome fitness is a token heuristic, not a WCAG certification, browser performance
+measurement or objective visual-quality score.
 
-## Free-software policy
+## Local setup
 
-The system must not require paid AI coding subscriptions, paid APIs, metered services,
-premium UI libraries, or mandatory hosted tools. Verify each dependency's license.
-Production domains, hosting, payment providers, SMS, and managed infrastructure may still
-have operating costs.
+Requirements: Node.js 20+.
 
-## Benchmark policy
+~~~bash
+git clone --branch feat/unified-design-engine https://github.com/rooshanuddin/vexolith-ui-ux-skill.git
+cd vexolith-ui-ux-skill
+npm ci --prefix mcp-server
+npm ci --prefix reference-engine
+reference-engine/node_modules/.bin/playwright install chromium
+npm run check
+node scripts/mcp-smoke-test.js
+node scripts/reference-smoke-test.js
+node scripts/landing-smoke-test.js
+~~~
 
-Do not claim improved design quality or lower token usage without repeated same-model
-comparisons. The benchmark protocol is in benchmarks/README.md. The first target is a
-Prime N Tech agency homepage generated using the Vexolith workflow and compared against
-the same free model without Vexolith.
+Start the MCP server with `node mcp-server/index.js`. Set `VEXOLITH_PROJECT_ROOT` to an
+explicit local workspace data directory when necessary.
 
-## Current maturity
+## Marketplace distribution
 
-Internal alpha foundation. The advanced reference analysis/extraction engine, full visual QA engine,
-CLI, complete cross-harness plugin adapters, and measured model benchmark are not yet
-complete. Do not market the system as production-ready until those milestones pass.
+Marketplace work is a post-production phase. The official route registry and prerequisites
+are in `knowledge/marketplace/targets.json`. Submission actions are provider-specific:
+OpenAI Plugin Directory, Claude plugin directory, Antigravity Marketplace, Cursor Marketplace,
+OpenCode/npm, Gemini CLI Gallery, Cline MCP Marketplace, Official MCP Registry, Qwen portable
+plugin distribution, and manual setup paths where no official intake route was verified.
+
+Package generation is not provider approval. The provider templates are local testing packages.
+No official listings or partner approvals are currently claimed. Public remote MCP directories
+still require a production HTTPS service, suitable authentication and tenant isolation, legal
+pages, support, demo and provider-specific testing.
+
+## First benchmark
+
+Vexolith's own product landing page is the first design task. The fixed brief and design output
+are in `benchmarks/briefs/vexolith-platform.yaml` and
+`benchmarks/reference-outputs/vexolith/`. Compare the same model with and without Vexolith
+across repeated trials; do not claim quality or token savings without measurements.
+
+## Useful repository paths
+
+- `SKILL.md` — canonical workflow.
+- `landing.html` — product site.
+- `packages/core/` — shared contracts.
+- `mcp-server/` — 30-tool local MCP adapter.
+- `reference-engine/` — browser capture.
+- `distribution/submission-plan.md` — post-production provider plan.
+- `benchmarks/README.md` — same-model benchmark protocol.
