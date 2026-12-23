@@ -34,6 +34,11 @@ async function main() {
     assert.ok(await page.locator('a[href="SKILL.md"]').count());
     assert.ok(await page.locator('a[href="distribution/submission-plan.md"]').count());
 
+    assert.equal(await page.locator('.module').count(), 4, 'Hero diagram must expose four real workflow stages');
+    assert.ok(await page.locator('#scroll-progress').count(), 'Scroll progress indicator is missing');
+    const heroMark = page.locator('.visual-core-mark');
+    assert.equal(await heroMark.evaluate(el => el.complete && el.naturalWidth > 0), true, 'Hero SVG mark did not load');
+
     const image = page.locator('.brand img').first();
     await image.waitFor({ state: 'visible' });
     assert.equal(await image.evaluate(el => el.complete && el.naturalWidth > 0), true);
