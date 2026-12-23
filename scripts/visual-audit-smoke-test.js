@@ -33,7 +33,8 @@ async function main() {
     assert.equal(result.report.viewports.mobile.reducedMotion, 'reduce');
     assert.equal(result.report.viewports.mobile.document.horizontalOverflow, false);
     assert.deepEqual(result.report.viewports.desktop.failedImages, []);
-    assert.ok(result.artifacts.length >= 5);
+    assert.ok(result.artifacts.length >= 6);
+    assert.ok(result.report.scrollVideo, 'Local visual audit must preserve a paced scroll recording');
     for (const artifact of result.artifacts) {
       await fs.access(path.join(root, artifact));
     }
