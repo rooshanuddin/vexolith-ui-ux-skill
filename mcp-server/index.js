@@ -15,6 +15,7 @@ const { createGene, createGenome, mutateGenome, breedGenomes, scoreFitness } = r
 const z = require('zod');
 const { ProjectStore, transitionProject, addReference, getVerticalPolicy, evaluateWebGLNeed, PHASES, VERTICALS } = require('../packages/core');
 const projectStore = new ProjectStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
+const { captureReference } = require('../reference-engine/capture');
 
 // ============================================================================
 // Brand Kit Registry — every harness gets its own brand kit
@@ -392,6 +393,44 @@ function vexolithWebGLEvaluate(args) {
   return vexolithCoreResult({ ok: true, decision: evaluateWebGLNeed(args) });
 }
 
+
+// Capture one public reference page. No login, crawler, or access-control bypass.
+async function vexolithReferenceCapture(args) {
+  const captured = await captureReference({
+    url: args.url,
+    slug: args.slug,
+    viewport: {
+      width: args.viewportWidth || 1440,
+      height: args.viewportHeight || 900
+    }
+  }, {
+    projectRoot: process.env.VEXOLITH_PROJECT_ROOT || process.cwd(),
+    recordVideo: args.recordScrollVideo !== false
+  });
+
+  let project = null;
+  if (args.projectId) {
+    project = await projectStore.update(args.projectId, draft => addReference(draft, {
+      url: captured.report.url,
+      status: 'unverified',
+      observation: 'Public page captured; visual mechanics still require agent inspection.',
+      evidence: captured.evidence
+    }));
+  }
+
+  return vexolithCoreResult({
+    ok: true,
+    status: 'captured_unverified',
+    title: captured.report.facts.title,
+    finalUrl: captured.report.finalUrl,
+    accessBoundary: captured.report.accessBoundary,
+    robots: captured.report.robots,
+    artifacts: captured.evidence.artifacts,
+    project: project ? { id: project.id, referenceCount: project.references.length } : null,
+    note: 'Inspect the screenshots and report before describing reference mechanics. Do not copy protected assets.'
+  });
+}
+
 // MCP Server Setup
 // ============================================================================
 
@@ -676,6 +715,22 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       inputSchema: { type: 'object', properties: {} }
     },
     {
+      name: 'vexolith.reference.capture',
+      description: 'Capture one publicly accessible reference page into local evidence artifacts. Does not log in, bypass access controls, or crawl links.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          url: { type: 'string' },
+          projectId: { type: 'string' },
+          slug: { type: 'string' },
+          viewportWidth: { type: 'integer', minimum: 360, maximum: 1920 },
+          viewportHeight: { type: 'integer', minimum: 600, maximum: 1200 },
+          recordScrollVideo: { type: 'boolean' }
+        },
+        required: ['url']
+      }
+    },
+    {
       name: 'vexolith.project.create',
       description: 'Create a locally persisted Vexolith project with a validated vertical and business objective.',
       inputSchema: {
@@ -776,6 +831,7 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
     case 'vexolith.genome.fitness': return vexolithGenomeFitness(args);
     case 'vexolith.genome.list': return vexolithGenomeList(args);
     case 'vexolith.federation.status': return vexolithFederationStatus(args);
+    case 'vexolith.reference.capture': return vexolithReferenceCapture(args);
     case 'vexolith.project.create': return vexolithProjectCreate(args);
     case 'vexolith.project.get': return vexolithProjectGet(args);
     case 'vexolith.project.advance': return vexolithProjectAdvance(args);
@@ -789,6 +845,6 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
 
 const transport = new StdioServerTransport();
 server.connect(transport);
-console.error('Vexolith MCP server running on stdio (19 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 6 shared-core)');
+console.error('Vexolith MCP server running on stdio (20 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 7 shared-core)');
 
 // MCP schemas defined at top of file
