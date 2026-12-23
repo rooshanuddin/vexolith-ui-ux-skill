@@ -1,15 +1,136 @@
 #!/usr/bin/env node
 'use strict';
+
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const skillPath = path.join(root, 'SKILL.md');
 const errors = [];
-if (!fs.existsSync(skillPath)) errors.push('SKILL.md is missing');
-const skill = fs.existsSync(skillPath) ? fs.readFileSync(skillPath, 'utf8') : '';
-if (!skill.startsWith('---\n') || !/^name:\s*\S/m.test(skill.slice(0, skill.indexOf('\n---\n', 4)))) errors.push('Invalid skill frontmatter');
-for (const heading of ['## Operating rules','## Workflow','### 1. Brief and project inspection','### 2. Reference research','### 3. Creative direction and page architecture','### 4. Motion and interaction design','### 5. Implementation','### 6. Verification and correction','### 7. Handoff']) if (!skill.includes(heading)) errors.push('Missing: ' + heading);
-for (const relative of ['knowledge/reference-priority.yaml','knowledge/verticals/agency.yaml','knowledge/verticals/freelancer.yaml','knowledge/verticals/saas.yaml','knowledge/verticals/paas.yaml','knowledge/verticals/fashion.yaml','knowledge/verticals/restaurant.yaml','knowledge/motion/patterns.yaml']) if (!fs.existsSync(path.join(root, relative))) errors.push('Missing knowledge file: ' + relative);
-if (!skill.includes('OpenRouter Universe') || !skill.includes('Awwwards') || !skill.includes('Landing Love')) errors.push('Missing required reference priority');
-if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-console.log('Vexolith skill structure valid.');
+const warnings = [];
+
+function exists(relative) {
+  const full = path.join(root, relative);
+  const present = fs.existsSync(full);
+  if (!present) errors.push('Missing required path: ' + relative);
+  return present;
+}
+
+function read(relative) {
+  const full = path.join(root, relative);
+  return fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : '';
+}
+
+function parseJson(relative) {
+  try {
+    return JSON.parse(read(relative));
+  } catch (error) {
+    errors.push('Invalid JSON at ' + relative + ': ' + error.message);
+    return null;
+  }
+}
+
+const skill = read('SKILL.md');
+if (!skill) errors.push('SKILL.md is missing');
+if (!skill.startsWith('---\n')) errors.push('SKILL.md is missing YAML frontmatter');
+const frontmatterEnd = skill.indexOf('\n---\n', 4);
+if (frontmatterEnd < 0) {
+  errors.push('SKILL.md frontmatter is not closed');
+} else {
+  const frontmatter = skill.slice(4, frontmatterEnd);
+  for (const field of ['name', 'description', 'license']) {
+    if (!new RegExp('^' + field + ':\\s*\\S', 'm').test(frontmatter)) {
+      errors.push('SKILL.md frontmatter missing ' + field);
+    }
+  }
+}
+
+const headings = [
+  '## Operating principles',
+  '## Task routing',
+  '## Workflow',
+  '### 1. Brief and repository inspection',
+  '### 2. Reference research',
+  '### 3. Product strategy and positioning',
+  '### 4. Creative direction and design system',
+  '### 5. Information architecture and product architecture',
+  '### 6. Motion and interaction design',
+  '### 7. Implementation and engineering',
+  '### 8. Verification and correction',
+  '### 9. Production readiness',
+  '### 10. Ecosystem and marketplace distribution — post-production only',
+  '### 11. Handoff and resume',
+  '## Quality gates'
+];
+for (const heading of headings) {
+  if (!skill.includes(heading)) errors.push('SKILL.md missing required section: ' + heading);
+}
+
+const requiredPaths = [
+  'knowledge/reference-priority.yaml',
+  'knowledge/verticals/agency.yaml',
+  'knowledge/verticals/freelancer.yaml',
+  'knowledge/verticals/saas.yaml',
+  'knowledge/verticals/paas.yaml',
+  'knowledge/verticals/developer-tool.yaml',
+  'knowledge/verticals/fashion.yaml',
+  'knowledge/verticals/restaurant.yaml',
+  'knowledge/verticals/custom.yaml',
+  'knowledge/motion/patterns.yaml',
+  'knowledge/marketplace/targets.json',
+  'packages/core/design-contracts.js',
+  'packages/core/distribution-policy.js',
+  'packages/core/test/design-contracts.test.js',
+  'packages/core/test/distribution-policy.test.js',
+  'reference-engine/capture.js',
+  'mcp-server/index.js',
+  'scripts/mcp-smoke-test.js'
+];
+for (const relative of requiredPaths) exists(relative);
+
+for (const [label, marker] of [
+  ['OpenRouter-first research', 'OpenRouter Universe'],
+  ['Awwwards research', 'Awwwards'],
+  ['Landing Love research', 'Landing Love'],
+  ['evidence-backed production gate', 'vexolith.release.evaluate'],
+  ['post-production marketplace route', 'vexolith.distribution.readiness'],
+  ['no fabricated official marketplace status', 'Never mark a submission as submitted, approved, or published']
+]) {
+  if (!skill.includes(marker)) errors.push('SKILL.md missing ' + label);
+}
+
+const targets = parseJson('knowledge/marketplace/targets.json');
+if (targets) {
+  if (!Array.isArray(targets.targets) || targets.targets.length < 10) {
+    errors.push('Marketplace registry must contain at least 10 distribution targets');
+  } else {
+    const ids = new Set();
+    for (const target of targets.targets) {
+      if (!target.id || ids.has(target.id)) errors.push('Marketplace target IDs must be unique');
+      ids.add(target.id);
+      if (!target.name || !target.routeType || !target.routeSummary || !Array.isArray(target.requiredChecks)) {
+        errors.push('Marketplace target is missing required metadata: ' + (target.id || 'unnamed'));
+      }
+      if (!/^https:\/\//.test(target.submissionUrl || '')) {
+        errors.push('Marketplace submission URL must be HTTPS: ' + (target.id || 'unnamed'));
+      }
+    }
+  }
+}
+
+const rootPackage = parseJson('package.json');
+if (rootPackage && rootPackage.version !== '2.1.0-alpha.2') {
+  errors.push('Root package version does not match the skill version');
+}
+const mcpSource = read('mcp-server/index.js');
+const toolCount = mcpSource.split("name: 'vexolith.").length - 1;
+if (toolCount !== 30) errors.push('Expected 30 MCP tools, found ' + toolCount);
+if (!mcpSource.includes('30 tools')) errors.push('MCP startup tool inventory message is stale');
+
+if (skill.includes('Prime N Tech')) warnings.push('Legacy Prime N Tech benchmark text still appears in the skill');
+
+if (errors.length) {
+  console.error('Vexolith validation failed:');
+  errors.forEach(error => console.error(' - ' + error));
+  process.exit(1);
+}
+warnings.forEach(warning => console.warn('WARNING: ' + warning));
+console.log('Vexolith skill, 30-tool MCP inventory, developer-tool profile, and marketplace registry validated.');
