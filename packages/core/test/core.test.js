@@ -8,7 +8,7 @@ const path = require('node:path');
 
 const {
   createProject, validateReference, transitionProject, addReference, addArtifact,
-  ProjectStore, safeId, getVerticalPolicy, evaluateWebGLNeed, getReferencePriority, PHASES
+  ProjectStore, safeId, getVerticalPolicy, evaluateWebGLNeed, getReferencePriority, PHASES, addDecision
 } = require('../index');
 
 test('creates a normalized project for a supported vertical', () => {
@@ -102,6 +102,22 @@ test('project store persists state and protects project identity', async (t) => 
   const loaded = await second.get('persistent-project');
   assert.equal(loaded.name, 'Persistent Project');
   assert.equal(loaded.vertical, 'paas');
+});
+
+test('project decisions are uniquely recorded with an audit trail', () => {
+  const project = createProject({ name: 'Decision Test', vertical: 'agency', objective: 'Create a product site' });
+  const first = addDecision(project, {
+    id: 'hero-metaphor',
+    summary: 'Use modular developer tooling as the visual metaphor.',
+    rationale: 'It makes the product mechanics understandable.',
+    alternatives: ['Generic abstract 3D'],
+    evidence: ['benchmarks/reference-outputs/vexolith-landing/creative-direction.md']
+  });
+  assert.equal(first.decisions.length, 1);
+  assert.throws(() => addDecision(first, {
+    id: 'hero-metaphor',
+    summary: 'Duplicate decision'
+  }), /already exists/);
 });
 
 test('workflow phases continue through production readiness and distribution', () => {
