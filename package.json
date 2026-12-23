@@ -8,7 +8,7 @@
     "node": ">=18.18.0"
   },
   "scripts": {
-    "test": "node --test packages/core/test/*.test.js",
+    "test": "node --test packages/core/test/*.test.js reference-engine/test/*.test.js",
     "validate": "node scripts/validate-skill.js",
     "check": "npm run validate && npm test"
   }
