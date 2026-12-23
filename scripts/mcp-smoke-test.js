@@ -88,8 +88,9 @@ async function main() {
     const listed = await request(2, 'tools/list', {});
     const tools = listed.result && listed.result.tools;
     assert.ok(Array.isArray(tools), 'MCP tools/list returned no tools');
-    assert.equal(tools.length, 19, 'Expected 19 MCP tools');
+    assert.equal(tools.length, 20, 'Expected 20 MCP tools');
     for (const name of [
+      'vexolith.reference.capture',
       'vexolith.project.create',
       'vexolith.project.get',
       'vexolith.project.advance',
@@ -146,7 +147,7 @@ async function main() {
     assert.equal(reloaded.project.phase, 'research');
     assert.equal(reloaded.project.references.length, 1);
 
-    console.log('Vexolith MCP smoke test passed: 19 tools, project persistence, reference evidence, phase transitions, vertical policy, WebGL gate.');
+    console.log('Vexolith MCP smoke test passed: 20 tools, project persistence, reference evidence, phase transitions, vertical policy, WebGL gate.');
   } finally {
     child.kill('SIGTERM');
     await new Promise(resolve => {
