@@ -58,3 +58,11 @@ republish source-site photography, typography, artwork, layout code, or other pr
 assets. Extract design principles and create original work.
 
 See `docs/research/README.md` for the capture protocol.
+
+## Local visual audit
+
+Use the separate local-only audit for a page served by the developer's local environment. It captures desktop (1440px), tablet (768px), mobile (390px) and small-mobile (360px) screenshots, with reduced motion enabled on mobile. It reports horizontal overflow, broken images, unnamed links/buttons, duplicate IDs, console errors, failed requests, resource timing and local screenshots.
+
+The audit accepts only localhost, 127.0.0.1 or ::1 and allows requests only to the exact same origin. External requests are blocked and reported. Artifacts are written under .vexolith/audits/<slug>/. Its output is browser evidence requiring manual visual review; it is not a WCAG certification, subjective design score or production-readiness approval.
+
+The MCP tool is vexolith.visual.audit. It requires the same local Playwright/Chromium installation as reference capture.
