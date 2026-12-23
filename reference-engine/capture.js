@@ -72,7 +72,7 @@ function createUrlGuard(options = {}) {
       throw new Error('Non-standard ports are blocked by the public-reference capture policy');
     }
 
-    const hostname = url.hostname.toLowerCase().replace(/\.$/, '');
+    const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
     if (!hostname) throw new Error('Reference URL must include a hostname');
 
     if (hostname === 'localhost' || hostname.endsWith('.localhost') || hostname.endsWith('.local')) {
