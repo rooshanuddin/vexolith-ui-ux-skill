@@ -44,6 +44,9 @@ jobs:
       - name: Exercise browser reference capture
         run: node scripts/reference-smoke-test.js
 
+      - name: Exercise local visual audit
+        run: node scripts/visual-audit-smoke-test.js
+
       - name: Exercise Vexolith product landing in browser
         run: node scripts/landing-smoke-test.js
 
@@ -63,8 +66,11 @@ jobs:
           node -c packages/core/test/design-contracts.test.js
           node -c packages/core/test/distribution-policy.test.js
           node -c reference-engine/capture.js
+          node -c reference-engine/local-audit.js
           node -c reference-engine/test/capture-policy.test.js
+          node -c reference-engine/test/local-audit-policy.test.js
           node -c scripts/reference-smoke-test.js
+          node -c scripts/visual-audit-smoke-test.js
           node -c scripts/landing-smoke-test.js
           node -c scripts/validate-skill.js
           node -c scripts/build-plugins.js
@@ -89,3 +95,11 @@ jobs:
           if (count !== 31) throw new Error('Expected 31 declared MCP tools, found ' + count);
           if (!source.includes('31 tools')) throw new Error('MCP startup tool-count message is stale');
           NODE
+      - name: Upload browser evidence artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vexolith-browser-evidence
+          path: .artifacts/**
+          if-no-files-found: warn
+          retention-days: 14
