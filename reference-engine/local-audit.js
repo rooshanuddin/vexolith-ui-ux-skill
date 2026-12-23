@@ -214,10 +214,10 @@ async function auditLocalPage(input, options = {}) {
       const count = Math.min(14, Math.ceil(height / step));
       for (let index = 0; index < count; index += 1) {
         window.scrollTo(0, Math.min(height, index * step));
-        await new Promise(resolve => setTimeout(resolve, 420));
+        await new Promise(resolve => setTimeout(resolve, 850));
       }
       window.scrollTo(0, 0);
-      await new Promise(resolve => setTimeout(resolve, 220));
+      await new Promise(resolve => setTimeout(resolve, 350));
     });
 
     await videoContext.close();
