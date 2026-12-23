@@ -1,7 +1,7 @@
 {
   "name": "vexolith-mcp-server",
-  "version": "2.0.0-alpha.1",
-  "description": "MCP adapter for Vexolith Design Engineering, including public reference capture and shared project tools.",
+  "version": "2.1.0-alpha.2",
+  "description": "Vexolith design engineering MCP server with public reference capture, design validation, release gates, and marketplace distribution tools.",
   "main": "index.js",
   "license": "MIT",
   "dependencies": {
