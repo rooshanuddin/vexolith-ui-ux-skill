@@ -660,6 +660,6 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
 
 const transport = new StdioServerTransport();
 server.connect(transport);
-console.error('Vexolith MCP server running on stdio (11 tools: 7 SPATIAL + 4 genome)');
+console.error('Vexolith MCP server running on stdio (13 tools: 7 SPATIAL + 5 genome + 1 federation)');
 
 // MCP schemas defined at top of file
