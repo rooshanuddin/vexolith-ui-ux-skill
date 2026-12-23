@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "vexolith",
+  "version": "2.1.0-alpha.2",
+  "description": "Evidence-driven design engineering for coding agents: research, architecture, motion, validation, browser capture and release gates.",
+  "author": {
+    "name": "Rooshan Uddin Shaikh",
+    "url": "https://github.com/rooshanuddin"
+  },
+  "homepage": "https://github.com/rooshanuddin/vexolith-ui-ux-skill",
+  "repository": "https://github.com/rooshanuddin/vexolith-ui-ux-skill",
+  "license": "MIT",
+  "keywords": [
+    "design-engineering",
+    "agent-skill",
+    "mcp",
+    "web-design",
+    "browser-research",
+    "threejs",
+    "accessibility"
+  ]
+}
