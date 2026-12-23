@@ -89,9 +89,10 @@ async function main() {
     const listed = await request(2, 'tools/list', {});
     const tools = listed.result && listed.result.tools;
     assert.ok(Array.isArray(tools), 'MCP tools/list returned no tools');
-    assert.equal(tools.length, 29, 'Expected 29 MCP tools');
+    assert.equal(tools.length, 30, 'Expected 30 MCP tools');
     for (const name of [
       'vexolith.reference.capture',
+      'vexolith.decision.add',
       'vexolith.project.list',
       'vexolith.design.contrast',
       'vexolith.design.tokens.validate',
@@ -113,7 +114,7 @@ async function main() {
 
     const created = await callTool(3, 'vexolith.project.create', {
       name: 'MCP Smoke Project',
-      vertical: 'agency',
+      vertical: 'developer-tool',
       objective: 'Verify the shared-core MCP integration'
     });
     assert.equal(created.ok, true);
@@ -142,6 +143,8 @@ async function main() {
 
     const vertical = await callTool(6, 'vexolith.vertical.get', { vertical: 'restaurant' });
     assert.equal(vertical.policy.primaryConversion, 'reservation-or-order');
+    const developerVertical = await callTool(27, 'vexolith.vertical.get', { vertical: 'developer-tool' });
+    assert.equal(developerVertical.policy.primaryConversion, 'install-or-connect');
 
     const webgl = await callTool(7, 'vexolith.webgl.evaluate', {
       storytellingValue: 0.9,
@@ -156,16 +159,29 @@ async function main() {
     const reloaded = await callTool(8, 'vexolith.project.get', { id: 'mcp-smoke-project' });
     assert.equal(reloaded.project.phase, 'research');
     assert.equal(reloaded.project.references.length, 1);
+    assert.equal(reloaded.project.decisions.length, 1);
 
-    const listedProjects = await callTool(9, 'vexolith.project.list', { vertical: 'agency' });
+    const decision = await callTool(9, 'vexolith.decision.add', {
+      projectId: 'mcp-smoke-project',
+      decision: {
+        id: 'hero-metaphor',
+        summary: 'Use a modular developer-tool architecture as the product metaphor.',
+        rationale: 'Make the system understandable before showing implementation details.',
+        alternatives: ['Generic abstract 3D'],
+        evidence: ['benchmarks/reference-outputs/vexolith-landing/creative-direction.md']
+      }
+    });
+    assert.equal(decision.project.decisions.length, 1);
+
+    const listedProjects = await callTool(18, 'vexolith.project.list', { vertical: 'developer-tool' });
     assert.equal(listedProjects.projects.length, 1);
 
-    const contrast = await callTool(10, 'vexolith.design.contrast', {
+    const contrast = await callTool(19, 'vexolith.design.contrast', {
       foreground: '#000000', background: '#ffffff'
     });
     assert.equal(contrast.contrast.ratio, 21);
 
-    const tokens = await callTool(11, 'vexolith.design.tokens.validate', {
+    const tokens = await callTool(20, 'vexolith.design.tokens.validate', {
       tokens: {
         colors: { ink: '#111111', paper: '#ffffff' },
         contrastPairs: [{ foreground: 'ink', background: 'paper', usage: 'normalText' }],
@@ -176,7 +192,7 @@ async function main() {
     });
     assert.equal(tokens.validation.valid, true);
 
-    const architecture = await callTool(12, 'vexolith.architecture.validate', {
+    const architecture = await callTool(21, 'vexolith.architecture.validate', {
       architecture: {
         primaryConversion: 'start-project',
         sections: [
@@ -187,7 +203,7 @@ async function main() {
     });
     assert.equal(architecture.validation.valid, true);
 
-    const motion = await callTool(13, 'vexolith.motion.validate', {
+    const motion = await callTool(22, 'vexolith.motion.validate', {
       plan: { sequences: [{
         id: 'hero-reveal', trigger: 'scroll', durationMs: 500,
         reducedMotion: 'static', fallback: 'Static hero still',
@@ -198,25 +214,25 @@ async function main() {
 
     const gates = {};
     for (const gate of RELEASE_GATES) gates[gate] = { status: 'pass', evidence: ['reports/' + gate + '.json'] };
-    const release = await callTool(14, 'vexolith.release.evaluate', { report: { gates } });
+    const release = await callTool(23, 'vexolith.release.evaluate', { report: { gates } });
     assert.equal(release.release.productionReady, true);
 
-    const targets = await callTool(15, 'vexolith.distribution.targets', {});
+    const targets = await callTool(24, 'vexolith.distribution.targets', {});
     assert.ok(targets.targets.some(target => target.id === 'google-antigravity'));
 
-    const readiness = await callTool(16, 'vexolith.distribution.readiness', {
+    const readiness = await callTool(25, 'vexolith.distribution.readiness', {
       targetId: 'google-antigravity',
       facts: { productionReleasePassed: true }
     });
     assert.equal(readiness.readiness.readyToSubmit, false);
 
-    const submission = await callTool(17, 'vexolith.distribution.record', {
+    const submission = await callTool(26, 'vexolith.distribution.record', {
       projectId: 'mcp-smoke-project',
       submission: { id: 'claude-directory', status: 'prepared', notes: 'Package checklist started.' }
     });
     assert.equal(submission.project.submissions.length, 1);
 
-    console.log('Vexolith MCP smoke test passed: 29 tools, project listing/persistence, design contracts, release gates, distribution readiness, and local submission tracking.');
+    console.log('Vexolith MCP smoke test passed: 30 tools, project listing/persistence, design contracts, release gates, distribution readiness, and local submission tracking.');
   } finally {
     child.kill('SIGTERM');
     await new Promise(resolve => {
