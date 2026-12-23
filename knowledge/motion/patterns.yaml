@@ -1,0 +1,27 @@
+version: 1
+principle: Motion must explain, connect, orient, reveal, or provide feedback.
+patterns:
+  - id: pinned-story-sequence
+    use_when: Several connected narrative beats benefit from one continuous scene.
+    constraints: Keep native scrolling; avoid excessive pin duration; provide mobile and reduced-motion alternatives.
+  - id: product-state-transformation
+    use_when: A product workflow or feature is easier to understand through visible state changes.
+    constraints: Use truthful UI content; keep text and controls in DOM.
+  - id: camera-focal-shift
+    use_when: Spatial depth or hierarchy helps explain a real object or system.
+    constraints: Define focal target, start/end pose, interruption behavior, and non-WebGL fallback.
+  - id: editorial-horizontal-gallery
+    use_when: Browsing a curated set of projects or looks benefits from spatial continuity.
+    constraints: Preserve keyboard navigation and vertical/mobile access.
+  - id: typography-reveal
+    use_when: A short headline or section transition needs emphasis.
+    constraints: Never delay essential content; support reduced motion.
+  - id: architecture-explorer
+    use_when: Platform components and relationships are genuinely spatial.
+    constraints: Every selectable node must have an accessible DOM counterpart and useful text explanation.
+  - id: image-displacement
+    use_when: Image-led art direction benefits from subtle depth or transition.
+    constraints: Keep image legible, respect reduced motion, and avoid heavy displacement on low-power devices.
+  - id: menu-category-transition
+    use_when: Menu categories or collections need clear state changes.
+    constraints: Content remains immediately readable; motion never blocks purchasing, booking, or navigation.

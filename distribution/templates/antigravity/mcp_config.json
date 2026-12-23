@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "vexolith": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/mcp-server/index.js"
+      ],
+      "env": {
+        "VEXOLITH_PROJECT_ROOT": "${PLUGIN_DATA}"
+      }
+    }
+  }
+}

@@ -1,40 +1,29 @@
-# Claude Code — Vexolith Skill Install
+# Claude Code — Vexolith installation
 
-## Method 1: Plugin Marketplace (recommended)
+## Marketplace
 
-```bash
-# Add the Vexolith marketplace
-/plugin marketplace add vexolith/vexolith-ui-ux-skill
+From Claude Code:
 
-# Install the skill
+~~~text
+/plugin marketplace add rooshanuddin/vexolith-ui-ux-skill
 /plugin install vexolith-ui-ux-skill@vexolith-ui-ux-skill
-```
+~~~
 
-## Method 2: Direct SKILL.md copy
+## Direct skill installation
 
-```powershell
-# Windows PowerShell
-Copy-Item SKILL.md "$env:USERPROFILE\.claude\skills\vexolith-ui-ux-skill\SKILL.md"
+~~~bash
+mkdir -p ~/.claude/skills/vexolith
+cp SKILL.md ~/.claude/skills/vexolith/SKILL.md
+~~~
 
-# macOS / Linux
-cp SKILL.md ~/.claude/skills/vexolith-ui-ux-skill/SKILL.md
-```
+On Windows PowerShell:
 
-## Method 3: Local plugin directory
+~~~powershell
+New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude\skills\vexolith"
+Copy-Item SKILL.md "$env:USERPROFILE\.claude\skills\vexolith\SKILL.md"
+~~~
 
-```bash
-# Copy the .claude-plugin folder into your Claude Code config
-cp -r .claude-plugin ~/.claude/plugins/vexolith-ui-ux-skill
-```
+The MCP server is a separate local process. Install its dependencies in mcp-server/
+and configure the absolute path in Claude Code's MCP settings.
 
-## Verify
-
-```bash
-/plugin list
-# Should show vexolith-ui-ux-skill as installed
-```
-
-Then invoke in conversation:
-```
-/skill vexolith-ui-ux-skill
-```
+Verify the plugin and skill commands against the installed Claude Code version.

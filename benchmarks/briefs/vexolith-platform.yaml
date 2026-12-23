@@ -1,0 +1,105 @@
+project:
+  id: vexolith-product-site
+  name: Vexolith
+  vertical: developer-tool
+  stage: first-product-site-benchmark
+
+product:
+  category: model-independent design engineering system for coding agents
+  positioning: A structured workflow and engineering toolkit that helps coding agents plan, research, design, implement, verify and release original digital products.
+  current_capabilities:
+    - evidence-led skill workflow
+    - shared local project contracts and phase state
+    - project decision and artifact records
+    - Playwright-based public reference capture
+    - vertical-specific design policy
+    - design token and contrast validation
+    - page architecture and motion-plan validation
+    - evidence-backed production release gates
+    - provider-specific plugin package generation
+    - 30 local MCP tools
+  current_limits:
+    - no hosted multi-tenant MCP endpoint
+    - no cross-device project federation
+    - no complete automated visual-quality score
+    - no deep reference pattern extraction engine
+    - provider packages require clean host-specific installation testing
+    - no approved public marketplace listings
+    - no repeated same-model benchmark proving quality or token savings
+  audience:
+    - AI coding-agent users
+    - independent developers
+    - product engineering teams
+    - design engineers
+    - teams building MCP servers and agent plugins
+  primary_task: install_or_connect
+  secondary_tasks:
+    - understand_capabilities
+    - inspect_mcp_tools
+    - read_documentation
+    - review_security_and_release_model
+    - contribute_or_report_issues
+
+conversion:
+  primary: install_or_connect
+  primary_cta: Install Vexolith
+  secondary: inspect_architecture
+  secondary_cta: Explore the system
+
+brand:
+  product_name: Vexolith
+  mark: assets/vexolith-mark.svg
+  palette:
+    canvas: "#10141A"
+    surface: "#171E26"
+    surface_alt: "#202A34"
+    text: "#F0F3F4"
+    muted: "#A4AFB9"
+    accent: "#79D3C4"
+    accent_secondary: "#A4B3FF"
+  palette_status: proposed_for_product_site_not_global_brand_standard
+  typography:
+    display: Manrope
+    body: Inter
+    mono: JetBrains Mono
+  logo_composition: horizontal_icon_and_wordmark
+
+reference_study:
+  primary: NestJS official product website
+  url: https://nestjs.com/
+  extraction:
+    - immediate developer-facing proposition
+    - direct Get Started and Documentation navigation
+    - capability modules explained through user-facing outcomes
+    - separate ecosystem/tools area
+    - learning and documentation are first-class destinations
+  originality_constraints:
+    - do not copy NestJS logo, colors, layout, illustrations, source code, wording or brand identity
+    - preserve Vexolith neutral and mint visual language
+    - demonstrate Vexolith's own project state, evidence capture, design contracts and MCP lifecycle
+
+site_sections:
+  - utility_bar
+  - product_navigation
+  - hero_with_architecture_visual
+  - install_quickstart
+  - product_capabilities
+  - system_architecture
+  - mcp_tool_surface
+  - reference_research_workflow
+  - validation_and_release
+  - provider_ecosystem
+  - security_and_data_boundaries
+  - open_source_and_contribution
+  - faq
+  - final_install_cta
+
+design_constraints:
+  - explain the product in the first viewport
+  - distinguish shipped, tested, experimental, planned and blocked capabilities
+  - show the current 30-tool MCP inventory accurately
+  - do not fabricate customer logos, metrics, token savings, user counts, marketplace badges or endorsements
+  - all key information and diagrams remain accessible in the DOM
+  - code snippets must match actual repository scripts and runtime packages
+  - keep page performance and content readability ahead of decorative 3D
+  - primary install instructions work from the current repository and branch

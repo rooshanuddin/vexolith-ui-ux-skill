@@ -1,24 +1,29 @@
-# ChatGPT / Custom GPT — Vexolith Skill Install
+# ChatGPT / Codex — Vexolith distribution status
 
-## Method 1: GPT Actions (MCP server)
+The current Vexolith MCP server uses local stdio transport. It is not a public hosted MCP
+service and cannot be made into a universal public connector by pointing an Action at
+`mcp-server/index.js`.
 
-Deploy the MCP server and connect it as a GPT Action:
+## Local / skills-only use
 
-1. Deploy `mcp-server/index.js` to a public endpoint (Vercel, Railway, etc.)
-2. In your GPT configuration, add Actions → Import from MCP
-3. Point to your deployed MCP server URL
+Use the generated package under `.dist/plugins/openai-skills/` as a local portable skill
+package where the installed ChatGPT or Codex desktop client supports Agent Plugins. It
+contains the skill and knowledge files, but intentionally does not bundle the local stdio
+MCP server for a public directory submission.
 
-## Method 2: Knowledge file upload
+The generated package is an alpha draft, not an accepted or published listing.
 
-Upload `SKILL.md` as a knowledge file in your Custom GPT configuration.
+## Public OpenAI directory submission — post-production only
 
-## Method 3: System instruction
+Before submitting:
+1. Pass every Vexolith production release gate.
+2. Build the public Agent Plugin ZIP and complete package safety checks.
+3. For a public MCP connector, deploy a stable HTTPS Streamable HTTP endpoint with the
+   required authentication, publisher/domain verification and appropriate tenant isolation.
+4. Publish production website, support, privacy and terms pages.
+5. Prepare a public demo and the provider-required positive and negative tool test cases.
+6. Re-check the current OpenAI Plugins submission instructions and submit through the
+   official Plugins directory route.
 
-Copy the contents of `SKILL.md` into your GPT's system instructions under a "Vexolith Skill" section.
-
-## Verify
-
-In ChatGPT conversation:
-```
-Use the vexolith-ui-ux-skill to design a spatial landing page for...
-```
+The documented local/desktop stdio path is restricted to approved partners. Do not claim
+that Vexolith is an official OpenAI connector until the provider confirms and publishes it.

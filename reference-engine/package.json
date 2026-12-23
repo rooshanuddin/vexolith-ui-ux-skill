@@ -1,0 +1,13 @@
+{
+  "name": "@vexolith/reference-engine",
+  "version": "2.0.0-alpha.1",
+  "private": true,
+  "description": "Local evidence-first public website reference capture for Vexolith.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}

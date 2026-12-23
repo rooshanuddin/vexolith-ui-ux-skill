@@ -1,0 +1,25 @@
+vertical: paas
+primary_conversion: start_building_or_read_docs
+secondary_conversions: [architecture_review, pricing, contact_sales]
+visitor_questions:
+  - What infrastructure does the platform provide?
+  - How do I deploy or integrate it?
+  - What are its limits, security, and reliability?
+recommended_sections:
+  - developer_value_hero
+  - architecture_visualization
+  - quickstart_and_cli
+  - capabilities
+  - integrations
+  - security_and_reliability
+  - documentation
+  - pricing_or_contact
+visual_direction:
+  emphasis: technical_precision_and_architecture_clarity
+  imagery: accurate_diagrams_real_code_and_product_screens
+  motion: explain_data_or_deployment_flows
+webgl: selective; an interactive architecture explorer can justify spatial representation
+avoid:
+  - invented_uptime_or_latency_claims
+  - code_examples_that_do_not_match_the_real_platform
+  - hiding_documentation_behind_marketing_sections

@@ -1,0 +1,25 @@
+vertical: agency
+primary_conversion: qualified_inquiry
+secondary_conversions: [case_study_exploration, service_discovery]
+visitor_questions:
+  - Can this team solve my business problem?
+  - Have they delivered similar work?
+  - What can they build and how do they work?
+recommended_sections:
+  - hero_with_specific_positioning
+  - capabilities
+  - selected_case_studies
+  - business_outcomes_with_verified_evidence
+  - delivery_process
+  - industries_or_use_cases
+  - team_or_trust
+  - project_inquiry
+visual_direction:
+  emphasis: distinctive_brand_system_and_product_proof
+  imagery: real_work_product_interfaces_and_custom_art_direction
+  motion: one_signature_story_sequence_then_supporting_microinteractions
+webgl: selective; use only for a meaningful system, product, or capability metaphor
+avoid:
+  - generic_neon_gradient_agency_template
+  - invented_metrics_or_client_logos
+  - decorative_3d_that_delays_service_comprehension

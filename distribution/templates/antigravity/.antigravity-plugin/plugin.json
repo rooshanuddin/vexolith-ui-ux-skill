@@ -1,0 +1,27 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "vexolith",
+  "displayName": "Vexolith",
+  "version": "2.1.0-alpha.2",
+  "description": "Evidence-driven design engineering for coding agents: research, design systems, motion, browser capture and release validation.",
+  "logo": "assets/vexolith-mark.svg",
+  "suggestedPrompts": [
+    "Use Vexolith to inspect this repository and design an original product landing page.",
+    "Run an evidence-backed design and accessibility audit on the current application.",
+    "Evaluate this project's production readiness and identify every blocked release gate."
+  ],
+  "author": {
+    "name": "Rooshan Uddin Shaikh",
+    "url": "https://github.com/rooshanuddin"
+  },
+  "homepage": "https://github.com/rooshanuddin/vexolith-ui-ux-skill",
+  "repository": "https://github.com/rooshanuddin/vexolith-ui-ux-skill",
+  "license": "MIT",
+  "keywords": [
+    "design-engineering",
+    "agent-skill",
+    "mcp",
+    "web-design",
+    "product-development"
+  ]
+}

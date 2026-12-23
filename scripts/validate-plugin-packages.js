@@ -1,0 +1,145 @@
+#!/usr/bin/env node
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const outputRoot = path.join(root, '.dist', 'plugins');
+const rootPackage = require(path.join(root, 'package.json'));
+const errors = [];
+
+function exists(relative) {
+  const full = path.join(outputRoot, relative);
+  if (!fs.existsSync(full)) errors.push('Missing generated file: ' + relative);
+  return full;
+}
+
+function read(relative) {
+  const file = exists(relative);
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+}
+
+function json(relative) {
+  try {
+    return JSON.parse(read(relative));
+  } catch (error) {
+    errors.push('Invalid JSON in ' + relative + ': ' + error.message);
+    return null;
+  }
+}
+
+function checkVersion(manifest, relative) {
+  if (manifest && manifest.version !== rootPackage.version) {
+    errors.push(relative + ' version does not match root package version');
+  }
+}
+
+const providers = [
+  'agent-plugin', 'qwen-code', 'openai-skills', 'antigravity', 'claude',
+  'cursor', 'gemini-cli', 'opencode', 'cline'
+];
+
+const buildManifest = json('build-manifest.json');
+if (buildManifest) {
+  if (buildManifest.version !== rootPackage.version) errors.push('Build manifest version mismatch');
+  for (const provider of providers) {
+    if (!buildManifest.providers.some(item => item.provider === provider)) {
+      errors.push('Build manifest is missing provider: ' + provider);
+    }
+  }
+}
+
+for (const provider of providers) {
+  const base = provider + '/';
+  const skill = read(base + 'skills/vexolith/SKILL.md');
+  if (skill && !skill.includes('### 10. Ecosystem and marketplace distribution')) {
+    errors.push(provider + ' bundle does not contain the current Vexolith workflow');
+  }
+  exists(base + 'skills/vexolith/knowledge/marketplace/targets.json');
+  exists(base + 'assets/vexolith-mark.svg');
+  if (!['openai-skills', 'opencode', 'cline'].includes(provider)) {
+    exists(base + 'mcp-server/index.js');
+    exists(base + 'packages/core/design-contracts.js');
+    exists(base + 'reference-engine/capture.js');
+  }
+}
+
+const agent = json('agent-plugin/plugin.json');
+checkVersion(agent, 'agent-plugin/plugin.json');
+if (agent && agent.$schema !== 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json') {
+  errors.push('Portable Agent Plugin schema declaration is incorrect');
+}
+const portableMcp = json('agent-plugin/mcp.json');
+if (portableMcp && portableMcp.mcpServers?.vexolith?.type !== 'stdio') {
+  errors.push('Portable Agent Plugin must declare the local MCP transport as stdio');
+}
+
+const qwen = json('qwen-code/plugin.json');
+checkVersion(qwen, 'qwen-code/plugin.json');
+if (qwen && qwen.name !== 'vexolith') errors.push('Qwen Code bundle must use the portable Vexolith plugin identity');
+const qwenMcp = json('qwen-code/mcp.json');
+if (qwenMcp && qwenMcp.mcpServers?.vexolith?.type !== 'stdio') {
+  errors.push('Qwen Code bundle must declare a local stdio MCP transport');
+}
+
+const openai = json('openai-skills/plugin.json');
+checkVersion(openai, 'openai-skills/plugin.json');
+if (openai && openai.extensions?.['com.openai']?.onboardingSkill !== './skills/vexolith/SKILL.md') {
+  errors.push('OpenAI package onboarding skill path is incorrect');
+}
+if (fs.existsSync(path.join(outputRoot, 'openai-skills', 'mcp.json'))) {
+  errors.push('OpenAI public-directory draft must not include the local stdio MCP server');
+}
+
+const antigravity = json('antigravity/.antigravity-plugin/plugin.json');
+checkVersion(antigravity, 'antigravity/.antigravity-plugin/plugin.json');
+if (antigravity && (!antigravity.logo || !Array.isArray(antigravity.suggestedPrompts) || antigravity.suggestedPrompts.length > 3)) {
+  errors.push('Antigravity manifest must contain bundled logo and no more than three suggested prompts');
+}
+const antigravityMcp = json('antigravity/mcp_config.json');
+if (!String(antigravityMcp?.mcpServers?.vexolith?.args?.[0] || '').includes('\${PLUGIN_ROOT}')) {
+  errors.push('Antigravity MCP config must use PLUGIN_ROOT for bundled runtime paths');
+}
+if (!String(antigravityMcp?.mcpServers?.vexolith?.env?.VEXOLITH_PROJECT_ROOT || '').includes('\${PLUGIN_DATA}')) {
+  errors.push('Antigravity MCP config must persist project state under PLUGIN_DATA');
+}
+
+const claude = json('claude/.claude-plugin/plugin.json');
+checkVersion(claude, 'claude/.claude-plugin/plugin.json');
+const claudeMcp = json('claude/.mcp.json');
+if (!String(claudeMcp?.mcpServers?.vexolith?.args?.[0] || '').includes('\${CLAUDE_PLUGIN_ROOT}')) {
+  errors.push('Claude MCP config must resolve the plugin root at runtime');
+}
+
+const cursor = json('cursor/.cursor-plugin/plugin.json');
+checkVersion(cursor, 'cursor/.cursor-plugin/plugin.json');
+const cursorMcp = json('cursor/mcp.json');
+if (!String(cursorMcp?.mcpServers?.vexolith?.args?.[0] || '').includes('\${CURSOR_PLUGIN_ROOT}')) {
+  errors.push('Cursor MCP config must use CURSOR_PLUGIN_ROOT for bundled runtime paths');
+}
+
+const gemini = json('gemini-cli/gemini-extension.json');
+checkVersion(gemini, 'gemini-cli/gemini-extension.json');
+if (!String(gemini?.mcpServers?.vexolith?.args?.[0] || '').includes('\${extensionPath}')) {
+  errors.push('Gemini extension MCP config must use extensionPath');
+}
+
+const openCode = json('opencode/package.json');
+checkVersion(openCode, 'opencode/package.json');
+const openCodeSource = read('opencode/src/index.ts');
+if (!openCodeSource.includes('Plugin.define') || !openCodeSource.includes('ctx.command.transform')) {
+  errors.push('OpenCode package does not register its native command through the official plugin API');
+}
+if (!openCode?.exports?.['.']) errors.push('OpenCode package must declare its server entry export');
+
+const clineGuide = read('cline/llms-install.md');
+if (!clineGuide.includes('VEXOLITH_PROJECT_ROOT') || !clineGuide.includes('"autoApprove": []')) {
+  errors.push('Cline install guide must document project scope and no auto-approved MCP tools');
+}
+
+if (errors.length) {
+  console.error('Provider plugin validation failed:');
+  errors.forEach(error => console.error(' - ' + error));
+  process.exit(1);
+}
+console.log('Validated ' + providers.length + ' provider packages and their plugin, MCP, skill, runtime and scope manifests.');

@@ -1,46 +1,41 @@
-# Antigravity — Vexolith Skill Install
+# Google Antigravity — Vexolith installation
 
-## Method 1: Antigravity plugin install
+Vexolith includes a native Antigravity plugin template under
+`distribution/templates/antigravity/`. The generated local package is under
+`.dist/plugins/antigravity/`.
 
-```bash
-agy plugin install https://github.com/vexolith/vexolith-ui-ux-skill
-```
+## Validate the native plugin
 
-## Method 2: Skill file copy
+Run the current Antigravity plugin validator against the generated package:
 
-```bash
-# macOS / Linux
-mkdir -p ~/.antigravity/skills/vexolith-ui-ux-skill
-cp SKILL.md ~/.antigravity/skills/vexolith-ui-ux-skill/SKILL.md
+~~~bash
+agy plugin validate .dist/plugins/antigravity --strict
+~~~
 
-# Windows PowerShell
-New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.antigravity\skills\vexolith-ui-ux-skill"
-Copy-Item SKILL.md "$env:USERPROFILE\.antigravity\skills\vexolith-ui-ux-skill\SKILL.md"
-```
+Resolve every error and verify any host-specific warning against the currently installed
+Antigravity version. Install the package locally and test its bundled skill and MCP server
+before relying on it.
 
-## Method 3: MCP server
+## Runtime dependencies
 
-Add to Antigravity MCP config:
+Node.js 20+ is required. Install runtime dependencies inside the generated package:
 
-```json
-{
-  "mcpServers": {
-    "vexolith": {
-      "command": "node",
-      "args": ["/absolute/path/to/vexolith-ui-ux-skill/mcp-server/index.js"]
-    }
-  }
-}
-```
+~~~bash
+npm ci --prefix .dist/plugins/antigravity/mcp-server
+npm ci --prefix .dist/plugins/antigravity/reference-engine
+~~~
 
-## Verify
+Install Chromium only when using public reference capture:
 
-```bash
-agy plugin list
-# vexolith-ui-ux-skill should appear
-```
+~~~bash
+.dist/plugins/antigravity/reference-engine/node_modules/.bin/playwright install chromium
+~~~
 
-Invoke in Antigravity:
-```
-/skill vexolith-ui-ux-skill
-```
+The MCP server stores project data under the plugin-managed `PLUGIN_DATA` directory. No
+OAuth client secret or private credential is included in the plugin manifest.
+
+## Marketplace submission
+
+After the Vexolith production release has passed its evidence-backed gates, use the official
+Antigravity partner intake route recorded in `distribution/submission-plan.md`. A local
+plugin validation or install does not mean that Google has accepted or published a listing.

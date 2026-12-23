@@ -1,0 +1,40 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "vexolith",
+  "version": "2.1.0-alpha.2",
+  "description": "Evidence-driven design engineering skill for AI coding agents.",
+  "author": {
+    "name": "Rooshan Uddin Shaikh",
+    "url": "https://github.com/rooshanuddin"
+  },
+  "homepage": "https://github.com/rooshanuddin/vexolith-ui-ux-skill",
+  "repository": "https://github.com/rooshanuddin/vexolith-ui-ux-skill",
+  "license": "MIT",
+  "keywords": [
+    "design-engineering",
+    "agent-skill",
+    "web-design",
+    "motion-design",
+    "accessibility"
+  ],
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/vexolith/SKILL.md",
+      "interface": {
+        "displayName": "Vexolith",
+        "shortDescription": "Evidence-led design engineering for coding agents",
+        "longDescription": "Plan, research, design, implement and validate original web products with an evidence-backed workflow, local browser reference capture, reusable design contracts and production release gates.",
+        "developerName": "Rooshan Uddin Shaikh",
+        "category": "Productivity",
+        "defaultPrompt": [
+          "Use Vexolith to plan and implement a product website. Start by inspecting the repository and recording the project brief.",
+          "Audit this website with Vexolith. Separate measured defects, observed behavior, inferred risks and subjective design feedback.",
+          "Use Vexolith to validate this design system and release report before calling the project production-ready."
+        ],
+        "brandColor": "#12171F",
+        "composerIcon": "./assets/vexolith-mark.svg",
+        "logo": "./assets/vexolith-mark.svg"
+      }
+    }
+  }
+}

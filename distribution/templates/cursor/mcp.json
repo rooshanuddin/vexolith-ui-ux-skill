@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "vexolith": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${CURSOR_PLUGIN_ROOT}/mcp-server/index.js"
+      ],
+      "env": {
+        "VEXOLITH_PROJECT_ROOT": "${workspaceFolder}/.vexolith"
+      }
+    }
+  }
+}

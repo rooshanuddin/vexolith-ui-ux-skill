@@ -13,6 +13,9 @@ const { Server } = require('@modelcontextprotocol/sdk/server');
 const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');
 const { createGene, createGenome, mutateGenome, breedGenomes, scoreFitness } = require('../design-genome/engine/genome');
 const z = require('zod');
+const { ProjectStore, transitionProject, addReference, recordSubmission, addDecision, getVerticalPolicy, evaluateWebGLNeed, evaluateContrast, validateTokenSystem, validatePageArchitecture, validateMotionPlan, evaluateReleaseReadiness, getDistributionTargets, evaluateDistributionReadiness, PHASES, VERTICALS } = require('../packages/core');
+const projectStore = new ProjectStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
+const { captureReference } = require('../reference-engine/capture');
 
 // ============================================================================
 // Brand Kit Registry — every harness gets its own brand kit
@@ -351,6 +354,176 @@ function vexolithFederationStatus(args) {
 }
 
 // ============================================================================
+
+
+// ============================================================================
+// Shared-core project and decision tools
+// ============================================================================
+
+function vexolithCoreResult(value) {
+  return { content: [{ type: 'text', text: JSON.stringify(value, null, 2) }] };
+}
+
+async function vexolithProjectCreate(args) {
+  const project = await projectStore.create(args);
+  return vexolithCoreResult({ ok: true, project });
+}
+
+async function vexolithProjectGet(args) {
+  const project = await projectStore.get(args.id);
+  if (!project) return vexolithCoreResult({ ok: false, error: 'project_not_found', id: args.id });
+  return vexolithCoreResult({ ok: true, project });
+}
+
+async function vexolithProjectAdvance(args) {
+  const project = await projectStore.update(args.id, draft => transitionProject(draft, args.nextPhase));
+  return vexolithCoreResult({ ok: true, project });
+}
+
+async function vexolithReferenceAdd(args) {
+  const project = await projectStore.update(args.id, draft => addReference(draft, args.reference));
+  return vexolithCoreResult({ ok: true, project });
+}
+
+function vexolithVerticalGet(args) {
+  return vexolithCoreResult({ ok: true, policy: getVerticalPolicy(args.vertical) });
+}
+
+function vexolithWebGLEvaluate(args) {
+  return vexolithCoreResult({ ok: true, decision: evaluateWebGLNeed(args) });
+}
+
+
+async function vexolithDecisionAdd(args) {
+  const project = await projectStore.update(args.projectId, draft =>
+    addDecision(draft, args.decision)
+  );
+  return vexolithCoreResult({ ok: true, project });
+}
+
+async function vexolithProjectList(args = {}) {
+  const result = await projectStore.list({
+    vertical: args.vertical,
+    phase: args.phase,
+    limit: args.limit
+  });
+  return vexolithCoreResult({ ok: true, ...result });
+}
+
+function vexolithContrastCheck(args) {
+  return vexolithCoreResult({
+    ok: true,
+    contrast: evaluateContrast(args.foreground, args.background, args.usage || 'normalText')
+  });
+}
+
+function vexolithTokenValidate(args) {
+  return vexolithCoreResult({ ok: true, validation: validateTokenSystem(args.tokens) });
+}
+
+function vexolithArchitectureValidate(args) {
+  return vexolithCoreResult({ ok: true, validation: validatePageArchitecture(args.architecture) });
+}
+
+function vexolithMotionValidate(args) {
+  return vexolithCoreResult({ ok: true, validation: validateMotionPlan(args.plan) });
+}
+
+async function vexolithReleaseEvaluate(args) {
+  const evaluation = evaluateReleaseReadiness(args.report);
+  if (args.projectId) {
+    await projectStore.update(args.projectId, draft => {
+      draft.releaseReports.push({
+        evaluatedAt: new Date().toISOString(),
+        productionReady: evaluation.productionReady,
+        status: evaluation.status,
+        errors: evaluation.errors,
+        blocked: evaluation.blocked,
+        failures: evaluation.failures
+      });
+    });
+  }
+  return vexolithCoreResult({ ok: true, release: evaluation });
+}
+
+function vexolithDistributionTargets() {
+  return vexolithCoreResult({ ok: true, targets: getDistributionTargets() });
+}
+
+function vexolithDistributionReadiness(args) {
+  return vexolithCoreResult({
+    ok: true,
+    readiness: evaluateDistributionReadiness(args.targetId, args.facts || {})
+  });
+}
+
+async function vexolithDistributionRecord(args) {
+  const status = args.submission && args.submission.status;
+  if (['submitted', 'in_review', 'approved', 'published'].includes(status) &&
+      args.confirmation !== 'I CONFIRM THIS EXTERNAL SUBMISSION STATUS') {
+    throw new Error('External submission statuses require explicit confirmation. This tool records status only; it does not submit forms or contact providers.');
+  }
+  const project = await projectStore.update(args.projectId, draft =>
+    recordSubmission(draft, args.submission)
+  );
+  return vexolithCoreResult({
+    ok: true,
+    project: {
+      id: project.id,
+      submissions: project.submissions
+    },
+    note: 'Recorded locally only. This MCP tool does not submit anything to a provider or marketplace.'
+  });
+}
+
+
+
+// Capture one public reference page. No login, crawler, or access-control bypass.
+async function vexolithReferenceCapture(args) {
+  const captured = await captureReference({
+    url: args.url,
+    slug: args.slug,
+    viewport: {
+      width: args.viewportWidth || 1440,
+      height: args.viewportHeight || 900
+    }
+  }, {
+    projectRoot: process.env.VEXOLITH_PROJECT_ROOT || process.cwd(),
+    recordVideo: args.recordScrollVideo !== false
+  });
+
+  let project = null;
+  if (args.projectId) {
+    project = await projectStore.update(args.projectId, draft => addReference(draft, {
+      url: captured.report.url,
+      status: 'unverified',
+      observation: 'Public page captured; visual mechanics still require agent inspection.',
+      evidence: captured.evidence
+    }));
+  }
+
+  return vexolithCoreResult({
+    ok: true,
+    status: 'captured_unverified',
+    title: captured.report.facts.title,
+    finalUrl: captured.report.finalUrl,
+    accessBoundary: captured.report.accessBoundary,
+    robots: captured.report.robots,
+    evidenceSummary: {
+      headings: captured.report.facts.headings.slice(0, 12),
+      sections: captured.report.facts.counts.sections,
+      links: captured.report.facts.counts.links,
+      images: captured.report.facts.counts.images,
+      canvasElements: captured.report.facts.landmarks.canvas,
+      technologyHints: captured.report.facts.technologyHints,
+      accessibilitySignals: captured.report.facts.accessibilitySignals
+    },
+    artifacts: captured.evidence.artifacts,
+    project: project ? { id: project.id, referenceCount: project.references.length } : null,
+    note: 'Capture status remains unverified until the agent reviews the screenshot and report. Resource URL hints are not proof of implementation details. Do not copy protected assets.'
+  });
+}
+
 // MCP Server Setup
 // ============================================================================
 
@@ -360,7 +533,8 @@ const ListToolsRequestSchema = z.object({
 });
 const CallToolsRequestSchema = z.object({
   method: z.literal('tools/call'),
-  params: z.object({}).optional(),
+  // Preserve MCP's name and arguments fields; an empty Zod object strips unknown keys.
+  params: z.object({}).passthrough().optional(),
 });
 
 const server = new Server(
@@ -630,8 +804,232 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.federation.status',
-      description: 'Show cross-harness federation status (UNIQUE to vexolith)',
+      description: 'Show legacy in-memory cross-harness registry status',
       inputSchema: { type: 'object', properties: {} }
+    },
+    {
+      name: 'vexolith.reference.capture',
+      description: 'Capture one publicly accessible reference page into local evidence artifacts. Does not log in, bypass access controls, or crawl links.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          url: { type: 'string' },
+          projectId: { type: 'string' },
+          slug: { type: 'string' },
+          viewportWidth: { type: 'integer', minimum: 360, maximum: 1920 },
+          viewportHeight: { type: 'integer', minimum: 600, maximum: 1200 },
+          recordScrollVideo: { type: 'boolean' }
+        },
+        required: ['url']
+      }
+    },
+    {
+      name: 'vexolith.project.create',
+      description: 'Create a locally persisted Vexolith project with a validated vertical and business objective.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          name: { type: 'string' },
+          vertical: { type: 'string', enum: VERTICALS },
+          objective: { type: 'string' },
+          audience: { type: 'string' },
+          constraints: { type: 'array', items: { type: 'string' } }
+        },
+        required: ['name', 'vertical', 'objective']
+      }
+    },
+    {
+      name: 'vexolith.project.get',
+      description: 'Load a locally persisted Vexolith project and its phase, references, decisions, and artifacts.',
+      inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] }
+    },
+    {
+      name: 'vexolith.project.advance',
+      description: 'Advance a project exactly one validated workflow phase.',
+      inputSchema: {
+        type: 'object',
+        properties: { id: { type: 'string' }, nextPhase: { type: 'string', enum: PHASES } },
+        required: ['id', 'nextPhase']
+      }
+    },
+    {
+      name: 'vexolith.reference.add',
+      description: 'Attach a reference to a project. Observed references require a capture timestamp and evidence artifact paths.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          reference: {
+            type: 'object',
+            properties: {
+              url: { type: 'string' },
+              status: { type: 'string', enum: ['observed', 'inferred', 'unavailable', 'unverified'] },
+              observation: { type: 'string' },
+              evidence: {
+                type: 'object',
+                properties: {
+                  capturedAt: { type: 'string' },
+                  artifacts: { type: 'array', items: { type: 'string' } }
+                }
+              }
+            },
+            required: ['url', 'status']
+          }
+        },
+        required: ['id', 'reference']
+      }
+    },
+    {
+      name: 'vexolith.vertical.get',
+      description: 'Retrieve category-specific conversion and motion defaults for a supported business vertical.',
+      inputSchema: {
+        type: 'object',
+        properties: { vertical: { type: 'string', enum: VERTICALS } },
+        required: ['vertical']
+      }
+    },
+    {
+      name: 'vexolith.decision.add',
+      description: 'Persist a unique design or engineering decision with its rationale, alternatives, and evidence references.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          projectId: { type: 'string' },
+          decision: {
+            type: 'object',
+            properties: {
+              id: { type: 'string' },
+              summary: { type: 'string' },
+              rationale: { type: 'string' },
+              alternatives: { type: 'array', items: { type: 'string' } },
+              evidence: { type: 'array', items: { type: 'string' } },
+              owner: { type: 'string' }
+            },
+            required: ['id', 'summary']
+          }
+        },
+        required: ['projectId', 'decision']
+      }
+    },
+    {
+      name: 'vexolith.project.list',
+      description: 'List locally persisted projects, optionally filtered by vertical and workflow phase.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          vertical: { type: 'string', enum: VERTICALS },
+          phase: { type: 'string', enum: PHASES },
+          limit: { type: 'integer', minimum: 1, maximum: 500 }
+        }
+      }
+    },
+    {
+      name: 'vexolith.design.contrast',
+      description: 'Calculate a WCAG-style contrast ratio for two hex colors and the selected usage threshold.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          foreground: { type: 'string' },
+          background: { type: 'string' },
+          usage: { type: 'string', enum: ['normalText', 'largeText', 'nonText'] }
+        },
+        required: ['foreground', 'background']
+      }
+    },
+    {
+      name: 'vexolith.design.tokens.validate',
+      description: 'Validate design token colors, contrast pairs, typography, spacing, motion, and reduced-motion fallbacks.',
+      inputSchema: {
+        type: 'object',
+        properties: { tokens: { type: 'object' } },
+        required: ['tokens']
+      }
+    },
+    {
+      name: 'vexolith.architecture.validate',
+      description: 'Validate page sections, visitor questions, content jobs, primary conversion actions, and DOM/canvas boundaries.',
+      inputSchema: {
+        type: 'object',
+        properties: { architecture: { type: 'object' } },
+        required: ['architecture']
+      }
+    },
+    {
+      name: 'vexolith.motion.validate',
+      description: 'Validate motion sequences for triggers, duration, mobile behavior, reduced-motion mode, fallbacks, and non-hijacking scroll.',
+      inputSchema: {
+        type: 'object',
+        properties: { plan: { type: 'object' } },
+        required: ['plan']
+      }
+    },
+    {
+      name: 'vexolith.release.evaluate',
+      description: 'Evaluate production readiness from evidence-backed release gates; missing or unsupported gates remain blocked.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          projectId: { type: 'string' },
+          report: { type: 'object' }
+        },
+        required: ['report']
+      }
+    },
+    {
+      name: 'vexolith.distribution.targets',
+      description: 'List verified AI platform, marketplace, package registry, and manual integration routes with their prerequisites.',
+      inputSchema: { type: 'object', properties: {} }
+    },
+    {
+      name: 'vexolith.distribution.readiness',
+      description: 'Check platform-specific prerequisites before preparing or submitting a Vexolith plugin listing.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          targetId: { type: 'string' },
+          facts: { type: 'object' }
+        },
+        required: ['targetId', 'facts']
+      }
+    },
+    {
+      name: 'vexolith.distribution.record',
+      description: 'Record a marketplace submission status locally after an external action. This tool never submits provider forms.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          projectId: { type: 'string' },
+          submission: {
+            type: 'object',
+            properties: {
+              id: { type: 'string' },
+              status: { type: 'string', enum: ['draft', 'prepared', 'submitted', 'in_review', 'approved', 'rejected', 'published', 'blocked'] },
+              url: { type: 'string' },
+              notes: { type: 'string' },
+              externalReference: { type: 'string' }
+            },
+            required: ['id', 'status']
+          },
+          confirmation: { type: 'string' }
+        },
+        required: ['projectId', 'submission']
+      }
+    },
+    {
+      name: 'vexolith.webgl.evaluate',
+      description: 'Evaluate whether WebGL has justified value, a confirmed performance budget, and a fallback.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          storytellingValue: { type: 'number', minimum: 0, maximum: 1 },
+          spatialValue: { type: 'number', minimum: 0, maximum: 1 },
+          interactionValue: { type: 'number', minimum: 0, maximum: 1 },
+          brandValue: { type: 'number', minimum: 0, maximum: 1 },
+          performanceBudgetAvailable: { type: 'boolean' },
+          fallbackAvailable: { type: 'boolean' }
+        },
+        required: ['performanceBudgetAvailable', 'fallbackAvailable']
+      }
     }
   ]
 }));
@@ -653,6 +1051,23 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
     case 'vexolith.genome.fitness': return vexolithGenomeFitness(args);
     case 'vexolith.genome.list': return vexolithGenomeList(args);
     case 'vexolith.federation.status': return vexolithFederationStatus(args);
+    case 'vexolith.reference.capture': return vexolithReferenceCapture(args);
+    case 'vexolith.project.create': return vexolithProjectCreate(args);
+    case 'vexolith.project.get': return vexolithProjectGet(args);
+    case 'vexolith.project.advance': return vexolithProjectAdvance(args);
+    case 'vexolith.reference.add': return vexolithReferenceAdd(args);
+    case 'vexolith.vertical.get': return vexolithVerticalGet(args);
+    case 'vexolith.webgl.evaluate': return vexolithWebGLEvaluate(args);
+    case 'vexolith.decision.add': return vexolithDecisionAdd(args);
+    case 'vexolith.project.list': return vexolithProjectList(args);
+    case 'vexolith.design.contrast': return vexolithContrastCheck(args);
+    case 'vexolith.design.tokens.validate': return vexolithTokenValidate(args);
+    case 'vexolith.architecture.validate': return vexolithArchitectureValidate(args);
+    case 'vexolith.motion.validate': return vexolithMotionValidate(args);
+    case 'vexolith.release.evaluate': return vexolithReleaseEvaluate(args);
+    case 'vexolith.distribution.targets': return vexolithDistributionTargets(args);
+    case 'vexolith.distribution.readiness': return vexolithDistributionReadiness(args);
+    case 'vexolith.distribution.record': return vexolithDistributionRecord(args);
     default:
       throw new Error(`Unknown tool: ${name}`);
   }
@@ -660,6 +1075,6 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
 
 const transport = new StdioServerTransport();
 server.connect(transport);
-console.error('Vexolith MCP server running on stdio (11 tools: 7 SPATIAL + 4 genome)');
+console.error('Vexolith MCP server running on stdio (30 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 17 shared-core)');
 
 // MCP schemas defined at top of file

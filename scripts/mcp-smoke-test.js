@@ -1,0 +1,261 @@
+#!/usr/bin/env node
+'use strict';
+
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+const { RELEASE_GATES } = require('../packages/core');
+
+const root = path.resolve(__dirname, '..');
+const serverPath = path.join(root, 'mcp-server', 'index.js');
+const projectRootPromise = fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-mcp-smoke-'));
+
+async function main() {
+  const projectRoot = await projectRootPromise;
+  const child = spawn(process.execPath, [serverPath], {
+    cwd: root,
+    env: { ...process.env, VEXOLITH_PROJECT_ROOT: projectRoot },
+    stdio: ['pipe', 'pipe', 'pipe']
+  });
+
+  let buffer = '';
+  let stderr = '';
+  const pending = new Map();
+
+  child.stdout.setEncoding('utf8');
+  child.stderr.setEncoding('utf8');
+  child.stdout.on('data', chunk => {
+    buffer += chunk;
+    let newline;
+    while ((newline = buffer.indexOf('\n')) >= 0) {
+      const line = buffer.slice(0, newline).trim();
+      buffer = buffer.slice(newline + 1);
+      if (!line) continue;
+      let message;
+      try {
+        message = JSON.parse(line);
+      } catch {
+        continue;
+      }
+      if (message.id !== undefined && pending.has(message.id)) {
+        const waiter = pending.get(message.id);
+        pending.delete(message.id);
+        waiter.resolve(message);
+      }
+    }
+  });
+  child.stderr.on('data', chunk => { stderr += chunk; });
+
+  function request(id, method, params = {}) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        reject(new Error('Timed out waiting for MCP ' + method + '; stderr: ' + stderr));
+      }, 12000);
+      pending.set(id, {
+        resolve: message => { clearTimeout(timer); resolve(message); }
+      });
+      child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
+    });
+  }
+
+  function notify(method, params = {}) {
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method, params }) + '\n');
+  }
+
+  async function callTool(id, name, args) {
+    const response = await request(id, 'tools/call', { name, arguments: args });
+    if (response.error) throw new Error(name + ' failed: ' + JSON.stringify(response.error));
+    if (response.result && response.result.isError) {
+      throw new Error(name + ' returned isError: ' + JSON.stringify(response.result));
+    }
+    const textBlock = response.result && response.result.content &&
+      response.result.content.find(item => item.type === 'text');
+    if (!textBlock) throw new Error(name + ' returned no text result');
+    return JSON.parse(textBlock.text);
+  }
+
+  try {
+    const initialized = await request(1, 'initialize', {
+      protocolVersion: '2025-03-26',
+      capabilities: {},
+      clientInfo: { name: 'vexolith-ci-smoke', version: '1.0.0' }
+    });
+    assert.ok(initialized.result && initialized.result.serverInfo, 'MCP initialize handshake failed');
+    notify('notifications/initialized');
+
+    const listed = await request(2, 'tools/list', {});
+    const tools = listed.result && listed.result.tools;
+    assert.ok(Array.isArray(tools), 'MCP tools/list returned no tools');
+    assert.equal(tools.length, 30, 'Expected 30 MCP tools');
+    for (const name of [
+      'vexolith.reference.capture',
+      'vexolith.decision.add',
+      'vexolith.project.list',
+      'vexolith.design.contrast',
+      'vexolith.design.tokens.validate',
+      'vexolith.architecture.validate',
+      'vexolith.motion.validate',
+      'vexolith.release.evaluate',
+      'vexolith.distribution.targets',
+      'vexolith.distribution.readiness',
+      'vexolith.distribution.record',
+      'vexolith.project.create',
+      'vexolith.project.get',
+      'vexolith.project.advance',
+      'vexolith.reference.add',
+      'vexolith.vertical.get',
+      'vexolith.webgl.evaluate'
+    ]) {
+      assert.ok(tools.some(tool => tool.name === name), 'Missing MCP tool: ' + name);
+    }
+
+    const created = await callTool(3, 'vexolith.project.create', {
+      name: 'MCP Smoke Project',
+      vertical: 'developer-tool',
+      objective: 'Verify the shared-core MCP integration'
+    });
+    assert.equal(created.ok, true);
+    assert.equal(created.project.id, 'mcp-smoke-project');
+
+    const observed = await callTool(4, 'vexolith.reference.add', {
+      id: 'mcp-smoke-project',
+      reference: {
+        url: 'https://example.com/public-demo',
+        status: 'observed',
+        observation: 'A sample evidence-backed capture record',
+        evidence: {
+          capturedAt: new Date().toISOString(),
+          artifacts: ['captures/example-hero.png']
+        }
+      }
+    });
+    assert.equal(observed.ok, true);
+    assert.equal(observed.project.references.length, 1);
+
+    const advanced = await callTool(5, 'vexolith.project.advance', {
+      id: 'mcp-smoke-project',
+      nextPhase: 'research'
+    });
+    assert.equal(advanced.project.phase, 'research');
+
+    const vertical = await callTool(6, 'vexolith.vertical.get', { vertical: 'restaurant' });
+    assert.equal(vertical.policy.primaryConversion, 'reservation-or-order');
+    const developerVertical = await callTool(27, 'vexolith.vertical.get', { vertical: 'developer-tool' });
+    assert.equal(developerVertical.policy.primaryConversion, 'install-or-connect');
+
+    const webgl = await callTool(7, 'vexolith.webgl.evaluate', {
+      storytellingValue: 0.9,
+      spatialValue: 0.9,
+      interactionValue: 0.8,
+      brandValue: 0.9,
+      performanceBudgetAvailable: true,
+      fallbackAvailable: true
+    });
+    assert.equal(webgl.decision.justified, true);
+
+    const reloaded = await callTool(8, 'vexolith.project.get', { id: 'mcp-smoke-project' });
+    assert.equal(reloaded.project.phase, 'research');
+    assert.equal(reloaded.project.references.length, 1);
+
+    const decision = await callTool(9, 'vexolith.decision.add', {
+      projectId: 'mcp-smoke-project',
+      decision: {
+        id: 'hero-metaphor',
+        summary: 'Use a modular developer-tool architecture as the product metaphor.',
+        rationale: 'Make the system understandable before showing implementation details.',
+        alternatives: ['Generic abstract 3D'],
+        evidence: ['benchmarks/reference-outputs/vexolith/creative-direction.md']
+      }
+    });
+    assert.equal(decision.project.decisions.length, 1);
+    const afterDecision = await callTool(28, 'vexolith.project.get', { id: 'mcp-smoke-project' });
+    assert.equal(afterDecision.project.decisions.length, 1);
+
+    const listedProjects = await callTool(18, 'vexolith.project.list', { vertical: 'developer-tool' });
+    assert.equal(listedProjects.projects.length, 1);
+
+    const contrast = await callTool(19, 'vexolith.design.contrast', {
+      foreground: '#000000', background: '#ffffff'
+    });
+    assert.equal(contrast.contrast.ratio, 21);
+
+    const tokens = await callTool(20, 'vexolith.design.tokens.validate', {
+      tokens: {
+        colors: { ink: '#111111', paper: '#ffffff' },
+        contrastPairs: [{ foreground: 'ink', background: 'paper', usage: 'normalText' }],
+        typography: { body: { family: 'Inter', sizePx: 16, lineHeight: 1.5 } },
+        spacing: { sm: 8, md: 16 },
+        motion: { reducedMotion: 'static', staticFallback: true, durations: { short: 180 } }
+      }
+    });
+    assert.equal(tokens.validation.valid, true);
+
+    const architecture = await callTool(21, 'vexolith.architecture.validate', {
+      architecture: {
+        primaryConversion: 'start-project',
+        sections: [
+          { id: 'hero', type: 'hero', title: 'Build', visitorQuestion: 'What is Vexolith?', contentJob: 'Explain the product', rendering: 'mixed' },
+          { id: 'contact', type: 'conversion', title: 'Start', visitorQuestion: 'How do I begin?', contentJob: 'Start a project', rendering: 'dom', actions: [{ id: 'start-project' }] }
+        ]
+      }
+    });
+    assert.equal(architecture.validation.valid, true);
+
+    const motion = await callTool(22, 'vexolith.motion.validate', {
+      plan: { sequences: [{
+        id: 'hero-reveal', trigger: 'scroll', durationMs: 500,
+        reducedMotion: 'static', fallback: 'Static hero still',
+        mobileBehavior: 'Display still artwork', nativeScroll: true, scrollHijack: false
+      }] }
+    });
+    assert.equal(motion.validation.valid, true);
+
+    const gates = {};
+    for (const gate of RELEASE_GATES) gates[gate] = { status: 'pass', evidence: ['reports/' + gate + '.json'] };
+    const release = await callTool(23, 'vexolith.release.evaluate', { report: { gates } });
+    assert.equal(release.release.productionReady, true);
+
+    const targets = await callTool(24, 'vexolith.distribution.targets', {});
+    assert.ok(targets.targets.some(target => target.id === 'google-antigravity'));
+
+    const readiness = await callTool(25, 'vexolith.distribution.readiness', {
+      targetId: 'google-antigravity',
+      facts: { productionReleasePassed: true }
+    });
+    assert.equal(readiness.readiness.readyToSubmit, false);
+
+    const submission = await callTool(26, 'vexolith.distribution.record', {
+      projectId: 'mcp-smoke-project',
+      submission: { id: 'claude-directory', status: 'prepared', notes: 'Package checklist started.' }
+    });
+    assert.equal(submission.project.submissions.length, 1);
+    await assert.rejects(
+      callTool(29, 'vexolith.distribution.record', {
+        projectId: 'mcp-smoke-project',
+        submission: { id: 'openai-directory', status: 'submitted' }
+      }),
+      /External submission statuses require explicit confirmation/
+    );
+
+    console.log('Vexolith MCP smoke test passed: 30 tools, project listing/persistence, design contracts, release gates, distribution readiness, and local submission tracking.');
+  } finally {
+    child.kill('SIGTERM');
+    await new Promise(resolve => {
+      if (child.exitCode !== null || child.signalCode !== null) return resolve();
+      child.once('close', resolve);
+      setTimeout(() => {
+        child.kill('SIGKILL');
+        resolve();
+      }, 2000);
+    });
+    await fs.rm(projectRoot, { recursive: true, force: true });
+  }
+}
+
+main().catch(error => {
+  console.error(error.stack || error.message);
+  process.exitCode = 1;
+});

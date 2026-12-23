@@ -1,43 +1,50 @@
-# vexolith-mcp-server
+# Vexolith MCP server
 
-MCP server for the vexolith-ui-ux-skill. Exposes spatial UI/UX design capabilities as MCP tools for use with Claude Desktop, OpenCode, Cursor, and any MCP-compatible host.
+The MCP server exposes 30 tools: the original SPATIAL and experimental Design Genome tools, plus the shared project, evidence, design validation, release and distribution contracts.
 
 ## Install
 
-```bash
+~~~bash
 cd mcp-server
 npm install
-```
+~~~
 
 ## Run
 
-```bash
-npm start
-```
+~~~bash
+node index.js
+~~~
 
-## Tools
+## Current tool inventory
 
-| Tool | Description |
-|------|-------------|
-| `vexolith.strategy` | Define CTA, audience, journey, conversion goal |
-| `vexolith.reference` | Inspect references, record observed mechanics |
-| `vexolith.architecture` | Map sections, DOM/canvas boundary |
-| `vexolith.tokens` | Generate design token system |
-| `vexolith.scene` | Specify Three.js scene, assets, uniforms |
-| `vexolith.audit` | Accessibility + performance audit |
-| `vexolith.role-map` | Per-section role map |
+The server declares 30 tools:
+- 7 SPATIAL tools: strategy, reference, architecture, tokens, scene, audit, role-map.
+- 5 experimental genome tools: create, mutate, breed, fitness, list.
+- 1 legacy federation-status tool (in-memory only).
+- 17 shared-core tools: project.create, project.get, project.list, project.advance, decision.add, reference.capture, reference.add, vertical.get, webgl.evaluate, design.contrast, design.tokens.validate, architecture.validate, motion.validate, release.evaluate, distribution.targets, distribution.readiness, distribution.record.
+
+Project files are persisted locally under .vexolith/projects/ in the configured project
+root. Set VEXOLITH_PROJECT_ROOT when the MCP server's working directory is not the project
+root. Genome and legacy federation registries remain in-memory only.
+
+## Public reference capture
+
+Install the local browser dependencies with `npm ci --prefix reference-engine` and
+`reference-engine/node_modules/.bin/playwright install chromium`. The reference.capture
+tool records one public URL at a time under `.vexolith/references/`. It checks robots.txt,
+blocks private-network targets, does not authenticate or crawl links, and records captures
+as unverified until the agent reviews the evidence.
+
+## Project and design tools
+
+Create, list, resume and advance projects. decision.add keeps design decisions auditable.
+Use reference.capture for public pages, then review the screenshot/report before attaching
+observations. The design validators check contrast, tokens, architecture and motion. The
+release.evaluate tool requires evidence for every passing gate. distribution.readiness
+checks provider-specific prerequisites; distribution.record tracks a confirmed status locally
+and does not submit forms or contact a provider.
 
 ## Connect
 
-Add to your MCP client configuration:
-
-```json
-{
-  "mcpServers": {
-    "vexolith": {
-      "command": "node",
-      "args": ["/path/to/vexolith-ui-ux-skill/mcp-server/index.js"]
-    }
-  }
-}
-```
+Configure the host with the absolute path to mcp-server/index.js, using the MCP format
+documented by the respective coding agent.

@@ -1,32 +1,44 @@
 {
   "name": "vexolith-ui-ux-skill",
-  "version": "1.0.0",
-  "description": "Designs original spatial websites and interactive Three.js experiences using conversion strategy, reference research, 21st.dev component discovery, and accessibility and performance validation.",
-  "author": "Vexolith",
+  "version": "2.1.0-alpha.2",
+  "description": "Evidence-driven design engineering for websites, developer tools, agent platforms and MCP ecosystems.",
+  "author": "Rooshan Uddin Shaikh",
   "license": "MIT",
-  "repository": "https://github.com/vexolith/vexolith-ui-ux-skill",
-  "homepage": "https://github.com/vexolith/vexolith-ui-ux-skill",
+  "homepage": "https://github.com/rooshanuddin/vexolith-ui-ux-skill",
+  "repository": "https://github.com/rooshanuddin/vexolith-ui-ux-skill",
   "skills": [
     {
-      "id": "vexolith-ui-ux-skill",
-      "name": "vexolith-ui-ux-skill",
-      "description": "Designs original spatial websites and interactive Three.js experiences using conversion strategy, reference research, 21st.dev component discovery, and accessibility and performance validation.",
+      "id": "vexolith",
+      "name": "vexolith",
+      "description": "Inspect, research, design, implement, verify and release original websites and developer products using evidence-backed contracts.",
       "file": "SKILL.md",
       "triggers": [
-        "spatial ui",
+        "website design",
+        "web design",
+        "landing page",
+        "developer tool",
+        "agent platform",
+        "design engineering",
         "three.js",
-        "3d landing page",
         "webgl",
         "scroll-driven animation",
-        "shader",
-        "immersive",
-        "spatial website",
-        "interactive interface",
-        "conversion strategy",
-        "audit webgl",
-        "accessibility audit"
+        "motion design",
+        "product architecture",
+        "mcp server",
+        "mcp plugin",
+        "reference research",
+        "accessibility validation",
+        "production release",
+        "marketplace distribution"
       ],
-      "allowed-tools": ["Read", "Write", "Edit", "Bash", "Glob", "Grep"]
+      "allowed-tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Bash",
+        "Glob",
+        "Grep"
+      ]
     }
   ],
   "mcp": {
@@ -38,7 +50,30 @@
       "vexolith.tokens",
       "vexolith.scene",
       "vexolith.audit",
-      "vexolith.role-map"
+      "vexolith.role-map",
+      "vexolith.genome.create",
+      "vexolith.genome.mutate",
+      "vexolith.genome.breed",
+      "vexolith.genome.fitness",
+      "vexolith.genome.list",
+      "vexolith.federation.status",
+      "vexolith.project.create",
+      "vexolith.project.get",
+      "vexolith.project.list",
+      "vexolith.project.advance",
+      "vexolith.decision.add",
+      "vexolith.reference.capture",
+      "vexolith.reference.add",
+      "vexolith.vertical.get",
+      "vexolith.webgl.evaluate",
+      "vexolith.design.contrast",
+      "vexolith.design.tokens.validate",
+      "vexolith.architecture.validate",
+      "vexolith.motion.validate",
+      "vexolith.release.evaluate",
+      "vexolith.distribution.targets",
+      "vexolith.distribution.readiness",
+      "vexolith.distribution.record"
     ]
   }
 }

@@ -1,0 +1,21 @@
+{
+  "name": "vexolith",
+  "version": "2.1.0-alpha.2",
+  "description": "Evidence-driven design engineering for original product websites, developer tools, agent workflows and release validation.",
+  "author": {
+    "name": "Rooshan Uddin Shaikh"
+  },
+  "homepage": "https://github.com/rooshanuddin/vexolith-ui-ux-skill",
+  "repository": "https://github.com/rooshanuddin/vexolith-ui-ux-skill",
+  "license": "MIT",
+  "keywords": [
+    "design-engineering",
+    "agent-skill",
+    "mcp",
+    "motion-design",
+    "release-engineering"
+  ],
+  "skills": [
+    "./skills/vexolith"
+  ]
+}
