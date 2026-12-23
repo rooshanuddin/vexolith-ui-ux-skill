@@ -10,7 +10,7 @@ From the repository root:
     npm run build:plugins
 npm run validate:plugins
 
-Generated packages are written to .dist/plugins/. The build includes eight separate provider packages. The structural validator checks each
+Generated packages are written to .dist/plugins/. The build includes nine provider packages. The structural validator checks each
 manifest, skill path, and bundled runtime before CI accepts the package set.
 
 The build includes:
