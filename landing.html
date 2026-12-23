@@ -453,7 +453,7 @@
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="topline">
-    <strong>VEXOLITH 2.1 ALPHA</strong>
+    <strong>VEXOLITH 2.2 ALPHA</strong>
     <span>&nbsp;·&nbsp; Local-first design engineering for coding agents</span>
     <a href="distribution/submission-plan.md">Marketplace route status</a>
   </div>
@@ -574,7 +574,7 @@
                 <span>Copy</span>
               </button>
             </div>
-            <pre id="command-output" aria-live="polite"><code><span class="code-line"><span class="comment"># Clone the current Vexolith alpha branch</span></span><span class="code-line"><span class="prompt">$</span> git clone --branch feat/unified-design-engine https://github.com/rooshanuddin/vexolith-ui-ux-skill.git</span><span class="code-line"><span class="prompt">$</span> cd vexolith-ui-ux-skill</span><span class="code-line"></span><span class="code-line"><span class="comment"># Install the MCP server and optional browser-capture engine</span></span><span class="code-line"><span class="prompt">$</span> npm ci --prefix mcp-server</span><span class="code-line"><span class="prompt">$</span> npm ci --prefix reference-engine</span><span class="code-line"></span><span class="code-line"><span class="comment"># Validate the skill, core, tests and provider bundles</span></span><span class="code-line"><span class="prompt">$</span> npm run check</span></code></pre>
+            <pre id="command-output" aria-live="polite"><code><span class="code-line"><span class="comment"># Clone the Vexolith repository</span></span><span class="code-line"><span class="prompt">$</span> git clone --branch master https://github.com/rooshanuddin/vexolith-ui-ux-skill.git</span><span class="code-line"><span class="prompt">$</span> cd vexolith-ui-ux-skill</span><span class="code-line"></span><span class="code-line"><span class="comment"># Install the MCP server and optional browser-capture engine</span></span><span class="code-line"><span class="prompt">$</span> npm ci --prefix mcp-server</span><span class="code-line"><span class="prompt">$</span> npm ci --prefix reference-engine</span><span class="code-line"></span><span class="code-line"><span class="comment"># Validate the skill, core, tests and provider bundles</span></span><span class="code-line"><span class="prompt">$</span> npm run check</span></code></pre>
           </div>
           <aside class="info-card">
             <div>
@@ -624,8 +624,8 @@
           </article>
           <article class="cap-card">
             <div class="cap-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="15" rx="2"/><path d="M7 8h10M7 12h6M8 22l4-3 4 3"/></svg></div>
-            <h3>Browser capture</h3>
-            <p>Use Playwright to save viewport/full-page screenshots, scroll recordings, headings, sections, media facts and runtime errors.</p>
+            <h3>Browser evidence + visual audit</h3>
+            <p>Capture public references, then audit your local build at desktop, tablet and mobile sizes with screenshots, asset checks and runtime signals.</p>
             <span class="cap-status">Implemented · local Playwright</span>
           </article>
           <article class="cap-card">
@@ -668,7 +668,7 @@
                 <span class="layer-number">03</span><span><strong>Evidence engine</strong><small>Public URL capture and local artifacts</small></span><span class="layer-tag">BROWSER</span>
               </button>
               <button class="layer" data-layer="3" aria-pressed="false">
-                <span class="layer-number">04</span><span><strong>MCP surface</strong><small>30 tools grouped around real engineering tasks</small></span><span class="layer-tag">TOOLS</span>
+                <span class="layer-number">04</span><span><strong>MCP surface</strong><small>31 tools grouped around real engineering tasks</small></span><span class="layer-tag">TOOLS</span>
               </button>
               <button class="layer" data-layer="4" aria-pressed="false">
                 <span class="layer-number">05</span><span><strong>Release + distribution</strong><small>Evidence gates and provider readiness checks</small></span><span class="layer-tag">SHIP</span>
@@ -698,10 +698,10 @@
             <div class="eyebrow">04 / MCP surface</div>
             <h2>Tools agents can call.</h2>
           </div>
-          <p>30 tools are grouped by task. The original SPATIAL and Design Genome areas remain labelled as legacy or experimental while the shared core expands.</p>
+          <p>31 tools are grouped by task. The original SPATIAL and Design Genome areas remain labelled as legacy or experimental while the shared core expands.</p>
         </div>
         <div class="mcp-head">
-          <span class="tool-count"><span class="status-dot"></span> 30 tools declared in MCP source</span>
+          <span class="tool-count"><span class="status-dot"></span> 31 tools declared in MCP source</span>
           <a class="button button-secondary" href="mcp-server/README.md">MCP setup guide ↗</a>
         </div>
         <div class="tool-grid">
@@ -717,9 +717,10 @@
             </ul>
           </article>
           <article class="tool-group">
-            <h3>Research & evidence <span>3</span></h3>
+            <h3>Research & evidence <span>4</span></h3>
             <ul class="tool-list">
               <li><code>vexolith.reference.capture</code></li>
+              <li><code>vexolith.visual.audit</code></li>
               <li><code>vexolith.reference.add</code></li>
               <li><code>vexolith.webgl.evaluate</code></li>
             </ul>
