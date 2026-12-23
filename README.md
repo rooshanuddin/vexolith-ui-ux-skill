@@ -48,6 +48,7 @@ Run the integration smoke tests:
 ~~~bash
 node scripts/mcp-smoke-test.js
 node scripts/reference-smoke-test.js
+node scripts/visual-audit-smoke-test.js
 node scripts/landing-smoke-test.js
 ~~~
 
@@ -79,7 +80,7 @@ directory when the host runs from a different working directory.
 10. Marketplace distribution after production
 11. Handoff and resume
 
-The default research priority is OpenRouter Universe, Awwwards, then Landing Love. NestJS
+The default visual research priority is OpenRouter Universe, Awwwards, then Landing Love. NestJS
 was used separately as a developer-product information-architecture reference for Vexolith's
 own landing page; no NestJS visual identity, wording, code or artwork is reused.
 
@@ -95,9 +96,11 @@ own landing page; no NestJS visual identity, wording, code or artwork is reused.
 - Evidence-backed production release gates.
 - Provider-specific distribution readiness and local submission tracking.
 
-### Browser reference capture
+### Browser reference capture and local visual audit
 
-The local Playwright engine captures one public HTTP(S) page at a time and stores:
+The local Playwright engine captures one public HTTP(S) reference page at a time. A separate local-only visual audit checks the running project at desktop, tablet, mobile and reduced-motion sizes, captures screenshots, and reports overflow, broken images, unnamed controls, duplicate IDs, console errors and blocked external requests. The audit is restricted to the exact localhost origin and does not send local page content to a hosted service.
+
+Reference capture stores:
 - Initial viewport screenshot.
 - Full-page screenshot within the configured height limit.
 - Optional scripted scroll recording.
@@ -113,12 +116,12 @@ Captures remain \`captured_unverified\` until the agent reviews the artifacts.
 | Group | Tools | Count |
 |---|---|---:|
 | Project and decisions | project.create, project.get, project.list, project.advance, decision.add, vertical.get | 6 |
-| Research and evidence | reference.capture, reference.add, webgl.evaluate | 3 |
+| Research and evidence | reference.capture, reference.add, visual.audit, webgl.evaluate | 4 |
 | Design validation | design.contrast, design.tokens.validate, architecture.validate, motion.validate | 4 |
 | Release and distribution | release.evaluate, distribution.targets, distribution.readiness, distribution.record | 4 |
 | Original SPATIAL tools | strategy, reference, architecture, tokens, scene, audit, role-map | 7 |
 | Experimental Design Genome / legacy federation | genome.create, genome.mutate, genome.breed, genome.fitness, genome.list, federation.status | 6 |
-| **Total** | | **30** |
+| **Total** | | **31** |
 
 The Design Genome fitness value is a token heuristic. It is not a browser performance
 measurement, WCAG certification or objective measure of visual quality. The SPATIAL and
