@@ -30,6 +30,7 @@ restaurant/hospitality, and custom web experiences.
 - Compact conditional design workflow in SKILL.md.
 - Shared project contracts and phase transitions.
 - Local project persistence under .vexolith/projects/.
+- Optional Playwright 1.66.1/Chromium reference capture: viewport/full-page screenshots, scroll recording, DOM summary, robots.txt check, and private-network guard.
 - Evidence-aware reference records: observed, inferred, unavailable, unverified.
 - Vertical-specific conversion and design guidance.
 - Motion pattern catalog.
@@ -39,11 +40,11 @@ restaurant/hospitality, and custom web experiences.
 
 ## MCP tool inventory
 
-19 tools total:
+20 tools total:
 - 7 SPATIAL tools.
 - 5 experimental Design Genome tools.
 - 1 legacy in-memory federation status tool.
-- 6 shared-core project and decision tools.
+- 7 shared-core tools: public reference capture, project state, evidence attachment, vertical policy, and WebGL evaluation.
 
 Project state is local to the configured project root. It is not a remote sync service.
 Legacy genome/federation registries remain in memory and reset on process restart.
@@ -64,6 +65,6 @@ the same free model without Vexolith.
 
 ## Current maturity
 
-Internal alpha foundation. The reference capture/extraction engine, full visual QA engine,
+Internal alpha foundation. The advanced reference analysis/extraction engine, full visual QA engine,
 CLI, complete cross-harness plugin adapters, and measured model benchmark are not yet
 complete. Do not market the system as production-ready until those milestones pass.
