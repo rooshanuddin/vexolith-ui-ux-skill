@@ -1,7 +1,7 @@
 {
   "name": "vexolith-mcp-server",
-  "version": "1.0.0",
-  "description": "MCP server for vexolith-ui-ux-skill — exposes spatial UI/UX design tools as MCP tools.",
+  "version": "2.0.0-alpha.1",
+  "description": "MCP adapter for Vexolith Design Engineering, including public reference capture and shared project tools.",
   "main": "index.js",
   "license": "MIT",
   "dependencies": {
