@@ -71,7 +71,6 @@ const requiredPaths = [
   'knowledge/verticals/saas.yaml',
   'knowledge/verticals/paas.yaml',
   'knowledge/verticals/developer-tool.yaml',
-  'knowledge/verticals/developer-tool.yaml',
   'knowledge/verticals/fashion.yaml',
   'knowledge/verticals/restaurant.yaml',
   'knowledge/verticals/custom.yaml',
