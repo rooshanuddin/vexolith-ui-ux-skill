@@ -167,7 +167,7 @@ async function main() {
         summary: 'Use a modular developer-tool architecture as the product metaphor.',
         rationale: 'Make the system understandable before showing implementation details.',
         alternatives: ['Generic abstract 3D'],
-        evidence: ['benchmarks/reference-outputs/vexolith-landing/creative-direction.md']
+        evidence: ['benchmarks/reference-outputs/vexolith/creative-direction.md']
       }
     });
     assert.equal(decision.project.decisions.length, 1);
