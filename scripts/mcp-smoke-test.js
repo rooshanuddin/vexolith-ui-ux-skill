@@ -89,9 +89,10 @@ async function main() {
     const listed = await request(2, 'tools/list', {});
     const tools = listed.result && listed.result.tools;
     assert.ok(Array.isArray(tools), 'MCP tools/list returned no tools');
-    assert.equal(tools.length, 30, 'Expected 30 MCP tools');
+    assert.equal(tools.length, 31, 'Expected 31 MCP tools');
     for (const name of [
       'vexolith.reference.capture',
+      'vexolith.visual.audit',
       'vexolith.decision.add',
       'vexolith.project.list',
       'vexolith.design.contrast',
@@ -240,7 +241,7 @@ async function main() {
       /External submission statuses require explicit confirmation/
     );
 
-    console.log('Vexolith MCP smoke test passed: 30 tools, project listing/persistence, design contracts, release gates, distribution readiness, and local submission tracking.');
+    console.log('Vexolith MCP smoke test passed: 31 tools, local visual audit registration, project listing/persistence, design contracts, release gates, distribution readiness, and local submission tracking.');
   } finally {
     child.kill('SIGTERM');
     await new Promise(resolve => {

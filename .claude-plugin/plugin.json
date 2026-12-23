@@ -1,6 +1,6 @@
 {
   "name": "vexolith-ui-ux-skill",
-  "version": "2.1.0-alpha.2",
+  "version": "2.2.0-alpha.1",
   "description": "Evidence-driven design engineering for websites, developer tools, agent platforms and MCP ecosystems.",
   "author": "Rooshan Uddin Shaikh",
   "license": "MIT",
@@ -73,7 +73,8 @@
       "vexolith.release.evaluate",
       "vexolith.distribution.targets",
       "vexolith.distribution.readiness",
-      "vexolith.distribution.record"
+      "vexolith.distribution.record",
+      "vexolith.visual.audit"
     ]
   }
 }

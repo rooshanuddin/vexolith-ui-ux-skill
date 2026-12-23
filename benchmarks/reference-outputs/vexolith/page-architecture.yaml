@@ -56,7 +56,7 @@ sections:
     type: mcp-catalog
     title: Tools agents can call
     visitorQuestion: What operations are exposed through MCP?
-    contentJob: Group the current 30 tools by job and show real names
+    contentJob: Group the current 31 tools by job and show real names
     rendering: dom
     essentialInformation: true
     actions:

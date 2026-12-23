@@ -1,6 +1,6 @@
 {
   "name": "@vexolith/opencode-plugin",
-  "version": "2.1.0-alpha.2",
+  "version": "2.2.0-alpha.1",
   "type": "module",
   "description": "Vexolith design engineering commands for OpenCode.",
   "license": "MIT",

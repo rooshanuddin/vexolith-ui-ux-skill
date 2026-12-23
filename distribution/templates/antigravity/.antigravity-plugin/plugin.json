@@ -2,8 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "vexolith",
   "displayName": "Vexolith",
-  "version": "2.1.0-alpha.2",
-  "description": "Evidence-driven design engineering for coding agents: research, design systems, motion, browser capture and release validation.",
+  "version": "2.2.0-alpha.1",
+  "description": "Evidence-driven design engineering for coding agents: research, design systems, motion, browser capture and release validation. Includes local-only browser visual audit.",
   "logo": "assets/vexolith-mark.svg",
   "suggestedPrompts": [
     "Use Vexolith to inspect this repository and design an original product landing page.",

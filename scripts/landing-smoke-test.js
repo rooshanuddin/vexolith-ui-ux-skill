@@ -3,13 +3,50 @@
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs/promises');
 const { pathToFileURL } = require('node:url');
+const http = require('node:http');
+const { auditLocalPage } = require('../reference-engine/local-audit');
 const { chromium } = require('../reference-engine/node_modules/playwright');
+
+async function startStaticServer(root) {
+  const mime = {
+    '.html': 'text/html; charset=utf-8',
+    '.svg': 'image/svg+xml',
+    '.css': 'text/css; charset=utf-8',
+    '.js': 'text/javascript; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
+    '.png': 'image/png',
+    '.webp': 'image/webp'
+  };
+  const server = http.createServer(async (request, response) => {
+    let pathname;
+    try { pathname = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname); }
+    catch { response.writeHead(400).end('Bad request'); return; }
+    const filePath = path.resolve(root, '.' + pathname);
+    if (filePath !== root && !filePath.startsWith(root + path.sep)) {
+      response.writeHead(403).end('Forbidden');
+      return;
+    }
+    try {
+      const body = await fs.readFile(filePath);
+      response.writeHead(200, { 'content-type': mime[path.extname(filePath).toLowerCase()] || 'application/octet-stream' });
+      response.end(body);
+    } catch {
+      response.writeHead(404).end('Not found');
+    }
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  return { server, port: server.address().port };
+}
 
 async function main() {
   const root = path.resolve(__dirname, '..');
   const browser = await chromium.launch({ headless: true });
+  const { server, port } = await startStaticServer(root);
   const errors = [];
+  const artifactsDir = path.join(root, '.artifacts', 'landing');
+  await fs.mkdir(artifactsDir, { recursive: true });
 
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -19,15 +56,22 @@ async function main() {
     });
 
     await page.goto(pathToFileURL(path.join(root, 'landing.html')).href, { waitUntil: 'load' });
+    await page.screenshot({ path: path.join(artifactsDir, 'desktop-viewport.png'), fullPage: false, animations: 'disabled' });
+    await page.screenshot({ path: path.join(artifactsDir, 'desktop-full-page.png'), fullPage: true, animations: 'disabled' });
 
     assert.equal(await page.title(), 'Vexolith — Design engineering for the agents that build the web');
     const heading = await page.locator('h1').innerText();
     assert.match(heading, /Design engineering for the/);
     assert.match(heading, /agents/);
-    assert.equal(await page.locator('.tool-list code').count(), 30);
+    assert.equal(await page.locator('.tool-list code').count(), 31);
     assert.equal(await page.locator('#ecosystem .ecosystem-card').count(), 10);
     assert.ok(await page.locator('a[href="SKILL.md"]').count());
     assert.ok(await page.locator('a[href="distribution/submission-plan.md"]').count());
+
+    assert.equal(await page.locator('.module').count(), 4, 'Hero diagram must expose four real workflow stages');
+    assert.ok(await page.locator('#scroll-progress').count(), 'Scroll progress indicator is missing');
+    const heroMark = page.locator('.visual-core-mark');
+    assert.equal(await heroMark.evaluate(el => el.complete && el.naturalWidth > 0), true, 'Hero SVG mark did not load');
 
     const image = page.locator('.brand img').first();
     await image.waitFor({ state: 'visible' });
@@ -59,6 +103,7 @@ async function main() {
     }
 
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({ path: path.join(artifactsDir, 'mobile-viewport.png'), fullPage: false, animations: 'disabled' });
     const toggle = page.locator('#mobile-toggle');
     assert.equal(await toggle.isVisible(), true);
     await toggle.click();
@@ -70,11 +115,32 @@ async function main() {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const scrollBehavior = await page.locator('html').evaluate(el => getComputedStyle(el).scrollBehavior);
     assert.equal(scrollBehavior, 'auto');
+    await page.screenshot({ path: path.join(artifactsDir, 'mobile-reduced-motion.png'), fullPage: false, animations: 'disabled' });
+
+    const auditRoot = path.join(root, '.artifacts');
+    const audit = await auditLocalPage({
+      url: 'http://127.0.0.1:' + port + '/landing.html',
+      slug: 'vexolith-landing'
+    }, { projectRoot: auditRoot });
+
+    assert.equal(audit.report.status, 'browser_evidence_captured_review_required');
+    for (const viewport of ['desktop', 'tablet', 'mobile', 'small-mobile']) {
+      assert.equal(audit.report.viewports[viewport].document.horizontalOverflow, false, 'Local visual audit found horizontal overflow at ' + viewport);
+      assert.deepEqual(audit.report.viewports[viewport].failedImages, [], 'Local visual audit found a broken image at ' + viewport);
+    }
+    assert.equal(audit.report.viewports.mobile.reducedMotion, 'reduce');
+    assert.equal(audit.report.viewports['small-mobile'].reducedMotion, 'reduce');
+    assert.equal(audit.report.consoleErrors.length, 0, 'Local visual audit captured console errors');
+    console.log('Vexolith desktop unnamed-control details:', JSON.stringify(audit.report.viewports.desktop.buttonsWithoutAccessibleName));
+    assert.equal(audit.report.viewports.desktop.buttonsWithoutAccessibleName.length, 0, 'Desktop page contains an unnamed button');
+    assert.ok(audit.report.scrollVideo, 'Local visual audit did not record a scroll walkthrough');
+    for (const artifact of audit.artifacts) await fs.access(path.join(auditRoot, artifact));
 
     assert.deepEqual(errors, [], 'Landing page emitted runtime or console errors');
-    console.log('Vexolith landing smoke test passed: content, 30-tool catalog, local asset, interactions, mobile layout and reduced motion.');
+    console.log('Vexolith landing test passed: 31-tool catalog, SVG assets, interactions, responsive layout, reduced motion and four-viewport visual evidence.');
   } finally {
     await browser.close();
+    await new Promise(resolve => server.close(resolve));
   }
 }
 

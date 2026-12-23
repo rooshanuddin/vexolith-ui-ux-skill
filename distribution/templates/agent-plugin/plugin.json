@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "vexolith",
-  "version": "2.1.0-alpha.2",
-  "description": "Evidence-driven design engineering for coding agents: research, architecture, motion, validation, browser capture and release gates.",
+  "version": "2.2.0-alpha.1",
+  "description": "Evidence-driven design engineering for coding agents: research, architecture, motion, validation, browser capture and release gates. Includes local-only browser visual audit.",
   "author": {
     "name": "Rooshan Uddin Shaikh",
     "url": "https://github.com/rooshanuddin"

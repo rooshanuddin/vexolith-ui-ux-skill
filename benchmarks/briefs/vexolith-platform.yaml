@@ -12,12 +12,13 @@ product:
     - shared local project contracts and phase state
     - project decision and artifact records
     - Playwright-based public reference capture
+    - local-only visual audit across desktop, tablet, mobile and reduced-motion viewports
     - vertical-specific design policy
     - design token and contrast validation
     - page architecture and motion-plan validation
     - evidence-backed production release gates
     - provider-specific plugin package generation
-    - 30 local MCP tools
+    - 31 local MCP tools
   current_limits:
     - no hosted multi-tenant MCP endpoint
     - no cross-device project federation
@@ -97,7 +98,7 @@ site_sections:
 design_constraints:
   - explain the product in the first viewport
   - distinguish shipped, tested, experimental, planned and blocked capabilities
-  - show the current 30-tool MCP inventory accurately
+  - show the current 31-tool MCP inventory accurately
   - do not fabricate customer logos, metrics, token savings, user counts, marketplace badges or endorsements
   - all key information and diagrams remain accessible in the DOM
   - code snippets must match actual repository scripts and runtime packages

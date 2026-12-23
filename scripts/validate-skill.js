@@ -75,14 +75,17 @@ const requiredPaths = [
   'knowledge/verticals/restaurant.yaml',
   'knowledge/verticals/custom.yaml',
   'knowledge/motion/patterns.yaml',
+  'knowledge/visual-craft/acceptance.md',
   'knowledge/marketplace/targets.json',
   'packages/core/design-contracts.js',
   'packages/core/distribution-policy.js',
   'packages/core/test/design-contracts.test.js',
   'packages/core/test/distribution-policy.test.js',
   'reference-engine/capture.js',
+  'reference-engine/local-audit.js',
   'mcp-server/index.js',
-  'scripts/mcp-smoke-test.js'
+  'scripts/mcp-smoke-test.js',
+  'scripts/visual-audit-smoke-test.js'
 ];
 for (const relative of requiredPaths) exists(relative);
 
@@ -116,14 +119,25 @@ if (targets) {
   }
 }
 
+const assetManifest = parseJson('assets/manifest.json');
+if (assetManifest) {
+  if (!Array.isArray(assetManifest.assets)) {
+    errors.push('Asset manifest must contain an assets array');
+  } else {
+    for (const asset of assetManifest.assets) {
+      if (!asset.path || !exists(asset.path)) errors.push('Asset manifest path is missing: ' + (asset.path || 'unnamed'));
+    }
+  }
+}
+
 const rootPackage = parseJson('package.json');
-if (rootPackage && rootPackage.version !== '2.1.0-alpha.2') {
+if (rootPackage && rootPackage.version !== '2.2.0-alpha.1') {
   errors.push('Root package version does not match the skill version');
 }
 const mcpSource = read('mcp-server/index.js');
 const toolCount = mcpSource.split("name: 'vexolith.").length - 1;
-if (toolCount !== 30) errors.push('Expected 30 MCP tools, found ' + toolCount);
-if (!mcpSource.includes('30 tools')) errors.push('MCP startup tool inventory message is stale');
+if (toolCount !== 31) errors.push('Expected 31 MCP tools, found ' + toolCount);
+if (!mcpSource.includes('31 tools')) errors.push('MCP startup tool inventory message is stale');
 
 if (skill.includes('Prime N Tech')) warnings.push('Legacy Prime N Tech benchmark text still appears in the skill');
 
@@ -133,4 +147,4 @@ if (errors.length) {
   process.exit(1);
 }
 warnings.forEach(warning => console.warn('WARNING: ' + warning));
-console.log('Vexolith skill, 30-tool MCP inventory, developer-tool profile, and marketplace registry validated.');
+console.log('Vexolith skill, 31-tool MCP inventory, developer-tool profile, and marketplace registry validated.');

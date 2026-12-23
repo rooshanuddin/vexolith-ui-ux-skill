@@ -1,7 +1,7 @@
 # Vexolith — Design Engineering for Coding Agents
 
 Vexolith is a model-independent design engineering system for coding agents. It combines a
-canonical skill, shared project/design/release core, public reference capture, 30 local MCP
+canonical skill, shared project/design/release core, public reference capture and local visual audit, 31 local MCP
 tools and provider-specific package templates.
 
 ## Product status
@@ -37,6 +37,7 @@ controls.
 - Business vertical profiles including a dedicated developer-tool profile.
 - Local project persistence, sequential phases, project decisions and evidence records.
 - Playwright/Chromium capture of one public HTTP(S) page at a time; robots and private-network checks.
+- Local-only Playwright visual audit at desktop, tablet, mobile and reduced-motion viewports, with screenshots, asset and DOM signals.
 - Contrast, design token, page architecture and motion validators.
 - Conservative WebGL justification.
 - Twelve evidence-backed production release gates.
@@ -45,9 +46,9 @@ controls.
 
 ## MCP tool inventory
 
-30 declared tools:
+31 declared tools:
 - Project/decisions: create, get, list, advance, decision.add, vertical.get.
-- Research: reference.capture, reference.add, webgl.evaluate.
+- Research: reference.capture, reference.add, visual.audit, webgl.evaluate.
 - Design: design.contrast, design.tokens.validate, architecture.validate, motion.validate.
 - Release/distribution: release.evaluate, distribution.targets, distribution.readiness, distribution.record.
 - Legacy SPATIAL: strategy, reference, architecture, tokens, scene, audit, role-map.
@@ -61,7 +62,7 @@ measurement or objective visual-quality score.
 Requirements: Node.js 20+.
 
 ~~~bash
-git clone --branch feat/unified-design-engine https://github.com/rooshanuddin/vexolith-ui-ux-skill.git
+git clone --branch master https://github.com/rooshanuddin/vexolith-ui-ux-skill.git
 cd vexolith-ui-ux-skill
 npm ci --prefix mcp-server
 npm ci --prefix reference-engine
@@ -69,6 +70,7 @@ reference-engine/node_modules/.bin/playwright install chromium
 npm run check
 node scripts/mcp-smoke-test.js
 node scripts/reference-smoke-test.js
+node scripts/visual-audit-smoke-test.js
 node scripts/landing-smoke-test.js
 ~~~
 
@@ -100,7 +102,8 @@ across repeated trials; do not claim quality or token savings without measuremen
 - `SKILL.md` — canonical workflow.
 - `landing.html` — product site.
 - `packages/core/` — shared contracts.
-- `mcp-server/` — 30-tool local MCP adapter.
-- `reference-engine/` — browser capture.
+- `mcp-server/` — 31-tool local MCP adapter.
+- `reference-engine/` — public reference capture and local visual audit.
+- `knowledge/visual-craft/acceptance.md` — visual quality acceptance standard.
 - `distribution/submission-plan.md` — post-production provider plan.
 - `benchmarks/README.md` — same-model benchmark protocol.

@@ -19,6 +19,8 @@ capabilities. Do not implement design logic separately in each adapter.
 - scripts/build-plugins.js: repeatable build of nine provider package targets.
 - reference-engine/capture.js: optional Playwright capture of one public page, evidence artifacts,
   robots.txt check, and private-network request guard.
+- reference-engine/local-audit.js: localhost-only Playwright audit at four viewport sizes, with
+  screenshots, reduced-motion mode, asset/DOM signals and runtime errors.
 - knowledge/: compact vertical, reference-priority, and motion-pattern guidance.
 
 ## Data flow
@@ -26,9 +28,9 @@ capabilities. Do not implement design logic separately in each adapter.
 1. Host adapter receives a user request.
 2. Skill selects relevant workflow phases and knowledge files.
 3. Core validates project state and design contracts.
-4. Reference engine captures one public page at a time and stores local evidence artifacts.
+4. Reference engine captures public references and audits the local implementation; both store local browser evidence artifacts.
 5. Shared design contracts validate tokens, page architecture and motion plans.
-6. MCP exposes shared project, evidence, design, release and distribution operations to agents.
+6. MCP exposes shared project, reference evidence, local visual audit, design, release and distribution operations to agents.
 7. The release evaluator checks evidence-backed gates; provider packages are built only as
    local candidates and still require clean host installation tests.
 
