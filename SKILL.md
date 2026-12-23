@@ -249,6 +249,14 @@ isolated per user/workspace, monitored, rate-limited, and tested.
 For visual products, follow the full browser proof workflow in knowledge/visual-craft/acceptance.md; a selector-only smoke test must be labelled functional, not visual QA.
 
 Run existing checks first, then add task-specific tests:
+
+When the local visual-audit MCP tool is available, run vexolith.visual.audit against the actual
+local development URL. Review its desktop, tablet, mobile, and reduced-motion screenshots,
+asset failures, overflow, console errors, and accessibility signals. The tool is restricted to
+the exact localhost origin and blocks external requests. Its report is browser evidence, not an
+automatic visual-quality score or WCAG certification. Manually inspect the screenshots and
+exercise project-specific workflows before accepting the design.
+
 - Build, syntax, unit, integration, and MCP protocol tests.
 - Browser console, page errors, request failures, and asset loading.
 - Desktop, tablet, and narrow-mobile screenshots.
