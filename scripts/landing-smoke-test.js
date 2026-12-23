@@ -3,6 +3,7 @@
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs/promises');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('../reference-engine/node_modules/playwright');
 
@@ -10,6 +11,8 @@ async function main() {
   const root = path.resolve(__dirname, '..');
   const browser = await chromium.launch({ headless: true });
   const errors = [];
+  const artifactsDir = path.join(root, '.artifacts', 'landing');
+  await fs.mkdir(artifactsDir, { recursive: true });
 
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -19,6 +22,8 @@ async function main() {
     });
 
     await page.goto(pathToFileURL(path.join(root, 'landing.html')).href, { waitUntil: 'load' });
+    await page.screenshot({ path: path.join(artifactsDir, 'desktop-viewport.png'), fullPage: false, animations: 'disabled' });
+    await page.screenshot({ path: path.join(artifactsDir, 'desktop-full-page.png'), fullPage: true, animations: 'disabled' });
 
     assert.equal(await page.title(), 'Vexolith — Design engineering for the agents that build the web');
     const heading = await page.locator('h1').innerText();
@@ -59,6 +64,7 @@ async function main() {
     }
 
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({ path: path.join(artifactsDir, 'mobile-viewport.png'), fullPage: false, animations: 'disabled' });
     const toggle = page.locator('#mobile-toggle');
     assert.equal(await toggle.isVisible(), true);
     await toggle.click();
@@ -70,9 +76,10 @@ async function main() {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const scrollBehavior = await page.locator('html').evaluate(el => getComputedStyle(el).scrollBehavior);
     assert.equal(scrollBehavior, 'auto');
+    await page.screenshot({ path: path.join(artifactsDir, 'mobile-reduced-motion.png'), fullPage: false, animations: 'disabled' });
 
     assert.deepEqual(errors, [], 'Landing page emitted runtime or console errors');
-    console.log('Vexolith landing smoke test passed: content, 30-tool catalog, local asset, interactions, mobile layout and reduced motion.');
+    console.log('Vexolith landing smoke test passed: content, 31-tool catalog, local asset, interactions, mobile layout and reduced motion.');
   } finally {
     await browser.close();
   }
