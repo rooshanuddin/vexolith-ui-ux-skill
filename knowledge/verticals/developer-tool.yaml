@@ -1,0 +1,41 @@
+vertical: developer-tool
+primary_conversion: install_or_connect
+secondary_conversions: [read_docs, inspect_capabilities, view_examples, join_community]
+visitor_questions:
+  - What does this tool let my agent or development environment do?
+  - How is it different from using the model or editor alone?
+  - Does it work with my agent, MCP host, editor, or workflow?
+  - What is actually installed, what permissions does it need, and where does data go?
+  - Can I inspect the implementation, security model, license, and version history?
+recommended_sections:
+  - product_value_hero
+  - install_and_quickstart
+  - capability_architecture
+  - feature_modules
+  - mcp_tool_surface
+  - supported_platforms_and_compatibility
+  - evidence_and_validation
+  - examples_and_workflows
+  - open_source_repository_and_license
+  - roadmap_and_release_status
+  - ecosystem_and_contribution
+  - final_install_or_connect_cta
+visual_direction:
+  emphasis: developer_product_clarity_and_architectural_confidence
+  imagery: product_ui_code_examples_tool_graphs_and_measured_workflows
+  motion: purposeful_diagrams_and_explainable_system_transitions
+webgl: selective; architecture or workflow visualization only when it improves comprehension
+content_rules:
+  - State supported platforms separately from planned integrations.
+  - Distinguish built, tested, experimental, planned, and blocked capabilities.
+  - Show real MCP tool names and example inputs/outputs only when verified against the current server.
+  - Explain local execution, file-system scope, network behavior, permissions, and persistence.
+  - Use installation snippets that work against the released package and tested versions.
+  - Expose the repository, license, changelog, and docs as first-class destinations.
+avoid:
+  - generic SaaS feature-card templates with no product demonstration
+  - unsubstantiated token-saving, model-quality, or benchmark claims
+  - fake marketplace badges or unsupported "official integration" claims
+  - fake version counts, user counts, stars, customer logos, uptime, or testimonials
+  - huge tool lists with no grouping or task-oriented explanation
+  - animation that obscures commands, compatibility, security, or installation
