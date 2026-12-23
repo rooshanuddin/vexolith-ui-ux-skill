@@ -1,6 +1,6 @@
 # Vexolith — Product Website Creative Direction
 
-**Status:** Design specification for implementation on the current alpha branch. This is not a production-release claim.
+**Status:** Design specification for the Vexolith alpha product site; implementation is being iterated separately. This is not a production-release claim.
 
 ## Product positioning
 
@@ -42,7 +42,7 @@ The design's visual signature is a dark graphite canvas, pale high-contrast type
 
 - Left: small alpha-status marker, concise H1, two-line product description, install/docs actions.
 - Right: interactive architecture panel built from HTML/SVG with clear labels, a highlighted current workflow stage, and visible MCP/project/data boundaries.
-- Under the hero: factual capabilities strip (skill workflow, local capture, design contracts, release gates, 30 MCP tools).
+- Under the hero: factual capabilities strip (skill workflow, local capture, design contracts, release gates, 31 MCP tools).
 - Keep core message and actions visible when JavaScript is disabled.
 
 ## Quickstart
@@ -73,7 +73,7 @@ Show five layers:
 - **Agent interface:** skill + provider adapters.
 - **Shared core:** project contracts, design validators, vertical policies and release evaluation.
 - **Evidence engine:** Playwright capture and local reference artifacts.
-- **MCP surface:** 30 grouped tools.
+- **MCP surface:** 31 grouped tools.
 - **Release/distribution:** evidence gate, provider package builder, per-provider submission trackers.
 
 Show the current local-only persistence boundary. Do not draw a remote cloud database or multi-tenant federation that does not exist.
