@@ -1,0 +1,20 @@
+{
+  "name": "vexolith",
+  "version": "2.1.0-alpha.2",
+  "description": "Evidence-driven design engineering workflow, MCP tools and reusable browser research for coding agents.",
+  "author": {
+    "name": "Rooshan Uddin Shaikh"
+  },
+  "homepage": "https://github.com/rooshanuddin/vexolith-ui-ux-skill",
+  "repository": "https://github.com/rooshanuddin/vexolith-ui-ux-skill",
+  "license": "MIT",
+  "keywords": [
+    "design-engineering",
+    "mcp",
+    "agent-skills",
+    "web-design",
+    "accessibility"
+  ],
+  "logo": "assets/vexolith-mark.svg",
+  "skills": "./skills/"
+}
