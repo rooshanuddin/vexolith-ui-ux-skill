@@ -35,7 +35,7 @@ tool records one public URL at a time under `.vexolith/references/`. It checks r
 blocks private-network targets, does not authenticate or crawl links, and records captures
 as unverified until the agent reviews the evidence.
 
-The visual.audit tool is restricted to the exact localhost origin. It captures desktop, tablet, mobile and reduced-motion screenshots, checks overflow, asset loading, unnamed controls, duplicate IDs and runtime errors, and writes artifacts under .vexolith/audits/. Its output requires manual visual review and is not a WCAG certification or automatic design score.
+The visual.audit tool is restricted to the exact localhost origin. It captures desktop, tablet, mobile and reduced-motion screenshots plus a paced desktop scroll video, checks overflow, asset loading, unnamed controls, duplicate IDs and runtime errors, and writes artifacts under .vexolith/audits/. Its output requires manual visual review and is not a WCAG certification or automatic design score.
 
 ## Project and design tools
 
