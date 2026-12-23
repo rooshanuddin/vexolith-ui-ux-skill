@@ -44,6 +44,9 @@ jobs:
       - name: Exercise browser reference capture
         run: node scripts/reference-smoke-test.js
 
+      - name: Exercise Vexolith product landing in browser
+        run: node scripts/landing-smoke-test.js
+
       - name: Exercise MCP stdio tools end-to-end
         run: node scripts/mcp-smoke-test.js
 
@@ -62,6 +65,7 @@ jobs:
           node -c reference-engine/capture.js
           node -c reference-engine/test/capture-policy.test.js
           node -c scripts/reference-smoke-test.js
+          node -c scripts/landing-smoke-test.js
           node -c scripts/validate-skill.js
           node -c scripts/build-plugins.js
           node -c scripts/validate-plugin-packages.js
