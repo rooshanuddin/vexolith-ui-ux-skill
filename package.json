@@ -12,6 +12,7 @@
     "validate": "node scripts/validate-skill.js",
     "check": "npm run validate && npm test && npm run build:plugins && npm run validate:plugins",
     "build:plugins": "node scripts/build-plugins.js",
-    "validate:plugins": "node scripts/validate-plugin-packages.js"
+    "validate:plugins": "node scripts/validate-plugin-packages.js",
+    "test:landing": "node scripts/landing-smoke-test.js"
   }
 }
