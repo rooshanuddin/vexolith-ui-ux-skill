@@ -12,12 +12,52 @@
       "name": "vexolith",
       "description": "Design original business and product websites using evidence-backed research, vertical design guidance, motion planning, and implementation verification.",
       "file": "SKILL.md",
-      "triggers": ["website design", "web design", "landing page", "three.js", "webgl", "scroll-driven animation", "motion design", "saas website", "agency website", "fashion ecommerce", "restaurant website", "website audit"],
-      "allowed-tools": ["Read", "Write", "Edit", "Bash", "Glob", "Grep"]
+      "triggers": [
+        "website design",
+        "web design",
+        "landing page",
+        "three.js",
+        "webgl",
+        "scroll-driven animation",
+        "motion design",
+        "saas website",
+        "agency website",
+        "fashion ecommerce",
+        "restaurant website",
+        "website audit"
+      ],
+      "allowed-tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Bash",
+        "Glob",
+        "Grep"
+      ]
     }
   ],
   "mcp": {
     "server": "mcp-server/index.js",
-    "tools": ["vexolith.strategy", "vexolith.reference", "vexolith.architecture", "vexolith.tokens", "vexolith.scene", "vexolith.audit", "vexolith.role-map", "vexolith.genome.create", "vexolith.genome.mutate", "vexolith.genome.breed", "vexolith.genome.fitness", "vexolith.genome.list", "vexolith.federation.status"]
+    "tools": [
+      "vexolith.strategy",
+      "vexolith.reference",
+      "vexolith.architecture",
+      "vexolith.tokens",
+      "vexolith.scene",
+      "vexolith.audit",
+      "vexolith.role-map",
+      "vexolith.genome.create",
+      "vexolith.genome.mutate",
+      "vexolith.genome.breed",
+      "vexolith.genome.fitness",
+      "vexolith.genome.list",
+      "vexolith.federation.status",
+      "vexolith.project.create",
+      "vexolith.project.get",
+      "vexolith.project.advance",
+      "vexolith.reference.add",
+      "vexolith.vertical.get",
+      "vexolith.webgl.evaluate"
+    ]
   }
 }
