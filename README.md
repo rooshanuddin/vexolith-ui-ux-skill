@@ -98,7 +98,7 @@ own landing page; no NestJS visual identity, wording, code or artwork is reused.
 
 ### Browser reference capture and local visual audit
 
-The local Playwright engine captures one public HTTP(S) reference page at a time. A separate local-only visual audit checks the running project at desktop, tablet, mobile and reduced-motion sizes, captures screenshots, and reports overflow, broken images, unnamed controls, duplicate IDs, console errors and blocked external requests. The audit is restricted to the exact localhost origin and does not send local page content to a hosted service.
+The local Playwright engine captures one public HTTP(S) reference page at a time. A separate local-only visual audit checks the running project at desktop, tablet, mobile and reduced-motion sizes, captures screenshots and a paced desktop scroll video, and reports overflow, broken images, unnamed controls, duplicate IDs, console errors and blocked external requests. The audit is restricted to the exact localhost origin and does not send local page content to a hosted service.
 
 Reference capture stores:
 - Initial viewport screenshot.
