@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="title desc">
+  <title id="title">Vexolith mark</title>
+  <desc id="desc">An original geometric V mark made from connected modular planes.</desc>
+  <rect x="16" y="16" width="368" height="368" rx="88" fill="#12171F"/>
+  <path d="M92 102h58l50 139 50-139h58L226 300h-52L92 102Z" fill="#E8ECEF"/>
+  <path d="M164 102h48l-24 67-24-67Z" fill="#79D3C4"/>
+  <path d="M190 224h54l-28 76h-53l27-76Z" fill="#79D3C4"/>
+  <path d="M246 102h58l-35 88h-58l35-88Z" fill="#A4B3FF"/>
+</svg>
