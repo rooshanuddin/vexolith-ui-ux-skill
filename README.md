@@ -92,10 +92,11 @@ MCP host configuration examples are in the harness-specific install guides.
 
 ## Current MCP tools
 
-The existing MCP source declares 13 tools: 7 SPATIAL tools, 5 Design Genome tools,
-and 1 federation-status tool. Some legacy documentation previously reported 11; this is
-corrected here. The MCP implementation is still a legacy adapter and is not yet fully
-backed by the new shared core.
+The existing MCP source declares 19 tools: 7 SPATIAL tools, 5 Design Genome tools,
+1 legacy federation-status tool, and 6 shared-core project/decision tools. Some legacy documentation previously reported 11; this is
+corrected here. The MCP adapter now exposes the shared core's project persistence, reference evidence,
+vertical policy, and WebGL decision tools. The original SPATIAL and Design Genome tools
+remain legacy modules during migration.
 
 The Design Genome fitness function is a token heuristic. It is not a browser performance
 measurement, a complete WCAG audit, or an objective score of website visual quality.
