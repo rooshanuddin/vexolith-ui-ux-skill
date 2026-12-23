@@ -46,9 +46,13 @@ jobs:
           node -c packages/core/contracts.js
           node -c packages/core/project-store.js
           node -c packages/core/decision-policy.js
+          node -c packages/core/design-contracts.js
+          node -c packages/core/distribution-policy.js
           node -c packages/core/index.js
           node -c packages/core/test/core.test.js
           node -c packages/core/test/decision-policy.test.js
+          node -c packages/core/test/design-contracts.test.js
+          node -c packages/core/test/distribution-policy.test.js
           node -c reference-engine/capture.js
           node -c reference-engine/test/capture-policy.test.js
           node -c scripts/reference-smoke-test.js
@@ -62,6 +66,7 @@ jobs:
           node -e "JSON.parse(require('fs').readFileSync('mcp-server/package.json','utf8'))"
           node -e "JSON.parse(require('fs').readFileSync('.claude-plugin/plugin.json','utf8'))"
           node -e "JSON.parse(require('fs').readFileSync('.claude-plugin/marketplace.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('knowledge/marketplace/targets.json','utf8'))"
 
       - name: Check tool count against server implementation
         run: |
@@ -69,6 +74,6 @@ jobs:
           const fs = require('node:fs');
           const source = fs.readFileSync('mcp-server/index.js', 'utf8');
           const count = source.split("name: 'vexolith.").length - 1;
-          if (count !== 20) throw new Error('Expected 20 declared MCP tools, found ' + count);
-          if (!source.includes('20 tools')) throw new Error('MCP startup tool-count message is stale');
+          if (count !== 30) throw new Error('Expected 30 declared MCP tools, found ' + count);
+          if (!source.includes('30 tools')) throw new Error('MCP startup tool-count message is stale');
           NODE
