@@ -49,7 +49,7 @@ jobs:
           node - <<'NODE'
           const fs = require('node:fs');
           const source = fs.readFileSync('mcp-server/index.js', 'utf8');
-          const count = (source.match(/name: 'vexolith\\./g) || []).length;
+          const count = source.split("name: 'vexolith.").length - 1;
           if (count !== 13) throw new Error('Expected 13 declared MCP tools, found ' + count);
           if (!source.includes('13 tools')) throw new Error('MCP startup tool-count message is stale');
           NODE
