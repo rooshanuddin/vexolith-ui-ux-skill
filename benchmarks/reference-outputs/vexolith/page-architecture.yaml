@@ -1,0 +1,122 @@
+version: 1
+product: vexolith
+primaryConversion: install-vexolith
+sections:
+  - id: utility
+    type: utility
+    title: Product status and navigation
+    visitorQuestion: Is this actively developed and where should I go first?
+    contentJob: Communicate alpha status and offer product, docs and repository destinations
+    rendering: dom
+    essentialInformation: true
+    actions: []
+  - id: hero
+    type: hero
+    title: Design engineering for the agents that build the web
+    visitorQuestion: What is Vexolith and why should I use it?
+    contentJob: Explain the product and invite installation or architecture exploration
+    rendering: mixed
+    essentialInformation: true
+    actions:
+      - id: install-vexolith
+        label: Install Vexolith
+      - id: explore-system
+        label: Explore the system
+  - id: quickstart
+    type: installation
+    title: Start with the workflow
+    visitorQuestion: How do I install and verify it locally?
+    contentJob: Show repository clone, dependency installation, root checks and MCP startup
+    rendering: dom
+    essentialInformation: true
+    actions:
+      - id: copy-quickstart
+        label: Copy installation commands
+  - id: capabilities
+    type: capabilities
+    title: The workflow, not another prompt template
+    visitorQuestion: What can Vexolith actually do today?
+    contentJob: Group implemented features with honest lifecycle labels
+    rendering: dom
+    essentialInformation: true
+    actions:
+      - id: view-skill
+        label: Read the skill
+  - id: architecture
+    type: architecture
+    title: One shared core, multiple agent surfaces
+    visitorQuestion: How do the skill, core, browser engine and MCP tools fit together?
+    contentJob: Diagram the product architecture and local data boundary
+    rendering: mixed
+    essentialInformation: true
+    actions:
+      - id: inspect-architecture
+        label: Read architecture docs
+  - id: mcp
+    type: mcp-catalog
+    title: Tools agents can call
+    visitorQuestion: What operations are exposed through MCP?
+    contentJob: Group the current 30 tools by job and show real names
+    rendering: dom
+    essentialInformation: true
+    actions:
+      - id: inspect-mcp
+        label: Inspect MCP source
+  - id: research
+    type: research
+    title: Reference research with evidence
+    visitorQuestion: How does Vexolith stop agents from inventing reference observations?
+    contentJob: Explain capture, screenshot review and evidence status
+    rendering: dom
+    essentialInformation: true
+    actions:
+      - id: capture-guide
+        label: Read capture guide
+  - id: release
+    type: release
+    title: Production means passing with evidence
+    visitorQuestion: How does Vexolith decide whether a site is ready to ship?
+    contentJob: Show release gates and evidence requirement
+    rendering: dom
+    essentialInformation: true
+    actions:
+      - id: release-contract
+        label: Inspect release contract
+  - id: ecosystem
+    type: ecosystem
+    title: Built for different agent environments
+    visitorQuestion: Where can I use Vexolith and what is officially published?
+    contentJob: Distinguish local templates, planned submissions and confirmed published listings
+    rendering: dom
+    essentialInformation: true
+    actions:
+      - id: distribution-plan
+        label: Read distribution plan
+  - id: security
+    type: trust
+    title: Clear data and permission boundaries
+    visitorQuestion: What does the local tool read, write and access?
+    contentJob: Explain local storage, public capture and no remote federation
+    rendering: dom
+    essentialInformation: true
+    actions: []
+  - id: contribute
+    type: contribution
+    title: Inspect the source and build with us
+    visitorQuestion: Can I inspect, contribute or report an issue?
+    contentJob: Link repository, issue tracker and roadmap/benchmark records
+    rendering: dom
+    essentialInformation: true
+    actions:
+      - id: github-source
+        label: View source on GitHub
+  - id: final-cta
+    type: conversion
+    title: Build with a better engineering process
+    visitorQuestion: How do I start using Vexolith?
+    contentJob: Return to the verified installation path
+    rendering: dom
+    essentialInformation: true
+    actions:
+      - id: install-vexolith
+        label: Install Vexolith
