@@ -1,129 +1,108 @@
-# Agent Package Manager manifest for vexolith-ui-ux-skill
-# Install from: https://github.com/rooshanuddin/vexolith-ui-ux-skill
-# Works across: GitHub Copilot, Claude Code, Cursor, OpenCode, Codex, Gemini, and more.
-
+# Agent Package Manager manifest for Vexolith Design Engineering
 name: vexolith-ui-ux-skill
-version: "2.0.0-alpha.1"
-description: "Evidence-driven design engineering for original websites, product experiences, motion systems, and purposeful Three.js/WebGL."
+version: "2.1.0-alpha.2"
+description: "Evidence-driven design engineering for coding agents: research, architecture, design validation, browser capture, release gates and provider packaging."
 author: Rooshan Uddin Shaikh
 license: MIT
 repository: https://github.com/rooshanuddin/vexolith-ui-ux-skill
 homepage: https://github.com/rooshanuddin/vexolith-ui-ux-skill
 
-# Skills provided by this package
 skills:
   - id: vexolith
     name: vexolith
-    description: "Create original business and product websites using evidence-backed references, category-specific design guidance, motion planning, and implementation verification."
+    description: "Inspect, research, design, implement, verify and release original websites and developer products."
     file: SKILL.md
     triggers:
       - website design
-      - web design
-      - landing page
+      - developer tool
+      - AI agent platform
+      - design engineering
       - three.js
       - webgl
-      - scroll-driven animation
       - motion design
-      - saas website
-      - agency website
-      - fashion ecommerce
-      - restaurant website
-      - website audit
-    allowed-tools:
-      - Read
-      - Write
-      - Edit
-      - Bash
-      - Glob
-      - Grep
+      - reference research
+      - mcp server
+      - production readiness
+      - marketplace distribution
+    allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
 
-# MCP server configuration
 mcp:
   server: mcp-server/index.js
   transport: stdio
   tools:
     - id: vexolith.strategy
       name: vexolith.strategy
-      description: "Define CTA, audience, journey, and conversion goal (SPATIAL stage S)"
     - id: vexolith.reference
       name: vexolith.reference
-      description: "Inspect 3-5 references, record observed mechanics (SPATIAL stage P)"
     - id: vexolith.architecture
       name: vexolith.architecture
-      description: "Map sections, DOM/canvas boundary, components (SPATIAL stage A)"
     - id: vexolith.tokens
       name: vexolith.tokens
-      description: "Generate typography, color, spacing, motion token system (SPATIAL stage T)"
     - id: vexolith.scene
       name: vexolith.scene
-      description: "Specify Three.js scene, assets, uniforms, fallback (SPATIAL stage I)"
     - id: vexolith.audit
       name: vexolith.audit
-      description: "Accessibility + performance audit (SPATIAL stage A)"
     - id: vexolith.role-map
       name: vexolith.role-map
-      description: "Per-section role map: DOM / component / 3D (SPATIAL stage A)"
-    # --- Design Genome tools (UNIQUE to vexolith) ---
     - id: vexolith.genome.create
       name: vexolith.genome.create
-      description: "Create a design genome from tokens (UNIQUE to vexolith)"
     - id: vexolith.genome.mutate
       name: vexolith.genome.mutate
-      description: "Mutate a genome — random variations (UNIQUE to vexolith)"
     - id: vexolith.genome.breed
       name: vexolith.genome.breed
-      description: "Breed two genomes — crossover (UNIQUE to vexolith)"
     - id: vexolith.genome.fitness
       name: vexolith.genome.fitness
-      description: "Score fitness — a11y + performance (UNIQUE to vexolith)"
     - id: vexolith.genome.list
       name: vexolith.genome.list
-      description: "List all genomes (UNIQUE to vexolith)"
     - id: vexolith.federation.status
       name: vexolith.federation.status
-      description: "Cross-harness federation status (UNIQUE to vexolith)"
-    - id: vexolith.reference.capture
-      name: vexolith.reference.capture
-      description: "Capture one public reference page into evidence artifacts (no login or bypass)"
     - id: vexolith.project.create
       name: vexolith.project.create
-      description: "Create a validated local Vexolith project"
     - id: vexolith.project.get
       name: vexolith.project.get
-      description: "Load persisted project state"
+    - id: vexolith.project.list
+      name: vexolith.project.list
     - id: vexolith.project.advance
       name: vexolith.project.advance
-      description: "Advance one validated workflow phase"
+    - id: vexolith.decision.add
+      name: vexolith.decision.add
+    - id: vexolith.reference.capture
+      name: vexolith.reference.capture
     - id: vexolith.reference.add
       name: vexolith.reference.add
-      description: "Attach a reference and its evidence status"
     - id: vexolith.vertical.get
       name: vexolith.vertical.get
-      description: "Retrieve vertical-specific design policy"
     - id: vexolith.webgl.evaluate
       name: vexolith.webgl.evaluate
-      description: "Evaluate WebGL justification and fallback requirements"
+    - id: vexolith.design.contrast
+      name: vexolith.design.contrast
+    - id: vexolith.design.tokens.validate
+      name: vexolith.design.tokens.validate
+    - id: vexolith.architecture.validate
+      name: vexolith.architecture.validate
+    - id: vexolith.motion.validate
+      name: vexolith.motion.validate
+    - id: vexolith.release.evaluate
+      name: vexolith.release.evaluate
+    - id: vexolith.distribution.targets
+      name: vexolith.distribution.targets
+    - id: vexolith.distribution.readiness
+      name: vexolith.distribution.readiness
+    - id: vexolith.distribution.record
+      name: vexolith.distribution.record
 
-# Harness-specific install paths
 harnesses:
   claude-code:
-    skill-dir: ~/.claude/skills/vexolith-ui-ux-skill
-    plugin-dir: ~/.claude/plugins/vexolith-ui-ux-skill
-    marketplace: vexolith/vexolith-ui-ux-skill
+    skill-dir: ~/.claude/skills/vexolith
+    plugin-dir: ~/.claude/plugins/vexolith
+    marketplace: https://claude.ai/directory/manage
   opencode:
-    skill-dir: ~/.config/opencode/skills/vexolith-ui-ux-skill
+    skill-dir: ~/.config/opencode/skills/vexolith
   codex:
-    skill-dir: ~/.codex/skills/vexolith-ui-ux-skill
+    skill-dir: ~/.codex/skills/vexolith
   cursor:
-    skill-dir: ~/.cursor/skills/vexolith-ui-ux-skill
+    plugin-dir: .cursor/plugins/local/vexolith
   qwen-code:
-    skill-dir: ~/.qwen-code/skills/vexolith-ui-ux-skill
-  deepseek:
-    skill-dir: ~/.deepseek/skills/vexolith-ui-ux-skill
+    plugin-dir: ~/.qwen-code/extensions/vexolith
   antigravity:
-    skill-dir: ~/.antigravity/skills/vexolith-ui-ux-skill
-
-# Install hooks
-hooks:
-  pre-install: node scripts/validate-skill.js
-  post-install: node scripts/doctor.js
+    plugin-dir: ~/.antigravity/plugins/vexolith
