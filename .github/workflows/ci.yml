@@ -26,6 +26,12 @@ jobs:
       - name: Run dependency-free core tests
         run: npm test
 
+      - name: Install MCP dependencies
+        run: npm ci --prefix mcp-server
+
+      - name: Exercise MCP stdio tools end-to-end
+        run: node scripts/mcp-smoke-test.js
+
       - name: Syntax-check project JavaScript
         run: |
           node -c packages/core/contracts.js
@@ -35,6 +41,7 @@ jobs:
           node -c packages/core/test/core.test.js
           node -c packages/core/test/decision-policy.test.js
           node -c scripts/validate-skill.js
+          node -c scripts/mcp-smoke-test.js
           node -c mcp-server/index.js
 
       - name: Validate JSON manifests
