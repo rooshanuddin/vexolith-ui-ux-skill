@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "path": "assets/vexolith-mark.svg",
+      "type": "brand-mark",
+      "purpose": "Primary Vexolith mark and SVG favicon",
+      "format": "svg",
+      "license": "Original project asset",
+      "fallback": "Text wordmark remains visible if the SVG cannot load."
+    }
+  ]
+}
