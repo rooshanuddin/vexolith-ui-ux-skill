@@ -40,7 +40,14 @@ async function collectBrowserFacts(page) {
       name: clean(anchor.innerText || anchor.getAttribute('aria-label') || anchor.title)
     }));
     const buttons = [...document.querySelectorAll('button,[role="button"],input[type="submit"]')].map(button => ({
-      name: clean(button.innerText || button.value || button.getAttribute('aria-label') || button.title)
+      tag: button.tagName.toLowerCase(),
+      id: button.id || null,
+      className: typeof button.className === 'string' ? button.className : '',
+      name: clean(button.innerText || button.value || button.getAttribute('aria-label') || button.title),
+      ariaLabel: button.getAttribute('aria-label'),
+      title: button.title || null,
+      text: clean(button.innerText),
+      html: button.outerHTML.slice(0, 360)
     }));
     const duplicateIds = [...document.querySelectorAll('[id]')].map(node => node.id)
       .filter((id, index, ids) => ids.indexOf(id) !== index);
