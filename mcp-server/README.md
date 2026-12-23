@@ -1,6 +1,6 @@
-# Vexolith MCP server (legacy adapter)
+# Vexolith MCP server
 
-The MCP server exposes the original SPATIAL and experimental Design Genome tools plus project and decision contracts from the shared core.
+The MCP server exposes 30 tools: the original SPATIAL and experimental Design Genome tools, plus the shared project, evidence, design validation, release and distribution contracts.
 
 ## Install
 
@@ -17,11 +17,11 @@ node index.js
 
 ## Current tool inventory
 
-The server declares 20 tools:
+The server declares 30 tools:
 - 7 SPATIAL tools: strategy, reference, architecture, tokens, scene, audit, role-map.
 - 5 experimental genome tools: create, mutate, breed, fitness, list.
 - 1 legacy federation-status tool (in-memory only).
-- 7 shared-core tools: reference.capture, project.create, project.get, project.advance, reference.add, vertical.get, webgl.evaluate.
+- 17 shared-core tools: project.create, project.get, project.list, project.advance, decision.add, reference.capture, reference.add, vertical.get, webgl.evaluate, design.contrast, design.tokens.validate, architecture.validate, motion.validate, release.evaluate, distribution.targets, distribution.readiness, distribution.record.
 
 Project files are persisted locally under .vexolith/projects/ in the configured project
 root. Set VEXOLITH_PROJECT_ROOT when the MCP server's working directory is not the project
@@ -35,12 +35,14 @@ tool records one public URL at a time under `.vexolith/references/`. It checks r
 blocks private-network targets, does not authenticate or crawl links, and records captures
 as unverified until the agent reviews the evidence.
 
-## Project tools
+## Project and design tools
 
-Create a project with name, vertical, and business objective. Use project.get to resume,
-project.advance for one validated phase transition, and reference.add to attach evidence.
-The webgl.evaluate tool refuses a 3D recommendation unless the score is sufficient, a
-performance budget is confirmed, and a fallback is available.
+Create, list, resume and advance projects. decision.add keeps design decisions auditable.
+Use reference.capture for public pages, then review the screenshot/report before attaching
+observations. The design validators check contrast, tokens, architecture and motion. The
+release.evaluate tool requires evidence for every passing gate. distribution.readiness
+checks provider-specific prerequisites; distribution.record tracks a confirmed status locally
+and does not submit forms or contact a provider.
 
 ## Connect
 
