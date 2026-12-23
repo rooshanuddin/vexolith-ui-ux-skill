@@ -82,6 +82,9 @@ mcp:
     - id: vexolith.federation.status
       name: vexolith.federation.status
       description: "Cross-harness federation status (UNIQUE to vexolith)"
+    - id: vexolith.reference.capture
+      name: vexolith.reference.capture
+      description: "Capture one public reference page into evidence artifacts (no login or bypass)"
     - id: vexolith.project.create
       name: vexolith.project.create
       description: "Create a validated local Vexolith project"
