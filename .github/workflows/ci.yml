@@ -50,6 +50,7 @@ jobs:
           node -c packages/core/test/core.test.js
           node -c packages/core/test/decision-policy.test.js
           node -c reference-engine/capture.js
+          node -c reference-engine/test/capture-policy.test.js
           node -c scripts/reference-smoke-test.js
           node -c scripts/validate-skill.js
           node -c scripts/mcp-smoke-test.js
