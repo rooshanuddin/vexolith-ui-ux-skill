@@ -1058,7 +1058,7 @@
           "npm run check"
         ].join("\n"),
         windows: [
-          "# Clone the current Vexolith alpha branch",
+          "# Clone Vexolith from the default branch",
           "git clone --branch master https://github.com/rooshanuddin/vexolith-ui-ux-skill.git",
           "Set-Location vexolith-ui-ux-skill",
           "",
@@ -1131,13 +1131,13 @@
         {
           kicker: "Layer 03 / Evidence engine",
           title: "Observe the page before describing it.",
-          description: "The Playwright engine captures public pages and records artifacts. The report stays unverified until an agent inspects the screenshots or recording.",
-          path: "reference-engine/capture.js · .vexolith/references/"
+          description: "The Playwright engine captures public references; the local visual audit checks the running build at four viewport sizes. Reports remain evidence for agent review, not automatic design scores.",
+          path: "reference-engine/capture.js · reference-engine/local-audit.js · .vexolith/"
         },
         {
           kicker: "Layer 04 / MCP",
           title: "One task-oriented tool surface.",
-          description: "Thirty MCP tools expose project state, evidence capture, design checks, release gates, distribution readiness and the retained legacy tool sets.",
+          description: "Thirty-one MCP tools expose project state, evidence capture, design checks, release gates, distribution readiness and the retained legacy tool sets.",
           path: "mcp-server/index.js · stdio · 31 declared tools"
         },
         {
