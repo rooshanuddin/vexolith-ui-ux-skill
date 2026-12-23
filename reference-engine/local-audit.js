@@ -126,10 +126,7 @@ async function auditLocalPage(input, options = {}) {
   const reports = {};
 
   try {
-    const context = await browser.newContext({
-      viewport: { width: 1440, height: 960 },
-      recordVideo: { dir: outputDir, size: { width: 1440, height: 960 } }
-    });
+    const context = await browser.newContext({ viewport: { width: 1440, height: 960 } });
     const page = await context.newPage();
     page.on('console', message => {
       if (message.type() === 'error' && errors.length < 50) errors.push(message.text().slice(0, 400));
@@ -185,9 +182,33 @@ async function auditLocalPage(input, options = {}) {
       fullPageScreenshot = path.relative(projectRoot, fullPath).replace(/\\/g, '/');
     }
 
-    await page.setViewportSize({ width: 1440, height: 960 });
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.evaluate(async () => {
+    await context.close();
+
+    const videoContext = await browser.newContext({
+      viewport: { width: 1440, height: 960 },
+      recordVideo: { dir: outputDir, size: { width: 1440, height: 960 } }
+    });
+    const videoPage = await videoContext.newPage();
+    videoPage.on('console', message => {
+      if (message.type() === 'error' && errors.length < 50) errors.push(message.text().slice(0, 400));
+    });
+    videoPage.on('pageerror', error => {
+      if (errors.length < 50) errors.push(error.message.slice(0, 400));
+    });
+    await videoPage.route('**/*', async route => {
+      const requestUrl = route.request().url();
+      if (/^(data|blob|about):/i.test(requestUrl)) return route.continue();
+      let request;
+      try { request = new URL(requestUrl); } catch { return route.abort('blockedbyclient'); }
+      if (request.origin !== url.origin) {
+        blockedExternalRequests.push(requestUrl);
+        return route.abort('blockedbyclient');
+      }
+      return route.continue();
+    });
+    await videoPage.goto(url.toString(), { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await videoPage.evaluate(() => document.fonts ? document.fonts.ready : Promise.resolve());
+    await videoPage.evaluate(async () => {
       const height = Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0);
       const step = Math.max(480, Math.floor(window.innerHeight * 0.72));
       const count = Math.min(14, Math.ceil(height / step));
@@ -199,8 +220,8 @@ async function auditLocalPage(input, options = {}) {
       await new Promise(resolve => setTimeout(resolve, 220));
     });
 
-    await context.close();
-    const recordedVideoPath = await page.video().path();
+    await videoContext.close();
+    const recordedVideoPath = await videoPage.video().path();
     const scrollVideoPath = path.join(outputDir, 'scroll.webm');
     await fs.rename(recordedVideoPath, scrollVideoPath).catch(async () => {
       await fs.copyFile(recordedVideoPath, scrollVideoPath);
