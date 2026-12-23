@@ -315,6 +315,10 @@ async function captureReference(input, options = {}) {
 
     await page.route('**/*', async route => {
       const requestUrl = route.request().url();
+      if (/^(data|blob|about):/i.test(requestUrl)) {
+        await route.continue();
+        return;
+      }
       if (!/^https?:/i.test(requestUrl)) {
         await route.abort('blockedbyclient');
         return;
