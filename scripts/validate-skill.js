@@ -75,6 +75,7 @@ const requiredPaths = [
   'knowledge/verticals/restaurant.yaml',
   'knowledge/verticals/custom.yaml',
   'knowledge/motion/patterns.yaml',
+  'knowledge/visual-craft/acceptance.md',
   'knowledge/marketplace/targets.json',
   'packages/core/design-contracts.js',
   'packages/core/distribution-policy.js',
@@ -117,7 +118,7 @@ if (targets) {
 }
 
 const rootPackage = parseJson('package.json');
-if (rootPackage && rootPackage.version !== '2.1.0-alpha.2') {
+if (rootPackage && rootPackage.version !== '2.2.0-alpha.1') {
   errors.push('Root package version does not match the skill version');
 }
 const mcpSource = read('mcp-server/index.js');
