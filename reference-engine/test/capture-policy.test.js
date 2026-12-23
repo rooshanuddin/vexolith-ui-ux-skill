@@ -29,6 +29,7 @@ test('URL guard rejects localhost, private IPs, credentials, and unusual ports',
   const guard = createUrlGuard();
   await assert.rejects(guard('http://localhost/'), /Local and private network hosts/);
   await assert.rejects(guard('http://127.0.0.1/'), /Private, reserved/);
+  await assert.rejects(guard('http://[::1]/'), /Private, reserved/);
   await assert.rejects(guard('https://user:pass@example.com/'), /embedded credentials/);
   await assert.rejects(guard('https://8.8.8.8:8443/'), /Non-standard ports/);
   await assert.rejects(guard('file:///etc/passwd'), /HTTP and HTTPS/);
