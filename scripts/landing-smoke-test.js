@@ -131,6 +131,8 @@ async function main() {
     assert.equal(audit.report.viewports.mobile.reducedMotion, 'reduce');
     assert.equal(audit.report.viewports['small-mobile'].reducedMotion, 'reduce');
     assert.equal(audit.report.consoleErrors.length, 0, 'Local visual audit captured console errors');
+    console.log('Vexolith desktop unnamed-control details:', JSON.stringify(audit.report.viewports.desktop.buttonsWithoutAccessibleName));
+    assert.equal(audit.report.viewports.desktop.buttonsWithoutAccessibleName.length, 0, 'Desktop page contains an unnamed button');
     assert.ok(audit.report.scrollVideo, 'Local visual audit did not record a scroll walkthrough');
     for (const artifact of audit.artifacts) await fs.access(path.join(auditRoot, artifact));
 
