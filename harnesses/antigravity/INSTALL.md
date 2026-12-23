@@ -1,46 +1,28 @@
-# Antigravity — Vexolith Skill Install
+# Antigravity — Vexolith installation
 
-## Method 1: Antigravity plugin install
+Antigravity support is an adapter target; verify the current IDE's supported plugin,
+agent-skill, and MCP configuration formats before relying on a CLI command.
 
-```bash
-agy plugin install https://github.com/vexolith/vexolith-ui-ux-skill
-```
+## Skill directory
 
-## Method 2: Skill file copy
+~~~bash
+mkdir -p ~/.antigravity/skills/vexolith
+cp SKILL.md ~/.antigravity/skills/vexolith/SKILL.md
+~~~
 
-```bash
-# macOS / Linux
-mkdir -p ~/.antigravity/skills/vexolith-ui-ux-skill
-cp SKILL.md ~/.antigravity/skills/vexolith-ui-ux-skill/SKILL.md
+Windows PowerShell:
 
-# Windows PowerShell
-New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.antigravity\skills\vexolith-ui-ux-skill"
-Copy-Item SKILL.md "$env:USERPROFILE\.antigravity\skills\vexolith-ui-ux-skill\SKILL.md"
-```
+~~~powershell
+New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.antigravity\skills\vexolith"
+Copy-Item SKILL.md "$env:USERPROFILE\.antigravity\skills\vexolith\SKILL.md"
+~~~
 
-## Method 3: MCP server
+## MCP server
 
-Add to Antigravity MCP config:
+If the installed Antigravity version supports local MCP servers, configure the command
+and absolute path using its documented configuration format:
 
-```json
-{
-  "mcpServers": {
-    "vexolith": {
-      "command": "node",
-      "args": ["/absolute/path/to/vexolith-ui-ux-skill/mcp-server/index.js"]
-    }
-  }
-}
-```
+- Command: node
+- Entry point: /absolute/path/to/vexolith-ui-ux-skill/mcp-server/index.js
 
-## Verify
-
-```bash
-agy plugin list
-# vexolith-ui-ux-skill should appear
-```
-
-Invoke in Antigravity:
-```
-/skill vexolith-ui-ux-skill
-```
+Do not assume the agy CLI or plugin manifest is installed unless verified locally.
