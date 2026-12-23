@@ -15,8 +15,6 @@ creative direction, architecture and motion specification are stored in:
 - benchmarks/reference-outputs/vexolith/page-architecture.yaml
 - benchmarks/reference-outputs/vexolith/motion-storyboard.md
 
-Prime N Tech is not the benchmark subject.
-
 ## Arms
 
 - A: Model alone, with the same product brief and repository.
