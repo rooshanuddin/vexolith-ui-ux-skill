@@ -203,6 +203,7 @@ function recordSubmission(project, submission, options = {}) {
   if (!submission.id || !String(submission.id).trim()) throw new TypeError('submission.id is required');
   if (!SUBMISSION_STATUSES.includes(submission.status)) throw new TypeError('submission.status is invalid');
   const next = JSON.parse(JSON.stringify(project));
+  if (!Array.isArray(next.submissions)) next.submissions = [];
   const index = next.submissions.findIndex(item => item.id === submission.id);
   if (index >= 0) next.submissions[index] = JSON.parse(JSON.stringify(submission));
   else next.submissions.push(JSON.parse(JSON.stringify(submission)));
