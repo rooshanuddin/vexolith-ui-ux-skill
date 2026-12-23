@@ -4,12 +4,12 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const http = require('node:http');
-const os = require('node:os');
 const path = require('node:path');
 const { auditLocalPage } = require('../reference-engine/local-audit');
 
 async function main() {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-local-audit-'));
+  const root = path.resolve(__dirname, '..', '.artifacts');
+  await fs.mkdir(root, { recursive: true });
   const server = http.createServer((request, response) => {
     if (request.url === '/mark.svg') {
       response.writeHead(200, { 'content-type': 'image/svg+xml' });
@@ -40,7 +40,7 @@ async function main() {
     console.log('Vexolith local visual audit smoke test passed: four viewports, reduced motion, image loading and screenshot artifacts.');
   } finally {
     await new Promise(resolve => server.close(resolve));
-    await fs.rm(root, { recursive: true, force: true });
+    
   }
 }
 
