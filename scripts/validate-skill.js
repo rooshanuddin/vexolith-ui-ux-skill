@@ -123,7 +123,7 @@ if (rootPackage && rootPackage.version !== '2.2.0-alpha.1') {
 }
 const mcpSource = read('mcp-server/index.js');
 const toolCount = mcpSource.split("name: 'vexolith.").length - 1;
-if (toolCount !== 30) errors.push('Expected 30 MCP tools, found ' + toolCount);
+if (toolCount !== 31) errors.push('Expected 31 MCP tools, found ' + toolCount);
 if (!mcpSource.includes('30 tools')) errors.push('MCP startup tool inventory message is stale');
 
 if (skill.includes('Prime N Tech')) warnings.push('Legacy Prime N Tech benchmark text still appears in the skill');
@@ -134,4 +134,4 @@ if (errors.length) {
   process.exit(1);
 }
 warnings.forEach(warning => console.warn('WARNING: ' + warning));
-console.log('Vexolith skill, 30-tool MCP inventory, developer-tool profile, and marketplace registry validated.');
+console.log('Vexolith skill, 31-tool MCP inventory, developer-tool profile, and marketplace registry validated.');
