@@ -7,6 +7,7 @@ const VERTICALS = Object.freeze([
   'freelancer',
   'saas',
   'paas',
+  'developer-tool',
   'fashion',
   'restaurant',
   'custom'
