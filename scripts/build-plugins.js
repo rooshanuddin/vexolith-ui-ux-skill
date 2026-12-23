@@ -10,7 +10,8 @@ const TEMPLATE_ROOT = path.join(ROOT, 'distribution', 'templates');
 const ROOT_PACKAGE = require(path.join(ROOT, 'package.json'));
 
 const PROVIDERS = [
-  { id: 'agent-plugin', template: 'agent-plugin', runtime: true, description: 'Portable local Agent Plugin for Antigravity and Qwen Code-compatible hosts.' },
+  { id: 'agent-plugin', template: 'agent-plugin', runtime: true, description: 'Portable local Agent Plugin for compatible local-stdio hosts.' },
+  { id: 'qwen-code', template: 'qwen-code', runtime: true, description: 'Qwen Code distribution of the portable Agent Plugin format.' },
   { id: 'openai-skills', template: 'openai-skills', runtime: false, description: 'Skills-only OpenAI directory draft; public MCP requires a separately deployed remote endpoint.' },
   { id: 'antigravity', template: 'antigravity', runtime: true, description: 'Native Google Antigravity plugin package.' },
   { id: 'claude', template: 'claude', runtime: true, description: 'Claude Code plugin bundle with local stdio MCP server.' },
@@ -91,6 +92,12 @@ async function buildProvider(provider) {
   await copyDirectory(template, output);
   await copySkill(output);
 
+  if (provider.id === 'qwen-code') {
+    const portableTemplate = path.join(TEMPLATE_ROOT, 'agent-plugin');
+    await fs.copyFile(path.join(portableTemplate, 'plugin.json'), path.join(output, 'plugin.json'));
+    await fs.copyFile(path.join(portableTemplate, 'mcp.json'), path.join(output, 'mcp.json'));
+  }
+
   if (provider.runtime) {
     await copyRuntime(output);
   } else {
@@ -98,7 +105,7 @@ async function buildProvider(provider) {
     await fs.copyFile(await ensureExists('LICENSE'), path.join(output, 'LICENSE'));
   }
 
-  if (provider.id === 'agent-plugin') {
+  if (provider.id === 'agent-plugin' || provider.id === 'qwen-code') {
     await writeJson(path.join(output, 'plugin.json'), {
       $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json',
       name: 'vexolith',
