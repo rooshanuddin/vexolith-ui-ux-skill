@@ -1,6 +1,6 @@
 # Vexolith MCP server
 
-The MCP server exposes 30 tools: the original SPATIAL and experimental Design Genome tools, plus the shared project, evidence, design validation, release and distribution contracts.
+The MCP server exposes 31 tools: the original SPATIAL and experimental Design Genome tools, plus the shared project, evidence, design validation, release and distribution contracts.
 
 ## Install
 
