@@ -1,258 +1,118 @@
-# vexolith-ui-ux-skill
+# Vexolith — Design Engineering System
 
-# vexolith-ui-ux-skill
+Vexolith is an evidence-driven design engineering skill and toolchain for AI coding agents.
+It helps agents plan, design, implement, and verify original websites and product experiences.
+Its core principle is **invent, do not imitate**: study references for techniques and craft,
+then create an original direction based on the client's brand, audience, and conversion goal.
 
-**Vexolith — Spatial UI/UX Architect** — an installable skill + MCP server for agent harnesses. Design original spatial websites and interactive Three.js experiences using conversion strategy, reference research, 21st.dev component discovery, and accessibility and performance validation.
+The repository is evolving from the original Spatial UI/UX skill into a unified system.
+The current alpha introduces a shared local core, project-state contracts, vertical profiles,
+reference evidence rules, and a conservative WebGL decision policy. Existing MCP tools and
+the Design Genome experiment remain available while their migration is tested.
 
-**Core Philosophy: Invent, do not imitate.** References teach mechanics and principles; the visual direction must be original to the brand, audience, and conversion goal. 3D is optional and must earn its place.
+## Reference priority
 
-**Research first, design second.** Before designing, you MUST visit and inspect real sites from the reference library below. You cannot design in a vacuum. You must look at Awwwards and Landing Love for motion and layout inspiration, and 21st.dev for production-ready components to adapt.
+1. OpenRouter Universe — primary reference for campaign-like storytelling and visual narrative.
+2. Awwwards — secondary reference for visual craft, interaction, category direction, and WebGL.
+3. Landing Love — third reference for page pacing, section transitions, and motion choreography.
 
-**Brand Kit Integration (REQUIRED)** — Before producing ANY design output, you MUST establish a brand kit. If the user provides brand kit parameters via `--brand-kit`, use them. If not, extract brand colors, typography, and spacing from the user's brief or company context.
+Research only publicly accessible behavior. Record access restrictions and unavailable routes.
+Do not claim a reference was inspected without saved evidence. Do not copy proprietary assets.
 
----
+## Supported design categories
 
-## What vexolith can do
+- Software agencies
+- Freelancer and creative portfolios
+- SaaS products
+- PaaS and developer platforms
+- Fashion and clothing commerce
+- Restaurants and hospitality
+- Custom web experiences
 
-Vexolith turns any AI coding agent into a spatial UI/UX architect. It installs as a skill (SKILL.md) and a Model Context Protocol (MCP) server, giving agents the ability to design, verify, and deploy spatial UI experiences directly in your coding agent workflow.
+See knowledge/verticals/ for compact decision guidance. Profiles are not rigid templates.
 
----
+## Core alpha
 
-## Supported harnesses
+The shared core is dependency-light and uses Node.js built-ins.
 
-Install once, use everywhere:
+- Project contracts and validated lifecycle phases
+- Evidence-backed reference status
+- Local project persistence under .vexolith/projects/
+- Safe relative artifact paths
+- Vertical-specific conversion and motion defaults
+- Explicit WebGL justification gate requiring value, performance budget, and fallback
 
-| Harness | Install method | Guide |
-|---------|---------------|-------|
-| **Claude Code** | Plugin marketplace + SKILL.md copy | `harnesses/claude-code/INSTALL.md` |
-| **OpenCode** | Global skills folder + MCP server | `harnesses/opencode/INSTALL.md` |
-| **Codex CLI** | Plugin + skill file copy | `harnesses/codex/INSTALL.md` |
-| **Cursor** | Plugin marketplace + SKILL.md copy | `harnesses/cursor/INSTALL.md` |
-| **Qwen Code** | Extension + skill file copy | `harnesses/qwen-code/INSTALL.md` |
-| **DeepSeek Harness** | Skill CLI + skill file copy | `harnesses/deepseek/INSTALL.md` |
-| **Antigravity CLI** | Plugin install + SKILL.md copy | `harnesses/antigravity/INSTALL.md` |
-| **ChatGPT / GPT** | GPT Actions (MCP) + knowledge file | `harnesses/chatgpt/INSTALL.md` |
-| **Generic / Any** | SKILL.md copy + MCP server | `harnesses/generic/INSTALL.md` |
-
----
+The local project store is not a remote synchronization or multi-user federation service.
 
 ## Quick start
 
-### Option 1: Install via OpenCode (recommended)
+Requirements: Node.js 18.18 or later.
 
-```bash
-# Clone the repo
-git clone https://github.com/rooshanuddin/vexolith-ui-ux-skill.git
-cd vexolith-ui-ux-skill
+Install the skill into OpenCode:
 
-# Install the skill into OpenCode
-cp SKILL.md ~/.config/opencode/skills/vexolith-ui-ux-skill/SKILL.md
+~~~bash
+mkdir -p ~/.config/opencode/skills/vexolith
+cp SKILL.md ~/.config/opencode/skills/vexolith/SKILL.md
+~~~
 
-# Verify installation
-node scripts/doctor.js
-# Expected: vexolith_doctor_ok
-```
+For Claude Code, use the repository's Claude plugin marketplace configuration or copy the
+skill into the supported skills directory. See harnesses/claude-code/INSTALL.md.
 
-### 2. Install via MCP server
+For Antigravity, see harnesses/antigravity/INSTALL.md. Host support and CLI commands should
+be verified against the installed Antigravity version rather than assumed.
 
-```bash
-cd vexolith-ui-ux-skill/mcp-server
+Run the dependency-free core checks:
+
+~~~bash
+npm run check
+~~~
+
+The MCP server remains under mcp-server/ and has its own dependency installation:
+
+~~~bash
+cd mcp-server
 npm install
 node index.js
-```
+~~~
 
-Then add to your agent's MCP config:
+MCP host configuration examples are in the harness-specific install guides.
 
-```json
-{
-  "mcpServers": {
-    "vexolith": {
-      "command": "node",
-      "args": ["/absolute/path/to/vexolith-ui-ux-skill/mcp-server/index.js"]
-    }
-  }
-}
-```
+## Repository map
 
-### 3. Use in conversation
+- SKILL.md — concise model-facing workflow.
+- packages/core/ — project contracts, local state, and deterministic design policies.
+- knowledge/reference-priority.yaml — OpenRouter-first research order and evidence contract.
+- knowledge/verticals/ — six business profiles plus custom.
+- knowledge/motion/patterns.yaml — reusable motion patterns and constraints.
+- mcp-server/ — existing MCP server, retained during migration.
+- design-genome/ — experimental token mutation and crossover engine.
+- harnesses/ — host-specific installation and integration guidance.
+- benchmarks/ — same-model benchmark protocol.
+- docs/architecture/ — system boundaries and migration notes.
 
-Once installed, invoke vexolith in any conversation:
+## Current MCP tools
 
-> Use vexolith-ui-ux-skill to design a spatial landing page for my SaaS product
+The existing MCP source declares 13 tools: 7 SPATIAL tools, 5 Design Genome tools,
+and 1 federation-status tool. Some legacy documentation previously reported 11; this is
+corrected here. The MCP implementation is still a legacy adapter and is not yet fully
+backed by the new shared core.
 
-The skill will guide you through all six sections of the SPATIAL workflow automatically.
+The Design Genome fitness function is a token heuristic. It is not a browser performance
+measurement, a complete WCAG audit, or an objective score of website visual quality.
 
----
+## Benchmark before claims
 
-## What vexolith can do
+Vexolith's goal is to improve output quality and reduce token consumption for the same model.
+This must be demonstrated through controlled, repeated benchmarks. See benchmarks/README.md.
+Do not claim that Vexolith makes every small model equivalent to a larger model without data.
 
-| Capability | What you get |
-|------------|--------------|
-| **Spatial UI/UX design** | Complete design briefs: conversion strategy, journey mapping, section mapping, token system, scene spec, state matrix |
-| **Design Genome Engine** | Create, mutate, breed, and score design genomes — evolve your design system with genetic algorithms |
-| **MCP Server** | 11 tools exposed over stdio — compatible with Claude Desktop, OpenCode, Cursor, and any MCP-compatible host |
-| **Code generation** | Not just specs — produces CSS variables, component classes, HTML structure, and Three.js scene code |
-| **9 harnesses** | Claude Code, OpenCode, Codex, Cursor, Qwen Code, DeepSeek, Antigravity, ChatGPT, Generic |
-| **Reference research** | Real sources from Awwwards, Landing Love, 21st.dev — every claim verified against actual sites |
+## Free-software policy
 
----
-
-## Repository structure
-
-```
-vexolith-ui-ux-skill/
-├── SKILL.md                      # The Vexolith skill (spatial UI/UX design + design genome)
-├── package.json                  # npm package manifest
-├── apm.yml                       # Agent Package Manager manifest
-├── llms.txt                      # AI-readable summary
-├── README.md                     # Full documentation
-├── LICENSE                       # MIT License
-├── .gitignore                    # Git ignore rules
-├── .claude-plugin/
-│   ├── plugin.json               # Claude Code plugin manifest
-│   └── marketplace.json          # Claude Code marketplace manifest
-├── mcp-server/
-│   ├── index.js                  # MCP server entry point (11 tools)
-│   ├── package.json              # MCP server package
-│   └── README.md                 # MCP server docs
-├── design-genome/
-│   ├── engine/genome.js          # Design Genome Engine (mutation, crossover, fitness)
-│   ├── rules/                    # Gene dominance/recessiveness rules
-│   └── traits/                   # Reusable gene trait definitions
-├── harnesses/
-│   ├── claude-code/INSTALL.md
-│   ├── codex/INSTALL.md
-│   ├── opencode/INSTALL.md
-│   ├── cursor/INSTALL.md
-│   ├── qwen-code/INSTALL.md
-│   ├── deepseek/INSTALL.md
-│   ├── antigravity/INSTALL.md
-│   ├── chatgpt/INSTALL.md
-│   └── generic/INSTALL.md
-│   └── federation/README.md      # Cross-harness federation
-├── references/
-│   ├── claude-code-tools.md      # Claude Code tool adaptations
-│   └── opencode-tools.md         # OpenCode tool adaptations
-├── scripts/
-│   ├── install.js                # Unified multi-harness installer
-│   ├── validate-skill.js         # Skill structure validator
-│   ├── scaffold-project.js       # Project scaffold helper
-│   ├── doctor.js                 # Installation verification
-│   └── link-skills.js            # .agents/skills symlink helper
-├── rules.yaml                    # Per-folder rules (skilltri-compatible)
-├── Makefile                      # Multi-harness install targets
-├── landing.html                  # Live demo landing page with Three.js scene
-└── docs/
-    ├── harnesses.md              # Harness capability matrix
-    ├── reference.md              # Full technical reference
-    └── design-genome/README.md   # Design Genome documentation
-```
-
----
-
-## Local testing
-
-Open `landing.html` directly in any browser to see the design:
-
-```bash
-cd vexolith-ui-ux-skill
-# Windows:
-start landing.html
-# macOS:
-open landing.html
-# Linux:
-xdg-open landing.html
-```
-
-Run local development:
-
-```bash
-# Validate the skill structure
-node scripts/validate-skill.js
-
-# Test the Design Genome Engine
-node -e "
-const { createGenome, mutateGenome, breedGenomes, scoreFitness } = require('./design-genome/engine/genome');
-const g1 = createGenome('my-app', 'My App', { 'color.primary': '#54E1C1', 'spacing.md': '1rem', 'motion.fast': '200ms' });
-const g2 = mutateGenome(g1);
-const g3 = breedGenomes(g1, g2, 'cross-v1');
-console.log('Parent fitness:', JSON.stringify(scoreFitness(g1)));
-console.log('Mutant fitness:', JSON.stringify(scoreFitness(g2)));
-console.log('Cross fitness:', JSON.stringify(scoreFitness(g3)));
-"
-
-# Verify installation across harnesses
-node scripts/doctor.js
-# Expected: vexolith_doctor_ok
-```
-
----
-
-## GitHub publish
-
-```bash
-cd vexolith-ui-ux-skill
-git init
-git add .
-git commit -m "feat: initial vexolith-ui-ux-skill release — multi-harness skill + MCP server + Design Genome Engine"
-gh repo create vexolith-ui-ux-skill --public --source=. --remote=origin
-git push -u origin main
-```
-
-Users can then install with:
-
-```bash
-# Claude Code
-/plugin marketplace add vexolith/vexolith-ui-ux-skill
-/plugin install vexolith-ui-ux-skill@vexolith-ui-ux-skill
-
-# Or direct from GitHub
-git clone https://github.com/rooshanuddin/vexolith-ui-ux-skill.git
-cd vexolith-ui-ux-skill
-node scripts/install.js all
-
-# Verify installation across all harnesses
-node scripts/doctor.js
-# Expected: vexolith_doctor_ok
-```
-
----
-
-## Cross-harness federation
-
-Deploy the MCP server to a shared endpoint, then all your harnesses connect to the same genome store:
-
-```json
-{
-  "mcpServers": {
-    "vexolith": {
-      "command": "node",
-      "args": ["/absolute/path/to/vexolith-ui-ux-skill/mcp-server/index.js"]
-    }
-  }
-}
-```
-
-Create a genome in Claude Code, breed it in Cursor, audit it in OpenCode — all share one gene pool.
-
----
+Prefer free and commercially usable tools. Check each dependency's license and version.
+Do not add paid APIs, metered hosted services, premium UI libraries, or mandatory subscriptions.
+Production domains, hosting, payment processing, and optional managed infrastructure may
+still carry business costs.
 
 ## License
 
-MIT License — see [LICENSE](LICENSE).
-
----
-
-## Contributing
-
-1. Fork the repo
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'feat: add amazing-feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
----
-
-## License
-
-MIT License — see [LICENSE](LICENSE).
+MIT. See LICENSE.
