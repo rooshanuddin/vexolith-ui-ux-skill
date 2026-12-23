@@ -13,6 +13,10 @@ capabilities. Do not implement design logic separately in each adapter.
   atomic file replacement, per-project in-process write serialization, and immutable project IDs.
 - packages/core/decision-policy.js: vertical defaults, OpenRouter-first reference ordering,
   and an explicit conservative WebGL justification gate.
+- packages/core/design-contracts.js: contrast, token, architecture and motion validators plus
+  evidence-backed production release gates.
+- packages/core/distribution-policy.js: provider route registry and per-platform readiness checks.
+- scripts/build-plugins.js: repeatable build of nine provider package targets.
 - reference-engine/capture.js: optional Playwright capture of one public page, evidence artifacts,
   robots.txt check, and private-network request guard.
 - knowledge/: compact vertical, reference-priority, and motion-pattern guidance.
@@ -23,9 +27,10 @@ capabilities. Do not implement design logic separately in each adapter.
 2. Skill selects relevant workflow phases and knowledge files.
 3. Core validates project state and design contracts.
 4. Reference engine captures one public page at a time and stores local evidence artifacts.
-5. Design and motion engines (future modules) compile structured specifications.
-6. MCP/CLI expose the same functions to different agents.
-7. Quality engine (future module) runs actual browser checks and stores measured results.
+5. Shared design contracts validate tokens, page architecture and motion plans.
+6. MCP exposes shared project, evidence, design, release and distribution operations to agents.
+7. The release evaluator checks evidence-backed gates; provider packages are built only as
+   local candidates and still require clean host installation tests.
 
 ## Persistence boundary
 
@@ -54,6 +59,7 @@ heuristic, not an aesthetic quality score.
 - No remote account or multi-user federation.
 - No AI provider or model API dependency.
 - No auto-installation of third-party component packages.
+- No marketplace submission before production readiness and explicit owner approval.
 - No authenticated scraping, access-control bypass, or link crawling.
 - No copying/redistribution of reference-site assets.
 - No claims of visual-quality scoring without a validated evaluator.
