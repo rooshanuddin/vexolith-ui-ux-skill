@@ -13,6 +13,8 @@ capabilities. Do not implement design logic separately in each adapter.
   atomic file replacement, per-project in-process write serialization, and immutable project IDs.
 - packages/core/decision-policy.js: vertical defaults, OpenRouter-first reference ordering,
   and an explicit conservative WebGL justification gate.
+- reference-engine/capture.js: optional Playwright capture of one public page, evidence artifacts,
+  robots.txt check, and private-network request guard.
 - knowledge/: compact vertical, reference-priority, and motion-pattern guidance.
 
 ## Data flow
@@ -20,7 +22,7 @@ capabilities. Do not implement design logic separately in each adapter.
 1. Host adapter receives a user request.
 2. Skill selects relevant workflow phases and knowledge files.
 3. Core validates project state and design contracts.
-4. Reference engine (future module) captures public evidence and stores local artifacts.
+4. Reference engine captures one public page at a time and stores local evidence artifacts.
 5. Design and motion engines (future modules) compile structured specifications.
 6. MCP/CLI expose the same functions to different agents.
 7. Quality engine (future module) runs actual browser checks and stores measured results.
@@ -52,5 +54,6 @@ heuristic, not an aesthetic quality score.
 - No remote account or multi-user federation.
 - No AI provider or model API dependency.
 - No auto-installation of third-party component packages.
+- No authenticated scraping, access-control bypass, or link crawling.
 - No copying/redistribution of reference-site assets.
 - No claims of visual-quality scoring without a validated evaluator.
