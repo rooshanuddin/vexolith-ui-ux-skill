@@ -73,7 +73,8 @@
       "vexolith.release.evaluate",
       "vexolith.distribution.targets",
       "vexolith.distribution.readiness",
-      "vexolith.distribution.record"
+      "vexolith.distribution.record",
+      "vexolith.visual.audit"
     ]
   }
 }
