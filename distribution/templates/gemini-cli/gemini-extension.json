@@ -1,0 +1,15 @@
+{
+  "name": "vexolith",
+  "version": "2.1.0-alpha.2",
+  "description": "Evidence-driven design engineering for web products and AI coding agent workflows.",
+  "mcpServers": {
+    "vexolith": {
+      "command": "node",
+      "args": [
+        "${extensionPath}/mcp-server/index.js"
+      ],
+      "cwd": "${extensionPath}"
+    }
+  },
+  "contextFileName": "GEMINI.md"
+}
