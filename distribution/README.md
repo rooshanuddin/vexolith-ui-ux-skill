@@ -7,9 +7,13 @@ MCP implementation, and provider-specific templates.
 
 From the repository root:
 
-    node scripts/build-plugins.js
+    npm run build:plugins
+npm run validate:plugins
 
-Generated packages are written to .dist/plugins/. The build includes:
+Generated packages are written to .dist/plugins/. The build includes eight separate provider packages. The structural validator checks each
+manifest, skill path, and bundled runtime before CI accepts the package set.
+
+The build includes:
 - Portable Agent Plugin package for supported local-stdio hosts (Qwen Code and Antigravity).
 - Antigravity native plugin bundle.
 - Claude Code plugin bundle.
