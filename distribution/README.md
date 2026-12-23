@@ -30,7 +30,7 @@ Install dependencies in the generated package before enabling the MCP connection
     npm ci --prefix .dist/plugins/agent-plugin/mcp-server
     npm ci --prefix .dist/plugins/agent-plugin/reference-engine
 
-Install Playwright's Chromium browser only when using the public reference capture tool:
+Install Playwright's Chromium browser when using public reference capture or local visual audit tools:
 
     .dist/plugins/agent-plugin/reference-engine/node_modules/.bin/playwright install chromium
 
@@ -47,7 +47,7 @@ a dummy endpoint or claim official inclusion before approval.
 - Skill: SKILL.md
 - MCP server: mcp-server/
 - Shared core: packages/core/
-- Reference capture: reference-engine/
+- Reference capture and local visual audit: reference-engine/
 - Vertical profiles and marketplace route registry: knowledge/
 
 Provider-specific routes and prerequisites are tracked in knowledge/marketplace/targets.json
