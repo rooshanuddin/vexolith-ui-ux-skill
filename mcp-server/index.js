@@ -401,7 +401,8 @@ const ListToolsRequestSchema = z.object({
 });
 const CallToolsRequestSchema = z.object({
   method: z.literal('tools/call'),
-  params: z.object({}).optional(),
+  // Preserve MCP's name and arguments fields; an empty Zod object strips unknown keys.
+  params: z.object({}).passthrough().optional(),
 });
 
 const server = new Server(
