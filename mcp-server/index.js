@@ -438,13 +438,17 @@ async function vexolithReleaseEvaluate(args) {
   const evaluation = evaluateReleaseReadiness(args.report);
   if (args.projectId) {
     await projectStore.update(args.projectId, draft => {
+      if (!Array.isArray(draft.releaseReports)) draft.releaseReports = [];
       draft.releaseReports.push({
         evaluatedAt: new Date().toISOString(),
+        deliverableType: args.report.deliverableType || 'visual_product',
+        nonVisualReason: args.report.nonVisualReason || null,
         productionReady: evaluation.productionReady,
         status: evaluation.status,
         errors: evaluation.errors,
         blocked: evaluation.blocked,
-        failures: evaluation.failures
+        failures: evaluation.failures,
+        notApplicable: evaluation.notApplicable
       });
     });
   }
