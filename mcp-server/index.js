@@ -412,7 +412,7 @@ async function vexolithBusinessDnaCreate(args) {
   });
   const saved = await projectStore.saveBusinessVisualDNA(args.projectId, document);
   return vexolithCoreResult({
-    ok: true, document: saved, validation: validateBusinessVisualDNA(saved),
+    ok: true, document: saved, validation: validateBusinessVisualDNA(saved, { projectRoot: projectStore.projectRoot }),
     artifactPath: 'docs/vexolith/' + args.projectId + '/business-visual-dna.json'
   });
 }
@@ -424,7 +424,7 @@ function vexolithBusinessDnaValidate(args) {
 async function vexolithBusinessDnaSave(args) {
   const saved = await projectStore.saveBusinessVisualDNA(args.projectId, args.document);
   return vexolithCoreResult({
-    ok: true, document: saved, validation: validateBusinessVisualDNA(saved),
+    ok: true, document: saved, validation: validateBusinessVisualDNA(saved, { projectRoot: projectStore.projectRoot }),
     artifactPath: 'docs/vexolith/' + args.projectId + '/business-visual-dna.json'
   });
 }
@@ -433,7 +433,7 @@ async function vexolithBusinessDnaGet(args) {
   const document = await projectStore.getBusinessVisualDNA(args.projectId);
   if (!document) return vexolithCoreResult({ ok: false, error: 'business_visual_dna_not_found', projectId: args.projectId });
   return vexolithCoreResult({
-    ok: true, document, validation: validateBusinessVisualDNA(document),
+    ok: true, document, validation: validateBusinessVisualDNA(document, { projectRoot: projectStore.projectRoot }),
     artifactPath: 'docs/vexolith/' + args.projectId + '/business-visual-dna.json'
   });
 }
