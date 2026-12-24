@@ -211,7 +211,7 @@ if (!skill.includes('business-visual-dna.json before UI implementation')) {
 }
 
 const rootPackage = parseJson('package.json');
-if (rootPackage && rootPackage.version !== '2.4.0-alpha.1') {
+if (rootPackage && rootPackage.version !== '2.5.0-alpha.1') {
   errors.push('Root package version does not match the skill version');
 }
 
@@ -224,6 +224,20 @@ for (const manifestPath of ['.claude-plugin/plugin.json', '.claude-plugin/market
     errors.push(manifestPath + ' must list its MCP tools');
   }
 }
+const mcpPackage = parseJson('mcp-server/package.json');
+const mcpLock = parseJson('mcp-server/package-lock.json');
+if (rootPackage && mcpPackage && mcpPackage.version !== rootPackage.version) {
+  errors.push('MCP package version does not match the root package version');
+}
+if (rootPackage && mcpLock && mcpLock.version !== rootPackage.version) {
+  errors.push('MCP lockfile version does not match the root package version');
+}
+
+const agentSupport = parseJson('distribution/agent-support.json');
+if (agentSupport && (!Array.isArray(agentSupport.agents) || agentSupport.agents.length < 8)) {
+  errors.push('Agent support registry must describe at least eight native adapters');
+}
+
 const mcpSource = read('mcp-server/index.js');
 const toolCount = mcpSource.split("name: 'vexolith.").length - 1;
 if (toolCount !== 36) errors.push('Expected 36 MCP tools, found ' + toolCount);
