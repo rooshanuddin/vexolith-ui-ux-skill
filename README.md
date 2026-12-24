@@ -28,7 +28,7 @@ Requirements: Node.js 20+, npm and Git.
 npm exec --yes --package=github:rooshanuddin/vexolith-ui-ux-skill -- vexolith setup --auto
 ~~~
 
-The universal installer detects supported agents, installs the complete Agent Skill and knowledge directory, places the shared MCP runtime once, and configures each detected host. It preserves unrelated MCP servers and backs up existing JSON/JSONC settings before editing them.
+The universal installer detects supported agents, installs the complete Agent Skill and knowledge directory, places the shared MCP runtime once, and configures each detected host. Cursor and Cline also receive copies in their native skill directories; other compatible hosts use the shared Agent Skills path. It preserves unrelated MCP servers and backs up existing JSON/JSONC settings before editing them.
 
 To set up every supported adapter, use the --all option. To install only the skill, use --no-mcp. Browser capture is optional; add --with-browser only when you need Playwright and Chromium.
 
