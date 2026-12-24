@@ -50,8 +50,16 @@ function detectAgents(o){
  return AGENTS.filter(a=>a.binaries.some(hasBinary)||configExists(a)||(a.presencePaths||[]).some(p=>fs.existsSync(path.join(HOME,p)))).map(a=>a.id);
 }
 function marker(kind,target){return {managedBy:'vexolith-installer',schemaVersion:1,version:INSTALL_VERSION,kind,source:ROOT,target,installedAt:new Date().toISOString()};}
+function backupExisting(target){
+ const backup=target+'.vexolith-backup-'+new Date().toISOString().replace(/[:.]/g,'-');
+ fs.renameSync(target,backup);say('Existing path preserved at: '+backup);return backup;
+}
 function copySkill(target,o){
  if(o.dryRun){say('[dry-run] Skill + complete knowledge -> '+target);return;}
+ if(fs.existsSync(target)&&!isManaged(target)){
+  if(!o.force)throw Error('Skill folder exists without a Vexolith ownership marker: '+target+'. Inspect it or use --force to preserve it as a backup before replacing.');
+  backupExisting(target);
+ }
  fs.mkdirSync(target,{recursive:true});
  fs.copyFileSync(path.join(ROOT,'SKILL.md'),path.join(target,'SKILL.md'));
  fs.cpSync(path.join(ROOT,'knowledge'),path.join(target,'knowledge'),{recursive:true,force:true});
@@ -59,7 +67,10 @@ function copySkill(target,o){
 }
 function ensureRuntime(o){
  if(o.dryRun){say('[dry-run] MCP runtime -> '+RUNTIME);return;}
- if(fs.existsSync(RUNTIME)&&!isManaged(RUNTIME)&&!o.force)throw Error('Runtime folder exists without a Vexolith marker: '+RUNTIME+'. Inspect it or use --force.');
+ if(fs.existsSync(RUNTIME)&&!isManaged(RUNTIME)){
+  if(!o.force)throw Error('Runtime folder exists without a Vexolith marker: '+RUNTIME+'. Inspect it or use --force to preserve it as a backup before replacing.');
+  backupExisting(RUNTIME);
+ }
  fs.mkdirSync(path.dirname(RUNTIME),{recursive:true});installTree(ROOT,RUNTIME);writeMarker(RUNTIME,marker('runtime',RUNTIME));
  if(o.deps){say('Installing shared MCP dependencies...');const r=run('npm',['ci','--prefix',path.join(RUNTIME,'mcp-server'),'--omit=dev','--no-audit','--no-fund'],{stdio:'inherit'});if(r.status!==0)throw Error('npm ci failed. Install Node.js 20+ and npm, then rerun setup.');}
  if(o.browser){say('Installing optional Playwright browser dependencies...');let r=run('npm',['ci','--prefix',path.join(RUNTIME,'reference-engine'),'--no-audit','--no-fund'],{stdio:'inherit'});if(r.status!==0)throw Error('reference-engine npm ci failed');r=run('npx',['--yes','playwright','install','chromium'],{cwd:path.join(RUNTIME,'reference-engine'),stdio:'inherit'});if(r.status!==0)throw Error('Playwright Chromium install failed');}
@@ -72,6 +83,7 @@ function getConfigFile(agent,o){
  if(agent.id==='cursor')return path.join(o.projectRoot,'.cursor','mcp.json');
  if(agent.id==='qwen-code')return path.join(o.projectRoot,'.qwen','settings.json');
  if(agent.id==='antigravity')return path.join(o.projectRoot,'.agents','mcp_config.json');
+ if(agent.id==='cline')return process.env.CLINE_MCP_SETTINGS_PATH||path.join(process.env.CLINE_DATA_DIR||HOME,'.cline','data','settings','cline_mcp_settings.json');
  return null;
 }
 function getEntry(c,shape){return shape==='opencode'?c.mcp?.servers?.vexolith:shape==='vscode'?c.servers?.vexolith:c.mcpServers?.vexolith;}
@@ -82,9 +94,44 @@ function entryUsesRuntime(entry,server,shape){
  if(Array.isArray(entry.args))values.push(...entry.args);
  return values.some(v=>typeof v==='string'&&path.resolve(v)===path.resolve(server));
 }
+function codexProjectConfig(projectRoot){return path.join(projectRoot,'.codex','config.toml');}
+function addCodexProjectEntry(file,server,o){
+ const current=fs.existsSync(file)?fs.readFileSync(file,'utf8'):'';
+ if(/^\\s*\\[mcp_servers(?:\\.|\\s*\\.)["']?vexolith["']?\\s*\\]/m.test(current)||current.includes('# BEGIN VEXOLITH MANAGED MCP')){
+  if(current.includes(server)&&current.includes('# BEGIN VEXOLITH MANAGED MCP')){say('Codex project MCP already configured: '+file);return true;}
+  throw Error('Codex project config already defines mcp_servers.vexolith; left untouched: '+file);
+ }
+ if(o.dryRun){say('[dry-run] Codex project MCP TOML -> '+file);return true;}
+ fs.mkdirSync(path.dirname(file),{recursive:true});
+ if(fs.existsSync(file))backupExisting(file);
+ const block=[
+  '',
+  '# BEGIN VEXOLITH MANAGED MCP',
+  '[mcp_servers.vexolith]',
+  'command = '+JSON.stringify(NODE),
+  'args = ['+JSON.stringify(server)+']',
+  '# END VEXOLITH MANAGED MCP',
+  ''
+ ].join('\\n');
+ fs.writeFileSync(file,current+block,'utf8');
+ say('Codex project MCP configured: '+file);return true;
+}
+function removeCodexProjectEntry(file,o){
+ if(!fs.existsSync(file))return;
+ const current=fs.readFileSync(file,'utf8');
+ const block=/# BEGIN VEXOLITH MANAGED MCP\\r?\\n[\\s\\S]*?# END VEXOLITH MANAGED MCP\\r?\\n?/g;
+ if(!block.test(current)){say('Kept Codex project config without a Vexolith ownership block: '+file);return;}
+ if(!o.dryRun)fs.writeFileSync(file,current.replace(block,'').trimEnd()+'\\n','utf8');
+ say('Removed Codex project MCP block: '+file);
+}
 function configureCli(agent,server,o){
+ if(o.scope==='project'&&agent.id==='codex')return addCodexProjectEntry(codexProjectConfig(o.projectRoot),server,o);
  if(!hasBinary(agent.mcp.command)){say('Manual MCP step for '+agent.name+': '+agent.mcp.docs);return false;}
- const args=fillArgs(agent.mcp,server);if(o.dryRun){say('[dry-run] '+agent.mcp.command+' '+args.join(' '));return true;}
+ const args=fillArgs(agent.mcp,server);
+ if(o.scope==='project'&&(agent.id==='claude-code'||agent.id==='gemini-cli')){
+  const scopeIndex=args.indexOf('user');if(scopeIndex>=0)args[scopeIndex]='project';
+ }
+ if(o.dryRun){say('[dry-run] '+agent.mcp.command+' '+args.join(' '));return true;}
  const r=run(agent.mcp.command,args,{stdio:'inherit'});if(r.status!==0){say('Could not configure '+agent.name+' automatically; see '+agent.mcp.docs);return false;}say('MCP configured through '+agent.mcp.command);return true;
 }
 function configureJson(agent,server,o){
@@ -107,16 +154,45 @@ function setup(o){
   say('MCP adapters configured: '+count+'/'+ids.length);
  }
  if(o.dryRun)say('Dry run complete; nothing was written.');
- else{writeMarker(path.join(HOME,'.vexolith'),marker('home',path.join(HOME,'.vexolith')));say('Setup complete. Run vexolith doctor.');}
+ else say('Setup complete. Run vexolith doctor.');
 }
 function removeManaged(target,o){if(!isManaged(target))return;if(o.dryRun){say('[dry-run] remove '+target);return;}fs.rmSync(target,{recursive:true,force:true});say('Removed '+target);}
 function uninstall(o){
- const ids=o.all?AGENTS.map(a=>a.id):o.agents.length?o.agents:AGENTS.filter(a=>a.binaries.some(hasBinary)||configExists(a)).map(a=>a.id);
+ const ids=o.all?AGENTS.map(a=>a.id):o.agents.length?o.agents:AGENTS.filter(a=>a.binaries.some(hasBinary)||configExists(a)||(a.presencePaths||[]).some(p=>fs.existsSync(path.join(HOME,p)))).map(a=>a.id);
  say('Removing only Vexolith-marked files and matching MCP entries.');
  removeManaged(o.scope==='project'?path.join(o.projectRoot,'.agents','skills','vexolith'):path.join(HOME,'.agents','skills','vexolith'),o);
  if(o.scope==='global')for(const id of ids){const a=AGENTS.find(x=>x.id===id);for(const p of a.skillPaths)removeManaged(path.join(HOME,p),o);}
- for(const id of ids){const a=AGENTS.find(x=>x.id===id);if(a.mcp.kind==='json'){const file=getConfigFile(a,o);if(file&&fs.existsSync(file)){const c=readJsonConfig(file);const shape=a.mcp.shape;const entry=getEntry(c,shape);const server=path.join(RUNTIME,'mcp-server','index.js');if(entry&&entryUsesRuntime(entry,server,shape)){removeServerEntry(c,shape);if(!o.dryRun)writeJsonConfig(file,c);say('Removed MCP entry: '+file);}else if(entry)say('Kept unrelated MCP entry: '+file);}}else if(hasBinary(a.mcp.command))say('CLI MCP removal is explicit; run '+a.mcp.command+' '+a.mcp.remove.join(' '));}
- removeManaged(RUNTIME,o);if(!o.dryRun)removeManaged(path.join(HOME,'.vexolith'),o);say('Uninstall complete; unmarked settings were preserved.');
+ for(const id of ids){
+  const a=AGENTS.find(x=>x.id===id);if(!a)continue;
+  if(o.scope==='project'&&a.id==='codex'){removeCodexProjectEntry(codexProjectConfig(o.projectRoot),o);continue;}
+  if(a.mcp.kind==='json'){
+   const file=getConfigFile(a,o);
+   if(file&&fs.existsSync(file)){
+    const config=readJsonConfig(file);const shape=a.mcp.shape;const entry=getEntry(config,shape);const server=path.join(RUNTIME,'mcp-server','index.js');
+    if(entry&&entryUsesRuntime(entry,server,shape)){removeServerEntry(config,shape);if(!o.dryRun)writeJsonConfig(file,config);say('Removed MCP entry: '+file);}
+    else if(entry)say('Kept unrelated MCP entry: '+file);
+   }
+  }else if(hasBinary(a.mcp.command)){
+   if(o.scope==='project'&&(a.id==='claude-code'||a.id==='gemini-cli')){
+    const args=[...a.mcp.remove,'--scope','project'];
+    if(o.dryRun)say('[dry-run] '+a.mcp.command+' '+args.join(' '));
+    else{const result=run(a.mcp.command,args,{stdio:'inherit'});if(result.status!==0)say('Could not remove project MCP entry automatically; inspect '+a.mcp.docs);}
+   }else if(o.scope==='global'){
+    say('Removing CLI-managed MCP entry: '+a.name);
+    const result=run(a.mcp.command,a.mcp.remove,{stdio:'inherit'});
+    if(result.status!==0)say('Could not remove CLI MCP entry automatically; inspect '+a.mcp.docs);
+   }else say('Kept user-scoped MCP configuration for '+a.name+' during project uninstall.');
+  }
+ }
+ if(o.scope==='global'){
+  removeManaged(RUNTIME,o);
+  if(!o.dryRun){
+   const homeMarker=path.join(HOME,'.vexolith',MARKER);
+   if(fs.existsSync(homeMarker))fs.rmSync(homeMarker,{force:true});
+   try{fs.rmdirSync(path.join(HOME,'.vexolith'));}catch{}
+  }
+ }else say('Shared user-level runtime was retained; project uninstall does not remove global Vexolith files.');
+ say('Uninstall complete; unmarked settings were preserved.');
 }
 function doctor(o){
  const skill=o.scope==='project'?path.join(o.projectRoot,'.agents','skills','vexolith'):path.join(HOME,'.agents','skills','vexolith');
