@@ -97,7 +97,7 @@ function hexToRgb(hex) {
 const federationRegistry = {
   harnesses: new Map(),
   skills: new Map(),
-  version: '2.2.0-alpha.1',
+  version: require('./package.json').version,
 };
 
 function registerHarness(harnessId, harnessName, version = '1.0.0') {
