@@ -75,9 +75,14 @@ const requiredPaths = [
   'knowledge/verticals/restaurant.yaml',
   'knowledge/verticals/custom.yaml',
   'knowledge/motion/patterns.yaml',
+  'knowledge/motion/catalog.md',
+  'knowledge/design-system/color-intelligence.md',
+  'knowledge/design-system/visual-catalog.json',
   'knowledge/visual-craft/acceptance.md',
   'knowledge/marketplace/targets.json',
   'packages/core/design-contracts.js',
+  'packages/core/visual-system.js',
+  'packages/core/test/visual-system.test.js',
   'packages/core/distribution-policy.js',
   'packages/core/test/design-contracts.test.js',
   'packages/core/test/distribution-policy.test.js',
@@ -131,13 +136,13 @@ if (assetManifest) {
 }
 
 const rootPackage = parseJson('package.json');
-if (rootPackage && rootPackage.version !== '2.2.0-alpha.1') {
+if (rootPackage && rootPackage.version !== '2.3.0-alpha.1') {
   errors.push('Root package version does not match the skill version');
 }
 const mcpSource = read('mcp-server/index.js');
 const toolCount = mcpSource.split("name: 'vexolith.").length - 1;
-if (toolCount !== 31) errors.push('Expected 31 MCP tools, found ' + toolCount);
-if (!mcpSource.includes('31 tools')) errors.push('MCP startup tool inventory message is stale');
+if (toolCount !== 34) errors.push('Expected 34 MCP tools, found ' + toolCount);
+if (!mcpSource.includes('34 tools')) errors.push('MCP startup tool inventory message is stale');
 
 if (skill.includes('Prime N Tech')) warnings.push('Legacy Prime N Tech benchmark text still appears in the skill');
 
@@ -147,4 +152,4 @@ if (errors.length) {
   process.exit(1);
 }
 warnings.forEach(warning => console.warn('WARNING: ' + warning));
-console.log('Vexolith skill, 31-tool MCP inventory, developer-tool profile, and marketplace registry validated.');
+console.log('Vexolith skill, 34-tool MCP inventory, visual intelligence catalogs, developer-tool profile, and marketplace registry validated.');
