@@ -51,6 +51,9 @@ function agentSkillTargets(agent,o){
  if(agent.id==='vscode-copilot'){
   return [path.join(process.env.COPILOT_HOME||path.join(HOME,'.copilot'),'skills','vexolith')];
  }
+ if(agent.id==='cline'){
+  return [path.join(process.env.CLINE_DIR||path.join(HOME,'.cline'),'skills','vexolith')];
+ }
  return (agent.skillPaths||[]).map(relative=>path.join(HOME,relative));
 }
 function detectAgents(o){
