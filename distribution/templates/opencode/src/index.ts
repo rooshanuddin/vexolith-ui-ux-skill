@@ -1,4 +1,4 @@
-import { Plugin } from "@opencode/plugin"
+import { Plugin, Skill } from "@opencode/plugin"
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -12,6 +12,28 @@ export default Plugin.define({
     // Resolve the skill relative to the installed package, never the user's project
     // working directory. The generated npm package includes skills/ in its files allowlist.
     const skill = await readFile(skillPath, "utf8")
+
+    await ctx.skill.transform((editor) => {
+      const existing = editor.get("vexolith")
+      const definition = {
+        id: Skill.ID.make("vexolith"),
+        name: Skill.Name.make("Vexolith"),
+        description: "Evidence-driven design engineering for websites, products, design systems, Three.js scenes, and AI-agent integrations.",
+        path: Skill.Info.fields.path.make(skillPath),
+        content: skill,
+      }
+      if (existing) {
+        editor.update("vexolith", (current) => {
+          current.name = definition.name
+          current.description = definition.description
+          current.path = definition.path
+          current.content = definition.content
+        })
+      } else {
+        editor.add(definition)
+      }
+    })
+    await ctx.skill.reload()
 
     await ctx.command.transform((editor) => {
       editor.add({
