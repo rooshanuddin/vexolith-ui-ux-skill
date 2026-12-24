@@ -30,6 +30,8 @@ test('JSONC parser removes comments and trailing commas without altering URL str
   const stringWithJsonPunctuation = JSON.parse(stripJsonComments('{"text":", } and , ]", "array": [1, 2,],}'));
   assert.equal(stringWithJsonPunctuation.text, ', } and , ]');
   assert.deepEqual(stringWithJsonPunctuation.array, [1, 2]);
+  const trailingCommaOnNextLine = JSON.parse(stripJsonComments('{"array":[1,2,]\n,}'));
+  assert.deepEqual(trailingCommaOnNextLine.array, [1, 2]);
 });
 
 test('JSON config updates preserve unrelated server entries', () => {
