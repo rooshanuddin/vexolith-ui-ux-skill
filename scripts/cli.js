@@ -29,6 +29,7 @@ function parseArgs(argv){
  for(let i=0;i<args.length;i++){
   const a=args[i];
   if(a==='--all')o.all=true;
+  else if(a==='--auto')o.auto=true;
   else if(a==='--agent'){const v=args[++i];if(!v)throw Error('--agent requires comma-separated IDs');o.agents.push(...v.split(',').map(x=>x.trim()).filter(Boolean));}
   else if(a.startsWith('--agent='))o.agents.push(...a.slice(8).split(',').map(x=>x.trim()).filter(Boolean));
   else if(a==='--scope'){o.scope=args[++i];if(!['global','project'].includes(o.scope))throw Error('--scope must be global or project');}
