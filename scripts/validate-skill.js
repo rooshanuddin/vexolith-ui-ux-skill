@@ -196,8 +196,11 @@ if (motionRegistry) {
   for (const library of motionRegistry.libraries || []) {
     if (!library.id || libraryIds.has(library.id)) errors.push('Motion library IDs must be present and unique');
     libraryIds.add(library.id);
-    for (const field of ['packages', 'frameworks', 'capabilities']) {
+    for (const field of ['frameworks', 'capabilities']) {
       if (!Array.isArray(library[field]) || !library[field].length) errors.push('Motion library ' + (library.id || 'unnamed') + ' must define ' + field);
+    }
+    if (!Array.isArray(library.packages) || (!library.packages.length && library.distribution !== 'copy-source')) {
+      errors.push('Motion library ' + (library.id || 'unnamed') + ' must define npm packages or an explicit copy-source distribution mode');
     }
     for (const field of ['homepage', 'repository', 'docs']) {
       if (!String(library[field] || '').startsWith('https://')) errors.push('Motion library ' + library.id + ' needs an HTTPS ' + field + ' URL');
@@ -279,6 +282,10 @@ for (const manifestPath of ['.claude-plugin/plugin.json', '.claude-plugin/market
   if (manifest && !Array.isArray(manifest.mcp?.tools)) {
     errors.push(manifestPath + ' must list its MCP tools');
   }
+}
+const opencodePackage = parseJson('distribution/templates/opencode/package.json');
+if (rootPackage && opencodePackage && opencodePackage.version !== rootPackage.version) {
+  errors.push('OpenCode plugin package version does not match the root package version');
 }
 const mcpPackage = parseJson('mcp-server/package.json');
 const mcpLock = parseJson('mcp-server/package-lock.json');
