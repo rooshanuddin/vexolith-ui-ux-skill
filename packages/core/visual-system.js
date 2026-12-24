@@ -19,7 +19,8 @@ function safeColor(value, role) {
 }
 function paletteResult(palette, brandColors = {}) {
   const colors = { ...palette.colors };
-  for (const role of ['primary','secondary','accent']) if (brandColors[role] !== undefined) colors[role] = safeColor(brandColors[role], role);
+  const allowedBrandRoles = ['canvas','surface','elevated','text','textMuted','primary','secondary','accent','border','success','warning','danger'];
+  for (const role of allowedBrandRoles) if (brandColors[role] !== undefined) colors[role] = safeColor(brandColors[role], role);
   const actionText = bestTextOn(colors.primary);
   const pairs = [
     { foreground:'text', background:'canvas', usage:'normalText' },
@@ -30,9 +31,10 @@ function paletteResult(palette, brandColors = {}) {
   ].map(pair => ({ ...pair, ...evaluateContrast(colors[pair.foreground] || pair.foreground, colors[pair.background], pair.usage) }));
   const failed = pairs.filter(pair => !pair.passes);
   return {
-    id:palette.id,name:palette.name,scheme:palette.scheme,
-    rationale:'Matched by task context, product vertical, audience cues and requested emotional direction; verify against the actual brand and content.',
+    id:palette.id,name:palette.name,scheme:palette.scheme,tags:palette.tags,moods:palette.moods,
+    rationale:'Designed around ' + (palette.moods || []).join(', ') + ' cues and the content contexts ' + (palette.tags || []).slice(0,5).join(', ') + '. Treat this as a starting direction and verify against the actual brand, imagery and interface states.',
     colors:{ ...colors, actionText },
+    cssVariables:Object.entries({ ...colors, actionText }).map(([role,value]) => '--color-' + role.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase()) + ': ' + value + ';').join('\\n'),
     tokens:Object.fromEntries(Object.entries(colors).map(([role,value])=>['color.'+role,value]).concat([['color.actionText',actionText]])),
     contrast:{checks:pairs,failures:failed.map(pair=>({foreground:pair.foreground,background:pair.background,ratio:pair.ratio,required:pair.required}))},
     warnings:failed.map(pair=>pair.foreground+' on '+pair.background+' fails the selected contrast threshold ('+pair.ratio+':1 < '+pair.required+':1). Adjust before implementation.')
@@ -57,5 +59,5 @@ function recommendMotion(input = {}) {
   const limit=Math.max(1,Math.min(Number(input.limit)||8,20));
   return {status:'task-aware-motion-shortlist',selectionPolicy:'Rank by interaction purpose, trigger, product context, implementation availability and requested intensity. This is a shortlist, not an instruction to use every pattern.',motionBudget:{defaultDurationMs:{micro:160,standard:280,reveal:520,scene:720},defaultEasing:'cubic-bezier(0.16, 1, 0.3, 1)',rules:['Prefer transform and opacity over layout properties.','Avoid perpetual motion unless it communicates live state or a real ambient concept.','Do not animate every section or every card.','Use one signature sequence and restrained supporting feedback.','Keep scroll native and interruptible.']},recommendations:ranked.slice(0,limit).map(({pattern,score})=>({...pattern,score,durationMs:Math.round((pattern.duration[0]+pattern.duration[1])/2),loop:pattern.trigger.includes('time')&&pattern.family!=='loading',selectedImplementation:framework==='auto'?pattern.implementation[0]:framework,reducedMotion:input.reducedMotion==='static'?'static':pattern.reduced})),omittedCount:Math.max(0,ranked.length-limit),implementationGuidance:{css:'Use @keyframes and transitions for simple effects; gate motion with prefers-reduced-motion.',scroll:'Prefer CSS scroll-driven animations where supported, otherwise IntersectionObserver or a tested library. Preserve native scroll.',react:'Use Framer Motion or React Spring only when orchestration materially simplifies component state.',routes:'Use the View Transitions API with a direct-navigation fallback; verify browser support.',threeD:'Use Three.js / React Three Fiber only when spatial explanation is materially better than DOM/SVG; lazy-load and provide a static fallback.'}};
 }
-function listVisualCatalog() { return {paletteCount:catalog.palettes.length,motionPatternCount:catalog.motion.length,paletteIds:catalog.palettes.map(p=>p.id),motionFamilies:[...new Set(catalog.motion.map(m=>m.family))],motionPatterns:catalog.motion.map(({id,name,family,trigger,purpose,cost})=>({id,name,family,trigger,purpose,cost})),easingFunctions:catalog.easingFunctions||[]}; }
+function listVisualCatalog() { return {paletteCount:catalog.palettes.length,motionPatternCount:catalog.motion.length,palettes:catalog.palettes.map(({id,name,scheme,tags,moods,verticals})=>({id,name,scheme,tags,moods,verticals})),paletteIds:catalog.palettes.map(p=>p.id),motionFamilies:[...new Set(catalog.motion.map(m=>m.family))],motionPatterns:catalog.motion.map(({id,name,family,trigger,purpose,cost})=>({id,name,family,trigger,purpose,cost})),easingFunctions:catalog.easingFunctions||[]}; }
 module.exports={recommendPalettes,recommendMotion,listVisualCatalog};
