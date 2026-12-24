@@ -18,7 +18,7 @@ visual_direction:
   emphasis: photography_art_direction_fit_and_material
   imagery: original_high_quality_product_and_model_photography
   motion: editorial_transitions_and_fast_shopping_feedback
-webgl: optional; product viewer only where accurate 3D assets exist and add buying confidence
+webgl: mandatory_business_specific_threejs_scene
 avoid:
   - slow_effects_before_product_discovery
   - incomplete_size_and_return_information
