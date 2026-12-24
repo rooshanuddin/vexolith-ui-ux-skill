@@ -5,5 +5,6 @@ module.exports = {
   ...require('./project-store'),
   ...require('./decision-policy'),
   ...require('./design-contracts'),
+  ...require('./visual-system'),
   ...require('./distribution-policy')
 };
