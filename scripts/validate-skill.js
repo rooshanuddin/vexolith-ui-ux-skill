@@ -74,6 +74,11 @@ const requiredPaths = [
   'knowledge/verticals/fashion.yaml',
   'knowledge/verticals/restaurant.yaml',
   'knowledge/verticals/custom.yaml',
+  'knowledge/verticals/real-estate.yaml',
+  'knowledge/business-visual-dna/system.md',
+  'knowledge/business-visual-dna/vertical-matrix.json',
+  'knowledge/business-visual-dna/experience-archetypes.json',
+  'knowledge/business-visual-dna/research-protocol.md',
   'knowledge/motion/patterns.yaml',
   'knowledge/motion/catalog.md',
   'knowledge/motion/implementation-recipes.md',
@@ -159,8 +164,19 @@ if (visualCatalog) {
   if (!Array.isArray(visualCatalog.easingFunctions) || visualCatalog.easingFunctions.length < 8) errors.push('Visual catalog must define easing functions');
 }
 
+for (const [label, marker] of [
+  ['Business Visual DNA mandatory Three.js policy', 'Three.js is mandatory for every new visual website'],
+  ['business category inference', 'vertical-matrix.json'],
+  ['experience archetype selection', 'experience-archetypes.json'],
+  ['video decomposition protocol', 'video decomposition']
+]) {
+  if (!skill.includes(marker)) errors.push('SKILL.md missing ' + label);
+}
+const visualDna = read('knowledge/business-visual-dna/system.md');
+if (!visualDna.includes('Mandatory Three.js product principle')) errors.push('Business Visual DNA has no mandatory Three.js contract');
+
 const rootPackage = parseJson('package.json');
-if (rootPackage && rootPackage.version !== '2.3.0-alpha.1') {
+if (rootPackage && rootPackage.version !== '2.4.0-alpha.1') {
   errors.push('Root package version does not match the skill version');
 }
 const mcpSource = read('mcp-server/index.js');
