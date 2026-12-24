@@ -190,16 +190,22 @@ test('observed reference mechanics require evidence artifacts',()=>{
   assert.ok(result.errors.some(x=>x.includes('observed evidence requires artifactPaths')));
 });
 
-test('documented competitor unavailability is a valid alternative to two direct competitors',()=>{
+test('documented competitor unavailability is a valid alternative to two direct competitors',async()=>{
   const dna=readyDna();
   dna.competitiveMap.competitors=[];
   dna.competitiveMap.competitorsUnavailableReason='No verifiable direct competitors were found in this narrow local niche during the documented research window.';
   dna.researchSet.sources=dna.researchSet.sources.filter(source=>source.role!=='competitor');
-  const result=validateBusinessVisualDNA(dna);
-  assert.deepEqual(result.errors,[]);
-  assert.deepEqual(result.readinessGaps,[]);
-  assert.equal(result.ready,true);
-  assert.ok(result.warnings.some(warning=>warning.includes('Direct competitor evidence is unavailable')));
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'vexolith-no-competitors-'));
+  try{
+    await writeEvidenceFiles(root,dna);
+    const result=validateBusinessVisualDNA(dna,{projectRoot:root});
+    assert.deepEqual(result.errors,[]);
+    assert.deepEqual(result.readinessGaps,[]);
+    assert.equal(result.ready,true);
+    assert.ok(result.warnings.some(warning=>warning.includes('Direct competitor evidence is unavailable')));
+  }finally{
+    await fs.rm(root,{recursive:true,force:true});
+  }
 });
 test('ready status requires artifact-backed official business and competitor evidence',()=>{
   const noBusiness=readyDna();
