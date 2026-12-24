@@ -17,7 +17,7 @@ visual_direction:
   emphasis: hospitality_photography_and_clear_local_information
   imagery: real_dishes_interiors_and_people_with_permission
   motion: restrained_cinematic_reveals_and_fast_navigation
-webgl: rare; photography and menu usability usually deliver more value
+webgl: mandatory_business_specific_threejs_scene
 avoid:
   - inaccessible_pdf_only_menu
   - hidden_hours_or_location
