@@ -19,7 +19,10 @@ function validateInputs(input = {}) {
   if (!FRAMEWORKS.has(framework)) throw new TypeError('framework must be auto, vanilla, react, vue, or svelte');
   if (!LICENSE_POLICIES.has(licensePolicy)) throw new TypeError('licensePolicy must be permissive-only or free-commercial');
   if (!PRODUCT_KINDS.has(productKind)) throw new TypeError('productKind is invalid');
-  return { framework, licensePolicy, productKind };
+  if (input.hasVisualAnimationBuilder !== undefined && typeof input.hasVisualAnimationBuilder !== 'boolean') {
+    throw new TypeError('hasVisualAnimationBuilder must be a boolean when supplied');
+  }
+  return { framework, licensePolicy, productKind, hasVisualAnimationBuilder: input.hasVisualAnimationBuilder === true };
 }
 
 function frameworkMatches(library, framework) {
@@ -34,6 +37,12 @@ function licenseDecision(library, input) {
   }
   if (input.licensePolicy === 'permissive-only' && license.class !== 'permissive') {
     return { allowed: false, reason: 'The current license policy permits only MIT/Apache-style permissive licenses.' };
+  }
+  if (library.id === 'gsap' && input.hasVisualAnimationBuilder === true) {
+    return {
+      allowed: false,
+      reason: 'The GSAP Standard No Charge License excludes tools that let users create, edit, or manage visual animations in a way that competes with Webflow-style animation builders; obtain prior written permission or choose another engine.'
+    };
   }
   if (license.class === 'copyleft') {
     return { allowed: false, reason: 'Copyleft development tooling is excluded from the default install shortlist; review its obligations separately.' };
@@ -242,6 +251,7 @@ function recommendMotionSystem(input = {}) {
     features: [...features, '3d'],
     licensePolicy: input.licensePolicy || 'free-commercial',
     productKind: input.productKind || 'website',
+    hasVisualAnimationBuilder: input.hasVisualAnimationBuilder === true,
     allowRestrictedComponents: input.allowRestrictedComponents === true,
     limit: 6
   });
