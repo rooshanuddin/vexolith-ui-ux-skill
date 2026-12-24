@@ -142,7 +142,19 @@ const openCodeSource = read('opencode/src/index.ts');
 if (!openCodeSource.includes('Plugin.define') || !openCodeSource.includes('ctx.command.transform')) {
   errors.push('OpenCode package does not register its native command through the official plugin API');
 }
+if (!openCodeSource.includes('fileURLToPath(import.meta.url)')) {
+  errors.push('OpenCode plugin must resolve bundled skill files relative to the installed package');
+}
 if (!openCode?.exports?.['.']) errors.push('OpenCode package must declare its server entry export');
+if (!openCode?.files?.includes('skills')) {
+  errors.push('OpenCode npm package must include the generated skills directory in its files allowlist');
+}
+if (!read('opencode/skills/vexolith/SKILL.md').includes('Business Visual DNA')) {
+  errors.push('OpenCode package is missing the current Vexolith Business Visual DNA skill');
+}
+if (!fs.existsSync(path.join(outputRoot, 'opencode', 'skills', 'vexolith', 'knowledge', 'business-visual-dna', 'system.md'))) {
+  errors.push('OpenCode package is missing Business Visual DNA knowledge files');
+}
 
 const clineGuide = read('cline/llms-install.md');
 if (!clineGuide.includes('VEXOLITH_PROJECT_ROOT') || !clineGuide.includes('"autoApprove": []')) {
