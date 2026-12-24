@@ -1,17 +1,17 @@
 # Vexolith 3D Scene Architecture
 
-Use this guide when a project needs spatial product visualization, a 3D hero, an interactive object, a data globe, a spatial UI or a WebGL shader scene. It complements `knowledge/motion/system.md`; it does not replace normal semantic HTML, CSS and SVG.
+Use this guide for every new visual website or product experience. Vexolith requires at least one meaningful, business-specific Three.js scene by default; the brief determines the scene's role and complexity. This guide complements `knowledge/motion/system.md` and does not replace semantic HTML, CSS, SVG or accessible DOM controls.
 
-## 1. 3D justification gate
+## 1. Business-purpose and scene-integrity gate
 
-Before adding a 3D renderer, answer:
+Three.js is mandatory for each new visual website or product experience. Before implementation, answer:
 - What does depth, camera motion, geometry or spatial arrangement help the user understand?
 - Could a static image, SVG diagram, CSS perspective or short video explain it with less cost?
 - What is interactive: camera, object, material, lighting, model state, data layer or DOM overlay?
 - What is the expected scene lifetime and how large is the visible area?
 - What happens without WebGL, with reduced motion, on touch devices and on low-power hardware?
 
-If 3D does not materially improve explanation, navigation, product evaluation or brand demonstration, choose DOM/SVG instead.
+If a high-fidelity model, camera tour or complex simulation does not materially improve the experience, keep the required Three.js scene simple: use original procedural geometry, a low-cost material study, a compact spatial diagram or a restrained business-specific scene. Do not remove Three.js or replace it with unrelated decoration.
 
 ## 2. Choose the renderer
 
