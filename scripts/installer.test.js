@@ -249,6 +249,15 @@ test('global VS Code Copilot setup honors COPILOT_HOME and preserves existing MC
   assert.ok(parsed.mcpServers.existing);
   assert.ok(parsed.mcpServers.vexolith);
   assert.equal(fs.existsSync(path.join(copilotHome, 'skills', 'vexolith', 'SKILL.md')), true);
+
+  const remove = spawnSync(process.execPath, [
+    cli, 'uninstall'
+  ], { encoding: 'utf8', env, timeout: 30000 });
+  assert.equal(remove.status, 0, remove.stderr || remove.stdout);
+  assert.equal(fs.existsSync(path.join(copilotHome, 'skills', 'vexolith')), false);
+  const remaining = JSON.parse(fs.readFileSync(config, 'utf8'));
+  assert.ok(remaining.mcpServers.existing);
+  assert.equal(remaining.mcpServers.vexolith, undefined);
   fs.rmSync(temp, { recursive: true, force: true });
 });
 
