@@ -63,7 +63,7 @@ const headings = [
 for (const heading of headings) {
   if (!skill.includes(heading)) errors.push('SKILL.md missing required section: ' + heading);
 }
-const numberedWorkflowHeadings = [...skill.matchAll(/^### (\\d+)\\./gm)].map(match => Number(match[1]));
+const numberedWorkflowHeadings = [...skill.matchAll(/^### (\d+)\./gm)].map(match => Number(match[1]));
 const expectedWorkflowNumbers = Array.from({ length: 11 }, (_, index) => index + 1);
 if (JSON.stringify(numberedWorkflowHeadings) !== JSON.stringify(expectedWorkflowNumbers)) {
   errors.push('SKILL.md must contain exactly one numbered workflow heading for each phase 1–11 in order');
