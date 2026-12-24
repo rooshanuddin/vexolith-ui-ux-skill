@@ -16,6 +16,19 @@ const validDate=x=>x===null||x===undefined||(isText(x)&&Number.isFinite(Date.par
 const httpUrl=x=>{if(!isText(x))return false;try{const u=new URL(x);return u.protocol==='http:'||u.protocol==='https:';}catch{return false;}};
 const safePath=x=>isText(x)&&!x.startsWith('/')&&!/^[a-z]:/i.test(x)&&!x.includes('\\')&&x.split('/').every(p=>p&&p!=='.'&&p!=='..');
 const clone=x=>JSON.parse(JSON.stringify(x));
+const LEGACY_VERTICAL_ALIASES=Object.freeze({agency:'agency-professional-services',freelancer:'agency-professional-services',saas:'saas-software',paas:'developer-tools','developer-tool':'developer-tools',fashion:'fashion-luxury',restaurant:'food-beverage'});
+const SUBVERTICAL_ALIASES=Object.freeze({bakery:'bakery / patisserie',patisserie:'bakery / patisserie','quick service restaurant':'quick service / QSR',qsr:'quick service / QSR','d2c food':'D2C packaged food / beverage','d2c packaged food':'D2C packaged food / beverage',api:'API platform',devops:'cloud / DevOps','ev charging':'EV charging'});
+const normalizeTaxonomyLabel=value=>String(value||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+function resolveBusinessTaxonomy(input={}){
+  const requestedVertical=normalizeTaxonomyLabel(input.vertical);
+  const aliasKey=requestedVertical.replace(/ /g,'-');
+  const canonicalVertical=LEGACY_VERTICAL_ALIASES[aliasKey]||aliasKey;
+  const vertical=matrix.verticals.find(item=>item.id===canonicalVertical);
+  if(!vertical)return {status:canonicalVertical==='custom'?'custom':'unresolved',vertical:canonicalVertical||null,subvertical:null,matched:false,reason:'Vertical is not in the research registry; keep it custom or add an evidence-backed profile.'};
+  const requestedSub=normalizeTaxonomyLabel(SUBVERTICAL_ALIASES[normalizeTaxonomyLabel(input.subvertical)]||input.subvertical);
+  const match=vertical.subverticals.find(item=>normalizeTaxonomyLabel(item)===requestedSub);
+  return {status:match?'matched':'needs-research',vertical:vertical.id,subvertical:match||null,matched:!!match,reason:match?null:'Subvertical is not an exact registry match; research the business model and record a justified custom subvertical.'};
+}
 
 function merge(defaults,supplied){
   const out=clone(defaults);
@@ -64,6 +77,13 @@ function validateBusinessVisualDNA(doc){
   if(obj(b,'businessContext')){
     for(const k of ['secondaryConversions','verifiedFacts','assumptions','unresolvedQuestions'])arr(b[k],'businessContext.'+k);
     if(b.vertical!=null&&!VERTICAL_IDS.has(b.vertical))err('businessContext.vertical is not a supported business vertical');
+    if(isText(b.vertical)&&isText(b.subvertical)){
+      const taxonomy=resolveBusinessTaxonomy({vertical:b.vertical,subvertical:b.subvertical});
+      if(taxonomy.status==='needs-research'){
+        warnings.push('businessContext.subvertical is not a registered match for '+taxonomy.vertical+'; verify the niche and document why it is a custom subvertical.');
+        gap('Confirm the unlisted subvertical against business evidence or add an evidence-backed registry entry.');
+      }
+    }
     for(const [i,f] of (Array.isArray(b.verifiedFacts)?b.verifiedFacts:[]).entries())if(!isObject(f)||!isText(f.fact)||!Array.isArray(f.sourceUrls)||!f.sourceUrls.length||!f.sourceUrls.every(httpUrl))err('businessContext.verifiedFacts['+i+'] requires a fact and HTTP(S) sourceUrls');
     for(const [i,a] of (Array.isArray(b.assumptions)?b.assumptions:[]).entries())if(!isObject(a)||!isText(a.statement))err('businessContext.assumptions['+i+'] requires a statement');
     for(const [i,q] of (Array.isArray(b.unresolvedQuestions)?b.unresolvedQuestions:[]).entries())if(!isText(q))err('businessContext.unresolvedQuestions['+i+'] must be a non-empty string');
@@ -200,4 +220,4 @@ function validateBusinessVisualDNA(doc){
   };
 }
 
-module.exports={BUSINESS_VISUAL_DNA_SCHEMA_VERSION,DNA_STATUSES,createBusinessVisualDNA,validateBusinessVisualDNA};
+module.exports={BUSINESS_VISUAL_DNA_SCHEMA_VERSION,DNA_STATUSES,createBusinessVisualDNA,resolveBusinessTaxonomy,validateBusinessVisualDNA};

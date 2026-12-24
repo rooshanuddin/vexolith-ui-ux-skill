@@ -105,6 +105,26 @@ test('creates a complete-shape Business Visual DNA draft',()=>{
   assert.equal(validateBusinessVisualDNA(dna).ready,false);
 });
 
+test('resolves canonical and legacy vertical labels without forcing unknown subverticals into a template',()=>{
+  assert.deepEqual(resolveBusinessTaxonomy({vertical:'restaurant',subvertical:'bakery'}),{status:'matched',vertical:'food-beverage',subvertical:'bakery / patisserie',matched:true,reason:null});
+  const custom=resolveBusinessTaxonomy({vertical:'food-beverage',subvertical:'fermentation lab'});
+  assert.equal(custom.status,'needs-research');
+  assert.equal(custom.vertical,'food-beverage');
+  assert.equal(custom.subvertical,null);
+  assert.equal(custom.matched,false);
+  assert.equal(resolveBusinessTaxonomy({vertical:'cryptocurrency',subvertical:'exchange'}).status,'unresolved');
+  assert.equal(resolveBusinessTaxonomy({vertical:'custom',subvertical:'community project'}).status,'custom');
+});
+
+test('an unlisted subvertical remains valid for exploration but blocks ready status',()=>{
+  const dna=readyDna();
+  dna.businessContext.subvertical='fermentation lab';
+  const result=validateBusinessVisualDNA(dna);
+  assert.equal(result.valid,true);
+  assert.equal(result.ready,false);
+  assert.ok(result.warnings.some(x=>x.includes('not a registered match')));
+  assert.ok(result.readinessGaps.some(x=>x.includes('unlisted subvertical')));
+});
 test('rejects unsupported verticals, unknown archetypes and unsafe evidence paths',()=>{
   const dna=createBusinessVisualDNA();
   dna.businessContext.vertical='cryptocurrency';
