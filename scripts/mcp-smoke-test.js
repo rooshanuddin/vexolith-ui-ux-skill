@@ -243,7 +243,17 @@ async function main() {
         sections: [
           { id: 'hero', type: 'hero', title: 'Build', visitorQuestion: 'What is Vexolith?', contentJob: 'Explain the product', rendering: 'mixed' },
           { id: 'contact', type: 'conversion', title: 'Start', visitorQuestion: 'How do I begin?', contentJob: 'Start a project', rendering: 'dom', actions: [{ id: 'start-project' }] }
-        ]
+        ],
+        threeDScene: {
+          sectionId: 'hero',
+          businessPurpose: 'Make the product workflow spatially understandable',
+          visualMetaphor: 'An interactive system map of the product workflow',
+          businessSpecific: true,
+          renderer: 'three.js',
+          fallback: 'Static labelled workflow diagram',
+          reducedMotion: 'static',
+          performanceBudget: { maxDpr: 1.5 }
+        }
       }
     });
     assert.equal(architecture.validation.valid, true);
