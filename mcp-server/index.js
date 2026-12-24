@@ -19,6 +19,8 @@ const { captureReference } = require('../reference-engine/capture');
 const { auditLocalPage } = require('../reference-engine/local-audit');
 const { recommendPalettes, recommendMotion, listVisualCatalog } = require('../packages/core/visual-system');
 const { recommendMotionStack, recommend3DStack, recommendMotionSystem, listMotionLibraries } = require('../packages/core/motion-architecture');
+const businessVerticalMatrix = require('../knowledge/business-visual-dna/vertical-matrix.json');
+const experienceArchetypes = require('../knowledge/business-visual-dna/experience-archetypes.json');
 
 // ============================================================================
 // Brand Kit Registry — every harness gets its own brand kit
@@ -1177,7 +1179,7 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
     case 'vexolith.project.list': return vexolithProjectList(args);
     case 'vexolith.design.palette.recommend': return vexolithCoreResult({ ok: true, ...recommendPalettes(args) });
     case 'vexolith.motion.recommend': return vexolithCoreResult({ ok: true, ...recommendMotion(args) });
-    case 'vexolith.design.catalog': return vexolithCoreResult({ ok: true, catalog: { ...listVisualCatalog(), libraries: listMotionLibraries() } });
+    case 'vexolith.design.catalog': return vexolithCoreResult({ ok: true, catalog: { ...listVisualCatalog(), libraries: listMotionLibraries(), businessVisualDNA: { verticals: businessVerticalMatrix.verticals, experienceArchetypes: experienceArchetypes.archetypes } } });
     case 'vexolith.motion.system.recommend': return vexolithCoreResult({ ok: true, ...recommendMotionSystem(args) });
     case 'vexolith.3d.stack.recommend': return vexolithCoreResult({ ok: true, ...recommend3DStack(args) });
     case 'vexolith.design.contrast': return vexolithContrastCheck(args);
