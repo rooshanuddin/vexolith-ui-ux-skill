@@ -56,7 +56,7 @@ function checkVersion(manifest, relative) {
 
 const providers = [
   'agent-plugin', 'qwen-code', 'openai-skills', 'antigravity', 'claude',
-  'cursor', 'gemini-cli', 'opencode', 'cline'
+  'cursor', 'gemini-cli', 'opencode', 'cline', 'vscode-copilot'
 ];
 
 const buildManifest = json('build-manifest.json');
@@ -104,6 +104,17 @@ if (agent && agent.$schema !== 'https://agent-plugins.org/schemas/1.0.0/plugin.s
 const portableMcp = json('agent-plugin/mcp.json');
 if (portableMcp && portableMcp.mcpServers?.vexolith?.type !== 'stdio') {
   errors.push('Portable Agent Plugin must declare the local MCP transport as stdio');
+}
+
+const vscodeCopilot = json('vscode-copilot/plugin.json');
+checkVersion(vscodeCopilot, 'vscode-copilot/plugin.json');
+if (vscodeCopilot && vscodeCopilot.name !== 'vexolith') errors.push('VS Code Copilot Agent Plugin must use the portable Vexolith plugin identity');
+const vscodeCopilotMcp = json('vscode-copilot/mcp.json');
+if (vscodeCopilotMcp && vscodeCopilotMcp.mcpServers?.vexolith?.type !== 'stdio') {
+  errors.push('VS Code Copilot plugin must bundle the local stdio MCP server');
+}
+if (!fs.existsSync(path.join(outputRoot, 'vscode-copilot', 'skills', 'vexolith', 'SKILL.md'))) {
+  errors.push('VS Code Copilot plugin must bundle the native Vexolith Skill');
 }
 
 const qwen = json('qwen-code/plugin.json');
