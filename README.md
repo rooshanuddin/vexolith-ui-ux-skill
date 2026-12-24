@@ -15,7 +15,7 @@ not a production release and has not been approved or published in provider mark
 - **Shared engineering contracts.** Keep project state, design validators and release logic in one core.
 - **Local-first by default.** Project data and browser evidence are written locally.
 - **Motion with a purpose.** Preserve native scroll, mobile access and reduced-motion behavior.
-- **Release with proof.** A missing quality gate is blocked, not passed.
+- **Release with proof.** A missing quality gate is blocked, not passed. Visual website/product releases require evidence of the real business-specific Three.js scene and its fallback; non-visual deliverables must justify not-applicable.
 - **Distribution after production.** Marketplace submissions happen only after a production release and provider-specific tests.
 
 ## Start here — install in seconds
