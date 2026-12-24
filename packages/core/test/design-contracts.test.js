@@ -52,6 +52,15 @@ test('token validator flags insufficient contrast and missing reduced-motion fal
   assert.ok(result.errors.some(error => error.includes('reducedMotion')));
 });
 
+test('token validator rejects empty token systems instead of returning a false pass', () => {
+  const result = validateTokenSystem({});
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.includes('semantic role')));
+  assert.ok(result.errors.some(error => error.includes('contrastPairs')));
+  assert.ok(result.errors.some(error => error.includes('typography')));
+  assert.ok(result.errors.some(error => error.includes('spacing')));
+});
+
 test('token validator accepts a complete accessible token contract', () => {
   const result = validateTokenSystem({
     colors: { ink: '#111111', paper: '#ffffff' },
@@ -108,6 +117,35 @@ test('release gate cannot pass without evidence or all required gates', () => {
   const noEvidence = evaluateReleaseReadiness({ gates });
   assert.equal(noEvidence.productionReady, false);
   assert.ok(noEvidence.errors.some(error => error.includes('without evidence')));
+});
+
+test('architecture validator requires a business-specific Three.js scene with a tested fallback', () => {
+  const result = validatePageArchitecture({
+    primaryConversion: 'book',
+    sections: [
+      { id: 'hero', type: 'hero', title: 'Explore', visitorQuestion: 'What is here?', contentJob: 'Orient visitors', rendering: 'mixed' },
+      { id: 'book', type: 'conversion', title: 'Book', visitorQuestion: 'When can I visit?', contentJob: 'Complete booking', rendering: 'dom', actions: [{ id: 'book' }] }
+    ],
+    threeDScene: {
+      sectionId: 'hero',
+      businessPurpose: 'Help guests understand the actual cabin layout',
+      visualMetaphor: 'A navigable cutaway of the real cabin',
+      businessSpecific: true,
+      renderer: 'three.js',
+      fallback: 'Static labelled floor-plan image',
+      reducedMotion: 'static',
+      performanceBudget: { maxDpr: 1.5 }
+    }
+  });
+  assert.equal(result.valid, true, result.errors.join('; '));
+});
+
+test('motion validator accepts focus and drag triggers required by the interaction system', () => {
+  const result = validateMotionPlan({ sequences: [
+    { id: 'focus-state', trigger: 'focus', durationMs: 160, reducedMotion: 'simplified', fallback: 'Visible focus ring', mobileBehavior: 'Persistent focus state' },
+    { id: 'model-drag', trigger: 'drag', durationMs: 300, reducedMotion: 'static', fallback: 'Static scene poster', mobileBehavior: 'Touch drag with keyboard alternatives' }
+  ] });
+  assert.equal(result.valid, true, result.errors.join('; '));
 });
 
 test('motion validator permits bounded ambient loop cycles and validates easing curves', () => {
