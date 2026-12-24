@@ -9,7 +9,7 @@ license: MIT
 compatibility: Node.js 20+ for the reference engine and MCP tools.
 metadata:
   author: rooshanuddin
-  version: 2.2.0-alpha.1
+  version: 2.3.0-alpha.1
 ---
 
 # Vexolith — Design Engineering System
@@ -211,18 +211,46 @@ Do not claim remote federation or multi-tenant isolation when only local project
 
 ### 6. Motion and interaction design
 
-Create a storyboard only when non-trivial motion is useful. Every sequence specifies:
-- Trigger and start/end state.
-- Element, camera, or scene property.
-- Duration, easing, and sequencing.
-- Scroll relationship and interruption behavior.
-- Touch and mobile behavior.
-- \`prefers-reduced-motion\` behavior.
-- Static/low-power fallback.
+Do not choose effects before deciding the product's motion language. Read:
+- \`knowledge/motion/system.md\` for motion personality, choreography, tokens, lifecycle, accessibility and performance rules.
+- \`knowledge/motion/catalog.md\` and \`knowledge/design-system/visual-catalog.json\` for the pattern inventory and easing functions.
+- \`knowledge/motion/research-and-inspiration.md\` for reference research and evidence-capture requirements.
+- \`knowledge/motion/library-registry.json\` for implementation capabilities, free/commercial terms and restrictions.
 
-Use \`knowledge/motion/patterns.yaml\` for reusable patterns. Use
-\`vexolith.motion.validate\` to reject missing fallbacks, long unjustified durations, scroll
-hijacking, and essential content blocked by animation.
+Research 2–4 relevant examples from Awwwards, Landing Love and official MotionSites.ai:
+- Use Awwwards to isolate individual mechanics such as WebGL hover, 3D scroll, cursor response, scene transitions, SVG and typography animation.
+- Use Landing Love's full-page recordings to understand load, scroll, section rhythm, hover, transitions and mobile choreography. A screenshot alone is not motion evidence.
+- Use MotionSites.ai's 3D & interactive and scroll collections as inspiration for camera paths, product flythroughs, object reveals and spatial interactions. Do not copy source, identity, copy, paid prompts, templates or unlicensed assets.
+- Treat \`motionsites.dev\` as a separate domain, not the official MotionSites product. Do not use paid membership content or assume its assets are free.
+
+For each selected reference, record URL, viewport, date, evidence path, trigger, initial/final state, animated property, visible timing/easing, scroll relationship, touch/mobile behavior, reduced-motion alternative, observed facts, inferences and unknowns. Keep observations separate from inferred implementation.
+
+Call \`vexolith.motion.system.recommend\` to create the motion-system blueprint. Supply framework, product purpose, vertical, personality (2–3 attributes), intensity, triggers, reduced-motion requirement, license policy and whether 3D is actually needed. The result should define:
+- Motion personality and exclusions.
+- Duration, easing, distance, scale, stagger and spring tokens.
+- Page-level choreography and component state transitions.
+- One signature sequence plus restrained supporting feedback.
+- Library stack and license-aware alternatives.
+- Accessibility, interruption, native-scroll and performance contracts.
+- Optional 3D scene plan and static fallbacks.
+
+Use \`vexolith.motion.recommend\` for narrower interaction-specific shortlists and \`vexolith.motion.validate\` for the final sequence plan. Do not apply every pattern returned by the catalogue.
+
+### 7. 3D and scene architecture
+
+Use Three.js only when depth, camera, geometry, material, spatial relationships or 3D manipulation materially improve the user's understanding or product experience. Otherwise prefer DOM, CSS perspective, SVG or a static image.
+
+Before implementation:
+1. Read \`knowledge/3d/scene-architecture.md\` and the library registry.
+2. Call \`vexolith.3d.stack.recommend\` with framework, scene intent, complexity, asset type and only the features the scene needs.
+3. Review the license, peer compatibility, model/texture/HDRI rights and bundle impact. Do not install every optional package.
+4. Keep primary content, forms, navigation, labels and essential controls in semantic DOM; use the canvas only for the spatial scene.
+5. Define camera/object keyframes and normalized scroll progress without capturing wheel, touch or keyboard scrolling.
+6. Include a poster/static fallback, WebGL-unavailable and context-loss behavior, reduced motion, touch controls, bounded device-pixel ratio, lazy loading, offscreen pause and GPU-resource cleanup.
+
+Framework guidance: Three.js directly for framework-neutral applications; React Three Fiber with Three.js for React; Threlte for Svelte. Drei, postprocessing, physics, UI-kit, gltfjsx and Theatre Core are optional and must be justified. Theatre Studio is a separate AGPL development tool and must not be bundled into production. React Bits is MIT + Commons Clause: it may be used in client projects under its restrictions, but never package its component source into Vexolith or another competing component/agent design-system product. GSAP is free for commercial use under its custom Standard License, not an MIT/Apache license; verify the current license before use. Prefer permissive MIT/Apache packages when they satisfy the brief.
+
+Do not add paid APIs, metered services, premium templates, paid prompts, premium component libraries or required subscriptions. Check asset licenses separately from library licenses.
 
 ### 7. Implementation and engineering
 

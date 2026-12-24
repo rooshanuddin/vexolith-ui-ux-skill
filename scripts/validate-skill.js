@@ -75,9 +75,21 @@ const requiredPaths = [
   'knowledge/verticals/restaurant.yaml',
   'knowledge/verticals/custom.yaml',
   'knowledge/motion/patterns.yaml',
+  'knowledge/motion/catalog.md',
+  'knowledge/motion/implementation-recipes.md',
+  'knowledge/motion/system.md',
+  'knowledge/motion/research-and-inspiration.md',
+  'knowledge/motion/library-registry.json',
+  'knowledge/3d/scene-architecture.md',
+  'knowledge/design-system/color-intelligence.md',
+  'knowledge/design-system/visual-catalog.json',
   'knowledge/visual-craft/acceptance.md',
   'knowledge/marketplace/targets.json',
   'packages/core/design-contracts.js',
+  'packages/core/visual-system.js',
+  'packages/core/motion-architecture.js',
+  'packages/core/test/motion-architecture.test.js',
+  'packages/core/test/visual-system.test.js',
   'packages/core/distribution-policy.js',
   'packages/core/test/design-contracts.test.js',
   'packages/core/test/distribution-policy.test.js',
@@ -130,14 +142,31 @@ if (assetManifest) {
   }
 }
 
+const visualCatalog = parseJson('knowledge/design-system/visual-catalog.json');
+const motionRegistry = parseJson('knowledge/motion/library-registry.json');
+if (motionRegistry) {
+  if (!Array.isArray(motionRegistry.libraries) || motionRegistry.libraries.length < 14) errors.push('Motion library registry must contain at least 14 entries');
+  if (!Array.isArray(motionRegistry.inspirationSources) || motionRegistry.inspirationSources.length < 8) errors.push('Motion inspiration registry must contain at least 8 sources');
+  const reactBits = motionRegistry.libraries.find(item => item.id === 'react-bits');
+  if (!reactBits || reactBits.license?.class !== 'restricted-commercial') errors.push('React Bits Commons Clause restriction must be recorded');
+  const gsap = motionRegistry.libraries.find(item => item.id === 'gsap');
+  if (!gsap || gsap.license?.class !== 'custom-free-commercial') errors.push('GSAP custom license classification is missing');
+}
+
+if (visualCatalog) {
+  if (!Array.isArray(visualCatalog.palettes) || visualCatalog.palettes.length < 10) errors.push('Visual catalog must contain at least 10 palette directions');
+  if (!Array.isArray(visualCatalog.motion) || visualCatalog.motion.length < 80) errors.push('Visual catalog must contain at least 80 motion patterns');
+  if (!Array.isArray(visualCatalog.easingFunctions) || visualCatalog.easingFunctions.length < 8) errors.push('Visual catalog must define easing functions');
+}
+
 const rootPackage = parseJson('package.json');
-if (rootPackage && rootPackage.version !== '2.2.0-alpha.1') {
+if (rootPackage && rootPackage.version !== '2.3.0-alpha.1') {
   errors.push('Root package version does not match the skill version');
 }
 const mcpSource = read('mcp-server/index.js');
 const toolCount = mcpSource.split("name: 'vexolith.").length - 1;
-if (toolCount !== 31) errors.push('Expected 31 MCP tools, found ' + toolCount);
-if (!mcpSource.includes('31 tools')) errors.push('MCP startup tool inventory message is stale');
+if (toolCount !== 36) errors.push('Expected 36 MCP tools, found ' + toolCount);
+if (!mcpSource.includes('36 tools')) errors.push('MCP startup tool inventory message is stale');
 
 if (skill.includes('Prime N Tech')) warnings.push('Legacy Prime N Tech benchmark text still appears in the skill');
 
@@ -147,4 +176,4 @@ if (errors.length) {
   process.exit(1);
 }
 warnings.forEach(warning => console.warn('WARNING: ' + warning));
-console.log('Vexolith skill, 31-tool MCP inventory, developer-tool profile, and marketplace registry validated.');
+console.log('Vexolith skill, 36-tool MCP inventory, visual intelligence catalogs, developer-tool profile, and marketplace registry validated.');

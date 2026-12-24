@@ -63,10 +63,16 @@ for (const provider of providers) {
     exists(base + 'reference-engine/local-audit.js');
     const bundledMcp = fs.readFileSync(path.join(outputRoot, base, 'mcp-server/index.js'), 'utf8');
     const bundledToolCount = bundledMcp.split("name: 'vexolith.").length - 1;
-    if (bundledToolCount !== 31) errors.push(provider + ': expected 31 bundled MCP tools, found ' + bundledToolCount);
+    if (bundledToolCount !== 36) errors.push(provider + ': expected 36 bundled MCP tools, found ' + bundledToolCount);
     if (!bundledMcp.includes('vexolith.visual.audit')) errors.push(provider + ': local visual audit tool is missing');
 
     exists(base + 'packages/core/design-contracts.js');
+    exists(base + 'packages/core/visual-system.js');
+    exists(base + 'packages/core/motion-architecture.js');
+    exists(base + 'knowledge/motion/library-registry.json');
+    exists(base + 'knowledge/motion/system.md');
+    exists(base + 'knowledge/3d/scene-architecture.md');
+    exists(base + 'knowledge/design-system/visual-catalog.json');
   }
 }
 

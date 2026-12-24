@@ -89,12 +89,17 @@ async function main() {
     const listed = await request(2, 'tools/list', {});
     const tools = listed.result && listed.result.tools;
     assert.ok(Array.isArray(tools), 'MCP tools/list returned no tools');
-    assert.equal(tools.length, 31, 'Expected 31 MCP tools');
+    assert.equal(tools.length, 36, 'Expected 36 MCP tools');
     for (const name of [
       'vexolith.reference.capture',
       'vexolith.visual.audit',
       'vexolith.decision.add',
       'vexolith.project.list',
+      'vexolith.design.palette.recommend',
+      'vexolith.motion.recommend',
+      'vexolith.design.catalog',
+      'vexolith.motion.system.recommend',
+      'vexolith.3d.stack.recommend',
       'vexolith.design.contrast',
       'vexolith.design.tokens.validate',
       'vexolith.architecture.validate',
@@ -178,6 +183,40 @@ async function main() {
     const listedProjects = await callTool(18, 'vexolith.project.list', { vertical: 'developer-tool' });
     assert.equal(listedProjects.projects.length, 1);
 
+    const palette = await callTool(30, 'vexolith.design.palette.recommend', { vertical: 'restaurant', scheme: 'light', mood: ['warm','welcoming'], brandColors: { primary: '#9A452C', text: '#222222' } });
+    assert.equal(palette.recommendations.length, 3);
+    assert.ok(palette.recommendations[0].tokens['color.canvas']);
+    assert.equal(palette.recommendations[0].colors.primary, '#9A452C');
+    assert.ok(palette.recommendations[0].cssVariables.includes('--color-primary: #9A452C;'));
+
+    const motionSuggestions = await callTool(31, 'vexolith.motion.recommend', { context: ['button','cta'], triggers: ['hover','focus'], framework: 'css', intensity: 'subtle' });
+    assert.ok(motionSuggestions.recommendations.some(item => ['fill-sweep','button-lift'].includes(item.id)));
+
+    const visualCatalog = await callTool(32, 'vexolith.design.catalog', {});
+    assert.ok(visualCatalog.catalog.paletteCount >= 10);
+    assert.ok(visualCatalog.catalog.motionPatternCount >= 80);
+    assert.ok(visualCatalog.catalog.easingFunctions.length >= 8);
+
+    const motionSystem = await callTool(33, 'vexolith.motion.system.recommend', {
+      framework: 'react', vertical: 'developer-tool',
+      purpose: 'explain the product and provide responsive interaction feedback',
+      personality: ['precise','confident'], features: ['gesture'],
+      intensity: 'balanced', reducedMotion: true,
+      licensePolicy: 'permissive-only', productKind: 'agent-tool'
+    });
+    assert.equal(motionSystem.status, 'motion-system-blueprint-requires-design-review');
+    assert.ok(motionSystem.tokens.durationMs.normal === 280);
+    assert.ok(motionSystem.accessibility.some(item => item.includes('prefers-reduced-motion')));
+    assert.ok(!motionSystem.libraryStack.recommendations.some(item => item.id === 'react-bits'));
+
+    const threeStack = await callTool(34, 'vexolith.3d.stack.recommend', {
+      framework: 'react', sceneIntent: 'product-showcase',
+      complexity: 'moderate', assetType: 'procedural', features: []
+    });
+    assert.ok(threeStack.recommendations.some(item => item.id === 'three'));
+    assert.ok(threeStack.recommendations.some(item => item.id === 'react-three-fiber'));
+    assert.ok(threeStack.warnings.some(item => item.includes('native document scrolling')));
+
     const contrast = await callTool(19, 'vexolith.design.contrast', {
       foreground: '#000000', background: '#ffffff'
     });
@@ -241,7 +280,7 @@ async function main() {
       /External submission statuses require explicit confirmation/
     );
 
-    console.log('Vexolith MCP smoke test passed: 31 tools, local visual audit registration, project listing/persistence, design contracts, release gates, distribution readiness, and local submission tracking.');
+    console.log('Vexolith MCP smoke test passed: 36 tools, contextual palette, motion system and 3D stack recommendations, local visual audit registration, project listing/persistence, design contracts, release gates, distribution readiness, and local submission tracking.');
   } finally {
     child.kill('SIGTERM');
     await new Promise(resolve => {

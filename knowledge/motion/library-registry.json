@@ -1,0 +1,644 @@
+{
+  "schemaVersion": 1,
+  "verifiedOn": "2026-12-24",
+  "policy": {
+    "objective": "Free-to-use motion and 3D tooling; prefer permissive open-source licenses and require a per-project license decision before installation.",
+    "defaultLicensePolicy": "free-commercial",
+    "licensePolicies": {
+      "permissive-only": "Allow only permissive licenses explicitly recorded as MIT or Apache-2.0. Exclude custom, copyleft, Commons Clause and unverified terms.",
+      "free-commercial": "Allow no-charge commercial-use libraries after license review. Preserve all use restrictions; never treat free as permission to redistribute library source or assets."
+    },
+    "neverAssume": "The code library's license does not grant rights to the models, textures, fonts, HDRIs, Lottie files, audio, video, templates, or prompts used with it. Verify every asset separately.",
+    "noPaidDependencies": "Do not add paid tiers, paid APIs, metered services, premium registries, or required subscriptions. A free tier of a paid product is not an approved runtime dependency unless the project explicitly accepts its limits."
+  },
+  "libraries": [
+    {
+      "id": "motion",
+      "name": "Motion",
+      "packages": [
+        "motion"
+      ],
+      "homepage": "https://motion.dev/",
+      "repository": "https://github.com/motiondivision/motion",
+      "docs": "https://motion.dev/docs/react",
+      "frameworks": [
+        "react",
+        "vanilla",
+        "vue"
+      ],
+      "capabilities": [
+        "dom",
+        "gesture",
+        "spring",
+        "layout",
+        "scroll",
+        "timeline",
+        "svg"
+      ],
+      "license": {
+        "id": "MIT",
+        "class": "permissive",
+        "freeCommercial": true
+      },
+      "install": "npm install motion",
+      "recommendedFor": [
+        "react-ui",
+        "micro-interactions",
+        "layout-transitions",
+        "scroll-linked-dom"
+      ],
+      "notes": [
+        "Formerly Framer Motion; use imports from motion/react rather than framer-motion for new projects.",
+        "Prefer CSS for very simple transitions; use Motion when React state, gestures, layout or orchestration justify it."
+      ]
+    },
+    {
+      "id": "gsap",
+      "name": "GSAP",
+      "packages": [
+        "gsap"
+      ],
+      "homepage": "https://gsap.com/",
+      "repository": "https://github.com/greensock/GSAP",
+      "docs": "https://gsap.com/docs/v3/",
+      "frameworks": [
+        "vanilla",
+        "react",
+        "vue",
+        "svelte"
+      ],
+      "capabilities": [
+        "dom",
+        "svg",
+        "canvas",
+        "webgl",
+        "timeline",
+        "scroll",
+        "text-splitting",
+        "morph",
+        "motion-path"
+      ],
+      "license": {
+        "id": "GSAP Standard License",
+        "class": "custom-free-commercial",
+        "freeCommercial": true,
+        "permissiveOsi": false
+      },
+      "install": "npm install gsap",
+      "recommendedFor": [
+        "complex-timelines",
+        "scroll-storytelling",
+        "svg-morph",
+        "motion-path"
+      ],
+      "notes": [
+        "The official repository states GSAP and all plugins are free for commercial use; this is a custom no-charge license, not MIT/Apache.",
+        "Read the current standard license before use and retain required notices. Do not classify it as a permissive open-source dependency.",
+        "Use only when the timeline or plugin materially improves the result; avoid adding it alongside Motion for simple UI transitions."
+      ]
+    },
+    {
+      "id": "three",
+      "name": "Three.js",
+      "packages": [
+        "three"
+      ],
+      "homepage": "https://threejs.org/",
+      "repository": "https://github.com/mrdoob/three.js",
+      "docs": "https://threejs.org/docs/",
+      "examples": "https://threejs.org/examples/",
+      "frameworks": [
+        "vanilla",
+        "react",
+        "vue",
+        "svelte"
+      ],
+      "capabilities": [
+        "3d",
+        "webgl",
+        "webgpu",
+        "gltf",
+        "shader",
+        "animation",
+        "camera",
+        "postprocessing"
+      ],
+      "license": {
+        "id": "MIT",
+        "class": "permissive",
+        "freeCommercial": true
+      },
+      "install": "npm install three",
+      "recommendedFor": [
+        "custom-3d-scenes",
+        "product-visualization",
+        "data-visualization",
+        "shader-scenes"
+      ],
+      "notes": [
+        "Use the official examples as implementation references and pin a tested Three.js version.",
+        "Prefer DOM/SVG when the scene does not add meaningful spatial understanding.",
+        "Keep the scene progressively enhanced with a semantic DOM and static visual fallback."
+      ]
+    },
+    {
+      "id": "react-three-fiber",
+      "name": "React Three Fiber",
+      "packages": [
+        "@react-three/fiber"
+      ],
+      "homepage": "https://r3f.docs.pmnd.rs/",
+      "repository": "https://github.com/pmndrs/react-three-fiber",
+      "docs": "https://r3f.docs.pmnd.rs/",
+      "frameworks": [
+        "react"
+      ],
+      "capabilities": [
+        "3d",
+        "webgl",
+        "webgpu",
+        "react-scene-graph",
+        "pointer-events",
+        "animation"
+      ],
+      "license": {
+        "id": "MIT",
+        "class": "permissive",
+        "freeCommercial": true
+      },
+      "install": "npm install three @react-three/fiber",
+      "recommendedFor": [
+        "react-3d-scenes",
+        "interactive-product-scenes",
+        "react-integrated-3d"
+      ],
+      "notes": [
+        "Match major versions: Fiber 9 pairs with React 19; Fiber 8 pairs with React 18. Verify current compatibility before installation.",
+        "Use Canvas as a rendering boundary; keep navigation, headings, forms and primary actions in accessible DOM."
+      ]
+    },
+    {
+      "id": "drei",
+      "name": "Drei",
+      "packages": [
+        "@react-three/drei"
+      ],
+      "homepage": "https://drei.docs.pmnd.rs/",
+      "repository": "https://github.com/pmndrs/drei",
+      "docs": "https://drei.docs.pmnd.rs/",
+      "frameworks": [
+        "react"
+      ],
+      "capabilities": [
+        "3d-helpers",
+        "gltf",
+        "camera",
+        "controls",
+        "environment",
+        "shadows",
+        "text",
+        "instances"
+      ],
+      "license": {
+        "id": "MIT",
+        "class": "permissive",
+        "freeCommercial": true
+      },
+      "install": "npm install @react-three/drei",
+      "recommendedFor": [
+        "react-three-fiber-helpers",
+        "gltf-loading",
+        "camera-setup",
+        "environment-lighting"
+      ],
+      "notes": [
+        "Drei is a helper library for React Three Fiber, not a standalone Three.js renderer.",
+        "Import only the helpers actually used; verify their peer compatibility with the chosen Fiber and Three.js versions."
+      ]
+    },
+    {
+      "id": "react-three-postprocessing",
+      "name": "React Three Postprocessing",
+      "packages": [
+        "@react-three/postprocessing"
+      ],
+      "homepage": "https://github.com/pmndrs/react-postprocessing",
+      "repository": "https://github.com/pmndrs/react-postprocessing",
+      "docs": "https://github.com/pmndrs/react-postprocessing",
+      "frameworks": [
+        "react"
+      ],
+      "capabilities": [
+        "3d-postprocessing",
+        "bloom",
+        "depth-of-field",
+        "color-grading",
+        "webgl-effects"
+      ],
+      "license": {
+        "id": "MIT",
+        "class": "permissive",
+        "freeCommercial": true
+      },
+      "install": "npm install @react-three/postprocessing",
+      "recommendedFor": [
+        "selective-webgl-postprocessing",
+        "cinematic-3d-scenes"
+      ],
+      "notes": [
+        "Optional layer, not a default dependency. Use restrained effects and profile fill-rate and GPU cost.",
+        "Check the selected version's React Three Fiber, Three.js and postprocessing peer requirements."
+      ]
+    },
+    {
+      "id": "react-three-rapier",
+      "name": "React Three Rapier",
+      "packages": [
+        "@react-three/rapier"
+      ],
+      "homepage": "https://github.com/pmndrs/react-three-rapier",
+      "repository": "https://github.com/pmndrs/react-three-rapier",
+      "docs": "https://pmndrs.github.io/react-three-rapier/",
+      "frameworks": [
+        "react"
+      ],
+      "capabilities": [
+        "3d-physics",
+        "collisions",
+        "rigid-bodies",
+        "simulation"
+      ],
+      "license": {
+        "id": "MIT",
+        "class": "permissive",
+        "freeCommercial": true
+      },
+      "install": "npm install @react-three/rapier",
+      "recommendedFor": [
+        "actual-physics-interactions",
+        "physics-demos"
+      ],
+      "notes": [
+        "Use only when physical simulation is a core interaction; do not use a physics engine for decorative float or hover motion.",
+        "Match v2 with React 19 and Fiber 9; older React 18 projects require the compatible v1 line, subject to current project checks."
+      ]
+    },
+    {
+      "id": "react-three-uikit",
+      "name": "React Three UI Kit",
+      "packages": [
+        "@react-three/uikit"
+      ],
+      "homepage": "https://github.com/pmndrs/uikit",
+      "repository": "https://github.com/pmndrs/uikit",
+      "docs": "https://github.com/pmndrs/uikit",
+      "frameworks": [
+        "react"
+      ],
+      "capabilities": [
+        "3d-ui",
+        "spatial-ui",
+        "webgl-ui",
+        "layout"
+      ],
+      "license": {
+        "id": "MIT",
+        "class": "permissive",
+        "freeCommercial": true
+      },
+      "install": "npm install @react-three/uikit",
+      "recommendedFor": [
+        "spatial-ui",
+        "xr-ui",
+        "webgl-native-controls"
+      ],
+      "notes": [
+        "This renders UI in the 3D scene. It is not a replacement for accessible DOM UI on ordinary websites.",
+        "Use only for genuinely spatial interfaces, product configurators or XR experiences."
+      ]
+    },
+    {
+      "id": "gltfjsx",
+      "name": "gltfjsx",
+      "packages": [
+        "gltfjsx"
+      ],
+      "homepage": "https://github.com/pmndrs/gltfjsx",
+      "repository": "https://github.com/pmndrs/gltfjsx",
+      "docs": "https://github.com/pmndrs/gltfjsx",
+      "frameworks": [
+        "react"
+      ],
+      "capabilities": [
+        "gltf",
+        "asset-pipeline",
+        "scene-optimization"
+      ],
+      "license": {
+        "id": "MIT",
+        "class": "permissive",
+        "freeCommercial": true
+      },
+      "install": "npx gltfjsx model.glb --transform",
+      "recommendedFor": [
+        "convert-gltf-to-react-components",
+        "gltf-scene-cleanup"
+      ],
+      "notes": [
+        "A development/build-time asset conversion tool, not a runtime animation engine.",
+        "The converted model's source license remains separate; optimize mesh, texture and material complexity."
+      ]
+    },
+    {
+      "id": "threlte",
+      "name": "Threlte",
+      "packages": [
+        "@threlte/core"
+      ],
+      "homepage": "https://threlte.xyz/",
+      "repository": "https://github.com/threlte/threlte",
+      "docs": "https://threlte.xyz/docs/",
+      "frameworks": [
+        "svelte"
+      ],
+      "capabilities": [
+        "3d",
+        "threejs",
+        "svelte-scene-graph",
+        "gltf",
+        "physics",
+        "theatre"
+      ],
+      "license": {
+        "id": "MIT",
+        "class": "permissive",
+        "freeCommercial": true
+      },
+      "install": "npm install @threlte/core",
+      "recommendedFor": [
+        "svelte-3d-scenes",
+        "svelte-webgl-products"
+      ],
+      "notes": [
+        "Three.js-based declarative framework for Svelte. Select its optional packages separately according to scene needs.",
+        "Check current package matrix and peer versions before installation."
+      ]
+    },
+    {
+      "id": "theatre-core",
+      "name": "Theatre.js Core",
+      "packages": [
+        "@theatre/core"
+      ],
+      "homepage": "https://www.theatrejs.com/",
+      "repository": "https://github.com/theatre-js/theatre",
+      "docs": "https://www.theatrejs.com/docs/latest/",
+      "frameworks": [
+        "vanilla",
+        "react",
+        "vue",
+        "svelte"
+      ],
+      "capabilities": [
+        "timeline",
+        "keyframes",
+        "3d-animation",
+        "camera-animation",
+        "svg-animation",
+        "motion-graphics"
+      ],
+      "license": {
+        "id": "Apache-2.0",
+        "class": "permissive",
+        "freeCommercial": true
+      },
+      "install": "npm install @theatre/core",
+      "recommendedFor": [
+        "authored-motion-timelines",
+        "camera-choreography",
+        "complex-keyframe-sequences"
+      ],
+      "notes": [
+        "Core can run the authored animation in the product. The visual Studio editor is a separate package and license.",
+        "Use Theatre when a timeline-based authoring workflow adds value beyond Motion or GSAP."
+      ]
+    },
+    {
+      "id": "theatre-studio",
+      "name": "Theatre.js Studio",
+      "packages": [
+        "@theatre/studio"
+      ],
+      "homepage": "https://www.theatrejs.com/",
+      "repository": "https://github.com/theatre-js/theatre",
+      "docs": "https://www.theatrejs.com/docs/latest/",
+      "frameworks": [
+        "vanilla",
+        "react",
+        "vue",
+        "svelte"
+      ],
+      "capabilities": [
+        "visual-timeline-editor",
+        "dev-authoring"
+      ],
+      "license": {
+        "id": "AGPL-3.0",
+        "class": "copyleft",
+        "freeCommercial": true
+      },
+      "install": "npm install --save-dev @theatre/studio",
+      "recommendedFor": [
+        "local-development-authoring-only"
+      ],
+      "notes": [
+        "Development authoring tool only; do not bundle it into a production site or Vexolith's provider packages.",
+        "AGPL-3.0 is not in the default permissive shortlist. Review obligations before team use or redistribution. Theatre Core has a separate Apache-2.0 license."
+      ]
+    },
+    {
+      "id": "lenis",
+      "name": "Lenis",
+      "packages": [
+        "lenis"
+      ],
+      "homepage": "https://lenis.darkroom.engineering/",
+      "repository": "https://github.com/darkroomengineering/lenis",
+      "docs": "https://github.com/darkroomengineering/lenis",
+      "frameworks": [
+        "vanilla",
+        "react",
+        "vue",
+        "svelte"
+      ],
+      "capabilities": [
+        "smooth-scroll",
+        "scroll-normalization"
+      ],
+      "license": {
+        "id": "MIT",
+        "class": "permissive",
+        "freeCommercial": true
+      },
+      "install": "npm install lenis",
+      "recommendedFor": [
+        "opt-in-smooth-scroll"
+      ],
+      "notes": [
+        "Optional smooth-scroll helper, not a requirement for scroll animation. Keep wheel, touch, keyboard and anchor navigation functional.",
+        "Do not use it to hijack or trap scroll. The user must be able to stop, bypass or disable smoothing."
+      ]
+    },
+    {
+      "id": "lottie-player",
+      "name": "Lottie Player",
+      "packages": [
+        "@lottiefiles/lottie-player"
+      ],
+      "homepage": "https://lottiefiles.com/web-player",
+      "repository": "https://github.com/LottieFiles/lottie-player",
+      "docs": "https://github.com/LottieFiles/lottie-player",
+      "frameworks": [
+        "vanilla",
+        "react",
+        "vue",
+        "svelte"
+      ],
+      "capabilities": [
+        "vector-animation",
+        "json-animation",
+        "web-component"
+      ],
+      "license": {
+        "id": "MIT",
+        "class": "permissive",
+        "freeCommercial": true
+      },
+      "install": "npm install @lottiefiles/lottie-player",
+      "recommendedFor": [
+        "small-vector-illustrations",
+        "brand-micro-animations"
+      ],
+      "notes": [
+        "The player code is MIT. Each animation JSON/file still has its own creator license and usage restrictions.",
+        "Prefer lightweight, purposeful assets; do not make a decorative animation the only carrier of essential information."
+      ]
+    },
+    {
+      "id": "react-bits",
+      "name": "React Bits",
+      "packages": [],
+      "homepage": "https://reactbits.dev/",
+      "repository": "https://github.com/DavidHDev/react-bits",
+      "docs": "https://reactbits.dev/get-started/introduction",
+      "frameworks": [
+        "react"
+      ],
+      "capabilities": [
+        "copy-source-components",
+        "text-animation",
+        "backgrounds",
+        "micro-interactions",
+        "animated-ui"
+      ],
+      "license": {
+        "id": "MIT + Commons Clause",
+        "class": "restricted-commercial",
+        "freeCommercial": true,
+        "redistributionAllowed": false
+      },
+      "install": "Copy an individually selected free component from its docs; do not install a Pro registry.",
+      "recommendedFor": [
+        "inspiration",
+        "individual-client-app-component-copy"
+      ],
+      "notes": [
+        "Free components may be used in client websites/apps, but Commons Clause restricts selling, sublicensing or redistributing components and prohibits competing component-library use.",
+        "Do not copy React Bits source into Vexolith or package it as part of Vexolith's own component/agent design system. Use it as inspiration or direct the agent to a specific component only after a project-scope license check.",
+        "The site also sells Pro content; use only pages explicitly marked free."
+      ]
+    }
+  ],
+  "inspirationSources": [
+    {
+      "id": "awwwards",
+      "name": "Awwwards",
+      "url": "https://www.awwwards.com/inspiration/",
+      "role": "Award-level websites and individual interaction elements",
+      "researchMethod": "Inspect desktop/mobile element examples, then isolate the motion primitive: WebGL hover, 3D scroll, scene transition, text animation, preloader.",
+      "assetPolicy": "Inspiration only. Do not copy website assets, source code, identity, copy or paid resources."
+    },
+    {
+      "id": "landing-love",
+      "name": "Landing Love",
+      "url": "https://www.landing.love/",
+      "role": "Full-page video recordings of animated websites",
+      "researchMethod": "Watch the whole page; map load, scroll, section sequencing, cursor/hover, typography, 3D scene and responsive behavior. Use its effect and 3D/ThreeJS categories.",
+      "assetPolicy": "Inspiration only. Each site and its assets remain owned by their respective creators."
+    },
+    {
+      "id": "landing-love-about",
+      "name": "Landing Love — Why video",
+      "url": "https://www.landing.love/about/",
+      "role": "Explains full-page motion recordings",
+      "researchMethod": "Use recordings rather than first-viewport screenshots to observe actual motion states and timing.",
+      "assetPolicy": "Research reference only."
+    },
+    {
+      "id": "motionsites-official",
+      "name": "MotionSites.ai",
+      "url": "https://www.motionsites.ai/",
+      "role": "AI website, animation, 3D and dashboard design examples",
+      "researchMethod": "Browse the 3D & interactive, scroll animation, cinematic and category collections; use only free examples for study.",
+      "assetPolicy": "Do not assume templates, prompts, models or backgrounds are freely redistributable. This is inspiration, not a required dependency."
+    },
+    {
+      "id": "motionsites-3d",
+      "name": "MotionSites.ai — 3D templates",
+      "url": "https://www.motionsites.ai/templates/3d",
+      "role": "3D/WebGL scene and scroll-interaction inspiration",
+      "researchMethod": "Study camera movement, scroll-to-scene synchronization, pointer response, scene changes and the relationship between 3D canvas and DOM.",
+      "assetPolicy": "Free examples only for inspiration; do not import paid templates or prompts."
+    },
+    {
+      "id": "motionsites-dev-domain-warning",
+      "name": "motionsites.dev domain check",
+      "url": "https://motionsites.dev/en",
+      "role": "Domain identity and payment check",
+      "researchMethod": "Treat as a separate prompt marketplace; the official MotionSites.ai domain states that it is the only official domain and disclaims affiliation with other similarly named sites.",
+      "assetPolicy": "Do not identify as the official MotionSites service or assume membership content is free."
+    },
+    {
+      "id": "threejs-examples",
+      "name": "Three.js examples",
+      "url": "https://threejs.org/examples/",
+      "role": "Official low-level Three.js implementation demos",
+      "researchMethod": "Inspect the closest example for geometry, camera, shaders, controls, animation, loaders and post-processing before writing custom scene code.",
+      "assetPolicy": "Library examples are MIT; any referenced third-party models, textures or media require separate rights review."
+    },
+    {
+      "id": "react-bits",
+      "name": "React Bits",
+      "url": "https://reactbits.dev/",
+      "role": "Animated React component and background inspiration/source",
+      "researchMethod": "Browse effect families and compare plain CSS versus Tailwind variants; copy only a free item when permitted by the Commons Clause.",
+      "assetPolicy": "MIT + Commons Clause restrictions apply; not suitable for repackaging inside Vexolith."
+    },
+    {
+      "id": "motion-library",
+      "name": "Motion",
+      "url": "https://motion.dev/",
+      "role": "Open-source DOM/React motion implementation",
+      "researchMethod": "Use for declarative UI state, gestures, layout, springs and scroll-linked DOM motion.",
+      "assetPolicy": "MIT."
+    },
+    {
+      "id": "theatre-js",
+      "name": "Theatre.js",
+      "url": "https://www.theatrejs.com/",
+      "role": "High-fidelity keyframe/timeline choreography",
+      "researchMethod": "Use Core at runtime where a designed timeline is useful; treat Studio as a separate development-only AGPL package.",
+      "assetPolicy": "Core Apache-2.0; Studio AGPL-3.0."
+    }
+  ]
+}

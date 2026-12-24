@@ -17,6 +17,8 @@ const { ProjectStore, transitionProject, addReference, recordSubmission, addDeci
 const projectStore = new ProjectStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
 const { captureReference } = require('../reference-engine/capture');
 const { auditLocalPage } = require('../reference-engine/local-audit');
+const { recommendPalettes, recommendMotion, listVisualCatalog } = require('../packages/core/visual-system');
+const { recommendMotionStack, recommend3DStack, recommendMotionSystem, listMotionLibraries } = require('../packages/core/motion-architecture');
 
 // ============================================================================
 // Brand Kit Registry — every harness gets its own brand kit
@@ -973,6 +975,69 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       }
     },
     {
+      name: 'vexolith.design.palette.recommend',
+      description: 'Rank task-aware light/dark palette directions using product, audience, mood and brand constraints; returns semantic roles and baseline contrast evidence.',
+      inputSchema: { type: 'object', properties: {
+        vertical: { type: 'string' }, scheme: { type: 'string', enum: ['light','dark','auto'] },
+        product: { type: 'string' }, audience: { type: 'string' }, mood: { type: 'array', items: { type: 'string' } },
+        keywords: { type: 'array', items: { type: 'string' } },
+        brandColors: { type: 'object', properties: { canvas: { type: 'string' }, surface: { type: 'string' }, elevated: { type: 'string' }, text: { type: 'string' }, textMuted: { type: 'string' }, primary: { type: 'string' }, secondary: { type: 'string' }, accent: { type: 'string' }, border: { type: 'string' }, success: { type: 'string' }, warning: { type: 'string' }, danger: { type: 'string' } } }
+      } }
+    },
+    {
+      name: 'vexolith.motion.recommend',
+      description: 'Shortlist motion patterns by purpose, trigger, product context, intensity and implementation mechanism, including reduced-motion alternatives.',
+      inputSchema: { type: 'object', properties: {
+        context: { type: 'array', items: { type: 'string' } }, purpose: { type: 'string' },
+        vertical: { type: 'string' }, tags: { type: 'array', items: { type: 'string' } },
+        triggers: { type: 'array', items: { type: 'string', enum: ['load','scroll','hover','focus','click','pointer','time','state'] } },
+        intensity: { type: 'string', enum: ['subtle','balanced','expressive'] },
+        framework: { type: 'string', enum: ['css','web-animations','motion','framer-motion','react-spring','javascript','threejs','canvas','view-transitions','css-scroll-timeline','css-sticky','auto'] },
+        reducedMotion: { type: 'string', enum: ['static','simplified'] }, limit: { type: 'integer', minimum: 1, maximum: 20 }
+      } }
+    },
+    {
+      name: 'vexolith.design.catalog',
+      description: 'List available palette directions and motion families/patterns in the bundled visual design catalog.',
+      inputSchema: { type: 'object', properties: {} }
+    },
+    {
+      name: 'vexolith.motion.system.recommend',
+      description: 'Build a task-aware motion design system: personality, semantic timing tokens, page choreography, accessibility/performance contracts, library stack and optional 3D plan.',
+      inputSchema: { type: 'object', properties: {
+        framework: { type: 'string', enum: ['auto','vanilla','react','vue','svelte'] },
+        purpose: { type: 'string' }, context: { type: 'array', items: { type: 'string' } },
+        vertical: { type: 'string' }, personality: { type: 'array', items: { type: 'string' } },
+        intensity: { type: 'string', enum: ['subtle','balanced','expressive'] },
+        features: { type: 'array', items: { type: 'string' } },
+        triggers: { type: 'array', items: { type: 'string', enum: ['load','scroll','hover','focus','click','pointer','time','state'] } },
+        motionFramework: { type: 'string', enum: ['css','web-animations','motion','framer-motion','react-spring','javascript','auto'] },
+        requires3D: { type: 'boolean' }, sceneIntent: { type: 'string' },
+        sceneComplexity: { type: 'string', enum: ['low','moderate','high'] },
+        assetType: { type: 'string', enum: ['procedural','gltf','shader','mixed'] },
+        sceneFeatures: { type: 'array', items: { type: 'string' } }, physics: { type: 'boolean' },
+        reducedMotion: { type: 'boolean' },
+        licensePolicy: { type: 'string', enum: ['permissive-only','free-commercial'] },
+        productKind: { type: 'string', enum: ['website','app','component-library','template-marketplace','agent-tool','other'] },
+        allowRestrictedComponents: { type: 'boolean' },
+        limit: { type: 'integer', minimum: 1, maximum: 20 }
+      } }
+    },
+    {
+      name: 'vexolith.3d.stack.recommend',
+      description: 'Recommend a free, framework-compatible Three.js/WebGL stack with explicit license metadata, optional add-ons, asset pipeline, fallback and performance warnings.',
+      inputSchema: { type: 'object', properties: {
+        framework: { type: 'string', enum: ['auto','vanilla','react','vue','svelte'] },
+        sceneIntent: { type: 'string' },
+        complexity: { type: 'string', enum: ['low','moderate','high'] },
+        assetType: { type: 'string', enum: ['procedural','gltf','shader','mixed'] },
+        features: { type: 'array', items: { type: 'string' } },
+        physics: { type: 'boolean' }, reducedMotion: { type: 'boolean' },
+        licensePolicy: { type: 'string', enum: ['permissive-only','free-commercial'] },
+        productKind: { type: 'string', enum: ['website','app','component-library','template-marketplace','agent-tool','other'] }
+      } }
+    },
+    {
       name: 'vexolith.design.contrast',
       description: 'Calculate a WCAG-style contrast ratio for two hex colors and the selected usage threshold.',
       inputSchema: {
@@ -1110,6 +1175,11 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
     case 'vexolith.webgl.evaluate': return vexolithWebGLEvaluate(args);
     case 'vexolith.decision.add': return vexolithDecisionAdd(args);
     case 'vexolith.project.list': return vexolithProjectList(args);
+    case 'vexolith.design.palette.recommend': return vexolithCoreResult({ ok: true, ...recommendPalettes(args) });
+    case 'vexolith.motion.recommend': return vexolithCoreResult({ ok: true, ...recommendMotion(args) });
+    case 'vexolith.design.catalog': return vexolithCoreResult({ ok: true, catalog: { ...listVisualCatalog(), libraries: listMotionLibraries() } });
+    case 'vexolith.motion.system.recommend': return vexolithCoreResult({ ok: true, ...recommendMotionSystem(args) });
+    case 'vexolith.3d.stack.recommend': return vexolithCoreResult({ ok: true, ...recommend3DStack(args) });
     case 'vexolith.design.contrast': return vexolithContrastCheck(args);
     case 'vexolith.design.tokens.validate': return vexolithTokenValidate(args);
     case 'vexolith.architecture.validate': return vexolithArchitectureValidate(args);
@@ -1125,6 +1195,6 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
 
 const transport = new StdioServerTransport();
 server.connect(transport);
-console.error('Vexolith MCP server running on stdio (31 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 18 shared-core)');
+console.error('Vexolith MCP server running on stdio (36 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 23 shared-core)');
 
 // MCP schemas defined at top of file
