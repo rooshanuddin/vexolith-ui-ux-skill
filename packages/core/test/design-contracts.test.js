@@ -33,6 +33,19 @@ test('release gate rejects not-applicable status without an explanation', () => 
   assert.ok(result.errors.some(error => error.includes('not_applicable without a reason')));
 });
 
+test('release readiness requires an explicit Three.js scene gate or reasoned not-applicable status', () => {
+  const gates = {};
+  for (const id of RELEASE_GATES) gates[id] = { status: 'pass', evidence: ['evidence/' + id + '.json'] };
+  gates.threeDScene = { status: 'not_applicable' };
+  const blocked = evaluateReleaseReadiness({ gates });
+  assert.equal(blocked.productionReady, false);
+  assert.ok(blocked.errors.some(error => error.includes('not_applicable without a reason')));
+  gates.threeDScene = { status: 'not_applicable', reason: 'This release is an MCP-only non-visual runtime.' };
+  const valid = evaluateReleaseReadiness({ gates });
+  assert.equal(valid.productionReady, true);
+  assert.ok(valid.notApplicable.includes('threeDScene'));
+});
+
 test('contrast ratio follows WCAG relative luminance calculation', () => {
   assert.equal(contrastRatio('#000000', '#ffffff'), 21);
   assert.equal(evaluateContrast('#777777', '#ffffff').passes, false);
