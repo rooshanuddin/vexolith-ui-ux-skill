@@ -58,7 +58,7 @@ Start the local stdio MCP server:
 node mcp-server/index.js
 ~~~
 
-The MCP server exposes 36 tools. Project data defaults to the current working directory's
+The MCP server exposes 36 tools. The shared motion-system recommender always includes the mandatory Three.js scene plan. Project data defaults to the current working directory's
 \`.vexolith/projects/\` folder; set \`VEXOLITH_PROJECT_ROOT\` to an explicit project data
 directory when the host runs from a different working directory.
 
@@ -89,15 +89,15 @@ own landing page; no NestJS visual identity, wording, code or artwork is reused.
 - Versioned project contracts and workflow phases through distribution.
 - Local persistence, project listing and auditable decisions.
 - Reference evidence states: observed, inferred, unavailable and unverified.
-- Vertical profiles for agencies, freelancers, SaaS, PaaS, developer tools, fashion,
-  restaurants and custom products.
+- A 20-family extensible business vertical matrix plus vertical profiles and 12 experience archetypes; business category and visitor experience are classified independently.
+- A persisted Business Visual DNA contract for category research, competitor mapping, visual thesis, asset rights, 3D scene, motion score, DOM boundaries and measurable acceptance.
 - Contextual color palette recommendation, semantic role tokens and contrast validation.
 - An 85-pattern motion catalogue spanning ten interaction families, with nine easing functions and reduced-motion alternatives.
 - A motion design system with personality, semantic timing tokens, section choreography, focus/touch parity, scroll contracts and performance lifecycle.
 - A license-aware motion/3D library registry covering Motion, GSAP, Three.js, React Three Fiber, Drei, Threlte, Theatre.js, Lottie, React Bits and optional scene helpers.
 - Framework-aware Three.js/WebGL scene recommendations with DOM boundaries, GLTF asset pipeline, fallback, reduced-motion, GPU and cleanup requirements.
 - Page-architecture and motion-plan validators.
-- Conservative WebGL justification policy.
+- Mandatory business-specific Three.js scene for every new visual website/product experience, with framework adapters, lower-complexity procedural scenes, semantic DOM and tested fallback.
 - Evidence-backed production release gates.
 - Provider-specific distribution readiness and local submission tracking.
 
