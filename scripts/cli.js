@@ -17,7 +17,7 @@ function run(cmd,args,extra={}){
  if(process.platform==='win32'){
   const quote=value=>'"'+String(value).replace(/"/g,'""')+'"';
   const commandLine=[cmd,...args].map(quote).join(' ');
-  return spawnSync(process.env.ComSpec||'cmd.exe',['/d','/s','/c',commandLine],{encoding:'utf8',windowsHide:true,...extra});
+  return spawnSync(process.env.ComSpec||'cmd.exe',['/d','/s','/c','"'+commandLine+'"'],{encoding:'utf8',...extra,windowsHide:true,windowsVerbatimArguments:true});
  }
  return spawnSync(cmd,args,{encoding:'utf8',windowsHide:true,...extra});
 }
@@ -216,8 +216,8 @@ function removeCodexProjectEntry(file,o){
 function configureCli(agent,server,o){
  if(o.scope==='project'&&agent.id==='codex')return addCodexProjectEntry(codexProjectConfig(o.projectRoot),server,o);
  if(!hasBinary(agent.mcp.command)){say('Manual MCP step for '+agent.name+': '+agent.mcp.docs);return false;}
- const scopeArgs=o.scope==='project'&&(agent.id==='claude-code'||agent.id==='gemini-cli')?['--scope','project']:agent.id==='gemini-cli'?['--scope','user']:[];
- const listArgs=['mcp','list',...scopeArgs];
+ const listArgs=['mcp','list'];
+ const cwd=o.scope==='project'?o.projectRoot:process.cwd();
  if(o.dryRun){
   say('[dry-run] inspect '+agent.mcp.command+' '+listArgs.join(' '));
   const args=fillArgs(agent.mcp,server);
@@ -225,7 +225,7 @@ function configureCli(agent,server,o){
   say('[dry-run] '+agent.mcp.command+' '+args.join(' '));
   return true;
  }
- const existing=run(agent.mcp.command,listArgs,{encoding:'utf8'});
+ const existing=run(agent.mcp.command,listArgs,{encoding:'utf8',cwd});
  if(existing.status!==0){
   say('Could not safely inspect existing '+agent.name+' MCP servers; no changes made. Add the server manually after checking '+agent.mcp.docs);
   return false;
@@ -239,7 +239,7 @@ function configureCli(agent,server,o){
  }
  const args=fillArgs(agent.mcp,server);
  if(o.scope==='project'){const i=args.indexOf('user');if(i>=0)args[i]='project';}
- const result=run(agent.mcp.command,args,{stdio:'inherit'});
+ const result=run(agent.mcp.command,args,{stdio:'inherit',cwd});
  if(result.status!==0){say('Could not configure '+agent.name+' automatically; see '+agent.mcp.docs);return false;}
  say('MCP configured through '+agent.mcp.command);return true;
 }
@@ -395,9 +395,8 @@ function hostAttached(agent,o,server){
  if(agent.mcp.kind==='cli'){
   if(!hasBinary(agent.mcp.command))return null;
   const args=['mcp','list'];
-  if(agent.id==='gemini-cli')args.push('--scope',o.scope==='project'?'project':'user');
-  if(agent.id==='claude-code'&&o.scope==='project')args.push('--scope','project');
-  const result=run(agent.mcp.command,args,{encoding:'utf8'});
+  const cwd=o.scope==='project'?o.projectRoot:process.cwd();
+  const result=run(agent.mcp.command,args,{encoding:'utf8',cwd});
   if(result.status!==0)return null;
   const output=(String(result.stdout||'')+'\n'+String(result.stderr||'')).replace(/\\/g,'/').toLowerCase();
   return output.includes('vexolith')&&output.includes(server.replace(/\\/g,'/').toLowerCase());

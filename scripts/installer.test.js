@@ -350,3 +350,100 @@ test('global uninstall retains shared runtime when a detected CLI host cannot be
   assert.match(remove.stdout, /shared runtime is retained|Shared runtime retained/i);
   fs.rmSync(temp, { recursive: true, force: true });
 });
+
+test('project-scoped Claude Code and Gemini CLI adapters run list/add checks in the requested project', () => {
+  for (const [agentId, binary] of [['claude-code', 'claude'], ['gemini-cli', 'gemini']]) {
+    const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'vexolith-cli-project-cwd-'));
+    try {
+      const home = path.join(temp, 'home');
+      const project = path.join(temp, 'target-project');
+      const launcher = path.join(temp, 'unrelated-launcher');
+      const bin = path.join(temp, 'bin');
+      for (const directory of [home, project, launcher, bin]) fs.mkdirSync(directory, { recursive: true });
+
+      const providerScript = path.join(temp, 'fake-provider.js');
+      fs.writeFileSync(providerScript, [
+        "'use strict';",
+        "const fs = require('node:fs');",
+        "const path = require('node:path');",
+        "const args = process.argv.slice(2);",
+        "fs.appendFileSync(process.env.VEXOLITH_FAKE_PROVIDER_LOG, JSON.stringify({ cwd: process.cwd(), args }) + '\\n');",
+        "if (args[0] !== 'mcp') process.exit(9);",
+        "const config = path.join(process.cwd(), '.fake-vexolith-mcp.json');",
+        "if (args[1] === 'list') {",
+        "  if (args.length !== 2) process.exit(12);",
+        "  if (fs.existsSync(config)) {",
+        "    const value = JSON.parse(fs.readFileSync(config, 'utf8'));",
+        "    console.log('vexolith command: ' + value.server);",
+        "  } else console.log('No MCP servers configured');",
+        "  process.exit(0);",
+        "}",
+        "if (args[1] === 'add') {",
+        "  const server = args.find(value => value.replaceAll('\\\\', '/').endsWith('/mcp-server/index.js'));",
+        "  if (!server) process.exit(13);",
+        "  fs.writeFileSync(config, JSON.stringify({ server }));",
+        "  console.log('Added vexolith');",
+        "  process.exit(0);",
+        "}",
+        "process.exit(14);"
+      ].join('\n'), 'utf8');
+
+      if (process.platform === 'win32') {
+        fs.writeFileSync(
+          path.join(bin, binary + '.cmd'),
+          '@echo off\r\n"' + process.execPath + '" "' + providerScript + '" %*\r\n',
+          'utf8'
+        );
+      } else {
+        const shim = path.join(bin, binary);
+        fs.writeFileSync(
+          shim,
+          '#!/bin/sh\nexec "' + process.execPath + '" "' + providerScript + '" "$@"\n',
+          'utf8'
+        );
+        fs.chmodSync(shim, 0o755);
+      }
+
+      const log = path.join(temp, 'provider-calls.jsonl');
+      const env = {
+        ...process.env,
+        HOME: home,
+        USERPROFILE: home,
+        VEXOLITH_FAKE_PROVIDER_LOG: log,
+        PATH: bin + path.delimiter + (process.env.PATH || '')
+      };
+      const cli = path.join(__dirname, 'cli.js');
+      const setup = spawnSync(process.execPath, [
+        cli, 'setup', '--scope', 'project', '--project', project,
+        '--agent', agentId, '--no-deps'
+      ], { encoding: 'utf8', env, cwd: launcher, timeout: 30000 });
+
+      assert.equal(setup.status, 0, setup.stderr || setup.stdout);
+      assert.match(setup.stdout, /MCP adapters configured: 1\/1/);
+      const fakeConfig = path.join(project, '.fake-vexolith-mcp.json');
+      assert.equal(fs.existsSync(fakeConfig), true, setup.stdout);
+      assert.equal(fs.existsSync(path.join(launcher, '.fake-vexolith-mcp.json')), false);
+
+      const uninstall = spawnSync(process.execPath, [
+        cli, 'uninstall', '--scope', 'project', '--project', project,
+        '--agent', agentId
+      ], { encoding: 'utf8', env, cwd: launcher, timeout: 30000 });
+      assert.equal(uninstall.status, 0, uninstall.stderr || uninstall.stdout);
+      assert.match(uninstall.stdout, /Verified CLI-managed MCP entry remains attached/);
+
+      const calls = fs.readFileSync(log, 'utf8').trim().split(/\r?\n/).map(line => JSON.parse(line));
+      assert.ok(calls.length >= 3, 'expected setup list, add and uninstall list calls');
+      for (const call of calls) {
+        assert.equal(call.cwd, project, agentId + ' command ran outside the requested project');
+      }
+      assert.deepEqual(calls[0].args, ['mcp', 'list'], agentId + ' list must not receive unsupported --scope arguments');
+      assert.equal(calls[1].args[0], 'mcp');
+      assert.equal(calls[1].args[1], 'add');
+      assert.ok(calls[1].args.includes('--scope'));
+      assert.ok(calls[1].args.includes('project'));
+      assert.deepEqual(calls[2].args, ['mcp', 'list'], agentId + ' attachment check must use the documented list syntax');
+    } finally {
+      fs.rmSync(temp, { recursive: true, force: true });
+    }
+  }
+});
