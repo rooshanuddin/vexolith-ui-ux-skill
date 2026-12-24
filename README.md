@@ -18,50 +18,50 @@ not a production release and has not been approved or published in provider mark
 - **Release with proof.** A missing quality gate is blocked, not passed.
 - **Distribution after production.** Marketplace submissions happen only after a production release and provider-specific tests.
 
-## Start here
+## Start here — install in seconds
 
-Requirements: Node.js 20+ and Git.
+Requirements: Node.js 20+ and npm.
 
-Clone the current development branch:
-
-~~~bash
-git clone --branch master https://github.com/rooshanuddin/vexolith-ui-ux-skill.git
-cd vexolith-ui-ux-skill
-~~~
-
-Install the local MCP and browser-capture dependencies:
+**One command** (PowerShell, macOS, or Linux):
 
 ~~~bash
-npm ci --prefix mcp-server
-npm ci --prefix reference-engine
-reference-engine/node_modules/.bin/playwright install chromium
+npm exec --yes --package=github:rooshanuddin/vexolith-ui-ux-skill -- vexolith setup --auto
 ~~~
 
-Run the deterministic core tests and build/validate the nine local provider packages:
+The universal installer detects supported agents, installs the complete Agent Skill and knowledge directory, places the shared MCP runtime once, and configures each detected host. It preserves unrelated MCP servers and backs up existing JSON/JSONC settings before editing them.
+
+To set up every supported adapter, use the --all option. To install only the skill, use --no-mcp. Browser capture is optional; add --with-browser only when you need Playwright and Chromium.
+
+**Verify the live MCP connection:**
+
+~~~bash
+npm exec --yes --package=github:rooshanuddin/vexolith-ui-ux-skill -- vexolith doctor
+~~~
+
+**Update or remove:**
+
+~~~bash
+npm exec --yes --package=github:rooshanuddin/vexolith-ui-ux-skill -- vexolith update --auto
+npm exec --yes --package=github:rooshanuddin/vexolith-ui-ux-skill -- vexolith uninstall
+~~~
+
+Full host coverage, setup options, and limitations: [Universal installation guide](docs/install/quickstart.md).
+
+### Development and CI
+
+To work on Vexolith itself, clone the repository and run:
 
 ~~~bash
 npm run check
-~~~
-
-Run the integration smoke tests:
-
-~~~bash
-node scripts/mcp-smoke-test.js
+node scripts/mcp-healthcheck.js mcp-server/index.js
 node scripts/reference-smoke-test.js
 node scripts/visual-audit-smoke-test.js
 node scripts/landing-smoke-test.js
 ~~~
 
-Start the local stdio MCP server:
+Browser-capture dependencies are optional during setup. For local browser research, install them with npm ci in reference-engine and then install Chromium through Playwright.
 
-~~~bash
-node mcp-server/index.js
-~~~
-
-The MCP server exposes 36 tools. The shared motion-system recommender always includes the mandatory Three.js scene plan. The shared motion-system recommender always includes the mandatory Three.js scene plan. Project data defaults to the current working directory's
-\`.vexolith/projects/\` folder; set \`VEXOLITH_PROJECT_ROOT\` to an explicit project data
-directory when the host runs from a different working directory.
-
+The shared MCP server exposes 36 tools. The motion-system recommender always includes a business-specific Three.js scene plan. Project data defaults to the current working directory's .vexolith/projects/ folder; set VEXOLITH_PROJECT_ROOT only when the host runs from a different working directory.
 ## What's in this alpha
 
 ### Canonical skill
