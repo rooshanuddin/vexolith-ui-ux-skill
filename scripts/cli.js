@@ -198,6 +198,7 @@ function uninstall(o){
  say('Removing only Vexolith-marked files and matching MCP entries.');
  removeManaged(o.scope==='project'?path.join(o.projectRoot,'.agents','skills','vexolith'):path.join(HOME,'.agents','skills','vexolith'),o,'skill');
  if(o.scope==='global')for(const id of ids){const a=AGENTS.find(x=>x.id===id);for(const p of a.skillPaths)removeManaged(path.join(HOME,p),o,'skill');}
+ if(o.scope==='project')for(const id of ids){const a=AGENTS.find(x=>x.id===id);for(const p of a.skillPaths)removeManaged(path.join(o.projectRoot,p),o,'skill');}
  for(const id of ids){
   const a=AGENTS.find(x=>x.id===id);if(!a)continue;
   if(o.scope==='project'&&a.id==='codex'){removeCodexProjectEntry(codexProjectConfig(o.projectRoot),o);continue;}
