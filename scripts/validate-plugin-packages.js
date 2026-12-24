@@ -71,11 +71,12 @@ if (buildManifest) {
 
 for (const provider of providers) {
   const base = provider + '/';
-  const skill = read(base + 'skills/vexolith/SKILL.md');
+  const skillRoot = provider === 'opencode' ? 'skills/vexolith-opencode/' : 'skills/vexolith/';
+  const skill = read(base + skillRoot + 'SKILL.md');
   if (skill && !skill.includes('### 10. Ecosystem and marketplace distribution')) {
     errors.push(provider + ' bundle does not contain the current Vexolith workflow');
   }
-  exists(base + 'skills/vexolith/knowledge/marketplace/targets.json');
+  exists(base + skillRoot + 'knowledge/marketplace/targets.json');
   exists(base + 'assets/vexolith-mark.svg');
   if (!['openai-skills', 'opencode', 'cline'].includes(provider)) {
     exists(base + 'mcp-server/index.js');
@@ -214,10 +215,10 @@ try {
   const packedFiles = new Set((packed[0]?.files || []).map(file => file.path));
   for (const required of [
     'src/index.ts',
-    'skills/vexolith/SKILL.md',
-    'skills/vexolith/knowledge/business-visual-dna/system.md',
-    'skills/vexolith/knowledge/business-visual-dna/vertical-matrix.json',
-    'skills/vexolith/knowledge/3d/scene-architecture.md',
+    'skills/vexolith-opencode/SKILL.md',
+    'skills/vexolith-opencode/knowledge/business-visual-dna/system.md',
+    'skills/vexolith-opencode/knowledge/business-visual-dna/vertical-matrix.json',
+    'skills/vexolith-opencode/knowledge/3d/scene-architecture.md',
     'LICENSE'
   ]) {
     if (!packedFiles.has(required)) errors.push('OpenCode npm package archive is missing: ' + required);
