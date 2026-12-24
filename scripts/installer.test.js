@@ -135,6 +135,21 @@ test('project installer state rejects an out-of-project config path before unins
   assert.ok(JSON.parse(fs.readFileSync(victim,'utf8')).mcpServers.vexolith);
   fs.rmSync(temp,{recursive:true,force:true});
 });
+test('Codex project MCP conflict is detected before the generic skill or runtime is installed',()=>{
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'vexolith-codex-preflight-conflict-'));
+  const home=path.join(temp,'home'),project=path.join(temp,'project');
+  fs.mkdirSync(home,{recursive:true});fs.mkdirSync(project,{recursive:true});
+  const config=path.join(project,'.codex','config.toml');
+  fs.mkdirSync(path.dirname(config),{recursive:true});
+  fs.writeFileSync(config,'[mcp_servers.vexolith]\\ncommand = \\\"other-node\\\"\\nargs = [\\\"other-server.js\\\"]\\n','utf8');
+  const result=spawnSync(process.execPath,[path.join(__dirname,'cli.js'),'setup','--scope','project','--project',project,'--agent','codex','--no-deps'],{encoding:'utf8',env:{...process.env,HOME:home,USERPROFILE:home},timeout:30000});
+  assert.notEqual(result.status,0);
+  assert.match(result.stderr,/Codex project config already defines mcp_servers\.vexolith/);
+  assert.equal(fs.existsSync(path.join(project,'.agents','skills','vexolith')),false,'preflight must run before writing shared Skill files');
+  assert.equal(fs.existsSync(path.join(home,'.vexolith','runtime')),false,'preflight must run before copying the shared runtime');
+  assert.match(fs.readFileSync(config,'utf8'),/other-server\.js/);
+  fs.rmSync(temp,{recursive:true,force:true});
+});
 test('project-scoped Codex install is reversible and never removes the shared user runtime', () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'vexolith-project-scope-'));
   const home = path.join(temp, 'home');

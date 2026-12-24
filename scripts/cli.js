@@ -115,7 +115,7 @@ function marker(kind,target){return {managedBy:'vexolith-installer',schemaVersio
 function backupFile(file){
  const dir=path.join(HOME,'.vexolith','backups');
  installPath(dir,{scope:'global'},{createParents:true,createLeafDirectory:true,leafType:'directory'});
- const backup=path.join(dir,path.basename(file)+'.'+Date.now()+'.bak');
+ const backup=path.join(dir,path.basename(file)+'.'+Date.now()+'.'+require('node:crypto').randomUUID()+'.bak');
  fs.copyFileSync(file,backup);
  say('Configuration backup preserved at: '+backup);
  return backup;
@@ -123,7 +123,7 @@ function backupFile(file){
 function backupExisting(target){
  const dir=path.join(HOME,'.vexolith','backups');
  installPath(dir,{scope:'global'},{createParents:true,createLeafDirectory:true,leafType:'directory'});
- const backup=path.join(dir,path.basename(target)+'.'+Date.now()+'.bak');
+ const backup=path.join(dir,path.basename(target)+'.'+Date.now()+'.'+require('node:crypto').randomUUID()+'.bak');
  fs.cpSync(target,backup,{recursive:true,errorOnExist:true});
  fs.rmSync(target,{recursive:true,force:true});
  say('Existing path preserved at: '+backup);return backup;
@@ -362,6 +362,18 @@ function preflightSetup(o){
      const current=getEntry(config,agent.mcp.shape);
      const expectedServer=path.join(RUNTIME,'mcp-server','index.js');
      if(current&&!entryUsesRuntime(current,expectedServer,agent.mcp.shape))throw Error(agent.name+' already has an unrelated MCP entry named vexolith; left untouched: '+file);
+    }
+   }
+  } else if(agent.id==='codex'&&o.scope==='project'){
+   const file=codexProjectConfig(o.projectRoot);
+   projectSafeFile(file,o,false);
+   if(fs.existsSync(file)){
+    const current=fs.readFileSync(file,'utf8');
+    const hasSection=/^\\s*\\[mcp_servers\\.(?:\"vexolith\"|vexolith)\\]\\s*$/m.test(current);
+    const hasMarker=current.includes('# BEGIN VEXOLITH MANAGED MCP')&&current.includes('# END VEXOLITH MANAGED MCP');
+    const expectedServer=path.join(RUNTIME,'mcp-server','index.js');
+    if((hasSection||current.includes('# BEGIN VEXOLITH MANAGED MCP'))&&(!hasMarker||!current.includes(JSON.stringify(expectedServer)))){
+     throw Error('Codex project config already defines mcp_servers.vexolith; left untouched: '+file);
     }
    }
   } else if(agent.mcp.kind==='cli'&&hasBinary(agent.mcp.command)){
