@@ -253,7 +253,7 @@ if (!rootPackage?.bin?.vexolith || rootPackage.bin.vexolith !== 'scripts/cli.js'
   errors.push('Root package must expose the universal vexolith CLI binary');
 }
 for (const requiredFile of ['scripts/cli.js', 'scripts/installer-core.js', 'scripts/mcp-healthcheck.js']) {
-  if (!rootPackage?.files?.some(entry => requiredFile.startsWith(entry.replace(/\\/$/, '') + '/') || entry === requiredFile)) {
+  if (!rootPackage?.files?.some(entry => requiredFile.startsWith((entry.endsWith('/') ? entry.slice(0, -1) : entry) + '/') || entry === requiredFile)) {
     errors.push('Root package files allowlist is missing ' + requiredFile);
   }
 }
