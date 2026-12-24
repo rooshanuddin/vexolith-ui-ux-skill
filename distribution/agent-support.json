@@ -22,7 +22,8 @@
         "~/.claude/skills/vexolith"
       ],
       "mcp": "Claude CLI: claude mcp add --scope user --transport stdio vexolith -- node <server>",
-      "docs": "https://code.claude.com/docs/en/mcp"
+      "docs": "https://code.claude.com/docs/en/mcp",
+      "projectScope": "Uses claude mcp add --scope project."
     },
     {
       "id": "codex",
@@ -32,7 +33,8 @@
         "~/.agents/skills/vexolith"
       ],
       "mcp": "Codex CLI: codex mcp add vexolith -- node <server>",
-      "docs": "https://developers.openai.com/codex/mcp"
+      "docs": "https://developers.openai.com/codex/mcp",
+      "projectScope": "Writes a marked [mcp_servers.vexolith] block to .codex/config.toml; Codex must trust the project."
     },
     {
       "id": "opencode",
@@ -52,7 +54,8 @@
         "~/.agents/skills/vexolith"
       ],
       "mcp": "Native ~/.cursor/mcp.json mcpServers adapter",
-      "docs": "https://docs.cursor.com/context/mcp"
+      "docs": "https://docs.cursor.com/context/mcp",
+      "note": "The shared ~/.agents/skills path is discovered by the local editor; Cursor Cloud Agents sync only ~/.cursor/skills when skill sync is enabled. The installer does not create duplicate skill IDs there."
     },
     {
       "id": "cline",
@@ -61,7 +64,7 @@
       "skillPaths": [
         "~/.agents/skills/vexolith"
       ],
-      "mcp": "Native cline_mcp_settings.json adapter; autoApprove remains empty",
+      "mcp": "CLI/global config: ~/.cline/data/settings/cline_mcp_settings.json; honors CLINE_MCP_SETTINGS_PATH and CLINE_DATA_DIR. Project MCP setup is manual.",
       "docs": "https://docs.cline.bot/mcp/mcp-overview"
     },
     {
@@ -93,7 +96,8 @@
       ],
       "mcp": "Gemini CLI: gemini mcp add --scope user --transport stdio vexolith node <server>",
       "docs": "https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html",
-      "note": "The Vexolith extension/GEMINI.md package is a separate native format; the generic Agent Skill path is not represented as native Gemini CLI skill discovery."
+      "note": "The Vexolith extension/GEMINI.md package is a separate native format; the generic Agent Skill path is not represented as native Gemini CLI skill discovery.",
+      "projectScope": "Uses gemini mcp add --scope project."
     },
     {
       "id": "windsurf",
