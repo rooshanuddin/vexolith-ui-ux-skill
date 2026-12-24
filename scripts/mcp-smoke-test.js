@@ -186,10 +186,15 @@ async function main() {
     });
     assert.equal(advanced.project.phase, 'research');
 
-    const vertical = await callTool(6, 'vexolith.vertical.get', { vertical: 'restaurant' });
+    const vertical = await callTool(6, 'vexolith.vertical.get', { vertical: 'restaurant', subvertical: 'bakery' });
     assert.equal(vertical.policy.primaryConversion, 'reservation-or-order');
-    const developerVertical = await callTool(27, 'vexolith.vertical.get', { vertical: 'developer-tool' });
+    assert.equal(vertical.taxonomy.status, 'matched');
+    assert.equal(vertical.taxonomy.vertical, 'food-beverage');
+    assert.equal(vertical.taxonomy.subvertical, 'bakery / patisserie');
+    const developerVertical = await callTool(27, 'vexolith.vertical.get', { vertical: 'developer-tool', subvertical: 'developer productivity' });
     assert.equal(developerVertical.policy.primaryConversion, 'install-or-connect');
+    assert.equal(developerVertical.taxonomy.status, 'matched');
+    assert.equal(developerVertical.taxonomy.vertical, 'developer-tools');
 
     const webgl = await callTool(7, 'vexolith.webgl.evaluate', {
       storytellingValue: 0.9,

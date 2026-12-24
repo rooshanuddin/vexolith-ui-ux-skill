@@ -149,6 +149,19 @@ inference as an observed interaction.
 Resolve the category, subcategory, business model and primary experience archetype using
 Business Visual DNA. Treat registry data as research priors, then verify the actual business.
 
+When the MCP server is available, call `vexolith.design.catalog` to inspect the current vertical
+and archetype registries, then call `vexolith.vertical.get` with both the inferred vertical and
+subvertical. Use its `taxonomy` result as a cross-check:
+- `matched`: retain the canonical vertical/subvertical returned by the resolver.
+- `needs-research`: keep the user's original niche wording, research it, and record the
+  unsupported subvertical as an explicit assumption/question; do not silently substitute a
+  nearby category.
+- `custom`: preserve the brief-led category and write a justified custom profile.
+- `unresolved`: do not invent a category mapping; use `custom` or ask one focused question if
+  the unresolved distinction materially changes the product or conversion path.
+Keep legacy project vertical IDs where required for existing project compatibility, but persist
+canonical category and subvertical in Business Visual DNA.
+
 Define:
 - The product promise in one sentence.
 - The problem it removes and the outcome it enables.

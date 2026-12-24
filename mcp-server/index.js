@@ -13,7 +13,7 @@ const { Server } = require('@modelcontextprotocol/sdk/server');
 const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');
 const { createGene, createGenome, mutateGenome, breedGenomes, scoreFitness } = require('../design-genome/engine/genome');
 const z = require('zod');
-const { ProjectStore, transitionProject, addReference, recordSubmission, addDecision, createBusinessVisualDNA, validateBusinessVisualDNA, getVerticalPolicy, evaluateWebGLNeed, evaluateContrast, validateTokenSystem, validatePageArchitecture, validateMotionPlan, evaluateReleaseReadiness, getDistributionTargets, evaluateDistributionReadiness, PHASES, VERTICALS } = require('../packages/core');
+const { ProjectStore, transitionProject, addReference, recordSubmission, addDecision, createBusinessVisualDNA, resolveBusinessTaxonomy, validateBusinessVisualDNA, getVerticalPolicy, evaluateWebGLNeed, evaluateContrast, validateTokenSystem, validatePageArchitecture, validateMotionPlan, evaluateReleaseReadiness, getDistributionTargets, evaluateDistributionReadiness, PHASES, VERTICALS } = require('../packages/core');
 const projectStore = new ProjectStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
 const { captureReference } = require('../reference-engine/capture');
 const { auditLocalPage } = require('../reference-engine/local-audit');
@@ -432,7 +432,11 @@ async function vexolithBusinessDnaGet(args) {
 }
 
 function vexolithVerticalGet(args) {
-  return vexolithCoreResult({ ok: true, policy: getVerticalPolicy(args.vertical) });
+  return vexolithCoreResult({
+    ok: true,
+    policy: getVerticalPolicy(args.vertical),
+    taxonomy: resolveBusinessTaxonomy({ vertical: args.vertical, subvertical: args.subvertical })
+  });
 }
 
 function vexolithWebGLEvaluate(args) {
@@ -982,7 +986,10 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       description: 'Retrieve category-specific conversion defaults and mandatory business-specific Three.js scene guidance for any supported business vertical.',
       inputSchema: {
         type: 'object',
-        properties: { vertical: { type: 'string', enum: VERTICALS } },
+        properties: {
+          vertical: { type: 'string', enum: VERTICALS },
+          subvertical: { type: 'string' }
+        },
         required: ['vertical']
       }
     },
