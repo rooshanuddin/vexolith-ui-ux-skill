@@ -36,7 +36,7 @@ Ask a question only when an unknown changes the core experience or factual conte
 
 ## 3. Category research matrix
 
-Load `vertical-matrix.json` and the nearest profile. It covers restaurants/food, hospitality/travel, real estate, architecture/interiors, agencies/professional services, SaaS, developer tools, e-commerce/CPG, fashion/luxury, retail, health/wellness, finance/insurance, education, automotive/mobility, entertainment/media, fitness/sports, industrial/logistics, local services, events/venues and nonprofit/community.
+Always load `vertical-matrix.json` as the canonical category source. Load `knowledge/verticals/<vertical>.yaml` only when that supplemental profile exists; the YAML directory intentionally contains selected legacy/deep-dive profiles, not one file per matrix category. If no exact profile exists, use the matrix's subverticals, conversion defaults, visitor questions, evidence targets, Three.js scene intents and avoid list, then verify them through business-specific research. A nearby legacy profile may be consulted only for transferable patterns, never as a substitute category or assumed source of truth. The matrix covers restaurants/food, hospitality/travel, real estate, architecture/interiors, agencies/professional services, SaaS, developer tools, e-commerce/CPG, fashion/luxury, retail, health/wellness, finance/insurance, education, automotive/mobility, entertainment/media, fitness/sports, industrial/logistics, local services, events/venues and nonprofit/community.
 
 For every category research:
 - customer decision criteria and common objections;
