@@ -321,10 +321,31 @@ function recommendMotionSystem(input = {}) {
 function listMotionLibraries() {
   return {
     verifiedOn: registry.verifiedOn,
+    licensePolicy: registry.policy,
     libraryCount: registry.libraries.length,
     permissiveCount: registry.libraries.filter(item => item.license.class === 'permissive').length,
-    libraryIds: registry.libraries.map(item => item.id),
-    inspirationSourceIds: registry.inspirationSources.map(item => item.id)
+    libraries: registry.libraries.map(item => ({
+      id: item.id,
+      name: item.name,
+      packages: item.packages,
+      install: item.install,
+      homepage: item.homepage,
+      repository: item.repository,
+      docs: item.docs,
+      frameworks: item.frameworks,
+      capabilities: item.capabilities,
+      license: item.license,
+      recommendedFor: item.recommendedFor,
+      notes: item.notes
+    })),
+    inspirationSources: registry.inspirationSources.map(item => ({
+      id: item.id,
+      name: item.name,
+      url: item.url,
+      role: item.role,
+      researchMethod: item.researchMethod,
+      assetPolicy: item.assetPolicy
+    }))
   };
 }
 
