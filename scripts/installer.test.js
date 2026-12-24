@@ -1,0 +1,95 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const os = require('node:os');
+const path = require('node:path');
+const fs = require('node:fs');
+const {
+  stripJsonComments,
+  readJsonConfig,
+  writeJsonConfig,
+  makeServerEntry,
+  addServerEntry,
+  removeServerEntry,
+  isManaged,
+  writeMarker
+} = require('./installer-core');
+const { parseArgs } = require('./cli');
+
+test('JSONC parser removes comments and trailing commas without altering URL strings', () => {
+  const raw = `{
+    // keep comments out of parsed config, preserve string values
+    "url": "https://example.com/a//b",
+    "mcpServers": { "other": { "command": "node", "args": ["server.js",], }, },
+  }`;
+  const parsed = JSON.parse(stripJsonComments(raw));
+  assert.equal(parsed.url, 'https://example.com/a//b');
+  assert.equal(parsed.mcpServers.other.args[0], 'server.js');
+});
+
+test('JSON config updates preserve unrelated server entries', () => {
+  const config = { mcpServers: { existing: { command: 'node', args: ['other.js'] } } };
+  addServerEntry(config, 'mcpServers', makeServerEntry('/home/user/.vexolith/runtime/mcp-server/index.js', 'node'));
+  assert.deepEqual(config.mcpServers.existing.args, ['other.js']);
+  assert.deepEqual(config.mcpServers.vexolith.args, ['/home/user/.vexolith/runtime/mcp-server/index.js']);
+  removeServerEntry(config, 'mcpServers');
+  assert.deepEqual(Object.keys(config.mcpServers), ['existing']);
+});
+
+test('OpenCode uses its native mcp.servers configuration shape', () => {
+  const config = { model: 'test/model' };
+  addServerEntry(config, 'opencode', makeServerEntry('/runtime/mcp-server/index.js', '/node'));
+  assert.deepEqual(config.mcp, {
+    servers: {
+      vexolith: {
+        type: 'local',
+        command: ['/node', '/runtime/mcp-server/index.js'],
+        enabled: true
+      }
+    }
+  });
+  assert.equal(config.model, 'test/model');
+});
+
+test('Cline entry never pre-approves tools', () => {
+  const entry = makeServerEntry('/runtime/mcp-server/index.js', '/node', true);
+  assert.deepEqual(entry.autoApprove, []);
+});
+
+test('JSON config write creates a backup before replacing an existing file', () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'vexolith-installer-'));
+  const file = path.join(temp, 'settings.json');
+  fs.writeFileSync(file, '{ "other": true }\n');
+  writeJsonConfig(file, { other: true, mcpServers: {} });
+  const backups = fs.readdirSync(temp).filter(name => name.includes('.vexolith-backup-'));
+  assert.equal(backups.length, 1);
+  assert.match(fs.readFileSync(path.join(temp, backups[0]), 'utf8'), /"other": true/);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { other: true, mcpServers: {} });
+  fs.rmSync(temp, { recursive: true, force: true });
+});
+
+test('ownership marker is explicit and does not claim unmarked paths', () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'vexolith-marker-'));
+  const directory = path.join(temp, 'managed');
+  fs.mkdirSync(directory);
+  assert.equal(isManaged(directory), false);
+  writeMarker(directory, { managedBy: 'vexolith-installer', kind: 'skill' });
+  assert.equal(isManaged(directory), true);
+  fs.rmSync(temp, { recursive: true, force: true });
+});
+
+test('CLI defaults to global automatic setup and accepts explicit agent lists', () => {
+  const defaults = parseArgs(['setup']);
+  assert.equal(defaults.command, 'setup');
+  assert.equal(defaults.scope, 'global');
+  assert.equal(defaults.mcp, true);
+  assert.deepEqual(parseArgs(['setup', '--agent', 'codex,opencode']).agents, ['codex', 'opencode']);
+  assert.equal(parseArgs(['setup', '--scope', 'project']).scope, 'project');
+  assert.equal(parseArgs(['setup', '--with-browser']).browser, true);
+});
+
+test('CLI rejects invalid scope and unsupported options', () => {
+  assert.throws(() => parseArgs(['setup', '--scope', 'everywhere']), /--scope must be global or project/);
+  assert.throws(() => parseArgs(['setup', '--unknown']), /Unknown option/);
+});
