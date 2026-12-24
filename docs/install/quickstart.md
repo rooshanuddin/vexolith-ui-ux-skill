@@ -81,7 +81,7 @@ Without a global install, prefix later commands with `npm exec --yes --package=g
 | Gemini CLI | `~/.agents/skills/vexolith` | Gemini CLI adapter |
 | Windsurf | Generic skill path where supported | MCP adapter only |
 
-The shared skill is placed once in `~/.agents/skills/vexolith`; Claude Code also receives its own documented native skill directory. Host-specific MCP configuration remains separate because each product uses a different config file or CLI command.
+The shared skill is placed once in `~/.agents/skills/vexolith`; Claude Code also receives its own documented native skill directory. Host-specific MCP configuration remains separate because each product uses a different config file or CLI command. Cursor's local editor discovers the shared path, but Cursor Cloud Agents only sync skills placed in `~/.cursor/skills/` with its skill-sync setting enabled; this installer does not silently duplicate the skill there.
 
 The exact adapter registry and documentation links are in `distribution/agent-support.json`.
 
@@ -102,11 +102,11 @@ Global installs are stored under:
 - MCP runtime: `~/.vexolith/runtime`
 - Installer metadata: `~/.vexolith/.vexolith-install.json`
 
-The installer backs up existing JSON/JSONC config files before editing them. It adds or updates only the named `vexolith` MCP entry; unrelated servers are kept. If a different server already uses the name `vexolith`, setup stops instead of overwriting it. Cline's `autoApprove` remains empty.
+The installer backs up existing JSON/JSONC config files before editing them. It adds or updates only the named `vexolith` MCP entry; unrelated servers are kept. Rewriting JSONC to JSON preserves data entries but normalizes formatting and removes comments; the backup retains the original file. If a different server already uses the name `vexolith`, setup stops instead of overwriting it. Cline's `autoApprove` remains empty.
 
 The doctor starts the installed MCP server, performs an initialize + tools/list handshake, and checks that all 36 tools—including the business catalog and Three.js recommendations—are available.
 
-Uninstall removes only directories containing a Vexolith ownership marker. It leaves unmarked files and unknown MCP entries untouched. CLI-managed host entries may display their explicit provider removal command rather than deleting an entry the installer cannot independently verify.
+Project-scope Codex setup writes a clearly marked block to `.codex/config.toml`; Claude Code and Gemini CLI use their project scopes, while hosts without a safe project-level MCP route are left for manual configuration. Project uninstall removes only project files/configuration and deliberately retains the shared user runtime. Global uninstall removes the managed user runtime. Uninstall removes only directories containing a Vexolith ownership marker. It leaves unmarked files and unknown MCP entries untouched. CLI-managed host entries may display their explicit provider removal command rather than deleting an entry the installer cannot independently verify.
 
 ## Scope and limitations
 
@@ -114,4 +114,4 @@ Uninstall removes only directories containing a Vexolith ownership marker. It le
 - ChatGPT web's public MCP connectors require a hosted remote HTTPS MCP service. This local STDIO installer does not host, authenticate, or publish that remote service.
 - Installing a native bundle or local adapter does not mean the provider has officially approved Vexolith for its marketplace.
 - For unsupported agents, copy `SKILL.md` plus the `knowledge/` folder into that host's Agent Skills directory and add the local STDIO server using the host's MCP settings.
-- The installer requires Node.js and npm. Browser capture is optional; core MCP tools do not require Chromium.
+- The installer requires Node.js 20+, npm and Git. `--force` first renames an unmarked conflicting install path to a timestamped backup; it does not erase it. Browser capture is optional; core MCP tools do not require Chromium.
