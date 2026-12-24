@@ -262,6 +262,12 @@ if (!visualSystemCode.includes('Every new visual website or product experience m
 if (!motionSystem.includes('the required business-specific 3D scene')) {
   errors.push('Motion system must describe the required business-specific Three.js scene');
 }
+if (/3D scene specification, if applicable/i.test(motionSystem)) {
+  errors.push('Motion system must not treat the required visual Three.js scene as optional');
+}
+if (!motionSystem.includes('for every visual website/product experience')) {
+  errors.push('Motion system must require a scene specification for every visual website/product experience');
+}
 const visualDna = read('knowledge/business-visual-dna/system.md');
 if (!visualDna.includes('Mandatory Three.js product principle')) errors.push('Business Visual DNA has no mandatory Three.js contract');
 
