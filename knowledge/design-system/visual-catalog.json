@@ -1554,6 +1554,1240 @@
         "threejs"
       ],
       "reduced": "Use a static labelled diagram."
+    },
+    {
+      "id": "fade-out",
+      "name": "Fade Out",
+      "family": "exit",
+      "trigger": [
+        "state",
+        "scroll"
+      ],
+      "tags": [
+        "exit",
+        "general"
+      ],
+      "purpose": "Remove non-essential content with an opacity transition.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        180,
+        320
+      ],
+      "easing": "ease-in",
+      "implementation": [
+        "css",
+        "web-animations"
+      ],
+      "reduced": "Keep essential content visible until the state change completes."
+    },
+    {
+      "id": "fade-directional",
+      "name": "Directional Fade",
+      "family": "entrance",
+      "trigger": [
+        "load",
+        "scroll"
+      ],
+      "tags": [
+        "reveal",
+        "editorial"
+      ],
+      "purpose": "Combine a small directional offset with opacity for a specific entrance direction.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        280,
+        520
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css",
+        "web-animations"
+      ],
+      "reduced": "Show content immediately without offset."
+    },
+    {
+      "id": "slide-out",
+      "name": "Directional Slide Out",
+      "family": "exit",
+      "trigger": [
+        "state",
+        "click"
+      ],
+      "tags": [
+        "panel",
+        "navigation"
+      ],
+      "purpose": "Move a dismissible panel away along one axis.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        180,
+        360
+      ],
+      "easing": "ease-in",
+      "implementation": [
+        "css",
+        "web-animations"
+      ],
+      "reduced": "Remove the panel directly while preserving focus destination."
+    },
+    {
+      "id": "zoom-directional",
+      "name": "Directional Zoom",
+      "family": "entrance",
+      "trigger": [
+        "load",
+        "scroll"
+      ],
+      "tags": [
+        "media",
+        "hero",
+        "product"
+      ],
+      "purpose": "Scale media into place from a deliberate focal origin.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        280,
+        520
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css",
+        "web-animations"
+      ],
+      "reduced": "Show media at final scale."
+    },
+    {
+      "id": "bounce-directional",
+      "name": "Directional Bounce",
+      "family": "entrance",
+      "trigger": [
+        "load",
+        "state"
+      ],
+      "tags": [
+        "playful",
+        "feedback"
+      ],
+      "purpose": "Use a restrained directional rebound for non-critical playful content.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        380,
+        700
+      ],
+      "easing": "spring",
+      "implementation": [
+        "web-animations",
+        "framer-motion",
+        "react-spring"
+      ],
+      "reduced": "Use a static arrival."
+    },
+    {
+      "id": "flip-axis",
+      "name": "Flip X / Y",
+      "family": "state",
+      "trigger": [
+        "click",
+        "state"
+      ],
+      "tags": [
+        "card",
+        "onboarding",
+        "spatial"
+      ],
+      "purpose": "Flip a meaningful two-sided object along one axis.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        350,
+        650
+      ],
+      "easing": "ease-in-out",
+      "implementation": [
+        "css",
+        "web-animations",
+        "framer-motion"
+      ],
+      "reduced": "Replace the content without rotation."
+    },
+    {
+      "id": "rotate-swirl",
+      "name": "Rotate / Swirl",
+      "family": "entrance",
+      "trigger": [
+        "load",
+        "state"
+      ],
+      "tags": [
+        "creative",
+        "playful"
+      ],
+      "purpose": "Rotate a decorative mark or non-essential visual into position.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        320,
+        650
+      ],
+      "easing": "cubic-bezier(0.16,1,0.3,1)",
+      "implementation": [
+        "css",
+        "web-animations"
+      ],
+      "reduced": "Show the final orientation."
+    },
+    {
+      "id": "roll-lightspeed",
+      "name": "Roll / LightSpeed",
+      "family": "entrance",
+      "trigger": [
+        "load",
+        "state"
+      ],
+      "tags": [
+        "creative",
+        "high-energy"
+      ],
+      "purpose": "Use a fast skewed directional entrance for a short decorative moment.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        220,
+        420
+      ],
+      "easing": "cubic-bezier(0.2,0.8,0.2,1)",
+      "implementation": [
+        "css",
+        "web-animations"
+      ],
+      "reduced": "Show content without skew or translation."
+    },
+    {
+      "id": "back-drop",
+      "name": "Back / Drop / Fall",
+      "family": "entrance",
+      "trigger": [
+        "load",
+        "state"
+      ],
+      "tags": [
+        "playful",
+        "notification"
+      ],
+      "purpose": "Use slight anticipation or a drop for a small non-critical element.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        320,
+        620
+      ],
+      "easing": "spring",
+      "implementation": [
+        "web-animations",
+        "framer-motion"
+      ],
+      "reduced": "Show the final state immediately."
+    },
+    {
+      "id": "blinds-reveal",
+      "name": "Blinds / Curtain Reveal",
+      "family": "entrance",
+      "trigger": [
+        "load",
+        "scroll"
+      ],
+      "tags": [
+        "editorial",
+        "storytelling"
+      ],
+      "purpose": "Reveal an image or section through segmented masks.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        420,
+        760
+      ],
+      "easing": "cubic-bezier(0.16,1,0.3,1)",
+      "implementation": [
+        "css",
+        "svg",
+        "web-animations"
+      ],
+      "reduced": "Display the complete image without masking."
+    },
+    {
+      "id": "heartbeat",
+      "name": "Heartbeat",
+      "family": "attention",
+      "trigger": [
+        "time",
+        "state"
+      ],
+      "tags": [
+        "notification",
+        "favorite",
+        "live"
+      ],
+      "purpose": "Use a brief double-beat to emphasize a meaningful notification or favorite state.",
+      "cost": "low",
+      "intensity": "expressive",
+      "duration": [
+        700,
+        1100
+      ],
+      "easing": "keyframes",
+      "implementation": [
+        "css",
+        "web-animations"
+      ],
+      "reduced": "Use a static icon state."
+    },
+    {
+      "id": "head-shake",
+      "name": "Head Shake / Wobble",
+      "family": "attention",
+      "trigger": [
+        "state"
+      ],
+      "tags": [
+        "validation",
+        "playful",
+        "feedback"
+      ],
+      "purpose": "Signal a rejected action with a brief controlled rotation.",
+      "cost": "low",
+      "intensity": "expressive",
+      "duration": [
+        260,
+        460
+      ],
+      "easing": "keyframes",
+      "implementation": [
+        "css",
+        "web-animations"
+      ],
+      "reduced": "Use text and icon feedback without movement."
+    },
+    {
+      "id": "tada-swing",
+      "name": "Tada / Swing",
+      "family": "attention",
+      "trigger": [
+        "state",
+        "time"
+      ],
+      "tags": [
+        "reward",
+        "notification",
+        "playful"
+      ],
+      "purpose": "Celebrate a completed non-critical action or draw attention to a bell-like icon.",
+      "cost": "low",
+      "intensity": "expressive",
+      "duration": [
+        420,
+        760
+      ],
+      "easing": "keyframes",
+      "implementation": [
+        "css",
+        "web-animations"
+      ],
+      "reduced": "Use a static success indicator."
+    },
+    {
+      "id": "jello-rubber",
+      "name": "Jello / Rubber Band",
+      "family": "attention",
+      "trigger": [
+        "state",
+        "hover"
+      ],
+      "tags": [
+        "playful",
+        "consumer"
+      ],
+      "purpose": "Use elastic distortion sparingly for playful controls or stickers.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        360,
+        650
+      ],
+      "easing": "spring",
+      "implementation": [
+        "css",
+        "web-animations"
+      ],
+      "reduced": "Use a color or border state."
+    },
+    {
+      "id": "flash-blink",
+      "name": "Flash / Blink",
+      "family": "attention",
+      "trigger": [
+        "time",
+        "state"
+      ],
+      "tags": [
+        "live",
+        "recording",
+        "status"
+      ],
+      "purpose": "Communicate a real live or recording state without rapid flashing.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        800,
+        1400
+      ],
+      "easing": "steps",
+      "implementation": [
+        "css"
+      ],
+      "reduced": "Use a steady status dot; avoid flashing."
+    },
+    {
+      "id": "fill-directional",
+      "name": "Diagonal / Radial / Shutter Fill",
+      "family": "hover",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "tags": [
+        "button",
+        "cta",
+        "conversion"
+      ],
+      "purpose": "Animate a button fill from a chosen origin or direction.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        160,
+        300
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css"
+      ],
+      "reduced": "Use a static focus/hover fill."
+    },
+    {
+      "id": "border-glow",
+      "name": "Border Draw / Glow",
+      "family": "hover",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "tags": [
+        "card",
+        "button",
+        "premium"
+      ],
+      "purpose": "Trace or illuminate a border to indicate an interactive surface.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        180,
+        360
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css",
+        "svg"
+      ],
+      "reduced": "Keep a visible static border."
+    },
+    {
+      "id": "magnetic",
+      "name": "Magnetic Pull",
+      "family": "hover",
+      "trigger": [
+        "pointer",
+        "hover"
+      ],
+      "tags": [
+        "cta",
+        "playful",
+        "agency"
+      ],
+      "purpose": "Apply a very small pointer-follow offset to a decorative CTA wrapper.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        120,
+        240
+      ],
+      "easing": "spring",
+      "implementation": [
+        "javascript",
+        "css"
+      ],
+      "reduced": "Disable pointer tracking; preserve a normal button."
+    },
+    {
+      "id": "text-hover-transform",
+      "name": "Text Swap / Highlight / Color Shift",
+      "family": "hover",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "tags": [
+        "navigation",
+        "link",
+        "text"
+      ],
+      "purpose": "Transform link text or reveal a highlight without changing its accessible name.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        140,
+        280
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css"
+      ],
+      "reduced": "Keep the full text readable and underline focus."
+    },
+    {
+      "id": "letter-spacing",
+      "name": "Letter Spacing Expand",
+      "family": "hover",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "tags": [
+        "navigation",
+        "editorial"
+      ],
+      "purpose": "Add slight typographic emphasis to short labels only.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        140,
+        240
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css"
+      ],
+      "reduced": "Keep original letter spacing."
+    },
+    {
+      "id": "card-stack",
+      "name": "Card Lift / Stack Fan",
+      "family": "hover",
+      "trigger": [
+        "hover",
+        "focus",
+        "pointer"
+      ],
+      "tags": [
+        "cards",
+        "portfolio",
+        "product"
+      ],
+      "purpose": "Reveal a layered relationship between related cards.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        180,
+        360
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css",
+        "javascript"
+      ],
+      "reduced": "Present a static stack with visible labels."
+    },
+    {
+      "id": "image-filter",
+      "name": "Image Filter / Duotone Shift",
+      "family": "hover",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "tags": [
+        "media",
+        "fashion",
+        "gallery"
+      ],
+      "purpose": "Shift image tone or grayscale treatment to show focus or selection.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        220,
+        420
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css"
+      ],
+      "reduced": "Keep the image in its default color treatment."
+    },
+    {
+      "id": "overlay-slide",
+      "name": "Image Overlay Slide",
+      "family": "hover",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "tags": [
+        "media",
+        "commerce",
+        "gallery"
+      ],
+      "purpose": "Reveal supporting image metadata or action controls over media.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        180,
+        360
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css"
+      ],
+      "reduced": "Show caption or action below the image on touch."
+    },
+    {
+      "id": "icon-morph",
+      "name": "Icon Morph / Swap / Spin",
+      "family": "hover",
+      "trigger": [
+        "hover",
+        "focus",
+        "click"
+      ],
+      "tags": [
+        "navigation",
+        "control",
+        "feedback"
+      ],
+      "purpose": "Communicate a state change such as menu-to-close or plus-to-minus.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        140,
+        280
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css",
+        "svg",
+        "web-animations"
+      ],
+      "reduced": "Use a static icon that reflects the current state."
+    },
+    {
+      "id": "liquid-pixel-skew",
+      "name": "Liquid / Pixelate / Skew",
+      "family": "hover",
+      "trigger": [
+        "hover",
+        "pointer"
+      ],
+      "tags": [
+        "experimental",
+        "creative",
+        "media"
+      ],
+      "purpose": "Use a rare art-directed distortion on non-essential visuals.",
+      "cost": "high",
+      "intensity": "expressive",
+      "duration": [
+        180,
+        420
+      ],
+      "easing": "steps",
+      "implementation": [
+        "css",
+        "svg",
+        "canvas"
+      ],
+      "reduced": "Use clean static artwork."
+    },
+    {
+      "id": "scroll-progress",
+      "name": "Scroll Progress Indicator",
+      "family": "scroll",
+      "trigger": [
+        "scroll"
+      ],
+      "tags": [
+        "reading",
+        "navigation",
+        "progress"
+      ],
+      "purpose": "Show reading or journey progress with a restrained indicator.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        100,
+        260
+      ],
+      "easing": "linear",
+      "implementation": [
+        "css-scroll-timeline",
+        "javascript"
+      ],
+      "reduced": "Show a static section index or no indicator."
+    },
+    {
+      "id": "navbar-scroll-state",
+      "name": "Navbar Shrink / Hide",
+      "family": "scroll",
+      "trigger": [
+        "scroll",
+        "state"
+      ],
+      "tags": [
+        "navigation",
+        "mobile",
+        "reading"
+      ],
+      "purpose": "Reduce header chrome or reveal navigation based on scroll direction.",
+      "cost": "medium",
+      "intensity": "subtle",
+      "duration": [
+        180,
+        320
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css",
+        "javascript"
+      ],
+      "reduced": "Keep navigation visible and stable."
+    },
+    {
+      "id": "image-sequence",
+      "name": "Image / Video Sequence Scrub",
+      "family": "scroll",
+      "trigger": [
+        "scroll"
+      ],
+      "tags": [
+        "product-demo",
+        "storytelling",
+        "media"
+      ],
+      "purpose": "Scrub a prepared visual sequence to explain a product or object transformation.",
+      "cost": "high",
+      "intensity": "expressive",
+      "duration": [
+        700,
+        1800
+      ],
+      "easing": "scroll-linked",
+      "implementation": [
+        "javascript",
+        "canvas",
+        "threejs"
+      ],
+      "reduced": "Use a poster image or labelled step sequence."
+    },
+    {
+      "id": "stacking-cards",
+      "name": "Stacking Cards",
+      "family": "scroll",
+      "trigger": [
+        "scroll"
+      ],
+      "tags": [
+        "storytelling",
+        "portfolio",
+        "product"
+      ],
+      "purpose": "Stack related cards while scrolling through a connected narrative.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        600,
+        1400
+      ],
+      "easing": "scroll-linked",
+      "implementation": [
+        "css-sticky",
+        "framer-motion"
+      ],
+      "reduced": "Show cards in normal document flow."
+    },
+    {
+      "id": "push-cover",
+      "name": "Push / Cover / Uncover",
+      "family": "page",
+      "trigger": [
+        "click",
+        "state"
+      ],
+      "tags": [
+        "navigation",
+        "modal",
+        "drawer"
+      ],
+      "purpose": "Move a new view over or push the current view when spatial continuity matters.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        220,
+        480
+      ],
+      "easing": "ease-in-out",
+      "implementation": [
+        "css",
+        "view-transitions",
+        "framer-motion"
+      ],
+      "reduced": "Swap view directly and preserve focus."
+    },
+    {
+      "id": "zoom-through",
+      "name": "Zoom Through",
+      "family": "page",
+      "trigger": [
+        "click",
+        "state"
+      ],
+      "tags": [
+        "navigation",
+        "spatial",
+        "story"
+      ],
+      "purpose": "Move from a selected object into a related detail view.",
+      "cost": "high",
+      "intensity": "expressive",
+      "duration": [
+        350,
+        700
+      ],
+      "easing": "cubic-bezier(0.16,1,0.3,1)",
+      "implementation": [
+        "view-transitions",
+        "framer-motion",
+        "css"
+      ],
+      "reduced": "Navigate directly to the destination."
+    },
+    {
+      "id": "push-carousel",
+      "name": "Push Carousel",
+      "family": "page",
+      "trigger": [
+        "click",
+        "state"
+      ],
+      "tags": [
+        "carousel",
+        "onboarding",
+        "gallery"
+      ],
+      "purpose": "Move between adjacent carousel items while preserving their order.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        200,
+        380
+      ],
+      "easing": "ease-in-out",
+      "implementation": [
+        "css",
+        "view-transitions",
+        "framer-motion"
+      ],
+      "reduced": "Swap items immediately with position announcement."
+    },
+    {
+      "id": "wave-letters",
+      "name": "Wave / Sine Text",
+      "family": "typography",
+      "trigger": [
+        "time",
+        "hover"
+      ],
+      "tags": [
+        "playful",
+        "headline",
+        "creative"
+      ],
+      "purpose": "Apply low-amplitude wave movement to short decorative display text.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        1600,
+        3200
+      ],
+      "easing": "linear",
+      "implementation": [
+        "css",
+        "javascript"
+      ],
+      "reduced": "Render static text."
+    },
+    {
+      "id": "gradient-text",
+      "name": "Gradient Text Flow",
+      "family": "typography",
+      "trigger": [
+        "time",
+        "state"
+      ],
+      "tags": [
+        "brand",
+        "headline",
+        "creative"
+      ],
+      "purpose": "Move a restrained gradient through a short display phrase.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        5000,
+        12000
+      ],
+      "easing": "linear",
+      "implementation": [
+        "css"
+      ],
+      "reduced": "Use a still text color or gradient."
+    },
+    {
+      "id": "rotating-words",
+      "name": "Morphing / Rotating Words",
+      "family": "typography",
+      "trigger": [
+        "time",
+        "state"
+      ],
+      "tags": [
+        "headline",
+        "marketing",
+        "product"
+      ],
+      "purpose": "Cycle through a short set of equivalent value propositions without changing meaning.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        1800,
+        3000
+      ],
+      "easing": "ease-in-out",
+      "implementation": [
+        "css",
+        "web-animations"
+      ],
+      "reduced": "Show one complete representative phrase."
+    },
+    {
+      "id": "odometer",
+      "name": "Number Odometer",
+      "family": "typography",
+      "trigger": [
+        "scroll",
+        "state"
+      ],
+      "tags": [
+        "metrics",
+        "data",
+        "dashboard"
+      ],
+      "purpose": "Roll digits to a verified numeric value where magnitude comparison matters.",
+      "cost": "medium",
+      "intensity": "subtle",
+      "duration": [
+        500,
+        1200
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "web-animations",
+        "javascript"
+      ],
+      "reduced": "Show the final value immediately."
+    },
+    {
+      "id": "loader-spinner",
+      "name": "Spinner / Orbit / Morphing Loader",
+      "family": "loading",
+      "trigger": [
+        "state",
+        "time"
+      ],
+      "tags": [
+        "loading",
+        "app",
+        "data"
+      ],
+      "purpose": "Communicate an active operation when completion time is unknown.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        700,
+        1600
+      ],
+      "easing": "linear",
+      "implementation": [
+        "css",
+        "svg",
+        "web-animations"
+      ],
+      "reduced": "Show a concise loading status without continuous motion."
+    },
+    {
+      "id": "loader-dots-bars",
+      "name": "Bouncing Dots / Wave Bars",
+      "family": "loading",
+      "trigger": [
+        "state",
+        "time"
+      ],
+      "tags": [
+        "loading",
+        "audio",
+        "app"
+      ],
+      "purpose": "Show a compact indeterminate wait state.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        600,
+        1400
+      ],
+      "easing": "ease-in-out",
+      "implementation": [
+        "css",
+        "svg"
+      ],
+      "reduced": "Use static text status."
+    },
+    {
+      "id": "skeleton-pulse",
+      "name": "Skeleton Pulse",
+      "family": "loading",
+      "trigger": [
+        "state",
+        "time"
+      ],
+      "tags": [
+        "loading",
+        "data",
+        "app"
+      ],
+      "purpose": "Show content-shaped placeholders while data is genuinely loading.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        900,
+        1600
+      ],
+      "easing": "ease-in-out",
+      "implementation": [
+        "css"
+      ],
+      "reduced": "Use a static skeleton or loading label."
+    },
+    {
+      "id": "progress-ring-steps",
+      "name": "Circular / Step Progress",
+      "family": "loading",
+      "trigger": [
+        "state",
+        "time"
+      ],
+      "tags": [
+        "form",
+        "onboarding",
+        "upload"
+      ],
+      "purpose": "Show a measured progress percentage or current step.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        180,
+        420
+      ],
+      "easing": "linear",
+      "implementation": [
+        "css",
+        "svg",
+        "web-animations"
+      ],
+      "reduced": "Show the current step and percentage as text."
+    },
+    {
+      "id": "aurora-mesh",
+      "name": "Aurora / Mesh Gradient",
+      "family": "ambient",
+      "trigger": [
+        "time"
+      ],
+      "tags": [
+        "background",
+        "hero",
+        "creative"
+      ],
+      "purpose": "Create slow ambient color movement that supports a specific art direction.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        8000,
+        20000
+      ],
+      "easing": "linear",
+      "implementation": [
+        "css",
+        "canvas"
+      ],
+      "reduced": "Use a still gradient."
+    },
+    {
+      "id": "starfield-grid-noise",
+      "name": "Starfield / Perspective Grid / Grain",
+      "family": "ambient",
+      "trigger": [
+        "time",
+        "pointer"
+      ],
+      "tags": [
+        "background",
+        "technology",
+        "spatial"
+      ],
+      "purpose": "Establish depth or texture behind content without competing with it.",
+      "cost": "medium",
+      "intensity": "subtle",
+      "duration": [
+        10000,
+        30000
+      ],
+      "easing": "linear",
+      "implementation": [
+        "css",
+        "canvas",
+        "threejs"
+      ],
+      "reduced": "Use a static pattern or texture."
+    },
+    {
+      "id": "floating-blobs",
+      "name": "Floating Blobs",
+      "family": "ambient",
+      "trigger": [
+        "time"
+      ],
+      "tags": [
+        "background",
+        "organic",
+        "creative"
+      ],
+      "purpose": "Use restrained organic shapes only when they support the brand metaphor.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        7000,
+        16000
+      ],
+      "easing": "ease-in-out",
+      "implementation": [
+        "css",
+        "svg"
+      ],
+      "reduced": "Freeze shapes into a static composition."
+    },
+    {
+      "id": "steps",
+      "name": "Steps Timing",
+      "family": "timing",
+      "trigger": [
+        "state",
+        "time"
+      ],
+      "tags": [
+        "typewriter",
+        "sprite",
+        "discrete"
+      ],
+      "purpose": "Advance discrete frames or characters without interpolation.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        100,
+        800
+      ],
+      "easing": "steps",
+      "implementation": [
+        "css",
+        "web-animations"
+      ],
+      "reduced": "Show the completed state."
+    },
+    {
+      "id": "spring",
+      "name": "Spring / Elastic Timing",
+      "family": "timing",
+      "trigger": [
+        "state",
+        "pointer"
+      ],
+      "tags": [
+        "drag",
+        "toggle",
+        "playful"
+      ],
+      "purpose": "Use damped physical motion for direct manipulation and small state changes.",
+      "cost": "medium",
+      "intensity": "balanced",
+      "duration": [
+        180,
+        600
+      ],
+      "easing": "spring",
+      "implementation": [
+        "web-animations",
+        "framer-motion",
+        "react-spring"
+      ],
+      "reduced": "Snap to the final state without overshoot."
+    },
+    {
+      "id": "cubic-bezier",
+      "name": "Custom Cubic Bezier Timing",
+      "family": "timing",
+      "trigger": [
+        "state",
+        "load",
+        "scroll"
+      ],
+      "tags": [
+        "premium",
+        "brand",
+        "motion"
+      ],
+      "purpose": "Tune acceleration and deceleration to a consistent brand motion grammar.",
+      "cost": "low",
+      "intensity": "balanced",
+      "duration": [
+        160,
+        720
+      ],
+      "easing": "cubic-bezier(0.16,1,0.3,1)",
+      "implementation": [
+        "css",
+        "web-animations"
+      ],
+      "reduced": "Use a simple ease-out."
     }
   ]
 }
