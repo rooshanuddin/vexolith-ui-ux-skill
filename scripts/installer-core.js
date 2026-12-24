@@ -86,6 +86,47 @@ const AGENTS = Object.freeze([
   }
 ]);
 
+function assertSafePathWithin(root, target, options = {}) {
+  const rootPath = path.resolve(root);
+  const targetPath = path.resolve(target);
+  const relative = path.relative(rootPath, targetPath);
+  if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) {
+    throw new Error('Installer target must be a child of its configured root: ' + targetPath);
+  }
+  let rootReal;
+  try { rootReal = fs.realpathSync(rootPath); }
+  catch (error) { throw new Error('Installer root is unavailable: ' + rootPath + ': ' + error.message); }
+  const segments = relative.split(path.sep).filter(Boolean);
+  let current = rootReal;
+  for (let index = 0; index < segments.length; index += 1) {
+    current = path.join(current, segments[index]);
+    const leaf = index === segments.length - 1;
+    let stat;
+    try { stat = fs.lstatSync(current); }
+    catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      if (leaf && options.createLeafDirectory) {
+        fs.mkdirSync(current);
+        stat = fs.lstatSync(current);
+      } else if (!leaf && options.createParents) {
+        fs.mkdirSync(current);
+        stat = fs.lstatSync(current);
+      } else {
+        continue;
+      }
+    }
+    if (stat.isSymbolicLink()) throw new Error('Installer refuses a symlinked path component: ' + current);
+    if (!leaf && !stat.isDirectory()) throw new Error('Installer path component is not a directory: ' + current);
+    if (leaf && options.leafType === 'directory' && !stat.isDirectory()) throw new Error('Installer target is not a directory: ' + current);
+    if (leaf && options.leafType === 'file' && !stat.isFile()) throw new Error('Installer target is not a regular file: ' + current);
+  }
+  const resolved = path.join(rootReal, ...segments);
+  const resolvedRelative = path.relative(rootReal, resolved);
+  if (!resolvedRelative || resolvedRelative === '..' || resolvedRelative.startsWith('..' + path.sep) || path.isAbsolute(resolvedRelative)) {
+    throw new Error('Installer target resolves outside its configured root: ' + targetPath);
+  }
+  return resolved;
+}
 function expandHome(value, home = os.homedir()) {
   if (value === '~') return home;
   if (value.startsWith('~/')) return path.join(home, value.slice(2));
@@ -166,17 +207,27 @@ function readJsonConfig(file) {
 }
 
 function writeJsonConfig(file, value, options = {}) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
+  if (options.safeRoot) assertSafePathWithin(options.safeRoot, file, { createParents: true, leafType: 'file' });
+  else fs.mkdirSync(path.dirname(file), { recursive: true });
+  if (fs.existsSync(file)) {
+    const stat = fs.lstatSync(file);
+    if (stat.isSymbolicLink() || !stat.isFile()) throw new Error('Refusing to replace a symlink or non-file config: ' + file);
+  }
   if (fs.existsSync(file) && options.backup !== false) {
     const backupDir = options.backupDir || path.join(os.homedir(), '.vexolith', 'backups');
     fs.mkdirSync(backupDir, { recursive: true });
     const digest = crypto.createHash('sha256').update(path.resolve(file)).digest('hex').slice(0, 12);
-    const backup = path.join(backupDir, path.basename(file) + '.' + digest + '.' + Date.now() + '.bak');
-    fs.copyFileSync(file, backup);
+    const backup = path.join(backupDir, path.basename(file) + '.' + digest + '.' + Date.now() + '.' + crypto.randomUUID() + '.bak');
+    fs.copyFileSync(file, backup, fs.constants.COPYFILE_EXCL);
   }
-  const temporary = file + '.vexolith-' + process.pid + '.tmp';
-  fs.writeFileSync(temporary, JSON.stringify(value, null, 2) + '\n', { flag: 'w' });
-  fs.renameSync(temporary, file);
+  const temporary = file + '.vexolith-' + process.pid + '-' + crypto.randomUUID() + '.tmp';
+  try {
+    fs.writeFileSync(temporary, JSON.stringify(value, null, 2) + '\n', { flag: 'wx' });
+    fs.renameSync(temporary, file);
+  } catch (error) {
+    try { fs.rmSync(temporary, { force: true }); } catch {}
+    throw error;
+  }
 }
 
 function makeServerEntry(serverPath, nodePath, cline = false) {
@@ -269,6 +320,7 @@ module.exports = {
   INSTALL_VERSION,
   MARKER,
   expandHome,
+  assertSafePathWithin,
   stripJsonComments,
   readJsonConfig,
   writeJsonConfig,
