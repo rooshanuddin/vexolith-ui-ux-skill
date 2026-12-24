@@ -70,7 +70,7 @@ const AGENTS = Object.freeze([
   {
     id: 'vscode-copilot',
     name: 'VS Code GitHub Copilot',
-    binaries: ['code'], presencePaths: ['.copilot'], presenceFiles: ['.copilot/mcp-config.json'],
+    binaries: [], presencePaths: ['.copilot'], presenceFiles: ['.copilot/mcp-config.json'],
     skillPaths: ['.copilot/skills/vexolith'],
     projectSkillPaths: ['.github/skills/vexolith'],
     mcp: { kind: 'json', file: '.copilot/mcp-config.json', shape: 'mcpServers', docs: 'https://code.visualstudio.com/docs/agents/reference/mcp-configuration' },
