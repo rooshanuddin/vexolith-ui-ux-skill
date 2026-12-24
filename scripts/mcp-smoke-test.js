@@ -302,12 +302,12 @@ async function main() {
     assert.equal(nonVisualRelease.release.productionReady, true);
     assert.ok(nonVisualRelease.release.notApplicable.includes('threeDScene'));
 
-    await assert.rejects(
-      callTool(37, 'vexolith.release.evaluate', {
-        report: { deliverableType: 'visual_website', gates: nonVisualGates }
-      }),
-      /threeDScene can be not_applicable only when deliverableType is explicitly non_visual/
-    );
+    const invalidVisualRelease = await callTool(37, 'vexolith.release.evaluate', {
+      report: { deliverableType: 'visual_website', gates: nonVisualGates }
+    });
+    assert.equal(invalidVisualRelease.release.productionReady, false);
+    assert.ok(invalidVisualRelease.release.errors.some(error => error.includes('only when deliverableType is explicitly non_visual')));
+    assert.ok(invalidVisualRelease.release.blocked.includes('threeDScene'));
 
     const targets = await callTool(24, 'vexolith.distribution.targets', {});
     assert.ok(targets.targets.some(target => target.id === 'google-antigravity'));
