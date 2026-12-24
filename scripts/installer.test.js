@@ -278,6 +278,15 @@ test('Cline global MCP config honors CLINE_DIR when CLINE_DATA_DIR is unset', ()
   const parsed = JSON.parse(fs.readFileSync(config, 'utf8'));
   assert.ok(parsed.mcpServers.vexolith);
   assert.deepEqual(parsed.mcpServers.vexolith.autoApprove, []);
+  const customSkill = path.join(clineDir, 'skills', 'vexolith', 'SKILL.md');
+  assert.equal(fs.existsSync(customSkill), true);
+  assert.equal(fs.existsSync(path.join(home, '.cline', 'skills', 'vexolith')), false);
+
+  const remove = spawnSync(process.execPath, [cli, 'uninstall'], {
+    encoding: 'utf8', env, timeout: 30000
+  });
+  assert.equal(remove.status, 0, remove.stderr || remove.stdout);
+  assert.equal(fs.existsSync(path.dirname(customSkill)), false);
   fs.rmSync(temp, { recursive: true, force: true });
 });
 
