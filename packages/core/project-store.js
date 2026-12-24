@@ -15,6 +15,32 @@ function safeId(id) {
   return id;
 }
 
+function isWithinDirectory(root, target) {
+  const relative = path.relative(root, target);
+  return !!relative && relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative);
+}
+
+async function ensureArtifactDirectory(projectRoot, directory, create = false) {
+  const lexicalRelative = path.relative(projectRoot, directory);
+  if (!isWithinDirectory(projectRoot, directory)) throw new Error('Business Visual DNA artifact directory escaped the project root');
+  let current = projectRoot;
+  for (const segment of lexicalRelative.split(path.sep).filter(Boolean)) {
+    current = path.join(current, segment);
+    let stat;
+    try { stat = await fs.lstat(current); }
+    catch (error) {
+      if (error.code !== 'ENOENT' || !create) throw error;
+      await fs.mkdir(current);
+      stat = await fs.lstat(current);
+    }
+    if (stat.isSymbolicLink() || !stat.isDirectory()) throw new Error('Business Visual DNA artifact directory contains a symlink or non-directory path component');
+  }
+  const rootReal = await fs.realpath(projectRoot);
+  const directoryReal = await fs.realpath(directory);
+  if (!isWithinDirectory(rootReal, directoryReal)) throw new Error('Business Visual DNA artifact directory resolves outside the project root');
+  return directoryReal;
+}
+
 async function withLock(id, operation) {
   const previous = pendingWrites.get(id) || Promise.resolve();
   const current = previous.catch(() => undefined).then(operation);
@@ -117,11 +143,13 @@ class ProjectStore {
 
       const relativePath = 'docs/vexolith/' + id + '/business-visual-dna.json';
       const destination = path.resolve(this.projectRoot, relativePath);
-      const relativeCheck = path.relative(this.projectRoot, destination);
-      if (!relativeCheck || relativeCheck.startsWith('..') || path.isAbsolute(relativeCheck)) {
-        throw new Error('business visual DNA artifact path escaped the project directory');
+      await ensureArtifactDirectory(this.projectRoot, path.dirname(destination), true);
+      try {
+        const existing = await fs.lstat(destination);
+        if (existing.isSymbolicLink() || !existing.isFile()) throw new Error('Business Visual DNA artifact destination must be a regular file, not a symlink or directory');
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
       }
-      await fs.mkdir(path.dirname(destination), { recursive: true });
       const temporary = destination + '.' + process.pid + '.' + crypto.randomUUID() + '.tmp';
       try {
         await fs.writeFile(temporary, JSON.stringify(nextDocument, null, 2) + '\n', {
@@ -150,11 +178,17 @@ class ProjectStore {
         relativePath.includes('..') || relativePath.includes('\\')) {
       throw new Error('business visual DNA artifact path is unsafe');
     }
-    const destination = path.resolve(this.projectRoot, relativePath);
-    const relativeCheck = path.relative(this.projectRoot, destination);
-    if (!relativeCheck || relativeCheck.startsWith('..') || path.isAbsolute(relativeCheck)) {
-      throw new Error('business visual DNA artifact path escaped the project directory');
+    const expectedPath = ['docs', 'vexolith', id, 'business-visual-dna.json'].join('/');
+    if (relativePath !== expectedPath) throw new Error('business visual DNA artifact path does not match the project-scoped location');
+    const destination = path.resolve(this.projectRoot, ...expectedPath.split('/'));
+    await ensureArtifactDirectory(this.projectRoot, path.dirname(destination), false);
+    let destinationStat;
+    try { destinationStat = await fs.lstat(destination); }
+    catch (error) {
+      if (error.code === 'ENOENT') throw new Error('business visual DNA artifact is missing: ' + destination);
+      throw error;
     }
+    if (destinationStat.isSymbolicLink() || !destinationStat.isFile()) throw new Error('business visual DNA artifact must be a regular file, not a symlink or directory');
     let raw;
     try {
       raw = await fs.readFile(destination, 'utf8');
@@ -221,4 +255,4 @@ class ProjectStore {
   }
 }
 
-module.exports = { ProjectStore, safeId };
+module.exports = { ProjectStore, safeId, ensureArtifactDirectory };

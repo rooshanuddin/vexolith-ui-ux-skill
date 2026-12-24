@@ -238,6 +238,33 @@ test('ProjectStore persists the DNA artifact and exposes it to a new store insta
   assert.equal(project.artifacts.businessVisualDNA,'docs/vexolith/northstar-cafe/business-visual-dna.json');
 });
 
+test('ProjectStore refuses symlinked artifact directories that escape the project root',async t=>{
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'vexolith-business-dna-symlink-dir-'));
+  const outside=await fs.mkdtemp(path.join(os.tmpdir(),'vexolith-business-dna-outside-'));
+  t.after(async()=>{await fs.rm(root,{recursive:true,force:true});await fs.rm(outside,{recursive:true,force:true});});
+  const store=new ProjectStore(root);
+  await store.create({name:'Northstar Cafe',vertical:'food-beverage',objective:'Drive reservations'});
+  try { await fs.symlink(outside,path.join(root,'docs'),process.platform==='win32'?'junction':'dir'); }
+  catch(error) { if(['EPERM','EACCES','ENOTSUP'].includes(error.code)){t.skip('Directory symlinks are unavailable in this environment');return;} throw error; }
+  await assert.rejects(store.saveBusinessVisualDNA('northstar-cafe',createBusinessVisualDNA({projectId:'northstar-cafe'})),/symlink|outside the project root/);
+  assert.deepEqual(await fs.readdir(outside),[],'No artifact data may be written through the symlink');
+});
+
+test('ProjectStore refuses a symlinked DNA artifact file when reading',async t=>{
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'vexolith-business-dna-symlink-file-'));
+  const outside=await fs.mkdtemp(path.join(os.tmpdir(),'vexolith-business-dna-file-outside-'));
+  t.after(async()=>{await fs.rm(root,{recursive:true,force:true});await fs.rm(outside,{recursive:true,force:true});});
+  const store=new ProjectStore(root);
+  await store.create({name:'Northstar Cafe',vertical:'food-beverage',objective:'Drive reservations'});
+  await store.saveBusinessVisualDNA('northstar-cafe',createBusinessVisualDNA({projectId:'northstar-cafe'}));
+  const artifact=path.join(root,'docs','vexolith','northstar-cafe','business-visual-dna.json');
+  const outsideFile=path.join(outside,'outside.json');
+  await fs.copyFile(artifact,outsideFile);
+  await fs.rm(artifact);
+  try { await fs.symlink(outsideFile,artifact,process.platform==='win32'?'file':undefined); }
+  catch(error) { if(['EPERM','EACCES','ENOTSUP'].includes(error.code)){t.skip('File symlinks are unavailable in this environment');return;} throw error; }
+  await assert.rejects(store.getBusinessVisualDNA('northstar-cafe'),/symlink or directory/);
+});
 test('ProjectStore refuses a DNA artifact belonging to a different project',async t=>{
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'vexolith-business-dna-owner-'));
   t.after(()=>fs.rm(root,{recursive:true,force:true}));
