@@ -346,6 +346,7 @@ The shared release contract requires evidence for:
 - Reduced-motion and static fallbacks.
 - Security and data boundaries.
 - Performance.
+- A real business-specific Three.js scene and tested WebGL/static fallback for visual website/product releases (or a reasoned not-applicable status for non-visual deliverables).
 - Legal, licensing, privacy, and third-party asset review.
 - Documentation, support, installation, and upgrade paths.
 
@@ -415,7 +416,7 @@ Never mark complete when:
 - Primary conversion or installation workflows do not work.
 - Mobile has critical overflow or inaccessible controls.
 - Essential content exists only inside canvas.
-- A required reduced-motion or WebGL fallback is missing.
+- A required business-specific Three.js scene, reduced-motion alternative or WebGL/static fallback is missing.
 - Security boundaries are undefined or credentials are exposed.
 - A "pass" is claimed without evidence.
 - Marketplace approval or compatibility is claimed without provider confirmation.
