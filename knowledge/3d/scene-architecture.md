@@ -32,7 +32,7 @@ The exact package recommendations and license identifiers are in `knowledge/moti
 ```tsx
 import { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
-import { Environment, useGLTF } from "@react-three/drei";
+import { useGLTF } from "@react-three/drei";
 
 function ProductModel() {
   const { scene } = useGLTF("/models/product.glb");
@@ -52,7 +52,7 @@ export function ProductScene() {
           <ambientLight intensity={0.65} />
           <directionalLight position={[3, 5, 4]} intensity={1.2} />
           <ProductModel />
-          <Environment preset="studio" />
+          {/* Self-host a licensed HDRI only when an environment map is required. */}
         </Suspense>
       </Canvas>
     </div>
