@@ -148,9 +148,68 @@ if (assetManifest) {
   }
 }
 
+const verticalMatrix = parseJson('knowledge/business-visual-dna/vertical-matrix.json');
+if (verticalMatrix) {
+  const entries = verticalMatrix.verticals;
+  if (!Array.isArray(entries) || entries.length !== 20) {
+    errors.push('Business Visual DNA matrix must contain exactly 20 vertical families');
+  } else {
+    const ids = new Set();
+    for (const item of entries) {
+      if (!item.id || ids.has(item.id)) errors.push('Business vertical IDs must be present and unique');
+      ids.add(item.id);
+      for (const field of ['subverticals', 'primaryConversions', 'visitorQuestions', 'evidenceTargets', 'threeDSceneIntents', 'avoid']) {
+        if (!Array.isArray(item[field]) || item[field].length === 0) {
+          errors.push('Business vertical ' + (item.id || 'unnamed') + ' must define a non-empty ' + field);
+        }
+      }
+    }
+  }
+}
+const archetypeRegistry = parseJson('knowledge/business-visual-dna/experience-archetypes.json');
+if (archetypeRegistry) {
+  const entries = archetypeRegistry.archetypes;
+  if (!Array.isArray(entries) || entries.length !== 12) {
+    errors.push('Experience archetype registry must contain exactly 12 archetypes');
+  } else {
+    const ids = new Set();
+    for (const item of entries) {
+      if (!item.id || ids.has(item.id)) errors.push('Experience archetype IDs must be present and unique');
+      ids.add(item.id);
+      for (const field of ['label', 'visitorJob']) {
+        if (typeof item[field] !== 'string' || !item[field].trim()) errors.push('Archetype ' + (item.id || 'unnamed') + ' is missing ' + field);
+      }
+      for (const field of ['triggers', 'threeDGrammar', 'bestFor', 'conversionPatterns', 'risks']) {
+        if (!Array.isArray(item[field]) || item[field].length === 0) errors.push('Archetype ' + (item.id || 'unnamed') + ' must define ' + field);
+      }
+    }
+  }
+}
+
 const visualCatalog = parseJson('knowledge/design-system/visual-catalog.json');
 const motionRegistry = parseJson('knowledge/motion/library-registry.json');
 if (motionRegistry) {
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(motionRegistry.verifiedOn || '')) errors.push('Motion library registry needs a verifiedOn ISO date');
+  const libraryIds = new Set();
+  for (const library of motionRegistry.libraries || []) {
+    if (!library.id || libraryIds.has(library.id)) errors.push('Motion library IDs must be present and unique');
+    libraryIds.add(library.id);
+    for (const field of ['packages', 'frameworks', 'capabilities']) {
+      if (!Array.isArray(library[field]) || !library[field].length) errors.push('Motion library ' + (library.id || 'unnamed') + ' must define ' + field);
+    }
+    for (const field of ['homepage', 'repository', 'docs']) {
+      if (!/^https:\\/\\//.test(library[field] || '')) errors.push('Motion library ' + library.id + ' needs an HTTPS ' + field + ' URL');
+    }
+    if (!library.license || !library.license.id || !['permissive', 'custom-free-commercial', 'copyleft', 'restricted-commercial'].includes(library.license.class) || typeof library.license.freeCommercial !== 'boolean') {
+      errors.push('Motion library ' + library.id + ' has an incomplete license decision');
+    }
+  }
+  const sourceIds = new Set();
+  for (const source of motionRegistry.inspirationSources || []) {
+    if (!source.id || sourceIds.has(source.id)) errors.push('Motion inspiration source IDs must be present and unique');
+    sourceIds.add(source.id);
+    if (!/^https:\\/\\//.test(source.url || '')) errors.push('Motion inspiration source ' + source.id + ' needs an HTTPS URL');
+  }
   if (!Array.isArray(motionRegistry.libraries) || motionRegistry.libraries.length < 14) errors.push('Motion library registry must contain at least 14 entries');
   if (!Array.isArray(motionRegistry.inspirationSources) || motionRegistry.inspirationSources.length < 8) errors.push('Motion inspiration registry must contain at least 8 sources');
   const reactBits = motionRegistry.libraries.find(item => item.id === 'react-bits');
@@ -163,6 +222,19 @@ if (visualCatalog) {
   if (!Array.isArray(visualCatalog.palettes) || visualCatalog.palettes.length < 10) errors.push('Visual catalog must contain at least 10 palette directions');
   if (!Array.isArray(visualCatalog.motion) || visualCatalog.motion.length < 80) errors.push('Visual catalog must contain at least 80 motion patterns');
   if (!Array.isArray(visualCatalog.easingFunctions) || visualCatalog.easingFunctions.length < 8) errors.push('Visual catalog must define easing functions');
+  for (const [label, entries] of [['palette', visualCatalog.palettes], ['motion pattern', visualCatalog.motion], ['easing function', visualCatalog.easingFunctions]]) {
+    const ids = (entries || []).map(item => item.id);
+    if (ids.some(id => !id) || new Set(ids).size !== ids.length) errors.push('Visual catalog ' + label + ' IDs must be present and unique');
+  }
+  const supportedImplementations = new Set(['canvas', 'css', 'css-scroll-timeline', 'css-sticky', 'javascript', 'motion', 'svg', 'threejs', 'view-transitions', 'web-animations']);
+  for (const pattern of visualCatalog.motion || []) {
+    if (!Array.isArray(pattern.trigger) || !pattern.trigger.length || !Array.isArray(pattern.implementation) || !pattern.implementation.length) {
+      errors.push('Motion pattern ' + (pattern.id || 'unnamed') + ' needs trigger and implementation arrays');
+    }
+    for (const implementation of pattern.implementation || []) {
+      if (!supportedImplementations.has(implementation)) errors.push('Motion pattern ' + pattern.id + ' references unregistered implementation: ' + implementation);
+    }
+  }
 }
 
 for (const [label, marker] of [
