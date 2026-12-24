@@ -59,6 +59,20 @@ test('GSAP is excluded for visual animation builder products under its Standard 
   assert.throws(() => recommendMotionStack({ hasVisualAnimationBuilder: 'yes' }), /must be a boolean/);
 });
 
+test('motion system propagates visual animation builder context into GSAP license screening', () => {
+  const result = recommendMotionSystem({
+    framework: 'vanilla',
+    purpose: 'complex timelines and visual animation editor',
+    features: ['timeline', 'scroll'],
+    motionFramework: 'gsap',
+    productKind: 'agent-tool',
+    hasVisualAnimationBuilder: true,
+    licensePolicy: 'free-commercial'
+  });
+  assert.ok(!result.libraryStack.recommendations.some(item => item.id === 'gsap'));
+  assert.ok(result.libraryStack.rejected.some(item => item.id === 'gsap' && item.reason.includes('Webflow-style animation builders')));
+});
+
 test('permissive-only policy excludes custom GSAP license and React Bits Commons Clause source', () => {
   const result = recommendMotionStack({
     framework: 'react',
