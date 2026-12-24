@@ -213,6 +213,22 @@ async function main() {
     assert.ok(motionSystem.accessibility.some(item => item.includes('prefers-reduced-motion')));
     assert.ok(!motionSystem.libraryStack.recommendations.some(item => item.id === 'react-bits'));
 
+    const animationBuilderSystem = await callTool(35, 'vexolith.motion.system.recommend', {
+      framework: 'vanilla',
+      purpose: 'visual animation timeline builder',
+      context: ['timeline editor', 'motion authoring'],
+      features: ['timeline', 'scroll'],
+      intensity: 'balanced',
+      licensePolicy: 'free-commercial',
+      productKind: 'agent-tool',
+      hasVisualAnimationBuilder: true,
+      sceneIntent: 'spatial-timeline-map',
+      sceneComplexity: 'low',
+      assetType: 'procedural'
+    });
+    assert.ok(animationBuilderSystem.libraryStack.rejected.some(item => item.id === 'gsap'));
+    assert.ok(!animationBuilderSystem.libraryStack.recommendations.some(item => item.id === 'gsap'));
+
     const threeStack = await callTool(34, 'vexolith.3d.stack.recommend', {
       framework: 'react', sceneIntent: 'product-showcase',
       complexity: 'moderate', assetType: 'procedural', features: []
@@ -271,6 +287,27 @@ async function main() {
     for (const gate of RELEASE_GATES) gates[gate] = { status: 'pass', evidence: ['reports/' + gate + '.json'] };
     const release = await callTool(23, 'vexolith.release.evaluate', { report: { gates } });
     assert.equal(release.release.productionReady, true);
+
+    const nonVisualGates = { ...gates, threeDScene: {
+      status: 'not_applicable',
+      reason: 'This artifact is a local MCP server with no user-facing visual interface.'
+    } };
+    const nonVisualRelease = await callTool(36, 'vexolith.release.evaluate', {
+      report: {
+        deliverableType: 'non_visual',
+        nonVisualReason: 'This is a stdio MCP server and library package, not a website or visual product.',
+        gates: nonVisualGates
+      }
+    });
+    assert.equal(nonVisualRelease.release.productionReady, true);
+    assert.ok(nonVisualRelease.release.notApplicable.includes('threeDScene'));
+
+    await assert.rejects(
+      callTool(37, 'vexolith.release.evaluate', {
+        report: { deliverableType: 'visual_website', gates: nonVisualGates }
+      }),
+      /threeDScene can be not_applicable only when deliverableType is explicitly non_visual/
+    );
 
     const targets = await callTool(24, 'vexolith.distribution.targets', {});
     assert.ok(targets.targets.some(target => target.id === 'google-antigravity'));
