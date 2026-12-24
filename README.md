@@ -62,7 +62,7 @@ node scripts/landing-smoke-test.js
 
 Browser-capture dependencies are optional during setup. For local browser research, install them with npm ci in reference-engine and then install Chromium through Playwright.
 
-The shared MCP server exposes 36 tools. The motion-system recommender always includes a business-specific Three.js scene plan. Project data defaults to the current working directory's .vexolith/projects/ folder; set VEXOLITH_PROJECT_ROOT only when the host runs from a different working directory.
+The build generates ten provider bundles, including a VS Code Copilot Agent Plugin 1.0 package with its native Skill and MCP configuration. The shared MCP server exposes 36 tools. The motion-system recommender always includes a business-specific Three.js scene plan. Project data defaults to the current working directory's .vexolith/projects/ folder; set VEXOLITH_PROJECT_ROOT only when the host runs from a different working directory.
 ## What's in this alpha
 
 ### Canonical skill
