@@ -1,0 +1,802 @@
+{
+  "schemaVersion": 1,
+  "title": "Vexolith business vertical research priors",
+  "note": "Open taxonomy. These are research prompts, not templates; infer the closest vertical and subvertical from the brief.",
+  "verticals": [
+    {
+      "id": "food-beverage",
+      "label": "Food & beverage",
+      "subverticals": [
+        "chef-led restaurant",
+        "fine dining",
+        "casual dining",
+        "quick service / QSR",
+        "delivery-first kitchen",
+        "cafe",
+        "bakery / patisserie",
+        "bar / wine / tea house",
+        "food truck / pop-up",
+        "grocery / market",
+        "D2C packaged food / beverage"
+      ],
+      "primaryConversions": [
+        "reserve",
+        "order",
+        "visit",
+        "subscribe",
+        "buy"
+      ],
+      "visitorQuestions": [
+        "What is served and what makes it distinctive?",
+        "What does it cost?",
+        "Can I order or reserve now?",
+        "Where and when can I visit?"
+      ],
+      "evidenceTargets": [
+        "real menu and prices",
+        "actual address and hours",
+        "real food and interior photography",
+        "reservation/order availability"
+      ],
+      "threeDSceneIntents": [
+        "signature dish or ingredient transformation",
+        "food material / preparation sequence",
+        "spatial dining environment",
+        "interactive flavor or meal composition"
+      ],
+      "avoid": [
+        "3D blocking menu or ordering",
+        "fabricated allergen or dietary claims",
+        "unavailable prices and opening times"
+      ]
+    },
+    {
+      "id": "hospitality-travel",
+      "label": "Hospitality & travel",
+      "subverticals": [
+        "hotel",
+        "resort",
+        "villa rental",
+        "cabin / lodge",
+        "boutique stay",
+        "tour operator",
+        "destination guide",
+        "transport / itinerary"
+      ],
+      "primaryConversions": [
+        "book stay",
+        "check availability",
+        "request itinerary",
+        "contact"
+      ],
+      "visitorQuestions": [
+        "What is the place like?",
+        "What is included?",
+        "Where is it and how do I get there?",
+        "What dates are available?"
+      ],
+      "evidenceTargets": [
+        "real property images",
+        "verified amenities",
+        "location and route",
+        "booking terms and live availability"
+      ],
+      "threeDSceneIntents": [
+        "guided property walkthrough",
+        "terrain / destination flyover",
+        "room and amenity exploration",
+        "itinerary as spatial route"
+      ],
+      "avoid": [
+        "invented amenities",
+        "fake availability",
+        "misleading view or distance"
+      ]
+    },
+    {
+      "id": "real-estate",
+      "label": "Real estate",
+      "subverticals": [
+        "brokerage",
+        "residential listings",
+        "luxury villa",
+        "new development",
+        "commercial property",
+        "rental property",
+        "holiday home",
+        "land / plots",
+        "property management"
+      ],
+      "primaryConversions": [
+        "inquire",
+        "book viewing",
+        "search property",
+        "request brochure"
+      ],
+      "visitorQuestions": [
+        "Where is the property?",
+        "What does it cost?",
+        "What are the room/layout details?",
+        "How do I arrange a viewing?"
+      ],
+      "evidenceTargets": [
+        "verified listings",
+        "floor plans and dimensions",
+        "map/location",
+        "real photographs",
+        "legal/disclosure information"
+      ],
+      "threeDSceneIntents": [
+        "property walkthrough",
+        "building massing / site plan",
+        "unit or room configurator",
+        "map-led property discovery"
+      ],
+      "avoid": [
+        "invented dimensions",
+        "false map pins",
+        "unverified availability or investment returns"
+      ]
+    },
+    {
+      "id": "architecture-interiors",
+      "label": "Architecture & interiors",
+      "subverticals": [
+        "architecture studio",
+        "interior design",
+        "landscape design",
+        "construction firm",
+        "furniture studio",
+        "materials showroom"
+      ],
+      "primaryConversions": [
+        "project inquiry",
+        "consultation",
+        "portfolio exploration",
+        "visit showroom"
+      ],
+      "visitorQuestions": [
+        "What is the design approach?",
+        "What work is relevant to my project?",
+        "What materials and outcomes are possible?"
+      ],
+      "evidenceTargets": [
+        "completed work with attribution",
+        "drawings / specifications",
+        "materials and supplier rights",
+        "project scope"
+      ],
+      "threeDSceneIntents": [
+        "spatial walkthrough",
+        "design-to-built transformation",
+        "material and lighting study",
+        "configurable room / object"
+      ],
+      "avoid": [
+        "misrepresenting concept renders as completed projects",
+        "invented certifications or building compliance"
+      ]
+    },
+    {
+      "id": "agency-professional-services",
+      "label": "Agency & professional services",
+      "subverticals": [
+        "creative studio",
+        "branding agency",
+        "software / product studio",
+        "marketing agency",
+        "consultancy",
+        "legal / accounting / advisory"
+      ],
+      "primaryConversions": [
+        "qualified inquiry",
+        "book consultation",
+        "case-study exploration"
+      ],
+      "visitorQuestions": [
+        "Can this team solve my problem?",
+        "Have they done comparable work?",
+        "What happens after I contact them?"
+      ],
+      "evidenceTargets": [
+        "attributed work",
+        "real team information",
+        "verifiable outcomes",
+        "specific service process"
+      ],
+      "threeDSceneIntents": [
+        "service/process system",
+        "capability model tied to real work",
+        "spatial portfolio storytelling"
+      ],
+      "avoid": [
+        "generic abstract orb",
+        "fabricated clients, awards or metrics"
+      ]
+    },
+    {
+      "id": "saas-software",
+      "label": "SaaS & software products",
+      "subverticals": [
+        "workflow SaaS",
+        "analytics / data",
+        "AI product",
+        "finance / payments",
+        "health software",
+        "CRM / ERP",
+        "security",
+        "collaboration",
+        "vertical SaaS"
+      ],
+      "primaryConversions": [
+        "start trial",
+        "sign up",
+        "book demo",
+        "purchase plan"
+      ],
+      "visitorQuestions": [
+        "What problem does it solve?",
+        "How does the product work?",
+        "Does it fit my workflow and budget?"
+      ],
+      "evidenceTargets": [
+        "real product UI",
+        "actual feature behavior",
+        "verified integrations",
+        "transparent pricing/security statements"
+      ],
+      "threeDSceneIntents": [
+        "product entity/data-flow model",
+        "workflow topology",
+        "system architecture explainer",
+        "interactive product state model"
+      ],
+      "avoid": [
+        "fake dashboards presented as real",
+        "invented integrations or security claims"
+      ]
+    },
+    {
+      "id": "developer-tools",
+      "label": "Developer tools & infrastructure",
+      "subverticals": [
+        "framework / SDK",
+        "API platform",
+        "database",
+        "developer productivity",
+        "cloud / DevOps",
+        "observability",
+        "agent platform",
+        "open-source tool"
+      ],
+      "primaryConversions": [
+        "install",
+        "sign up",
+        "read docs",
+        "start API call",
+        "join community"
+      ],
+      "visitorQuestions": [
+        "What does it do?",
+        "How do I install and integrate it?",
+        "What does the architecture look like?"
+      ],
+      "evidenceTargets": [
+        "working code / CLI",
+        "versioned docs",
+        "compatibility matrix",
+        "architecture and security boundaries"
+      ],
+      "threeDSceneIntents": [
+        "request/data pipeline",
+        "distributed system topology",
+        "spatial architecture exploration"
+      ],
+      "avoid": [
+        "3D obscuring docs or install command",
+        "unverified compatibility"
+      ]
+    },
+    {
+      "id": "ecommerce-cpg",
+      "label": "E-commerce & consumer packaged goods",
+      "subverticals": [
+        "single-product brand",
+        "multi-SKU store",
+        "subscription box",
+        "supplement / nutrition",
+        "consumer electronics",
+        "home goods",
+        "beauty product",
+        "food brand"
+      ],
+      "primaryConversions": [
+        "purchase",
+        "add to cart",
+        "build bundle",
+        "subscribe"
+      ],
+      "visitorQuestions": [
+        "What is the product?",
+        "Which variant fits me?",
+        "What does it cost and how is it delivered?"
+      ],
+      "evidenceTargets": [
+        "accurate product imagery",
+        "real variants and SKU data",
+        "pricing/shipping/returns",
+        "product claims and ingredients"
+      ],
+      "threeDSceneIntents": [
+        "product reveal / assembly",
+        "material / ingredient breakdown",
+        "variant configurator",
+        "bundle builder"
+      ],
+      "avoid": [
+        "fake product claims",
+        "misleading product dimensions or ingredients"
+      ]
+    },
+    {
+      "id": "fashion-luxury",
+      "label": "Fashion & luxury",
+      "subverticals": [
+        "fashion label",
+        "streetwear",
+        "jewelry",
+        "watch",
+        "footwear",
+        "luxury goods",
+        "tailoring"
+      ],
+      "primaryConversions": [
+        "purchase",
+        "book fitting",
+        "view collection",
+        "request appointment"
+      ],
+      "visitorQuestions": [
+        "What is the craft and identity?",
+        "How does it fit or look?",
+        "What materials and sizing apply?"
+      ],
+      "evidenceTargets": [
+        "accurate product photography",
+        "material and fit facts",
+        "sizing/returns",
+        "authentic craftsmanship attribution"
+      ],
+      "threeDSceneIntents": [
+        "garment/object construction",
+        "material and light study",
+        "variant / fit visualization"
+      ],
+      "avoid": [
+        "unlicensed model likeness",
+        "invented material or origin claims"
+      ]
+    },
+    {
+      "id": "retail",
+      "label": "Retail & commerce",
+      "subverticals": [
+        "physical retailer",
+        "showroom",
+        "multi-location store",
+        "specialty shop",
+        "marketplace"
+      ],
+      "primaryConversions": [
+        "find store",
+        "shop",
+        "book appointment",
+        "compare product"
+      ],
+      "visitorQuestions": [
+        "What is stocked?",
+        "Where can I buy it?",
+        "Can I compare or try it?"
+      ],
+      "evidenceTargets": [
+        "accurate catalog",
+        "location and opening hours",
+        "stock and availability",
+        "returns and service"
+      ],
+      "threeDSceneIntents": [
+        "interactive showroom",
+        "product configurator",
+        "spatial store discovery"
+      ],
+      "avoid": [
+        "false inventory",
+        "unverified store hours"
+      ]
+    },
+    {
+      "id": "health-wellness",
+      "label": "Health & wellness",
+      "subverticals": [
+        "clinic",
+        "dental practice",
+        "wellness studio",
+        "therapy practice",
+        "medical device",
+        "health service"
+      ],
+      "primaryConversions": [
+        "book appointment",
+        "request information",
+        "find care"
+      ],
+      "visitorQuestions": [
+        "Is this service appropriate?",
+        "Who provides care?",
+        "How do I book and what will it cost?"
+      ],
+      "evidenceTargets": [
+        "licensed provider credentials",
+        "scope of services",
+        "accurate pricing/insurance",
+        "privacy and appointment rules"
+      ],
+      "threeDSceneIntents": [
+        "clear educational anatomy/model when justified",
+        "facility wayfinding",
+        "device/process explainer"
+      ],
+      "avoid": [
+        "diagnosis claims",
+        "false outcomes",
+        "sensational or misleading anatomy"
+      ]
+    },
+    {
+      "id": "finance-insurance",
+      "label": "Finance & insurance",
+      "subverticals": [
+        "banking",
+        "fintech",
+        "insurance",
+        "wealth services",
+        "accounting",
+        "lending"
+      ],
+      "primaryConversions": [
+        "request quote",
+        "open account",
+        "book advisor",
+        "calculate estimate"
+      ],
+      "visitorQuestions": [
+        "What are the terms and risks?",
+        "What is the cost?",
+        "Who is regulated and accountable?"
+      ],
+      "evidenceTargets": [
+        "official rates and terms",
+        "regulatory statements",
+        "fees and eligibility",
+        "security/privacy information"
+      ],
+      "threeDSceneIntents": [
+        "transparent financial-flow model",
+        "coverage / scenario visualization",
+        "risk and product explainer"
+      ],
+      "avoid": [
+        "unqualified return promises",
+        "hidden fees",
+        "misleading risk visuals"
+      ]
+    },
+    {
+      "id": "education",
+      "label": "Education",
+      "subverticals": [
+        "school",
+        "university",
+        "training provider",
+        "online course",
+        "tutoring",
+        "learning platform"
+      ],
+      "primaryConversions": [
+        "apply",
+        "enroll",
+        "book consultation",
+        "start lesson"
+      ],
+      "visitorQuestions": [
+        "What will I learn?",
+        "Who teaches it?",
+        "What is the pathway, time and cost?"
+      ],
+      "evidenceTargets": [
+        "real curriculum",
+        "faculty credentials",
+        "admissions rules",
+        "tuition and outcome caveats"
+      ],
+      "threeDSceneIntents": [
+        "interactive subject model",
+        "campus / lab tour",
+        "learning journey visualization"
+      ],
+      "avoid": [
+        "guaranteed outcomes",
+        "fake accreditation or graduate statistics"
+      ]
+    },
+    {
+      "id": "automotive-mobility",
+      "label": "Automotive & mobility",
+      "subverticals": [
+        "vehicle brand",
+        "dealership",
+        "rental",
+        "EV charging",
+        "fleet",
+        "mobility service"
+      ],
+      "primaryConversions": [
+        "book test drive",
+        "configure vehicle",
+        "request quote",
+        "reserve"
+      ],
+      "visitorQuestions": [
+        "Which model fits?",
+        "What are the specifications and price?",
+        "Where can I test or buy?"
+      ],
+      "evidenceTargets": [
+        "official specifications",
+        "accurate trim/price",
+        "dealer locations",
+        "real vehicle imagery"
+      ],
+      "threeDSceneIntents": [
+        "vehicle configurator",
+        "exploded feature model",
+        "route / charging journey"
+      ],
+      "avoid": [
+        "invented range or safety claims",
+        "misleading configurations"
+      ]
+    },
+    {
+      "id": "entertainment-media",
+      "label": "Entertainment & media",
+      "subverticals": [
+        "film / production",
+        "music venue",
+        "artist",
+        "gaming",
+        "publisher",
+        "streaming",
+        "creator"
+      ],
+      "primaryConversions": [
+        "watch",
+        "listen",
+        "buy ticket",
+        "subscribe",
+        "follow"
+      ],
+      "visitorQuestions": [
+        "What is the experience?",
+        "What is new?",
+        "When and where can I access it?"
+      ],
+      "evidenceTargets": [
+        "licensed media",
+        "accurate schedule",
+        "credits and rights",
+        "age/access rules"
+      ],
+      "threeDSceneIntents": [
+        "world / stage exploration",
+        "interactive narrative environment",
+        "music/event visualizer"
+      ],
+      "avoid": [
+        "copyrighted media without rights",
+        "inaccessible audio/video-only information"
+      ]
+    },
+    {
+      "id": "fitness-sports",
+      "label": "Fitness & sports",
+      "subverticals": [
+        "gym",
+        "fitness coach",
+        "sports club",
+        "event",
+        "equipment",
+        "wellness app"
+      ],
+      "primaryConversions": [
+        "join",
+        "book class",
+        "buy program",
+        "register event"
+      ],
+      "visitorQuestions": [
+        "What can I do here?",
+        "Who is it for?",
+        "What are schedules, prices and requirements?"
+      ],
+      "evidenceTargets": [
+        "real facilities/equipment",
+        "verified schedules",
+        "trainer credentials",
+        "accurate plans"
+      ],
+      "threeDSceneIntents": [
+        "equipment mechanics model",
+        "facility tour",
+        "training movement explainer"
+      ],
+      "avoid": [
+        "unsafe movement instructions",
+        "fabricated member results"
+      ]
+    },
+    {
+      "id": "industrial-logistics",
+      "label": "Industrial & logistics",
+      "subverticals": [
+        "manufacturer",
+        "factory",
+        "warehouse",
+        "supply chain",
+        "shipping",
+        "industrial equipment"
+      ],
+      "primaryConversions": [
+        "request quote",
+        "book demonstration",
+        "contact sales",
+        "download specification"
+      ],
+      "visitorQuestions": [
+        "What does the equipment/process do?",
+        "What are the specifications and limits?",
+        "Can it integrate and be serviced?"
+      ],
+      "evidenceTargets": [
+        "technical data sheets",
+        "real process footage",
+        "certifications",
+        "operating constraints"
+      ],
+      "threeDSceneIntents": [
+        "equipment cutaway",
+        "factory/warehouse spatial flow",
+        "process / supply-chain model"
+      ],
+      "avoid": [
+        "false engineering specs",
+        "unsafe instructions",
+        "misleading scale"
+      ]
+    },
+    {
+      "id": "local-services",
+      "label": "Local & home services",
+      "subverticals": [
+        "plumber",
+        "electrician",
+        "cleaning",
+        "landscaping",
+        "repair",
+        "installation",
+        "home improvement"
+      ],
+      "primaryConversions": [
+        "call",
+        "request quote",
+        "book service",
+        "check service area"
+      ],
+      "visitorQuestions": [
+        "Do you serve my location?",
+        "What is included?",
+        "How soon can you come?"
+      ],
+      "evidenceTargets": [
+        "service area",
+        "verified hours and contact",
+        "real work examples",
+        "licensing where required"
+      ],
+      "threeDSceneIntents": [
+        "before/after spatial model",
+        "service process walkthrough",
+        "equipment / home-system explainer"
+      ],
+      "avoid": [
+        "fabricated emergency availability",
+        "fake licenses or reviews"
+      ]
+    },
+    {
+      "id": "events-venues",
+      "label": "Events & venues",
+      "subverticals": [
+        "conference",
+        "wedding venue",
+        "concert",
+        "festival",
+        "sports venue",
+        "exhibition"
+      ],
+      "primaryConversions": [
+        "buy ticket",
+        "book venue",
+        "register",
+        "request proposal"
+      ],
+      "visitorQuestions": [
+        "What will happen?",
+        "Where is it?",
+        "What are the date, capacity and ticket terms?"
+      ],
+      "evidenceTargets": [
+        "confirmed dates",
+        "real venue layout",
+        "capacity and access details",
+        "ticket/booking terms"
+      ],
+      "threeDSceneIntents": [
+        "venue walkthrough",
+        "stage/seat selection",
+        "event journey visualizer"
+      ],
+      "avoid": [
+        "fake dates or capacity",
+        "inaccessible seat selection"
+      ]
+    },
+    {
+      "id": "nonprofit-community",
+      "label": "Nonprofit & community",
+      "subverticals": [
+        "charity",
+        "foundation",
+        "community group",
+        "cultural organization",
+        "advocacy"
+      ],
+      "primaryConversions": [
+        "donate",
+        "volunteer",
+        "participate",
+        "learn"
+      ],
+      "visitorQuestions": [
+        "What change does this support?",
+        "How are resources used?",
+        "How can I take part?"
+      ],
+      "evidenceTargets": [
+        "verified program facts",
+        "financial transparency",
+        "real participants with consent",
+        "governance and impact evidence"
+      ],
+      "threeDSceneIntents": [
+        "spatial community map",
+        "impact pathway explainer",
+        "interactive education exhibit"
+      ],
+      "avoid": [
+        "manipulative impact graphics",
+        "unverified beneficiary statistics"
+      ]
+    }
+  ]
+}
