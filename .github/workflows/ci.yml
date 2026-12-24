@@ -35,6 +35,9 @@ jobs:
       - name: Install MCP dependencies
         run: npm ci --prefix mcp-server
 
+      - name: Verify universal MCP health check
+        run: node scripts/mcp-healthcheck.js mcp-server/index.js
+
       - name: Install reference-engine dependencies
         run: npm ci --prefix reference-engine
 
@@ -77,6 +80,10 @@ jobs:
           node -c scripts/visual-audit-smoke-test.js
           node -c scripts/landing-smoke-test.js
           node -c scripts/validate-skill.js
+          node -c scripts/installer-core.js
+          node -c scripts/cli.js
+          node -c scripts/mcp-healthcheck.js
+          node -c scripts/installer.test.js
           node -c scripts/build-plugins.js
           node -c scripts/validate-plugin-packages.js
           node -c scripts/mcp-smoke-test.js
@@ -89,6 +96,7 @@ jobs:
           node -e "JSON.parse(require('fs').readFileSync('.claude-plugin/plugin.json','utf8'))"
           node -e "JSON.parse(require('fs').readFileSync('.claude-plugin/marketplace.json','utf8'))"
           node -e "JSON.parse(require('fs').readFileSync('knowledge/marketplace/targets.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('distribution/agent-support.json','utf8'))"
 
       - name: Check tool count against server implementation
         run: |
