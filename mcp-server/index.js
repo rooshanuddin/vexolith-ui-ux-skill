@@ -934,7 +934,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.vertical.get',
-      description: 'Retrieve category-specific conversion and motion defaults for a supported business vertical.',
+      description: 'Retrieve category-specific conversion defaults and mandatory business-specific Three.js scene guidance for any supported business vertical.',
       inputSchema: {
         type: 'object',
         properties: { vertical: { type: 'string', enum: VERTICALS } },
@@ -1000,7 +1000,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.design.catalog',
-      description: 'List available palette directions and motion families/patterns in the bundled visual design catalog.',
+      description: 'List palette directions, motion patterns, license-aware libraries, all business vertical research priors and experience archetypes.',
       inputSchema: { type: 'object', properties: {} }
     },
     {
