@@ -41,7 +41,22 @@ test('release readiness requires an explicit Three.js scene gate or reasoned not
   assert.equal(blocked.productionReady, false);
   assert.ok(blocked.errors.some(error => error.includes('not_applicable without a reason')));
   gates.threeDScene = { status: 'not_applicable', reason: 'This release is an MCP-only non-visual runtime.' };
-  const valid = evaluateReleaseReadiness({ gates });
+  const visualByDefault = evaluateReleaseReadiness({ gates });
+  assert.equal(visualByDefault.productionReady, false);
+  assert.ok(visualByDefault.errors.some(error => error.includes('only when deliverableType is explicitly non_visual')));
+
+  const missingProjectReason = evaluateReleaseReadiness({
+    deliverableType: 'non_visual',
+    gates
+  });
+  assert.equal(missingProjectReason.productionReady, false);
+  assert.ok(missingProjectReason.errors.some(error => error.includes('report.nonVisualReason')));
+
+  const valid = evaluateReleaseReadiness({
+    deliverableType: 'non_visual',
+    nonVisualReason: 'This release is an MCP-only runtime with no user-facing visual interface.',
+    gates
+  });
   assert.equal(valid.productionReady, true);
   assert.ok(valid.notApplicable.includes('threeDScene'));
 });
