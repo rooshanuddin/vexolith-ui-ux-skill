@@ -1,7 +1,7 @@
 {
   "name": "vexolith-mcp-server",
-  "version": "2.3.0-alpha.1",
-  "description": "Vexolith MCP server with contextual palette and motion recommendations, public reference capture, design validation, release gates, and marketplace distribution tools.",
+  "version": "2.5.0-alpha.1",
+  "description": "Shared 36-tool Vexolith MCP runtime with business-aware visual intelligence and mandatory Three.js recommendations.",
   "main": "index.js",
   "license": "MIT",
   "dependencies": {
