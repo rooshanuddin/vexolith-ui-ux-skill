@@ -92,7 +92,7 @@ own landing page; no NestJS visual identity, wording, code or artwork is reused.
 - Vertical profiles for agencies, freelancers, SaaS, PaaS, developer tools, fashion,
   restaurants and custom products.
 - Contextual color palette recommendation, semantic role tokens and contrast validation.
-- A 40-pattern motion catalogue spanning eight interaction families, with task-aware recommendations and reduced-motion fallbacks.
+- An 85-pattern motion catalogue spanning ten interaction families, including named easing functions, with task-aware recommendations and reduced-motion fallbacks.
 - Page-architecture and motion-plan validators.
 - Conservative WebGL justification policy.
 - Evidence-backed production release gates.
