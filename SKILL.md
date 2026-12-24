@@ -256,7 +256,7 @@ Call \`vexolith.motion.system.recommend\` to create the motion-system blueprint.
 
 Use \`vexolith.motion.recommend\` for narrower interaction-specific shortlists and \`vexolith.motion.validate\` for the final sequence plan. Do not apply every pattern returned by the catalogue.
 
-### 7. 3D and scene architecture
+### Scene architecture and Three.js renderer contract
 
 A meaningful Three.js scene is mandatory for every new visual website or product experience. The
 user should not need to mention 3D, WebGL, Three.js, animation or scroll effects. Select the scene
