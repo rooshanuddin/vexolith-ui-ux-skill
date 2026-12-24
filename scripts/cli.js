@@ -127,7 +127,7 @@ function removeCodexProjectEntry(file,o){
 function configureCli(agent,server,o){
  if(o.scope==='project'&&agent.id==='codex')return addCodexProjectEntry(codexProjectConfig(o.projectRoot),server,o);
  if(!hasBinary(agent.mcp.command)){say('Manual MCP step for '+agent.name+': '+agent.mcp.docs);return false;}
- const scopeArgs=o.scope==='project'&&(agent.id==='claude-code'||agent.id==='gemini-cli')?['--scope','project']:[];
+ const scopeArgs=o.scope==='project'&&(agent.id==='claude-code'||agent.id==='gemini-cli')?['--scope','project']:agent.id==='gemini-cli'?['--scope','user']:[];
  const listArgs=['mcp','list',...scopeArgs];
  if(o.dryRun){
   say('[dry-run] inspect '+agent.mcp.command+' '+listArgs.join(' '));
@@ -207,33 +207,6 @@ function uninstall(o){
   }
  }else say('Shared user-level runtime was retained; project uninstall does not remove global Vexolith files.');
  say('Uninstall complete; unmarked settings were preserved.');
-}
-function hostAttached(agent,o,server){
- if(!agent)return false;
- if(agent.id==='codex'&&o.scope==='project'){
-  const file=codexProjectConfig(o.projectRoot);
-  if(!fs.existsSync(file))return false;
-  const content=fs.readFileSync(file,'utf8');
-  return content.includes('# BEGIN VEXOLITH MANAGED MCP')&&content.includes(JSON.stringify(server));
- }
- if(agent.mcp.kind==='json'){
-  const file=getConfigFile(agent,o);
-  if(!file||!fs.existsSync(file))return false;
-  const config=readJsonConfig(file);
-  const entry=getEntry(config,agent.mcp.shape);
-  return !!entry&&entryUsesRuntime(entry,server,agent.mcp.shape);
- }
- if(agent.mcp.kind==='cli'){
-  if(!hasBinary(agent.mcp.command))return false;
-  const args=['mcp','list'];
-  if(agent.id==='gemini-cli')args.push('--scope',o.scope==='project'?'project':'user');
-  if(agent.id==='claude-code'&&o.scope==='project')args.push('--scope','project');
-  const result=run(agent.mcp.command,args,{encoding:'utf8'});
-  if(result.status!==0)return false;
-  const output=(String(result.stdout||'')+'\n'+String(result.stderr||'')).replace(/\\/g,'/').toLowerCase();
-  return output.includes('vexolith')&&output.includes(server.replace(/\\/g,'/').toLowerCase());
- }
- return false;
 }
 function hostAttached(agent,o,server){
  if(!agent)return false;
