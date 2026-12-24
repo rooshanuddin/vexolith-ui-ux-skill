@@ -22,6 +22,12 @@ export default Plugin.define({
         path: Skill.Info.fields.path.make(skillPath),
         content: skill,
       }
+      if (existing && existing.path !== skillPath) {
+        throw new Error(
+          "A different OpenCode skill already uses the ID 'vexolith' at " + existing.path +
+          ". Vexolith left that user-owned skill untouched; rename it or remove it before enabling this plugin."
+        )
+      }
       if (existing) {
         editor.update("vexolith", (current) => {
           current.name = definition.name
