@@ -114,4 +114,4 @@ Project-scope Codex setup writes a clearly marked block to `.codex/config.toml`;
 - ChatGPT web's public MCP connectors require a hosted remote HTTPS MCP service. This local STDIO installer does not host, authenticate, or publish that remote service.
 - Installing a native bundle or local adapter does not mean the provider has officially approved Vexolith for its marketplace.
 - For unsupported agents, copy `SKILL.md` plus the `knowledge/` folder into that host's Agent Skills directory and add the local STDIO server using the host's MCP settings.
-- The installer requires Node.js 20+, npm and Git. `--force` first renames an unmarked conflicting install path to a timestamped backup; it does not erase it. Browser capture is optional; core MCP tools do not require Chromium.
+- The installer requires Node.js 20+, npm and Git. `--force` first copies an unmarked conflicting install path to `~/.vexolith/backups/` and only then replaces it; the original data is preserved outside the project. Browser capture is optional; core MCP tools do not require Chromium.
