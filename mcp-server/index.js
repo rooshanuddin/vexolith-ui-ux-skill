@@ -980,7 +980,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         vertical: { type: 'string' }, scheme: { type: 'string', enum: ['light','dark','auto'] },
         product: { type: 'string' }, audience: { type: 'string' }, mood: { type: 'array', items: { type: 'string' } },
         keywords: { type: 'array', items: { type: 'string' } },
-        brandColors: { type: 'object', properties: { primary: { type: 'string' }, secondary: { type: 'string' }, accent: { type: 'string' } } }
+        brandColors: { type: 'object', properties: { canvas: { type: 'string' }, surface: { type: 'string' }, elevated: { type: 'string' }, text: { type: 'string' }, textMuted: { type: 'string' }, primary: { type: 'string' }, secondary: { type: 'string' }, accent: { type: 'string' }, border: { type: 'string' }, success: { type: 'string' }, warning: { type: 'string' }, danger: { type: 'string' } } }
       } }
     },
     {
