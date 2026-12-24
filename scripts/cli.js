@@ -117,6 +117,48 @@ function getConfigFile(agent,o){
  if(agent.id==='antigravity')return path.join(o.projectRoot,'.agents','mcp_config.json');
  return null;
 }
+function installerStateFile(o){
+ const root=o.scope==='project'?o.projectRoot:HOME;
+ return path.join(root,'.vexolith','installer-state.json');
+}
+function readInstallerState(o){
+ const file=installerStateFile(o);
+ if(!fs.existsSync(file))return {schemaVersion:1,managedBy:'vexolith-installer',scope:o.scope,mcpEntries:[]};
+ let state;
+ try{state=JSON.parse(fs.readFileSync(file,'utf8'));}
+ catch(error){throw new Error('Installer state is corrupt at '+file+': '+error.message+'. No MCP entries were removed.');}
+ if(!state||state.schemaVersion!==1||state.managedBy!=='vexolith-installer'||state.scope!==o.scope||!Array.isArray(state.mcpEntries)){
+  throw new Error('Installer state has an unsupported schema at '+file+'. No MCP entries were removed.');
+ }
+ return state;
+}
+function writeInstallerState(o,state){
+ const file=installerStateFile(o);
+ fs.mkdirSync(path.dirname(file),{recursive:true});
+ state.updatedAt=new Date().toISOString();
+ fs.writeFileSync(file,JSON.stringify(state,null,2)+'\\n','utf8');
+}
+function removeEmptyInstallerState(o){
+ const file=installerStateFile(o);
+ if(!fs.existsSync(file))return;
+ fs.rmSync(file,{force:true});
+ try{fs.rmdirSync(path.dirname(file));}catch{}
+}
+function installerEntryKey(item){
+ return [item.agentId,path.resolve(item.file),item.shape,path.resolve(item.server)].join('|');
+}
+function managedAgentIds(o,state=readInstallerState(o)){
+ const recorded=new Set(state.mcpEntries.map(item=>item.agentId));
+ return AGENTS.filter(agent=>{
+  if(recorded.has(agent.id))return true;
+  if(agentSkillTargets(agent,o).some(target=>isManaged(target,'skill')))return true;
+  if(o.scope==='project'&&agent.id==='codex'){
+   const file=codexProjectConfig(o.projectRoot);
+   if(fs.existsSync(file)&&fs.readFileSync(file,'utf8').includes('# BEGIN VEXOLITH MANAGED MCP'))return true;
+  }
+  return false;
+ }).map(agent=>agent.id);
+}
 function getEntry(c,shape){return shape==='opencode'?c.mcp?.servers?.vexolith:shape==='vscode'?c.servers?.vexolith:c.mcpServers?.vexolith;}
 function entryUsesRuntime(entry,server,shape){
  if(!entry)return false;const values=[];
