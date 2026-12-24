@@ -102,7 +102,7 @@ Global installs are stored under:
 - MCP runtime: `~/.vexolith/runtime`
 - Installer metadata: `~/.vexolith/.vexolith-install.json`
 
-The installer backs up existing JSON/JSONC config files before editing them. It adds or updates only the named `vexolith` MCP entry; unrelated servers are kept. Rewriting JSONC to JSON preserves data entries but normalizes formatting and removes comments; the backup retains the original file. If a different server already uses the name `vexolith`, setup stops instead of overwriting it. Cline's `autoApprove` remains empty.
+The installer backs up existing JSON/JSONC config files before editing them. Backups are stored outside the project at `~/.vexolith/backups/` and are intentionally retained after uninstall. It adds or updates only the named `vexolith` MCP entry; unrelated servers are kept. Rewriting JSONC to JSON preserves data entries but normalizes formatting and removes comments; the backup retains the original file. If a different server already uses the name `vexolith`, setup stops instead of overwriting it. Cline's `autoApprove` remains empty.
 
 The doctor starts the installed MCP server, performs an initialize + tools/list handshake, and checks that all 36 tools—including the business catalog and Three.js recommendations—are available. Project records created by Vexolith 2.4 are migrated from schema v1 to v2 on first read; the migration preserves completed work while aligning the phase order with the 11-phase skill workflow.
 
