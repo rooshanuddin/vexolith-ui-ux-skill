@@ -127,12 +127,21 @@ function removeCodexProjectEntry(file,o){
 function configureCli(agent,server,o){
  if(o.scope==='project'&&agent.id==='codex')return addCodexProjectEntry(codexProjectConfig(o.projectRoot),server,o);
  if(!hasBinary(agent.mcp.command)){say('Manual MCP step for '+agent.name+': '+agent.mcp.docs);return false;}
- const args=fillArgs(agent.mcp,server);
- if(o.scope==='project'&&(agent.id==='claude-code'||agent.id==='gemini-cli')){
-  const scopeIndex=args.indexOf('user');if(scopeIndex>=0)args[scopeIndex]='project';
+ const scopeArgs=o.scope==='project'&&(agent.id==='claude-code'||agent.id==='gemini-cli')?['--scope','project']:[];
+ const listArgs=['mcp','list',...scopeArgs];
+ if(o.dryRun){say('[dry-run] inspect '+agent.mcp.command+' '+listArgs.join(' '));const args=fillArgs(agent.mcp,server);if(o.scope==='project'){const i=args.indexOf('user');if(i>=0)args[i]='project';}say('[dry-run] '+agent.mcp.command+' '+args.join(' '));return true;}
+ const existing=run(agent.mcp.command,listArgs,{encoding:'utf8'});
+ if(existing.status!==0){say('Could not safely inspect existing '+agent.name+' MCP servers; no changes made. Add the server manually after checking '+agent.mcp.docs);return false;}
+ const inventory=String(existing.stdout||'')+'\\n'+String(existing.stderr||'');
+ if(/\\bvexolith\\b/i.test(inventory)){
+  if(inventory.toLowerCase().includes(server.toLowerCase())){say(agent.name+' already points vexolith to this runtime.');return true;}
+  throw Error(agent.name+' already has an MCP server named vexolith. Its target could not be verified; it was left untouched.');
  }
- if(o.dryRun){say('[dry-run] '+agent.mcp.command+' '+args.join(' '));return true;}
- const r=run(agent.mcp.command,args,{stdio:'inherit'});if(r.status!==0){say('Could not configure '+agent.name+' automatically; see '+agent.mcp.docs);return false;}say('MCP configured through '+agent.mcp.command);return true;
+ const args=fillArgs(agent.mcp,server);
+ if(o.scope==='project'){const i=args.indexOf('user');if(i>=0)args[i]='project';}
+ const result=run(agent.mcp.command,args,{stdio:'inherit'});
+ if(result.status!==0){say('Could not configure '+agent.name+' automatically; see '+agent.mcp.docs);return false;}
+ say('MCP configured through '+agent.mcp.command);return true;
 }
 function configureJson(agent,server,o){
  const file=getConfigFile(agent,o);if(!file){say('MCP config for '+agent.name+' needs its documented setup route: '+agent.mcp.docs);return false;}
@@ -172,16 +181,10 @@ function uninstall(o){
     if(entry&&entryUsesRuntime(entry,server,shape)){removeServerEntry(config,shape);if(!o.dryRun)writeJsonConfig(file,config);say('Removed MCP entry: '+file);}
     else if(entry)say('Kept unrelated MCP entry: '+file);
    }
-  }else if(hasBinary(a.mcp.command)){
-   if(o.scope==='project'&&(a.id==='claude-code'||a.id==='gemini-cli')){
-    const args=[...a.mcp.remove,'--scope','project'];
-    if(o.dryRun)say('[dry-run] '+a.mcp.command+' '+args.join(' '));
-    else{const result=run(a.mcp.command,args,{stdio:'inherit'});if(result.status!==0)say('Could not remove project MCP entry automatically; inspect '+a.mcp.docs);}
-   }else if(o.scope==='global'){
-    say('Removing CLI-managed MCP entry: '+a.name);
-    const result=run(a.mcp.command,a.mcp.remove,{stdio:'inherit'});
-    if(result.status!==0)say('Could not remove CLI MCP entry automatically; inspect '+a.mcp.docs);
-   }else say('Kept user-scoped MCP configuration for '+a.name+' during project uninstall.');
+  }else if(a.mcp.kind==='cli'){
+   const args=o.scope==='project'&&(a.id==='claude-code'||a.id==='gemini-cli')?[...a.mcp.remove,'--scope','project']:a.mcp.remove;
+   say('CLI-managed MCP entry was not removed automatically because its ownership cannot be proven. Verify the target, then run: '+a.mcp.command+' '+args.join(' '));
+
   }
  }
  if(o.scope==='global'){
