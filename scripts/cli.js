@@ -39,7 +39,7 @@ function parseArgs(argv){
 function detectAgents(o){
  if(o.all)return AGENTS.map(a=>a.id);
  if(o.agents.length){const unknown=o.agents.filter(id=>!AGENTS.some(a=>a.id===id));if(unknown.length)throw Error('Unsupported agent ID: '+unknown.join(', '));return [...new Set(o.agents)];}
- return AGENTS.filter(a=>a.binaries.some(hasBinary)||configExists(a)).map(a=>a.id);
+ return AGENTS.filter(a=>a.binaries.some(hasBinary)||configExists(a)||(a.presencePaths||[]).some(p=>fs.existsSync(path.join(HOME,p)))).map(a=>a.id);
 }
 function marker(kind,target){return {managedBy:'vexolith-installer',schemaVersion:1,version:INSTALL_VERSION,kind,source:ROOT,target,installedAt:new Date().toISOString()};}
 function copySkill(target,o){
@@ -63,6 +63,7 @@ function getConfigFile(agent,o){
  if(agent.id==='opencode')return path.join(o.projectRoot,'opencode.json');
  if(agent.id==='cursor')return path.join(o.projectRoot,'.cursor','mcp.json');
  if(agent.id==='qwen-code')return path.join(o.projectRoot,'.qwen','settings.json');
+ if(agent.id==='antigravity')return path.join(o.projectRoot,'.agents','mcp_config.json');
  return null;
 }
 function getEntry(c,shape){return shape==='opencode'?c.mcp?.servers?.vexolith:shape==='vscode'?c.servers?.vexolith:c.mcpServers?.vexolith;}
@@ -90,6 +91,7 @@ function setup(o){
  const ids=detectAgents(o);say('Vexolith universal setup '+INSTALL_VERSION);say('Scope: '+o.scope);say('Agents: '+(ids.length?ids.join(', '):'none detected; generic fallback'));
  copySkill(o.scope==='project'?path.join(o.projectRoot,'.agents','skills','vexolith'):path.join(HOME,'.agents','skills','vexolith'),o);
  if(o.scope==='global')for(const id of ids){const a=AGENTS.find(x=>x.id===id);for(const p of a.skillPaths)copySkill(path.join(HOME,p),o);}
+ else for(const id of ids){const a=AGENTS.find(x=>x.id===id);for(const p of a.skillPaths)copySkill(path.join(o.projectRoot,p),o);}
  if(o.mcp){
   ensureRuntime(o);const server=path.join(RUNTIME,'mcp-server','index.js');let count=0;
   for(const id of ids){const a=AGENTS.find(x=>x.id===id);const ok=a.mcp.kind==='cli'?configureCli(a,server,o):configureJson(a,server,o);if(ok)count++;}
