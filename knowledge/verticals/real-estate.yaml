@@ -1,0 +1,30 @@
+vertical: real_estate
+primary_conversion: property_inquiry_or_viewing
+secondary_conversions: [property_search, brochure_request, availability_check]
+visitor_questions:
+  - Where is the property and what is nearby?
+  - What are the verified dimensions, layout, price, and availability?
+  - What does the actual space feel like?
+  - How do I arrange a viewing or booking?
+recommended_sections:
+  - location_or_property_hero
+  - search_or_property_identity
+  - verified_property_details
+  - floor_plan_or_spatial_tour
+  - neighborhood_and_access
+  - amenities_and_legal_disclosures
+  - viewing_or_booking
+visual_direction:
+  emphasis: place_specific_spatial_story_with_verifiable_property_information
+  imagery: actual_property_photography_and_rights_cleared_floor_plans
+  motion: guided_camera_or_map_story_linked_to_property_discovery
+webgl: mandatory_business_specific_threejs_scene
+scene_examples:
+  - honest_property_or_cabin_walkthrough
+  - building_massing_or_site_map
+  - spatial_floor_plan_or_room_configurator
+avoid:
+  - invented_dimensions_or_property_features
+  - false_map_pins_or_availability
+  - presenting concept renders as completed properties
+  - canvas_only_listing_details_or_booking_controls
