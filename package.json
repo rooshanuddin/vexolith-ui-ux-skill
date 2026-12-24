@@ -15,9 +15,23 @@
     "validate:plugins": "node scripts/validate-plugin-packages.js",
     "test:landing": "node scripts/landing-smoke-test.js",
     "setup": "node scripts/cli.js setup --auto",
-    "doctor": "node scripts/cli.js doctor"
+    "doctor": "node scripts/cli.js doctor",
+    "test:installer": "node --test scripts/installer.test.js"
   },
   "bin": {
     "vexolith": "scripts/cli.js"
-  }
+  },
+  "files": [
+    "SKILL.md",
+    "knowledge",
+    "scripts",
+    "mcp-server",
+    "packages",
+    "reference-engine",
+    "design-genome",
+    "assets",
+    "distribution",
+    "LICENSE",
+    "README.md"
+  ]
 }
