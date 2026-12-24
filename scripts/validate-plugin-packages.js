@@ -147,7 +147,7 @@ if (qwenMcp && qwenMcp.mcpServers?.vexolith?.type !== 'stdio') {
 
 const openai = json('openai-skills/plugin.json');
 checkVersion(openai, 'openai-skills/plugin.json');
-if (openai && openai.extensions?.['com.openai']?.onboardingSkill !== './skills/vexolith-opencode/SKILL.md') {
+if (openai && openai.extensions?.['com.openai']?.onboardingSkill !== './skills/vexolith/SKILL.md') {
   errors.push('OpenAI package onboarding skill path is incorrect');
 }
 if (fs.existsSync(path.join(outputRoot, 'openai-skills', 'mcp.json'))) {
@@ -215,7 +215,7 @@ try {
   const packedFiles = new Set((packed[0]?.files || []).map(file => file.path));
   for (const required of [
     'src/index.ts',
-    'skills/vexolith/SKILL.md',
+    'skills/vexolith-opencode/SKILL.md',
     'skills/vexolith-opencode/knowledge/business-visual-dna/system.md',
     'skills/vexolith-opencode/knowledge/business-visual-dna/vertical-matrix.json',
     'skills/vexolith-opencode/knowledge/3d/scene-architecture.md',
