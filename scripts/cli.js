@@ -303,7 +303,10 @@ function doctor(o){
   }else say('SKIP MCP handshake until the runtime and dependencies are installed.');
   checks.push(['MCP server handshake',handshake]);
   const ids=detectAgents(o);
-  if(!ids.length)say('WARN No supported host detected. The shared skill/runtime are ready, but no agent is attached yet.');
+  if(!ids.length){
+   say('FAIL No supported host detected. The shared skill/runtime are installed, but no agent is attached or verifiable.');
+   checks.push(['At least one supported host detected', false]);
+  }
   for(const id of ids){
    const agent=AGENTS.find(item=>item.id===id);
    const attached=hostAttached(agent,o,path.join(RUNTIME,'mcp-server','index.js'));
