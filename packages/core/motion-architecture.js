@@ -324,6 +324,8 @@ function listMotionLibraries() {
     licensePolicy: registry.policy,
     libraryCount: registry.libraries.length,
     permissiveCount: registry.libraries.filter(item => item.license.class === 'permissive').length,
+    libraryIds: registry.libraries.map(item => item.id),
+    inspirationSourceIds: registry.inspirationSources.map(item => item.id),
     libraries: registry.libraries.map(item => ({
       id: item.id,
       name: item.name,
