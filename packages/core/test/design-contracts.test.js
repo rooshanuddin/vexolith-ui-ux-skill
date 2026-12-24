@@ -109,3 +109,23 @@ test('release gate cannot pass without evidence or all required gates', () => {
   assert.equal(noEvidence.productionReady, false);
   assert.ok(noEvidence.errors.some(error => error.includes('without evidence')));
 });
+
+test('motion validator permits bounded ambient loop cycles and validates easing curves', () => {
+  const valid = validateMotionPlan({ sequences: [{
+    id: 'ambient-marquee', trigger: 'time', durationMs: 24000, loop: true,
+    easing: 'linear', reducedMotion: 'static', fallback: 'Static wrapped logo list',
+    mobileBehavior: 'Use native horizontal scrolling'
+  }] });
+  assert.equal(valid.valid, true);
+  const invalidDuration = validateMotionPlan({ sequences: [{
+    id: 'unbounded-loop', trigger: 'time', durationMs: 90000, loop: true,
+    easing: 'linear', reducedMotion: 'static', fallback: 'Static state',
+    mobileBehavior: 'Static state'
+  }] });
+  assert.equal(invalidDuration.valid, false);
+  const invalidEasing = validateMotionPlan({ sequences: [{
+    id: 'bad-easing', trigger: 'hover', durationMs: 200, easing: 'ease-magical',
+    reducedMotion: 'static', fallback: 'Static state', mobileBehavior: 'Tap state'
+  }] });
+  assert.equal(invalidEasing.valid, false);
+});
