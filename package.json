@@ -1,8 +1,8 @@
 {
   "name": "vexolith-design-engineering",
-  "version": "2.2.0-alpha.1",
+  "version": "2.3.0-alpha.1",
   "private": true,
-  "description": "Model-independent design engineering core for Vexolith",
+  "description": "Model-independent design engineering core with contextual visual intelligence, palette and motion recommendations.",
   "license": "MIT",
   "engines": {
     "node": ">=20"
