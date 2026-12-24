@@ -124,7 +124,7 @@ function stripJsonComments(input) {
     if (inString) {
       clean += char;
       if (escaped) escaped = false;
-      else if (char === '\\\\') escaped = true;
+      else if (char === '\\') escaped = true;
       else if (char === '"') inString = false;
       continue;
     }
