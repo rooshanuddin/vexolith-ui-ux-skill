@@ -1,7 +1,8 @@
 # Vexolith OpenCode plugin
 
-The native OpenCode plugin installs the Vexolith skill and its knowledge corpus, then exposes
-the `/vexolith` command. The command injects the installed skill into the current session.
+The native OpenCode plugin bundles the Vexolith skill and its knowledge corpus, then exposes
+the `/vexolith` command. The command injects the bundled skill into the current session; it does
+not register a separately discoverable OpenCode skill folder.
 The shared Vexolith MCP server is a separate local process and must be configured separately
 when you want the 36 MCP tools.
 
@@ -73,10 +74,11 @@ Example project/global OpenCode config:
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "vexolith": {
-      "type": "local",
-      "command": ["node", "/ABSOLUTE/PATH/vexolith-ui-ux-skill/mcp-server/index.js"],
-      "enabled": true
+    "servers": {
+      "vexolith": {
+        "type": "local",
+        "command": ["node", "/ABSOLUTE/PATH/vexolith-ui-ux-skill/mcp-server/index.js"]
+      }
     }
   }
 }
