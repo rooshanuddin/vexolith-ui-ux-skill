@@ -182,6 +182,7 @@ function setup(o){
 function removeManaged(target,o,kind){if(!isManaged(target,kind))return;if(o.dryRun){say('[dry-run] remove '+target);return;}fs.rmSync(target,{recursive:true,force:true});say('Removed '+target);}
 function uninstall(o){
  const ids=detectAgents(o);
+ let retainRuntime=false;
  say('Removing only Vexolith-marked files and matching MCP entries.');
  removeManaged(o.scope==='project'?path.join(o.projectRoot,'.agents','skills','vexolith'):path.join(HOME,'.agents','skills','vexolith'),o,'skill');
  if(o.scope==='global')for(const id of ids){const a=AGENTS.find(x=>x.id===id);for(const p of a.skillPaths)removeManaged(path.join(HOME,p),o,'skill');}
@@ -197,17 +198,20 @@ function uninstall(o){
    }
   }else if(a.mcp.kind==='cli'){
    const args=o.scope==='project'&&(a.id==='claude-code'||a.id==='gemini-cli')?[...a.mcp.remove,'--scope','project']:a.mcp.remove;
-   say('CLI-managed MCP entry was not removed automatically because its ownership cannot be proven. Verify the target, then run: '+a.mcp.command+' '+args.join(' '));
-
+   const attached=hostAttached(a,o,path.join(RUNTIME,'mcp-server','index.js'));
+   if(attached&&o.scope==='global')retainRuntime=true;
+   if(attached)say('CLI-managed MCP entry remains attached and was not removed automatically. Verify the target, run: '+a.mcp.command+' '+args.join(' ')+', then rerun uninstall to remove the shared runtime.');
   }
  }
- if(o.scope==='global'){
+ if(o.scope==='global'&&!retainRuntime){
   removeManaged(RUNTIME,o,'runtime');
   if(!o.dryRun){
    const homeMarker=path.join(HOME,'.vexolith',MARKER);
    if(fs.existsSync(homeMarker))fs.rmSync(homeMarker,{force:true});
    try{fs.rmdirSync(path.join(HOME,'.vexolith'));}catch{}
   }
+ }else if(o.scope==='global'&&retainRuntime){
+  say('Shared runtime retained at '+RUNTIME+' so the remaining CLI MCP entry does not become broken. Remove that entry and rerun uninstall.');
  }else say('Shared user-level runtime was retained; project uninstall does not remove global Vexolith files.');
  say('Uninstall complete; unmarked settings were preserved.');
 }
