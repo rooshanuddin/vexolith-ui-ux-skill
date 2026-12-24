@@ -28,6 +28,9 @@ jobs:
           node scripts/build-plugins.js
           node scripts/validate-plugin-packages.js
 
+      - name: Exercise portable Agent Plugin dependency bootstrap
+        run: node scripts/agent-plugin-bootstrap-test.js
+
 
       - name: Run dependency-free core tests
         run: npm test
@@ -85,6 +88,7 @@ jobs:
           node -c scripts/mcp-healthcheck.js
           node -c scripts/installer.test.js
           node -c scripts/run-tests.js
+          node -c scripts/agent-plugin-bootstrap-test.js
           node -c distribution/templates/agent-plugin/mcp-bootstrap.js
           node -c scripts/build-plugins.js
           node -c scripts/validate-plugin-packages.js
@@ -131,6 +135,9 @@ jobs:
 
       - name: Validate core, provider packages and installer tests on Windows
         run: npm run check
+
+      - name: Exercise portable Agent Plugin dependency bootstrap on Windows
+        run: node scripts/agent-plugin-bootstrap-test.js
 
       - name: Smoke-test PowerShell-compatible CLI entry points
         shell: pwsh
