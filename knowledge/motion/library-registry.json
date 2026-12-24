@@ -556,7 +556,8 @@
         "Free components may be used in client websites/apps, but Commons Clause restricts selling, sublicensing or redistributing components and prohibits competing component-library use.",
         "Do not copy React Bits source into Vexolith or package it as part of Vexolith's own component/agent design system. Use it as inspiration or direct the agent to a specific component only after a project-scope license check.",
         "The site also sells Pro content; use only pages explicitly marked free."
-      ]
+      ],
+      "distribution": "copy-source"
     }
   ],
   "inspirationSources": [
