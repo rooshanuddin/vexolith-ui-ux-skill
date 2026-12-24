@@ -230,7 +230,7 @@ function recommendMotionSystem(input = {}) {
     tags: [...personality, ...features],
     triggers: input.triggers || [],
     intensity,
-    framework: input.motionFramework || 'css',
+    framework: input.motionFramework || (framework === 'react' ? 'motion' : 'css'),
     reducedMotion: input.reducedMotion === false ? 'simplified' : 'static',
     limit: input.limit || 8
   });
