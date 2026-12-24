@@ -99,7 +99,7 @@ async function buildProvider(provider) {
     await fs.rename(defaultSkillRoot, nativeSkillRoot);
     const skillFile = path.join(nativeSkillRoot, 'SKILL.md');
     const skillText = await fs.readFile(skillFile, 'utf8');
-    const updatedSkill = skillText.replace(/^name:\\s*vexolith\\s*$/m, 'name: vexolith-opencode');
+    const updatedSkill = skillText.replace(/^name:\s*vexolith\s*$/m, 'name: vexolith-opencode');
     if (updatedSkill === skillText) throw new Error('OpenCode bundle source Skill is missing the canonical name: vexolith frontmatter.');
     await fs.writeFile(skillFile, updatedSkill, 'utf8');
   }
