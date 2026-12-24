@@ -147,6 +147,14 @@ test('release gate cannot pass without evidence or all required gates', () => {
   assert.ok(noEvidence.errors.some(error => error.includes('without evidence')));
 });
 
+test('release evaluator rejects unsupported deliverable types', () => {
+  const gates = {};
+  for (const id of RELEASE_GATES) gates[id] = { status: 'pass', evidence: ['reports/' + id + '.json'] };
+  const result = evaluateReleaseReadiness({ deliverableType: 'maybe_visual', gates });
+  assert.equal(result.productionReady, false);
+  assert.ok(result.errors.some(error => error.includes('deliverableType must be')));
+});
+
 test('architecture validator requires a business-specific Three.js scene with a tested fallback', () => {
   const result = validatePageArchitecture({
     primaryConversion: 'book',
