@@ -118,7 +118,19 @@ function doctor(o){
   ['Runtime ownership marker',isManaged(RUNTIME)]
  ];
  for(const [label,ok] of checks)say((ok?'PASS ':'FAIL ')+label);
- const count=checks.filter(x=>x[1]).length;say('Doctor: '+count+'/'+checks.length+' checks passed.');if(count!==checks.length)process.exitCode=1;
+ let handshake=false;
+ if(checks.every(item=>item[1])){
+  const server=path.join(RUNTIME,'mcp-server','index.js');
+  const probe=run(NODE,[path.join(ROOT,'scripts','mcp-healthcheck.js'),server],{cwd:o.scope==='project'?o.projectRoot:process.cwd()});
+  handshake=probe.status===0;
+  if(probe.stdout)say(String(probe.stdout).trim());
+  if(probe.stderr)say(String(probe.stderr).trim());
+  say((handshake?'PASS ':'FAIL ')+'MCP initialize + tools/list handshake');
+ }else say('SKIP MCP handshake until the runtime and dependencies are installed.');
+ checks.push(['MCP handshake',handshake]);
+ const count=checks.filter(item=>item[1]).length;
+ say('Doctor: '+count+'/'+checks.length+' checks passed.');
+ if(count!==checks.length)process.exitCode=1;
 }
 function listAgents(){
  say('Supported native adapters:');
