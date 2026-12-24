@@ -255,4 +255,4 @@ class ProjectStore {
   }
 }
 
-module.exports = { ProjectStore, safeId, ensureArtifactDirectory };
+module.exports = { ProjectStore, safeId };
