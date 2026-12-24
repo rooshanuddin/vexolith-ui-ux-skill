@@ -15,7 +15,7 @@ test('motion recommendations obey mandatory Three.js policy and use current Moti
  const guidance=recommendMotion({framework:'motion'}).implementationGuidance;
  assert.match(guidance.threeD,/Every new visual website or product experience must include/);
  assert.doesNotMatch(guidance.threeD,/only when spatial explanation is materially better/);
- assert.match(guidance.react,/motion\\/react/);
+ assert.ok(guidance.react.includes('motion/react'));
  assert.doesNotMatch(guidance.react,/Framer Motion|React Spring/);
  assert.ok(visualCatalog.motion.every(pattern=>!pattern.implementation.includes('framer-motion')&&!pattern.implementation.includes('react-spring')));
 });
