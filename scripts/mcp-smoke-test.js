@@ -130,6 +130,34 @@ async function main() {
     assert.equal(created.ok, true);
     assert.equal(created.project.id, 'mcp-smoke-project');
 
+    const restaurantProject = await callTool(42, 'vexolith.project.create', {
+      name: 'MCP Smoke Bakery',
+      vertical: 'restaurant',
+      objective: 'Build a restaurant landing page from a plain-language brief',
+      audience: 'Local customers exploring bakery products and reservations'
+    });
+    assert.equal(restaurantProject.ok, true);
+    const restaurantDna = await callTool(43, 'vexolith.business-dna.create', {
+      projectId: 'mcp-smoke-bakery',
+      businessContext: {
+        subvertical: 'bakery',
+        businessModel: 'neighborhood bakery cafe',
+        market: 'Karachi, Pakistan (demo assumption)',
+        positioning: 'A craft-led neighborhood bakery (fictional smoke-test business)',
+        primaryConversion: 'view-menu-and-reserve',
+        assumptions: [{ statement: 'A menu-first journey is suitable for the demo bakery.', confidence: 'low' }]
+      }
+    });
+    assert.equal(restaurantDna.ok, true);
+    assert.equal(restaurantDna.document.status, 'draft');
+    assert.equal(restaurantDna.document.businessContext.vertical, 'food-beverage');
+    assert.equal(restaurantDna.document.businessContext.subvertical, 'bakery / patisserie');
+    assert.equal(restaurantDna.validation.valid, true);
+    assert.equal(restaurantDna.validation.ready, false);
+    const restaurantReload = await callTool(44, 'vexolith.business-dna.get', { projectId: 'mcp-smoke-bakery' });
+    assert.equal(restaurantReload.document.businessContext.vertical, 'food-beverage');
+    assert.equal(restaurantReload.document.businessContext.subvertical, 'bakery / patisserie');
+
     const dnaCreated = await callTool(38, 'vexolith.business-dna.create', {
       projectId: 'mcp-smoke-project',
       businessContext: {

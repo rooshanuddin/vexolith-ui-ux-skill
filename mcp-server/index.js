@@ -396,12 +396,19 @@ async function vexolithBusinessDnaCreate(args) {
   if (!project) return vexolithCoreResult({ ok: false, error: 'project_not_found', projectId: args.projectId });
   const existing = await projectStore.getBusinessVisualDNA(args.projectId);
   if (existing) return vexolithCoreResult({ ok: false, error: 'business_visual_dna_already_exists', projectId: args.projectId });
+  const suppliedContext = {
+    name: project.name, vertical: project.vertical, audience: project.audience,
+    offer: project.objective, ...(args.businessContext || {})
+  };
+  const taxonomy = resolveBusinessTaxonomy(suppliedContext);
+  const canonicalContext = {
+    ...suppliedContext,
+    ...(taxonomy.vertical ? { vertical: taxonomy.vertical } : {}),
+    ...(taxonomy.status === 'matched' ? { subvertical: taxonomy.subvertical } : {})
+  };
   const document = createBusinessVisualDNA({
     projectId: args.projectId,
-    businessContext: {
-      name: project.name, vertical: project.vertical, audience: project.audience,
-      offer: project.objective, ...(args.businessContext || {})
-    }
+    businessContext: canonicalContext
   });
   const saved = await projectStore.saveBusinessVisualDNA(args.projectId, document);
   return vexolithCoreResult({
