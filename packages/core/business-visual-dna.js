@@ -102,6 +102,14 @@ function validateBusinessVisualDNA(doc){
         if(!ACCESS_STATUSES.includes(s.accessStatus))err(label+'.accessStatus is invalid');
         if(!EVIDENCE_CONFIDENCE.includes(s.evidenceConfidence))err(label+'.evidenceConfidence is invalid');
         if(!validDate(s.capturedAt))err(label+'.capturedAt must be a valid timestamp or null');
+        if(['business','competitor','visual-example'].includes(s.role)&&s.accessStatus==='reachable'){
+          if(!isText(s.capturedAt))gap(label+'.capturedAt is required for reachable visual evidence.');
+          if(!isObject(s.viewport))gap(label+'.viewport with width and height is required for reachable visual evidence.');
+          else {
+            for(const dimension of ['width','height'])if(!Number.isFinite(s.viewport[dimension])||s.viewport[dimension]<=0)err(label+'.viewport.'+dimension+' must be a positive number');
+            if(s.viewport.device!=null&&!['desktop','tablet','mobile','other'].includes(s.viewport.device))err(label+'.viewport.device must be desktop, tablet, mobile or other');
+          }
+        }
         if(!arr(s.artifactPaths,label+'.artifactPaths')){}else if(!s.artifactPaths.every(safePath))err(label+'.artifactPaths contains an unsafe project-relative path');
         arr(s.testedInteractions,label+'.testedInteractions');
         if(arr(s.observations,label+'.observations'))for(const [j,o] of s.observations.entries()){
@@ -135,7 +143,8 @@ function validateBusinessVisualDNA(doc){
         hostOf(source.url)===hostOf(item.url)&&Array.isArray(source.artifactPaths)&&source.artifactPaths.length>0&&
         Array.isArray(source.observations)&&source.observations.some(observation=>observation&&observation.classification==='observed'&&Array.isArray(observation.artifactPaths)&&observation.artifactPaths.length>0))
     );
-    if(mappedCompetitors.length<2)gap('Capture artifact-backed observations for at least two direct competitor sources and map them to competitiveMap.competitors.');    req(c.opportunity,'competitiveMap.opportunity');
+    if(mappedCompetitors.length<2&&!isText(c.competitorsUnavailableReason))gap('Capture artifact-backed observations for at least two direct competitor sources and map them to competitiveMap.competitors.');
+    else if(mappedCompetitors.length<2)warnings.push('Direct competitor evidence is unavailable by documented reason; do not present the competitor gap analysis as comprehensive.');    req(c.opportunity,'competitiveMap.opportunity');
   }
 
   const e=doc.experienceModel;

@@ -16,7 +16,7 @@ function readyDna(){
     assumptions:[{statement:'Customers value pre-order pickup.',confidence:'low'}]
   });
   const source=(url,role,interaction)=>({
-    url,role,accessStatus:'reachable',evidenceConfidence:'high',capturedAt:'2026-12-24T12:00:00.000Z',
+    url,role,accessStatus:'reachable',evidenceConfidence:'high',capturedAt:'2026-12-24T12:00:00.000Z',viewport:{width:1440,height:900,device:'desktop'},
     artifactPaths:['research/'+role+'.png'],testedInteractions:interaction?[interaction]:[],
     observations:[{statement:'A concrete visible behavior was inspected.',classification:'observed',artifactPaths:['research/'+role+'.png']}]
   });
@@ -177,6 +177,17 @@ test('observed reference mechanics require evidence artifacts',()=>{
   assert.ok(result.errors.some(x=>x.includes('observed evidence requires artifactPaths')));
 });
 
+test('documented competitor unavailability is a valid alternative to two direct competitors',()=>{
+  const dna=readyDna();
+  dna.competitiveMap.competitors=[];
+  dna.competitiveMap.competitorsUnavailableReason='No verifiable direct competitors were found in this narrow local niche during the documented research window.';
+  dna.researchSet.sources=dna.researchSet.sources.filter(source=>source.role!=='competitor');
+  const result=validateBusinessVisualDNA(dna);
+  assert.deepEqual(result.errors,[]);
+  assert.deepEqual(result.readinessGaps,[]);
+  assert.equal(result.ready,true);
+  assert.ok(result.warnings.some(warning=>warning.includes('Direct competitor evidence is unavailable')));
+});
 test('ready status requires artifact-backed official business and competitor evidence',()=>{
   const noBusiness=readyDna();
   noBusiness.researchSet.sources=noBusiness.researchSet.sources.filter(source=>source.role!=='business');
@@ -197,6 +208,13 @@ test('ready status requires artifact-backed official business and competitor evi
   assert.ok(factResult.errors.some(error=>error.includes('must match a reachable business source')));
 });
 
+test('ready status requires capture date and viewport metadata for visible research sources',()=>{
+  const dna=readyDna();
+  delete dna.researchSet.sources.find(source=>source.role==='visual-example').viewport;
+  const result=validateBusinessVisualDNA(dna);
+  assert.equal(result.ready,false);
+  assert.ok(result.readinessGaps.some(gap=>gap.includes('.viewport with width and height')));
+});
 test('ready status requires an evidence-backed technical reference',()=>{
   const dna=readyDna();
   const technical=dna.researchSet.sources.find(source=>source.role==='technical');

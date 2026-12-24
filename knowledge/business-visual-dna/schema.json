@@ -305,6 +305,35 @@
                     }
                   }
                 }
+              },
+              "viewport": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "required": [
+                  "width",
+                  "height"
+                ],
+                "properties": {
+                  "width": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "height": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "device": {
+                    "enum": [
+                      "desktop",
+                      "tablet",
+                      "mobile",
+                      "other"
+                    ]
+                  }
+                },
+                "additionalProperties": false
               }
             }
           }
