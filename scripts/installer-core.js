@@ -181,7 +181,7 @@ function addServerEntry(config, shape, entry) {
   if (shape === 'opencode') {
     config.mcp ||= {};
     config.mcp.servers ||= {};
-    config.mcp.servers[MANAGED_SERVER_NAME] = { type: 'local', command: [entry.command, ...entry.args], enabled: true };
+    config.mcp.servers[MANAGED_SERVER_NAME] = { type: 'local', command: [entry.command, ...entry.args] };
     return config;
   }
   if (shape === 'vscode') {
