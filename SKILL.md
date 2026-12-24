@@ -189,9 +189,7 @@ Create structured design tokens. Use \`vexolith.design.contrast\` for direct col
 and \`vexolith.design.tokens.validate\` for the full token contract. A computed contrast ratio
 is not a complete WCAG audit; inspect actual rendered states and semantic content too.
 
-Load the nearest profile from knowledge/verticals/<vertical>.yaml and the category matrix
-from knowledge/business-visual-dna/vertical-matrix.json. For unlisted businesses, use the
-closest parent category and derive a new subvertical; never force an unrelated profile.
+Always load knowledge/business-visual-dna/vertical-matrix.json as the canonical category source. Load knowledge/verticals/<vertical>.yaml only when that supplemental profile actually exists; the directory intentionally contains selected legacy/deep-dive profiles, not one file for every matrix category. When no exact profile exists, use the matrix's subverticals, conversion defaults, visitor questions, evidence targets, Three.js scene intents and avoid list, then verify them through business-specific research. A nearby legacy profile may contribute transferable patterns only; never treat it as the canonical category or force an unrelated profile. For an unlisted business niche, use the closest evidence-supported parent category and record a justified custom subvertical.
 
 #### Visual craft acceptance
 
