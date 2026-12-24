@@ -16,6 +16,7 @@ const RELEASE_GATES = Object.freeze([
   'reducedMotion',
   'security',
   'performance',
+  'threeDScene',
   'legal',
   'documentation',
   'support'
@@ -113,7 +114,7 @@ function validateTokenSystem(tokens) {
   if (!typography || typeof typography !== 'object' || Array.isArray(typography)) {
     errors.push('typography must be an object');
   } else if (!Object.keys(typography).length) {
-    warnings.push('typography roles are not defined');
+    errors.push('typography must define at least one role');
   } else {
     for (const [role, spec] of Object.entries(typography)) {
       const size = Number(spec && spec.sizePx);
@@ -134,7 +135,7 @@ function validateTokenSystem(tokens) {
   if (!spacing || typeof spacing !== 'object' || Array.isArray(spacing)) {
     errors.push('spacing must be an object');
   } else if (!Object.keys(spacing).length) {
-    warnings.push('spacing scale is not defined');
+    errors.push('spacing scale must define at least one role');
   } else {
     for (const [role, raw] of Object.entries(spacing)) {
       const numeric = typeof raw === 'number' ? raw : Number(String(raw).replace(/px$/, ''));
@@ -162,7 +163,8 @@ function validateTokenSystem(tokens) {
     }
   }
 
-  if (!Object.keys(colors).length) warnings.push('color roles are not defined');
+  if (!Object.keys(colors).length) errors.push('colors must define at least one semantic role');
+  if (!pairs.length) errors.push('contrastPairs must include at least one real foreground/background pair');
   return { valid: errors.length === 0, errors, warnings, contrastChecks };
 }
 
@@ -184,6 +186,7 @@ function validatePageArchitecture(architecture) {
   const ids = new Set();
   let hasHero = false;
   let conversionFound = false;
+  let sceneSectionFound = false;
   for (const [index, section] of architecture.sections.entries()) {
     const prefix = 'sections[' + index + ']';
     if (!section || typeof section !== 'object') {
@@ -205,6 +208,9 @@ function validatePageArchitecture(architecture) {
       errors.push(prefix + '.rendering must be dom, canvas, or mixed');
     }
     if (section.type === 'hero') hasHero = true;
+    if (section.type === '3d-scene' || section.rendering === 'canvas' || section.rendering === 'mixed') {
+      sceneSectionFound = true;
+    }
     if (section.type === 'conversion' && Array.isArray(section.actions) &&
         section.actions.some(action => action && action.id === architecture.primaryConversion)) {
       conversionFound = true;
@@ -219,6 +225,34 @@ function validatePageArchitecture(architecture) {
   if (architecture.primaryConversion && !conversionFound) {
     errors.push('primaryConversion must match an action id in a conversion section');
   }
+
+  const scene = architecture.threeDScene;
+  if (!scene || typeof scene !== 'object' || Array.isArray(scene)) {
+    errors.push('threeDScene is required for every new visual website or product architecture');
+  } else {
+    for (const field of ['sectionId', 'businessPurpose', 'visualMetaphor', 'fallback']) {
+      if (typeof scene[field] !== 'string' || !scene[field].trim()) {
+        errors.push('threeDScene.' + field + ' is required');
+      }
+    }
+    if (scene.businessSpecific !== true) errors.push('threeDScene.businessSpecific must be true');
+    if (!['three.js', 'react-three-fiber', 'threlte'].includes(scene.renderer)) {
+      errors.push('threeDScene.renderer must be three.js, react-three-fiber, or threlte');
+    }
+    if (!['static', 'simplified'].includes(scene.reducedMotion)) {
+      errors.push('threeDScene.reducedMotion must be static or simplified');
+    }
+    if (!scene.performanceBudget || typeof scene.performanceBudget !== 'object' ||
+        !Number.isFinite(Number(scene.performanceBudget.maxDpr)) ||
+        Number(scene.performanceBudget.maxDpr) < 1 || Number(scene.performanceBudget.maxDpr) > 2) {
+      errors.push('threeDScene.performanceBudget.maxDpr must be between 1 and 2');
+    }
+    const sceneSection = architecture.sections.find(section => section && section.id === scene.sectionId);
+    if (!sceneSection || !['canvas', 'mixed'].includes(sceneSection.rendering)) {
+      errors.push('threeDScene.sectionId must reference a canvas or mixed-rendering section');
+    }
+  }
+  if (!sceneSectionFound) errors.push('architecture must include a real Three.js scene section (canvas or mixed rendering)');
   return { valid: errors.length === 0, errors, warnings };
 }
 
@@ -243,7 +277,7 @@ function validateMotionPlan(plan) {
     else if (ids.has(sequence.id)) errors.push(prefix + '.id duplicates ' + sequence.id);
     else ids.add(sequence.id);
 
-    if (!['load', 'scroll', 'hover', 'click', 'pointer', 'time', 'state'].includes(sequence.trigger)) {
+    if (!['load', 'scroll', 'hover', 'focus', 'click', 'press', 'pointer', 'drag', 'touch', 'time', 'state', 'route', 'visibility', 'resize'].includes(sequence.trigger)) {
       errors.push(prefix + '.trigger is invalid');
     }
     const duration = Number(sequence.durationMs);
