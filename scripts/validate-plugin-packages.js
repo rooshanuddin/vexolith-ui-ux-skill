@@ -140,7 +140,7 @@ if (!String(gemini?.mcpServers?.vexolith?.args?.[0] || '').includes('\${extensio
 const openCode = json('opencode/package.json');
 checkVersion(openCode, 'opencode/package.json');
 const openCodeSource = read('opencode/src/index.ts');
-if (!openCodeSource.includes('Plugin.define') || !openCodeSource.includes('ctx.command.transform')) {
+if (!openCodeSource.includes('Plugin.define') || !openCodeSource.includes('ctx.command.transform') || !openCodeSource.includes('ctx.command.reload')) {
   errors.push('OpenCode package does not register its native command through the official plugin API');
 }
 if (!openCodeSource.includes('fileURLToPath(import.meta.url)')) {
