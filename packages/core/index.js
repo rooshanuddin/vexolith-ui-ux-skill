@@ -7,5 +7,6 @@ module.exports = {
   ...require('./design-contracts'),
   ...require('./visual-system'),
   ...require('./motion-architecture'),
+  ...require('./motion-architecture'),
   ...require('./distribution-policy')
 };
