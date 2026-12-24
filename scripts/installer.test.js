@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const os = require('node:os');
 const path = require('node:path');
 const fs = require('node:fs');
+const { spawnSync } = require('node:child_process');
 const {
   stripJsonComments,
   readJsonConfig,
@@ -96,4 +97,36 @@ test('CLI defaults to global automatic setup and accepts explicit agent lists', 
 test('CLI rejects invalid scope and unsupported options', () => {
   assert.throws(() => parseArgs(['setup', '--scope', 'everywhere']), /--scope must be global or project/);
   assert.throws(() => parseArgs(['setup', '--unknown']), /Unknown option/);
+});
+
+
+test('project-scoped Codex install is reversible and never removes the shared user runtime', () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'vexolith-project-scope-'));
+  const home = path.join(temp, 'home');
+  const project = path.join(temp, 'project');
+  fs.mkdirSync(home, { recursive: true });
+  fs.mkdirSync(project, { recursive: true });
+  const cli = path.join(__dirname, 'cli.js');
+  const env = { ...process.env, HOME: home, USERPROFILE: home };
+  const setup = spawnSync(process.execPath, [
+    cli, 'setup', '--scope', 'project', '--project', project,
+    '--agent', 'codex', '--no-deps'
+  ], { encoding: 'utf8', env, timeout: 30000 });
+  assert.equal(setup.status, 0, setup.stderr || setup.stdout);
+  const skill = path.join(project, '.agents', 'skills', 'vexolith', 'SKILL.md');
+  const runtime = path.join(home, '.vexolith', 'runtime', 'mcp-server', 'index.js');
+  const config = path.join(project, '.codex', 'config.toml');
+  assert.equal(fs.existsSync(skill), true);
+  assert.equal(fs.existsSync(runtime), true);
+  assert.match(fs.readFileSync(config, 'utf8'), /\\[mcp_servers\\.vexolith\\]/);
+  assert.match(fs.readFileSync(config, 'utf8'), /# BEGIN VEXOLITH MANAGED MCP/);
+
+  const remove = spawnSync(process.execPath, [
+    cli, 'uninstall', '--scope', 'project', '--project', project, '--agent', 'codex'
+  ], { encoding: 'utf8', env, timeout: 30000 });
+  assert.equal(remove.status, 0, remove.stderr || remove.stdout);
+  assert.equal(fs.existsSync(skill), false);
+  assert.equal(fs.existsSync(runtime), true);
+  assert.doesNotMatch(fs.readFileSync(config, 'utf8'), /# BEGIN VEXOLITH MANAGED MCP/);
+  fs.rmSync(temp, { recursive: true, force: true });
 });
