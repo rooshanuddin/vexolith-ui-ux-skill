@@ -243,7 +243,7 @@ if (agentSupport) {
   for (const adapter of installerAdapters) {
     const registry = (agentSupport.agents || []).find(agent => agent.id === adapter.id);
     if (!registry) continue;
-    const registryPaths = (registry.skillPaths || []).map(value => value.replace(/^~\\//, ''));
+    const registryPaths = (registry.skillPaths || []).map(value => (value.startsWith('~/') ? value.slice(2) : value));
     const implementationPaths = adapter.skillPaths || [];
     if (JSON.stringify(registryPaths) !== JSON.stringify(implementationPaths)) {
       errors.push('Agent skill paths disagree between registry and installer for ' + adapter.id);
