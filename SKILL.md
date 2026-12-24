@@ -243,7 +243,14 @@ Research 2–4 relevant examples from Awwwards, Landing Love and official Motion
 
 For each selected reference, record URL, viewport, date, evidence path, trigger, initial/final state, animated property, visible timing/easing, scroll relationship, touch/mobile behavior, reduced-motion alternative, observed facts, inferences and unknowns. Keep observations separate from inferred implementation. When a directly accessible video exists, segment it at scene changes into short review chunks, extract representative frames and annotate camera, model, layer, trigger and state. If only a poster or text description is available, mark exact sequence timing and implementation unknown.
 
-Produce business-visual-dna.json before UI implementation. Include category/subcategory, business model, market, audience, conversion journey, competitive map, selected archetypes, original visual thesis, design tokens, content architecture, asset rights, Three.js storyboard, motion score, DOM contract, responsive contract and measurable acceptance criteria. Persist observed facts separately from inference and assumptions.
+Produce a versioned `business-visual-dna.json` before UI implementation. Use the MCP lifecycle when available:
+- `vexolith.business-dna.create` creates the project-scoped draft from the saved brief.
+- `vexolith.business-dna.validate` reports structural errors separately from readiness gaps.
+- `vexolith.business-dna.save` persists a valid update to `docs/vexolith/<projectId>/business-visual-dna.json` and registers it in the project record.
+- `vexolith.business-dna.get` reloads the saved artifact when resuming work.
+If the MCP lifecycle is unavailable, create the same artifact using `knowledge/business-visual-dna/schema.json` and run the shared validator. Do not mark a document `ready` or `approved` while readiness gaps remain.
+
+The artifact must include category/subcategory, business model, market, audience, verified facts with source URLs, explicit assumptions and unresolved questions, source capture/access/evidence confidence, observed/inferred/unknown labels, competitive map, selected primary/supporting archetypes, original visual thesis, visual language, content architecture, asset ownership/licensing, Three.js storyboard and measurable render budget, motion score, DOM boundary, responsive/touch contract, rights/privacy, quality budgets and acceptance criteria. Persist observations separately from inference and assumptions. A screenshot alone does not prove an interaction.
 
 Call \`vexolith.motion.system.recommend\` to create the motion-system blueprint. Supply framework, product purpose, vertical, personality (2–3 attributes), intensity, triggers, reduced-motion requirement, license policy, product kind, whether the product includes a user-facing visual animation builder (`hasVisualAnimationBuilder`), and the business-specific Three.js scene intent. Three.js is mandatory for every new visual website/product task; never ask the user to request it. The result should define:
 - Motion personality and exclusions.
