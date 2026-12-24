@@ -79,6 +79,7 @@ const requiredPaths = [
   'knowledge/business-visual-dna/vertical-matrix.json',
   'knowledge/business-visual-dna/experience-archetypes.json',
   'knowledge/business-visual-dna/research-protocol.md',
+  'knowledge/business-visual-dna/reference-cases/motionsites-food-and-property.md',
   'knowledge/motion/patterns.yaml',
   'knowledge/motion/catalog.md',
   'knowledge/motion/implementation-recipes.md',
