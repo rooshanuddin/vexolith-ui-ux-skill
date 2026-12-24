@@ -50,6 +50,14 @@ function detectAgents(o){
  return AGENTS.filter(a=>a.binaries.some(hasBinary)||configExists(a)||(a.presencePaths||[]).some(p=>fs.existsSync(path.join(HOME,p)))||(a.presenceFiles||[]).some(p=>fs.existsSync(path.join(HOME,p)))).map(a=>a.id);
 }
 function marker(kind,target){return {managedBy:'vexolith-installer',schemaVersion:1,version:INSTALL_VERSION,kind,source:ROOT,target,installedAt:new Date().toISOString()};}
+function backupFile(file){
+ const dir=path.join(HOME,'.vexolith','backups');
+ fs.mkdirSync(dir,{recursive:true});
+ const backup=path.join(dir,path.basename(file)+'.'+Date.now()+'.bak');
+ fs.copyFileSync(file,backup);
+ say('Configuration backup preserved at: '+backup);
+ return backup;
+}
 function backupExisting(target){
  const backup=target+'.vexolith-backup-'+new Date().toISOString().replace(/[:.]/g,'-');
  fs.renameSync(target,backup);say('Existing path preserved at: '+backup);return backup;
@@ -106,7 +114,7 @@ function addCodexProjectEntry(file,server,o){
  }
  if(o.dryRun){say('[dry-run] Codex project MCP TOML -> '+file);return true;}
  fs.mkdirSync(path.dirname(file),{recursive:true});
- if(fs.existsSync(file))backupExisting(file);
+ if(fs.existsSync(file))backupFile(file);
  const block=[
   '',
   '# BEGIN VEXOLITH MANAGED MCP',
