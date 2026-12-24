@@ -120,6 +120,28 @@ test('rejects unsupported verticals, unknown archetypes and unsafe evidence path
   assert.ok(result.errors.some(x=>x.includes('unsafe project-relative path')));
 });
 
+test('enforces the one-primary/two-supporting archetype rule and a real Three.js renderer',()=>{
+  const tooMany=createBusinessVisualDNA();
+  tooMany.experienceModel.primaryArchetype='reveal-transformation';
+  tooMany.experienceModel.supportingArchetypes=['book-reserve','discover-map','portfolio-proof'];
+  tooMany.threeDScene.renderer='CSS gradients only';
+  tooMany.threeDScene.frameworkAdapter='vanilla CSS';
+  const result=validateBusinessVisualDNA(tooMany);
+  assert.ok(result.errors.some(x=>x.includes('at most two archetypes')));
+  assert.ok(result.errors.some(x=>x.includes('renderer must identify Three.js')));
+  assert.ok(result.errors.some(x=>x.includes('frameworkAdapter must identify Three.js')));
+});
+
+test('rejects Windows drive-prefixed evidence paths',()=>{
+  const dna=createBusinessVisualDNA();
+  dna.researchSet.sources.push({
+    url:'https://example.com',role:'business',accessStatus:'reachable',evidenceConfidence:'high',
+    artifactPaths:['C:/Users/Public/evidence.png'],testedInteractions:[],observations:[]
+  });
+  const result=validateBusinessVisualDNA(dna);
+  assert.ok(result.errors.some(x=>x.includes('unsafe project-relative path')));
+});
+
 test('observed reference mechanics require evidence artifacts',()=>{
   const dna=createBusinessVisualDNA();
   dna.researchSet.sources.push({

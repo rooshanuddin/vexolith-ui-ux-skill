@@ -14,7 +14,7 @@ const isObject=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const isText=x=>typeof x==='string'&&x.trim().length>0;
 const validDate=x=>x===null||x===undefined||(isText(x)&&Number.isFinite(Date.parse(x)));
 const httpUrl=x=>{if(!isText(x))return false;try{const u=new URL(x);return u.protocol==='http:'||u.protocol==='https:';}catch{return false;}};
-const safePath=x=>isText(x)&&!x.startsWith('/')&&!x.includes('\\')&&x.split('/').every(p=>p&&p!=='.'&&p!=='..');
+const safePath=x=>isText(x)&&!x.startsWith('/')&&!/^[a-z]:/i.test(x)&&!x.includes('\\')&&x.split('/').every(p=>p&&p!=='.'&&p!=='..');
 const clone=x=>JSON.parse(JSON.stringify(x));
 
 function merge(defaults,supplied){
@@ -103,6 +103,11 @@ function validateBusinessVisualDNA(doc){
   if(obj(e,'experienceModel')){
     if(e.primaryArchetype!=null&&!ARCHETYPE_IDS.has(e.primaryArchetype))err('experienceModel.primaryArchetype is not a registered archetype');
     if(!Array.isArray(e.supportingArchetypes)||e.supportingArchetypes.some(x=>!ARCHETYPE_IDS.has(x)))err('experienceModel.supportingArchetypes must contain registered archetype IDs');
+    else {
+      if(e.supportingArchetypes.length>2)err('experienceModel.supportingArchetypes may contain at most two archetypes');
+      if(new Set(e.supportingArchetypes).size!==e.supportingArchetypes.length)err('experienceModel.supportingArchetypes must be unique');
+      if(e.primaryArchetype&&e.supportingArchetypes.includes(e.primaryArchetype))err('experienceModel.primaryArchetype must not be repeated as a supporting archetype');
+    }
     for(const k of ['visitorJobs','journey','conversionPath'])arr(e[k],'experienceModel.'+k);
     req(e.primaryArchetype,'experienceModel.primaryArchetype');
     if(!Array.isArray(e.visitorJobs)||!e.visitorJobs.length)gap('Document at least one visitor job.');
@@ -132,6 +137,8 @@ function validateBusinessVisualDNA(doc){
   const scene=doc.threeDScene;
   if(obj(scene,'threeDScene')){
     for(const k of ['purpose','frameworkAdapter','renderer','sceneGraph','geometryMaterialStrategy','cameraPath','lights','interactionModel','assetPolicy','fallback'])req(scene[k],'threeDScene.'+k);
+    if(isText(scene.renderer)&&!/(three(?:\.js)?|@react-three\/fiber|react-three-fiber|threlte)/i.test(scene.renderer))err('threeDScene.renderer must identify Three.js or a supported Three.js adapter');
+    if(isText(scene.frameworkAdapter)&&!/(three(?:\.js)?|@react-three\/fiber|react-three-fiber|threlte)/i.test(scene.frameworkAdapter))err('threeDScene.frameworkAdapter must identify Three.js or a supported framework adapter');
     if(!obj(scene.renderBudget,'threeDScene.renderBudget')){}else for(const k of ['startupMs','gpuMemoryMB','maxDpr','drawCalls','assetWeightMB']){
       const value=scene.renderBudget[k];
       if(value===null||value===undefined)gap('threeDScene.renderBudget.'+k+' is missing');

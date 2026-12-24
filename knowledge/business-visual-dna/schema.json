@@ -5,66 +5,304 @@
   "description": "Evidence-led, versioned business and experience design contract persisted with a Vexolith project.",
   "type": "object",
   "required": [
-    "schemaVersion", "projectId", "status", "createdAt", "updatedAt", "businessContext",
-    "researchSet", "competitiveMap", "experienceModel", "visualThesis", "visualLanguage",
-    "contentModel", "assetPlan", "threeDScene", "motionScore", "responsiveContract",
-    "domContract", "qualityBudgets", "rightsAndRisk", "acceptanceCriteria"
+    "schemaVersion",
+    "projectId",
+    "status",
+    "createdAt",
+    "updatedAt",
+    "businessContext",
+    "researchSet",
+    "competitiveMap",
+    "experienceModel",
+    "visualThesis",
+    "visualLanguage",
+    "contentModel",
+    "assetPlan",
+    "threeDScene",
+    "motionScore",
+    "responsiveContract",
+    "domContract",
+    "qualityBudgets",
+    "rightsAndRisk",
+    "acceptanceCriteria"
   ],
   "properties": {
-    "schemaVersion": { "const": 1 },
-    "projectId": { "type": ["string", "null"], "pattern": "^[a-z0-9][a-z0-9-]{0,62}$" },
-    "status": { "enum": ["draft", "research", "ready", "approved"] },
-    "createdAt": { "type": "string", "format": "date-time" },
-    "updatedAt": { "type": "string", "format": "date-time" },
+    "schemaVersion": {
+      "const": 1
+    },
+    "projectId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "research",
+        "ready",
+        "approved"
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
     "businessContext": {
       "type": "object",
-      "required": ["vertical", "subvertical", "businessModel", "market", "audience", "positioning", "offer", "primaryConversion", "secondaryConversions", "verifiedFacts", "assumptions", "unresolvedQuestions"],
+      "required": [
+        "vertical",
+        "subvertical",
+        "businessModel",
+        "market",
+        "audience",
+        "positioning",
+        "offer",
+        "primaryConversion",
+        "secondaryConversions",
+        "verifiedFacts",
+        "assumptions",
+        "unresolvedQuestions"
+      ],
       "properties": {
-        "name": { "type": ["string", "null"] },
-        "vertical": { "type": ["string", "null"] },
-        "subvertical": { "type": ["string", "null"] },
-        "businessModel": { "type": ["string", "null"] },
-        "market": { "type": ["string", "null"] },
-        "audience": { "type": ["string", "null"] },
-        "positioning": { "type": ["string", "null"] },
-        "offer": { "type": ["string", "null"] },
-        "primaryConversion": { "type": ["string", "null"] },
-        "secondaryConversions": { "type": "array", "items": { "type": "string" } },
-        "verifiedFacts": { "type": "array", "items": { "type": "object", "required": ["fact", "sourceUrls"], "properties": { "fact": { "type": "string" }, "sourceUrls": { "type": "array", "minItems": 1, "items": { "type": "string", "format": "uri" } } } } },
-        "assumptions": { "type": "array", "items": { "type": "object", "required": ["statement"], "properties": { "statement": { "type": "string" }, "confidence": { "enum": ["high", "medium", "low", "unverified"] } } } },
-        "unresolvedQuestions": { "type": "array", "items": { "type": "string" } }
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vertical": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subvertical": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "businessModel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "market": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "audience": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "positioning": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "offer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "primaryConversion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "secondaryConversions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "verifiedFacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "fact",
+              "sourceUrls"
+            ],
+            "properties": {
+              "fact": {
+                "type": "string"
+              },
+              "sourceUrls": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "statement"
+            ],
+            "properties": {
+              "statement": {
+                "type": "string"
+              },
+              "confidence": {
+                "enum": [
+                  "high",
+                  "medium",
+                  "low",
+                  "unverified"
+                ]
+              }
+            }
+          }
+        },
+        "unresolvedQuestions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "researchSet": {
       "type": "object",
-      "required": ["sources", "methodology"],
+      "required": [
+        "sources",
+        "methodology"
+      ],
       "properties": {
-        "methodology": { "type": ["string", "null"] },
+        "methodology": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "sources": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["url", "role", "accessStatus", "evidenceConfidence", "artifactPaths", "observations", "testedInteractions"],
+            "required": [
+              "url",
+              "role",
+              "accessStatus",
+              "evidenceConfidence",
+              "artifactPaths",
+              "observations",
+              "testedInteractions"
+            ],
             "properties": {
-              "url": { "type": "string", "format": "uri" },
-              "finalUrl": { "type": ["string", "null"] },
-              "role": { "enum": ["business", "competitor", "visual-example", "technical"] },
-              "capturedAt": { "type": ["string", "null"], "format": "date-time" },
-              "accessStatus": { "enum": ["reachable", "gated", "robots-blocked", "incomplete", "unavailable", "not-captured"] },
-              "evidenceConfidence": { "enum": ["high", "medium", "low", "unverified"] },
-              "artifactPaths": { "type": "array", "items": { "type": "string" } },
-              "testedInteractions": { "type": "array", "items": { "type": "string" } },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "finalUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "role": {
+                "enum": [
+                  "business",
+                  "competitor",
+                  "visual-example",
+                  "technical"
+                ]
+              },
+              "capturedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "accessStatus": {
+                "enum": [
+                  "reachable",
+                  "gated",
+                  "robots-blocked",
+                  "incomplete",
+                  "unavailable",
+                  "not-captured"
+                ]
+              },
+              "evidenceConfidence": {
+                "enum": [
+                  "high",
+                  "medium",
+                  "low",
+                  "unverified"
+                ]
+              },
+              "artifactPaths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "testedInteractions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
               "observations": {
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": ["statement", "classification"],
+                  "required": [
+                    "statement",
+                    "classification"
+                  ],
                   "properties": {
-                    "statement": { "type": "string" },
-                    "classification": { "enum": ["observed", "inferred", "unknown", "owner-confirmation-required"] },
-                    "artifactPaths": { "type": "array", "items": { "type": "string" } },
-                    "trigger": { "type": ["string", "null"] },
-                    "timing": { "type": ["string", "null"] }
+                    "statement": {
+                      "type": "string"
+                    },
+                    "classification": {
+                      "enum": [
+                        "observed",
+                        "inferred",
+                        "unknown",
+                        "owner-confirmation-required"
+                      ]
+                    },
+                    "artifactPaths": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "trigger": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "timing": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
                   }
                 }
               }
@@ -73,18 +311,641 @@
         }
       }
     },
-    "competitiveMap": { "type": "object", "required": ["competitors", "competitorsUnavailableReason", "competitorPatterns", "categorySameness", "gaps", "opportunity"] },
-    "experienceModel": { "type": "object", "required": ["primaryArchetype", "supportingArchetypes", "visitorJobs", "journey", "conversionPath"] },
-    "visualThesis": { "type": "object", "required": ["concept", "emotionalRegister", "visualMetaphor", "signatureMoment", "differentiation"] },
-    "visualLanguage": { "type": "object", "required": ["typography", "typeScale", "paletteRoles", "composition", "grid", "surfaces", "depth", "materials", "lighting", "imageTreatment", "artDirection"] },
-    "contentModel": { "type": "object", "required": ["sections"] },
-    "assetPlan": { "type": "object", "required": ["assets"] },
-    "threeDScene": { "type": "object", "required": ["purpose", "frameworkAdapter", "renderer", "sceneGraph", "geometryMaterialStrategy", "cameraPath", "lights", "interactionModel", "assetPolicy", "renderBudget", "fallback"] },
-    "motionScore": { "type": "object", "required": ["triggers", "states", "timingEasingStagger", "scrollMapping", "interruption", "reducedMotion"] },
-    "responsiveContract": { "type": "object", "required": ["desktop", "tablet", "mobile", "touchAlternative"] },
-    "domContract": { "type": "object", "required": ["essentialContentInDom", "controlsInDom", "formsInDom", "ctasInDom", "canvasBoundary"] },
-    "qualityBudgets": { "type": "object", "required": ["startupMs", "gpuMemoryMB", "maxDpr", "drawCalls", "assetWeightMB", "mainThreadMs"] },
-    "rightsAndRisk": { "type": "object", "required": ["softwareLicenses", "assetRights", "consent", "privacy", "claimsToVerify"] },
-    "acceptanceCriteria": { "type": "array", "items": { "type": "string" } }
+    "competitiveMap": {
+      "type": "object",
+      "required": [
+        "competitors",
+        "competitorsUnavailableReason",
+        "competitorPatterns",
+        "categorySameness",
+        "gaps",
+        "opportunity"
+      ],
+      "properties": {
+        "competitors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "url"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "market": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "patterns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "conversionPath": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "gaps": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "competitorsUnavailableReason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "competitorPatterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "categorySameness": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "opportunity": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "experienceModel": {
+      "type": "object",
+      "required": [
+        "primaryArchetype",
+        "supportingArchetypes",
+        "visitorJobs",
+        "journey",
+        "conversionPath"
+      ],
+      "properties": {
+        "primaryArchetype": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "reveal-transformation",
+            "configure-compare",
+            "build-bundle",
+            "discover-map",
+            "tour-walkthrough",
+            "book-reserve",
+            "process-craft-story",
+            "portfolio-proof",
+            "product-system-explainer",
+            "live-data-exploration",
+            "editorial-campaign",
+            "marketplace-catalog",
+            null
+          ]
+        },
+        "supportingArchetypes": {
+          "type": "array",
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "reveal-transformation",
+              "configure-compare",
+              "build-bundle",
+              "discover-map",
+              "tour-walkthrough",
+              "book-reserve",
+              "process-craft-story",
+              "portfolio-proof",
+              "product-system-explainer",
+              "live-data-exploration",
+              "editorial-campaign",
+              "marketplace-catalog"
+            ]
+          }
+        },
+        "visitorJobs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "journey": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "conversionPath": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "visualThesis": {
+      "type": "object",
+      "required": [
+        "concept",
+        "emotionalRegister",
+        "visualMetaphor",
+        "signatureMoment",
+        "differentiation"
+      ]
+    },
+    "visualLanguage": {
+      "type": "object",
+      "required": [
+        "typography",
+        "typeScale",
+        "paletteRoles",
+        "composition",
+        "grid",
+        "surfaces",
+        "depth",
+        "materials",
+        "lighting",
+        "imageTreatment",
+        "artDirection"
+      ]
+    },
+    "contentModel": {
+      "type": "object",
+      "required": [
+        "sections"
+      ],
+      "properties": {
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "visitorQuestion",
+              "message",
+              "evidence",
+              "mediaRequirement",
+              "action"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "visitorQuestion": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "mediaRequirement": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "assetPlan": {
+      "type": "object",
+      "required": [
+        "assets"
+      ],
+      "properties": {
+        "assets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "description",
+              "source",
+              "owner",
+              "license",
+              "localPath",
+              "optimization",
+              "fallback"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "owner": {
+                "type": "string"
+              },
+              "license": {
+                "type": "string"
+              },
+              "localPath": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "optimization": {
+                "type": "string"
+              },
+              "fallback": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "threeDScene": {
+      "type": "object",
+      "required": [
+        "purpose",
+        "frameworkAdapter",
+        "renderer",
+        "sceneGraph",
+        "geometryMaterialStrategy",
+        "cameraPath",
+        "lights",
+        "interactionModel",
+        "assetPolicy",
+        "renderBudget",
+        "fallback"
+      ],
+      "properties": {
+        "purpose": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "frameworkAdapter": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "renderer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sceneGraph": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "geometryMaterialStrategy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cameraPath": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lights": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "interactionModel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "assetPolicy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "renderBudget": {
+          "type": "object",
+          "required": [
+            "startupMs",
+            "gpuMemoryMB",
+            "maxDpr",
+            "drawCalls",
+            "assetWeightMB"
+          ],
+          "properties": {
+            "startupMs": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "gpuMemoryMB": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "maxDpr": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "drawCalls": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "assetWeightMB": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "fallback": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "motionScore": {
+      "type": "object",
+      "required": [
+        "triggers",
+        "states",
+        "timingEasingStagger",
+        "scrollMapping",
+        "interruption",
+        "reducedMotion"
+      ],
+      "properties": {
+        "triggers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "states": {
+          "type": "object",
+          "required": [
+            "initial",
+            "intermediate",
+            "final"
+          ],
+          "properties": {
+            "initial": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "intermediate": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "final": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "timingEasingStagger": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scrollMapping": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "interruption": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reducedMotion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "responsiveContract": {
+      "type": "object",
+      "required": [
+        "desktop",
+        "tablet",
+        "mobile",
+        "touchAlternative"
+      ],
+      "properties": {
+        "desktop": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tablet": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mobile": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "touchAlternative": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "domContract": {
+      "type": "object",
+      "required": [
+        "essentialContentInDom",
+        "controlsInDom",
+        "formsInDom",
+        "ctasInDom",
+        "canvasBoundary"
+      ],
+      "properties": {
+        "essentialContentInDom": {
+          "type": "boolean"
+        },
+        "controlsInDom": {
+          "type": "boolean"
+        },
+        "formsInDom": {
+          "type": "boolean"
+        },
+        "ctasInDom": {
+          "type": "boolean"
+        },
+        "canvasBoundary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "qualityBudgets": {
+      "type": "object",
+      "required": [
+        "startupMs",
+        "gpuMemoryMB",
+        "maxDpr",
+        "drawCalls",
+        "assetWeightMB",
+        "mainThreadMs"
+      ],
+      "properties": {
+        "startupMs": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "gpuMemoryMB": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "maxDpr": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "drawCalls": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "assetWeightMB": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "mainThreadMs": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "rightsAndRisk": {
+      "type": "object",
+      "required": [
+        "softwareLicenses",
+        "assetRights",
+        "consent",
+        "privacy",
+        "claimsToVerify"
+      ],
+      "properties": {
+        "softwareLicenses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "assetRights": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "consent": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "privacy": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "claimsToVerify": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "acceptanceCriteria": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
   }
 }

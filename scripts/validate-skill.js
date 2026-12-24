@@ -276,8 +276,8 @@ if (!motionSystem.includes('for every visual website/product experience')) {
 const visualDna = read('knowledge/business-visual-dna/system.md');
 if (!visualDna.includes('Mandatory Three.js product principle')) errors.push('Business Visual DNA has no mandatory Three.js contract');
 
-if (!skill.includes('business-visual-dna.json before UI implementation')) {
-  errors.push('Skill must require a persisted Business Visual DNA artifact before implementation');
+if (!skill.includes('business-visual-dna.json') || !skill.includes('MCP lifecycle') || !skill.includes('docs/vexolith/<projectId>/business-visual-dna.json')) {
+  errors.push('Skill must require a persisted Business Visual DNA artifact and documented project-scoped lifecycle before implementation');
 }
 
 const coreContracts = require('../packages/core/contracts');
