@@ -107,8 +107,12 @@ if (portableMcp && portableMcp.mcpServers?.vexolith?.type !== 'stdio') {
 }
 for (const provider of ['agent-plugin', 'qwen-code', 'vscode-copilot']) {
   const base = path.join(outputRoot, provider);
+  const manifest = JSON.parse(fs.readFileSync(path.join(base, 'plugin.json'), 'utf8'));
   const config = JSON.parse(fs.readFileSync(path.join(base, 'mcp.json'), 'utf8'));
   const entry = config.mcpServers && config.mcpServers.vexolith;
+  if (!manifest.$schema || !config.$schema || manifest.$schema.replace('/plugin.schema.json', '') !== config.$schema.replace('/mcp.schema.json', '')) {
+    errors.push(provider + ': plugin.json and mcp.json must target the same Agent Plugins schema version');
+  }
   if (!fs.existsSync(path.join(base, 'mcp-bootstrap.js'))) {
     errors.push(provider + ': bundled MCP bootstrap script is missing');
   }
