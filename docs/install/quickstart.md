@@ -84,11 +84,12 @@ Without a global install, prefix later commands with `npm exec --yes --package=g
 | Qwen Code | `~/.agents/skills/vexolith` | Qwen settings adapter |
 | Google Antigravity | `~/.agents/skills/vexolith` | Antigravity MCP config adapter |
 | Gemini CLI | `~/.agents/skills/vexolith` | Gemini CLI adapter |
+| VS Code GitHub Copilot | `~/.copilot/skills/vexolith` (personal) or `.github/skills/vexolith` (workspace) | `$COPILOT_HOME/mcp-config.json` or `~/.copilot/mcp-config.json`; workspace `.mcp.json` when workspace MCP config is enabled |
 | Windsurf | Generic skill path where supported | MCP adapter only |
 
 The shared skill is placed once in `~/.agents/skills/vexolith`; Claude Code, Cursor and Cline also receive copies in their documented native skill directories. Codex, OpenCode, Qwen Code, Gemini CLI and Antigravity can use the shared Agent Skills path. Host-specific MCP configuration remains separate because each product uses a different config file or CLI command. For team-shared or remote workspaces, commit a project-scoped skill under the host's project path rather than relying on a local user's global skill.
 
-The exact adapter registry and documentation links are in `distribution/agent-support.json`.
+The exact adapter registry and documentation links are in `distribution/agent-support.json`. VS Code Copilot workspace MCP setup writes `.mcp.json`; enable the Copilot workspace-root MCP configuration setting for the workspace file to be loaded. The personal config is the default for all workspaces.
 
 ## Optional browser capture
 
