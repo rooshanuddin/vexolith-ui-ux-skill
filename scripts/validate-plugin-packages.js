@@ -71,11 +71,12 @@ if (buildManifest) {
 
 for (const provider of providers) {
   const base = provider + '/';
-  const skill = read(base + 'skills/vexolith/SKILL.md');
+  const skillDirectory = provider === 'opencode' ? 'skills/vexolith-opencode/' : 'skills/vexolith/';
+  const skill = read(base + skillDirectory + 'SKILL.md');
   if (skill && !skill.includes('### 10. Ecosystem and marketplace distribution')) {
     errors.push(provider + ' bundle does not contain the current Vexolith workflow');
   }
-  exists(base + 'skills/vexolith/knowledge/marketplace/targets.json');
+  exists(base + skillDirectory + 'knowledge/marketplace/targets.json');
   exists(base + 'assets/vexolith-mark.svg');
   if (!['openai-skills', 'opencode', 'cline'].includes(provider)) {
     exists(base + 'mcp-server/index.js');
@@ -146,7 +147,7 @@ if (qwenMcp && qwenMcp.mcpServers?.vexolith?.type !== 'stdio') {
 
 const openai = json('openai-skills/plugin.json');
 checkVersion(openai, 'openai-skills/plugin.json');
-if (openai && openai.extensions?.['com.openai']?.onboardingSkill !== './skills/vexolith/SKILL.md') {
+if (openai && openai.extensions?.['com.openai']?.onboardingSkill !== './skills/vexolith-opencode/SKILL.md') {
   errors.push('OpenAI package onboarding skill path is incorrect');
 }
 if (fs.existsSync(path.join(outputRoot, 'openai-skills', 'mcp.json'))) {
@@ -215,9 +216,9 @@ try {
   for (const required of [
     'src/index.ts',
     'skills/vexolith/SKILL.md',
-    'skills/vexolith/knowledge/business-visual-dna/system.md',
-    'skills/vexolith/knowledge/business-visual-dna/vertical-matrix.json',
-    'skills/vexolith/knowledge/3d/scene-architecture.md',
+    'skills/vexolith-opencode/knowledge/business-visual-dna/system.md',
+    'skills/vexolith-opencode/knowledge/business-visual-dna/vertical-matrix.json',
+    'skills/vexolith-opencode/knowledge/3d/scene-architecture.md',
     'LICENSE'
   ]) {
     if (!packedFiles.has(required)) errors.push('OpenCode npm package archive is missing: ' + required);
