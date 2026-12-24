@@ -7,22 +7,22 @@ standard and local stdio MCP servers.
 
 - Canonical Vexolith skill under skills/vexolith/.
 - Shared project, design, release and distribution contracts.
+- First-run MCP bootstrap that installs pinned server dependencies in the plugin's writable data directory; no manual install inside the plugin folder is required.
 - Local public-reference capture engine.
 - 36 MCP tools exposed through the bundled stdio server, including Business Visual DNA, design validation, and business-specific Three.js recommendations.
 - 20 business vertical families, 12 experience archetypes, 85 motion patterns, library/license metadata, and Three.js scene architecture.
 
 ## Install prerequisites
 
-Node.js 20+ is required. Install runtime dependencies inside the plugin directory before
-enabling the bundled local MCP server:
+Node.js 20+ and npm are required. On the first MCP launch, `mcp-bootstrap.js` installs the
+pinned MCP server dependencies into the host's writable `${PLUGIN_DATA}` directory, then
+starts the server. This avoids modifying the plugin installation folder and keeps project data
+under `${PLUGIN_DATA}/project` by default. Later launches reuse the cached dependencies.
 
-    npm ci --prefix mcp-server
-    npm ci --prefix reference-engine
-    reference-engine/node_modules/.bin/playwright install chromium
-
-The Chromium download is only needed for vexolith.reference.capture. The local MCP process
-can start without Chromium, but reference capture will report a clear dependency error until
-the browser is installed.
+Browser capture is an optional capability. It requires Playwright and Chromium in the
+reference-engine runtime; the core design, validation and MCP tools work without Chromium.
+Install browser support separately when you need `vexolith.reference.capture` or the local
+visual audit.
 
 ## Data boundary
 
