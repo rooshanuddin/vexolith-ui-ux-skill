@@ -22,7 +22,7 @@ function run(cmd,args,extra={}){
  return spawnSync(cmd,args,{encoding:'utf8',windowsHide:true,...extra});
 }
 const hasBinary=cmd=>spawnSync(process.platform==='win32'?'where':'which',[cmd],{encoding:'utf8',windowsHide:true}).status===0;
-function configExists(agent){return agent.mcp.kind==='json' && fs.existsSync(path.join(HOME,agent.mcp.file));}
+function configExists(agent){const file=getConfigFile(agent,{scope:'global'});return !!file&&fs.existsSync(file);}
 function parseArgs(argv){
  const args=[...argv]; const command=args[0]&&!args[0].startsWith('-')?args.shift():'setup';
  const o={command,scope:'global',all:false,agents:[],mcp:true,deps:true,browser:false,dryRun:false,force:false,projectRoot:process.cwd()};
@@ -47,7 +47,7 @@ function parseArgs(argv){
 function detectAgents(o){
  if(o.all)return AGENTS.map(a=>a.id);
  if(o.agents.length){const unknown=o.agents.filter(id=>!AGENTS.some(a=>a.id===id));if(unknown.length)throw Error('Unsupported agent ID: '+unknown.join(', '));return [...new Set(o.agents)];}
- return AGENTS.filter(a=>a.binaries.some(hasBinary)||configExists(a)||(a.presencePaths||[]).some(p=>fs.existsSync(path.join(HOME,p)))).map(a=>a.id);
+ return AGENTS.filter(a=>a.binaries.some(hasBinary)||configExists(a)||(a.presencePaths||[]).some(p=>fs.existsSync(path.join(HOME,p)))||(a.presenceFiles||[]).some(p=>fs.existsSync(path.join(HOME,p)))).map(a=>a.id);
 }
 function marker(kind,target){return {managedBy:'vexolith-installer',schemaVersion:1,version:INSTALL_VERSION,kind,source:ROOT,target,installedAt:new Date().toISOString()};}
 function backupExisting(target){
@@ -78,12 +78,15 @@ function ensureRuntime(o){
 }
 function fillArgs(adapter,server){return adapter.add.map(v=>v==='{{node}}'?NODE:v==='{{server}}'?server:v);}
 function getConfigFile(agent,o){
- if(o.scope==='global')return path.join(HOME,agent.mcp.file);
+ if(agent.id==='cline'){
+  if(o.scope==='project')return null;
+  return process.env.CLINE_MCP_SETTINGS_PATH||path.join(process.env.CLINE_DATA_DIR||path.join(HOME,'.cline','data'),'settings','cline_mcp_settings.json');
+ }
+ if(o.scope==='global')return agent.mcp.file?path.join(HOME,agent.mcp.file):null;
  if(agent.id==='opencode')return path.join(o.projectRoot,'opencode.json');
  if(agent.id==='cursor')return path.join(o.projectRoot,'.cursor','mcp.json');
  if(agent.id==='qwen-code')return path.join(o.projectRoot,'.qwen','settings.json');
  if(agent.id==='antigravity')return path.join(o.projectRoot,'.agents','mcp_config.json');
- if(agent.id==='cline'){if(o.scope==='project')return null;return process.env.CLINE_MCP_SETTINGS_PATH||path.join(process.env.CLINE_DATA_DIR||path.join(HOME,'.cline','data'),'settings','cline_mcp_settings.json');}
  return null;
 }
 function getEntry(c,shape){return shape==='opencode'?c.mcp?.servers?.vexolith:shape==='vscode'?c.servers?.vexolith:c.mcpServers?.vexolith;}
