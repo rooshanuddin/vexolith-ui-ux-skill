@@ -106,6 +106,35 @@ test('CLI rejects invalid scope and unsupported options', () => {
 });
 
 
+test('project-scoped setup rejects a symlinked native skill directory before installing any files', () => {
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'vexolith-project-symlink-skill-'));
+  const home=path.join(temp,'home'),project=path.join(temp,'project'),outside=path.join(temp,'outside');
+  fs.mkdirSync(home,{recursive:true});fs.mkdirSync(project,{recursive:true});fs.mkdirSync(outside,{recursive:true});
+  const link=path.join(project,'.cursor');
+  try { fs.symlinkSync(outside,link,process.platform==='win32'?'junction':'dir'); }
+  catch(error){fs.rmSync(temp,{recursive:true,force:true});if(['EPERM','EACCES','ENOTSUP'].includes(error.code))return;throw error;}
+  const result=spawnSync(process.execPath,[path.join(__dirname,'cli.js'),'setup','--scope','project','--project',project,'--agent','cursor','--no-deps'],{encoding:'utf8',env:{...process.env,HOME:home,USERPROFILE:home},timeout:30000});
+  assert.notEqual(result.status,0);
+  assert.match(result.stderr,/symlinked path component/);
+  assert.equal(fs.existsSync(path.join(outside,'skills','vexolith')),false);
+  assert.equal(fs.existsSync(path.join(project,'.agents','skills','vexolith')),false,'preflight must run before shared skill installation');
+  fs.rmSync(temp,{recursive:true,force:true});
+});
+
+test('project installer state rejects an out-of-project config path before uninstall', () => {
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'vexolith-project-state-tamper-'));
+  const home=path.join(temp,'home'),project=path.join(temp,'project'),outside=path.join(temp,'outside');
+  fs.mkdirSync(home,{recursive:true});fs.mkdirSync(project,{recursive:true});fs.mkdirSync(outside,{recursive:true});
+  const stateDir=path.join(project,'.vexolith');fs.mkdirSync(stateDir,{recursive:true});
+  const victim=path.join(outside,'settings.json');
+  fs.writeFileSync(victim,JSON.stringify({mcpServers:{vexolith:{command:'node',args:['unrelated.js']},other:{command:'node',args:['keep.js']}}},null,2));
+  fs.writeFileSync(path.join(stateDir,'installer-state.json'),JSON.stringify({schemaVersion:1,managedBy:'vexolith-installer',scope:'project',mcpEntries:[{agentId:'cursor',file:victim,server:path.join(home,'.vexolith','runtime','mcp-server','index.js'),shape:'mcpServers',scope:'project'}]}));
+  const result=spawnSync(process.execPath,[path.join(__dirname,'cli.js'),'uninstall','--scope','project','--project',project],{encoding:'utf8',env:{...process.env,HOME:home,USERPROFILE:home},timeout:30000});
+  assert.notEqual(result.status,0);
+  assert.match(result.stderr,/invalid or out-of-scope MCP ownership record/);
+  assert.ok(JSON.parse(fs.readFileSync(victim,'utf8')).mcpServers.vexolith);
+  fs.rmSync(temp,{recursive:true,force:true});
+});
 test('project-scoped Codex install is reversible and never removes the shared user runtime', () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'vexolith-project-scope-'));
   const home = path.join(temp, 'home');

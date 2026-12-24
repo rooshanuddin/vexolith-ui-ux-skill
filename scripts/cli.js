@@ -5,7 +5,7 @@ const path=require('node:path');
 const os=require('node:os');
 const {spawnSync}=require('node:child_process');
 const {
-  AGENTS,INSTALL_VERSION,MARKER,readJsonConfig,writeJsonConfig,
+  AGENTS,INSTALL_VERSION,MARKER,assertSafePathWithin,readJsonConfig,writeJsonConfig,
   makeServerEntry,addServerEntry,removeServerEntry,installTree,writeMarker,isManaged
 }=require('./installer-core');
 const ROOT=path.resolve(__dirname,'..');
@@ -61,10 +61,39 @@ function detectAgents(o){
  if(o.agents.length){const unknown=o.agents.filter(id=>!AGENTS.some(a=>a.id===id));if(unknown.length)throw Error('Unsupported agent ID: '+unknown.join(', '));return [...new Set(o.agents)];}
  return AGENTS.filter(a=>a.binaries.some(hasBinary)||configExists(a)||(a.presencePaths||[]).some(p=>fs.existsSync(path.join(HOME,p)))||(a.presenceFiles||[]).some(p=>fs.existsSync(path.join(HOME,p)))||agentSkillTargets(a,{scope:'global'}).some(target=>fs.existsSync(target))).map(a=>a.id);
 }
+function installPath(target,o,options={}){
+ const absolute=path.resolve(target);
+ if(o.scope==='project')return assertSafePathWithin(o.projectRoot,absolute,options);
+ const candidates=[
+  HOME,
+  process.env.COPILOT_HOME,
+  process.env.CLINE_DIR,
+  process.env.CLINE_DATA_DIR
+ ].filter(Boolean).map(value=>path.resolve(value));
+ let root=candidates.find(candidate=>{const relative=path.relative(candidate,absolute);return relative!==''&&relative!=='..'&&!relative.startsWith('..'+path.sep)&&!path.isAbsolute(relative);});
+ if(!root){
+  // A custom CLINE_MCP_SETTINGS_PATH is an explicit user-selected config destination.
+  root=path.dirname(absolute);
+ }
+ if(!fs.existsSync(root))fs.mkdirSync(root,{recursive:true});
+ return assertSafePathWithin(root,absolute,options);
+}
+function projectSafeFile(file,o,createParents=false){
+ if(o.scope!=='project')return file;
+ return assertSafePathWithin(o.projectRoot,file,{createParents,leafType:'file'});
+}
+function normalizeProjectRoot(o){
+ if(o.scope==='project'){
+  if(!fs.existsSync(o.projectRoot))throw Error('Project directory not found: '+o.projectRoot);
+  const stat=fs.lstatSync(o.projectRoot);
+  if(!stat.isDirectory()&&!stat.isSymbolicLink())throw Error('Project path is not a directory: '+o.projectRoot);
+  o.projectRoot=fs.realpathSync(o.projectRoot);
+ }
+}
 function marker(kind,target){return {managedBy:'vexolith-installer',schemaVersion:1,version:INSTALL_VERSION,kind,source:ROOT,target,installedAt:new Date().toISOString()};}
 function backupFile(file){
  const dir=path.join(HOME,'.vexolith','backups');
- fs.mkdirSync(dir,{recursive:true});
+ installPath(dir,{scope:'global'},{createParents:true,createLeafDirectory:true,leafType:'directory'});
  const backup=path.join(dir,path.basename(file)+'.'+Date.now()+'.bak');
  fs.copyFileSync(file,backup);
  say('Configuration backup preserved at: '+backup);
@@ -72,7 +101,7 @@ function backupFile(file){
 }
 function backupExisting(target){
  const dir=path.join(HOME,'.vexolith','backups');
- fs.mkdirSync(dir,{recursive:true});
+ installPath(dir,{scope:'global'},{createParents:true,createLeafDirectory:true,leafType:'directory'});
  const backup=path.join(dir,path.basename(target)+'.'+Date.now()+'.bak');
  fs.cpSync(target,backup,{recursive:true,errorOnExist:true});
  fs.rmSync(target,{recursive:true,force:true});
@@ -80,6 +109,7 @@ function backupExisting(target){
 }
 function copySkill(target,o){
  if(o.dryRun){say('[dry-run] Skill + complete knowledge -> '+target);return;}
+ installPath(target,o,{createParents:true,createLeafDirectory:true,leafType:'directory'});
  if(fs.existsSync(target)&&!isManaged(target,'skill')){
   if(!o.force)throw Error('Skill folder exists without a Vexolith ownership marker: '+target+'. Inspect it or use --force to preserve it as a backup before replacing.');
   backupExisting(target);
@@ -91,6 +121,7 @@ function copySkill(target,o){
 }
 function ensureRuntime(o){
  if(o.dryRun){say('[dry-run] MCP runtime -> '+RUNTIME);return;}
+ installPath(RUNTIME,{scope:'global'},{createParents:true,createLeafDirectory:true,leafType:'directory'});
  if(fs.existsSync(RUNTIME)&&!isManaged(RUNTIME,'runtime')){
   if(!o.force)throw Error('Runtime folder exists without a Vexolith marker: '+RUNTIME+'. Inspect it or use --force to preserve it as a backup before replacing.');
   backupExisting(RUNTIME);
@@ -123,6 +154,7 @@ function installerStateFile(o){
 }
 function readInstallerState(o){
  const file=installerStateFile(o);
+ projectSafeFile(file,o,false);
  if(!fs.existsSync(file))return {schemaVersion:1,managedBy:'vexolith-installer',scope:o.scope,mcpEntries:[]};
  let state;
  try{state=JSON.parse(fs.readFileSync(file,'utf8'));}
@@ -131,18 +163,21 @@ function readInstallerState(o){
   throw new Error('Installer state has an unsupported schema at '+file+'. No MCP entries were removed.');
  }
  for(const item of state.mcpEntries){
-  if(!item||typeof item.agentId!=='string'||!AGENTS.some(agent=>agent.id===item.agentId)||
-     typeof item.file!=='string'||!path.isAbsolute(item.file)||
-     typeof item.server!=='string'||!path.isAbsolute(item.server)||
-     typeof item.shape!=='string'||!['mcpServers','opencode','vscode'].includes(item.shape)||
-     item.scope!==o.scope){
-   throw new Error('Installer state contains an invalid MCP ownership record at '+file+'. No MCP entries were removed.');
+  const agent=item&&AGENTS.find(candidate=>candidate.id===item.agentId);
+  const expectedFile=agent&&(o.scope==='project'&&agent.id==='codex'?null:getConfigFile(agent,o));
+  const expectedServer=path.join(RUNTIME,'mcp-server','index.js');
+  if(!item||!agent||agent.mcp.kind!=='json'||!expectedFile||
+     typeof item.file!=='string'||path.resolve(item.file)!==path.resolve(expectedFile)||
+     typeof item.server!=='string'||path.resolve(item.server)!==path.resolve(expectedServer)||
+     item.shape!==agent.mcp.shape||item.scope!==o.scope){
+   throw new Error('Installer state contains an invalid or out-of-scope MCP ownership record at '+file+'. No MCP entries were removed.');
   }
  }
  return state;
 }
 function writeInstallerState(o,state){
  const file=installerStateFile(o);
+ projectSafeFile(file,o,true);
  fs.mkdirSync(path.dirname(file),{recursive:true});
  state.updatedAt=new Date().toISOString();
  const temporary=file+'.'+process.pid+'.'+require('node:crypto').randomUUID()+'.tmp';
@@ -156,6 +191,7 @@ function writeInstallerState(o,state){
 }
 function removeEmptyInstallerState(o){
  const file=installerStateFile(o);
+ projectSafeFile(file,o,false);
  if(!fs.existsSync(file))return;
  fs.rmSync(file,{force:true});
  try{fs.rmdirSync(path.dirname(file));}catch{}
@@ -185,13 +221,14 @@ function entryUsesRuntime(entry,server,shape){
 }
 function codexProjectConfig(projectRoot){return path.join(projectRoot,'.codex','config.toml');}
 function addCodexProjectEntry(file,server,o){
+ projectSafeFile(file,o,false);
  const current=fs.existsSync(file)?fs.readFileSync(file,'utf8'):'';
  if(/^\s*\[mcp_servers\.(?:"vexolith"|vexolith)\]\s*$/m.test(current)||current.includes('# BEGIN VEXOLITH MANAGED MCP')){
   if(current.includes(server)&&current.includes('# BEGIN VEXOLITH MANAGED MCP')){say('Codex project MCP already configured: '+file);return true;}
   throw Error('Codex project config already defines mcp_servers.vexolith; left untouched: '+file);
  }
  if(o.dryRun){say('[dry-run] Codex project MCP TOML -> '+file);return true;}
- fs.mkdirSync(path.dirname(file),{recursive:true});
+ projectSafeFile(file,o,true);
  if(fs.existsSync(file))backupFile(file);
  const block=[
   '',
@@ -206,6 +243,7 @@ function addCodexProjectEntry(file,server,o){
  say('Codex project MCP configured: '+file);return true;
 }
 function removeCodexProjectEntry(file,o){
+ projectSafeFile(file,o,false);
  if(!fs.existsSync(file))return;
  const current=fs.readFileSync(file,'utf8');
  const block=/# BEGIN VEXOLITH MANAGED MCP\r?\n[\s\S]*?# END VEXOLITH MANAGED MCP(?:\r?\n)?/g;
@@ -245,6 +283,7 @@ function configureCli(agent,server,o){
 }
 function configureJson(agent,server,o){
  const file=getConfigFile(agent,o);if(!file){say('MCP config for '+agent.name+' needs its documented setup route: '+agent.mcp.docs);return false;}
+ if(o.scope==='project')projectSafeFile(file,o,false);
  if(o.dryRun){say('[dry-run] MCP config -> '+file);return true;}
  const config=readJsonConfig(file);const shape=agent.mcp.shape;const current=getEntry(config,shape);
  if(current){
@@ -261,7 +300,7 @@ function configureJson(agent,server,o){
  writeInstallerState(o,state);
  try{
   addServerEntry(config,shape,makeServerEntry(server,NODE,agent.mcp.cline===true));
-  writeJsonConfig(file,config);
+  writeJsonConfig(file,config,{safeRoot:o.scope==='project'?o.projectRoot:undefined});
   say('MCP configured: '+file);
   return true;
  }catch(error){
@@ -272,8 +311,44 @@ function configureJson(agent,server,o){
   throw error;
  }
 }
+function preflightSetup(o){
+ const targets=[path.join(o.projectRoot||HOME,'.agents','skills','vexolith')];
+ if(o.scope==='global')targets.pop();
+ const ids=detectAgents(o);
+ for(const id of ids){
+  const agent=AGENTS.find(item=>item.id===id);
+  for(const target of agentSkillTargets(agent,o)){
+   installPath(target,o,{leafType:'directory'});
+   if(fs.existsSync(target)&&!isManaged(target,'skill')&&!o.force)throw Error('Skill folder exists without a Vexolith ownership marker: '+target+'. Inspect it or use --force to preserve it as a backup before replacing.');
+  }
+  if(agent.mcp.kind==='json'){
+   const file=getConfigFile(agent,o);
+   if(file){
+    if(o.scope==='project')projectSafeFile(file,o,false);
+    if(fs.existsSync(file)){
+     const config=readJsonConfig(file);
+     const current=getEntry(config,agent.mcp.shape);
+     const expectedServer=path.join(RUNTIME,'mcp-server','index.js');
+     if(current&&!entryUsesRuntime(current,expectedServer,agent.mcp.shape))throw Error(agent.name+' already has an unrelated MCP entry named vexolith; left untouched: '+file);
+    }
+   }
+  } else if(agent.mcp.kind==='cli'&&hasBinary(agent.mcp.command)){
+   const cwd=o.scope==='project'?o.projectRoot:process.cwd();
+   const result=run(agent.mcp.command,['mcp','list'],{encoding:'utf8',cwd});
+   if(result.status===0){
+    const inventory=(String(result.stdout||'')+'\\n'+String(result.stderr||'')).replace(/\\\\/g,'/').toLowerCase();
+    if(/\\bvexolith\\b/i.test(inventory)&&!inventory.includes(path.join(RUNTIME,'mcp-server','index.js').replace(/\\\\/g,'/').toLowerCase()))throw Error(agent.name+' already has an MCP server named vexolith with a different target; it was left untouched.');
+   }
+  }
+ }
+ if(o.mcp){
+  installPath(RUNTIME,{scope:'global'},{leafType:'directory'});
+  if(fs.existsSync(RUNTIME)&&!isManaged(RUNTIME,'runtime')&&!o.force)throw Error('Runtime folder exists without a Vexolith marker: '+RUNTIME+'. Inspect it or use --force to preserve it as a backup before replacing.');
+ }
+}
 function setup(o){
- if(o.scope==='project'&&!fs.existsSync(o.projectRoot))throw Error('Project directory not found: '+o.projectRoot);
+ normalizeProjectRoot(o);
+ preflightSetup(o);
  const ids=detectAgents(o);say('Vexolith universal setup '+INSTALL_VERSION);say('Scope: '+o.scope);say('Agents: '+(ids.length?ids.join(', '):'none detected; generic fallback'));
  copySkill(o.scope==='project'?path.join(o.projectRoot,'.agents','skills','vexolith'):path.join(HOME,'.agents','skills','vexolith'),o);
  for(const id of ids){const a=AGENTS.find(x=>x.id===id);for(const target of agentSkillTargets(a,o))copySkill(target,o);}
@@ -286,8 +361,9 @@ function setup(o){
  if(o.dryRun)say('Dry run complete; nothing was written.');
  else say('Setup complete. Run vexolith doctor.');
 }
-function removeManaged(target,o,kind){if(!isManaged(target,kind))return;if(o.dryRun){say('[dry-run] remove '+target);return;}fs.rmSync(target,{recursive:true,force:true});say('Removed '+target);}
+function removeManaged(target,o,kind){installPath(target,o,{leafType:'directory'});if(!isManaged(target,kind))return;if(o.dryRun){say('[dry-run] remove '+target);return;}fs.rmSync(target,{recursive:true,force:true});say('Removed '+target);}
 function uninstall(o){
+ normalizeProjectRoot(o);
  const state=readInstallerState(o);
  const ids=o.agents.length
   ? [...new Set(detectAgents(o))]
@@ -404,6 +480,7 @@ function hostAttached(agent,o,server){
  return false;
 }
 function doctor(o){
+ normalizeProjectRoot(o);
  const skill=o.scope==='project'?path.join(o.projectRoot,'.agents','skills','vexolith'):path.join(HOME,'.agents','skills','vexolith');
  const checks=[
   ['Agent Skill',fs.existsSync(path.join(skill,'SKILL.md'))],
@@ -460,4 +537,4 @@ function main(){
  catch(e){process.stderr.write('ERROR: '+e.message+'\n');process.exitCode=1;}
 }
 if(require.main===module)main();
-module.exports={parseArgs,detectAgents,setup,doctor,uninstall,listAgents};
+module.exports={parseArgs,detectAgents,setup,doctor,uninstall,listAgents,preflightSetup,installPath};
