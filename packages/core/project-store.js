@@ -3,7 +3,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { createProject, validateProject } = require('./contracts');
+const { createProject, validateProject, migrateProject } = require('./contracts');
 
 const pendingWrites = new Map();
 
@@ -57,8 +57,9 @@ class ProjectStore {
     } catch (error) {
       throw new Error('project state is corrupt at ' + file + ': ' + error.message);
     }
-    validateProject(project);
-    return project;
+    const migrated = migrateProject(project);
+    if (migrated.schemaVersion !== project.schemaVersion) await this.write(migrated);
+    return migrated;
   }
 
   async write(project) {
