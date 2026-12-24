@@ -244,8 +244,9 @@ function uninstall(o){
   }else if(a.mcp.kind==='cli'){
    const args=o.scope==='project'&&(a.id==='claude-code'||a.id==='gemini-cli')?[...a.mcp.remove,'--scope','project']:a.mcp.remove;
    const attached=hostAttached(a,o,path.join(RUNTIME,'mcp-server','index.js'));
-   if(attached&&o.scope==='global')retainRuntime=true;
-   if(attached)say('CLI-managed MCP entry remains attached and was not removed automatically. Verify the target, run: '+a.mcp.command+' '+args.join(' ')+', then rerun uninstall to remove the shared runtime.');
+   if((attached===true||attached===null)&&o.scope==='global')retainRuntime=true;
+   if(attached===true)say('Verified CLI-managed MCP entry remains attached and was not removed automatically. Verify the target, run: '+a.mcp.command+' '+args.join(' ')+', then rerun uninstall to remove the shared runtime.');
+   else if(attached===null)say('Could not verify the CLI-managed MCP entry because the provider CLI is missing or its MCP list command failed. To avoid breaking a possible existing connection, the shared runtime is retained. Inspect the host and run: '+a.mcp.command+' '+args.join(' ')+', then rerun uninstall.');
   }
  }
  if(o.scope==='global'&&!retainRuntime){
@@ -278,12 +279,12 @@ function hostAttached(agent,o,server){
   }catch{return false;}
  }
  if(agent.mcp.kind==='cli'){
-  if(!hasBinary(agent.mcp.command))return false;
+  if(!hasBinary(agent.mcp.command))return null;
   const args=['mcp','list'];
   if(agent.id==='gemini-cli')args.push('--scope',o.scope==='project'?'project':'user');
   if(agent.id==='claude-code'&&o.scope==='project')args.push('--scope','project');
   const result=run(agent.mcp.command,args,{encoding:'utf8'});
-  if(result.status!==0)return false;
+  if(result.status!==0)return null;
   const output=(String(result.stdout||'')+'\n'+String(result.stderr||'')).replace(/\\/g,'/').toLowerCase();
   return output.includes('vexolith')&&output.includes(server.replace(/\\/g,'/').toLowerCase());
  }
