@@ -89,7 +89,7 @@ async function main() {
     const listed = await request(2, 'tools/list', {});
     const tools = listed.result && listed.result.tools;
     assert.ok(Array.isArray(tools), 'MCP tools/list returned no tools');
-    assert.equal(tools.length, 36, 'Expected 36 MCP tools');
+    assert.equal(tools.length, 40, 'Expected 40 MCP tools');
     for (const name of [
       'vexolith.reference.capture',
       'vexolith.visual.audit',
@@ -113,6 +113,10 @@ async function main() {
       'vexolith.project.advance',
       'vexolith.reference.add',
       'vexolith.vertical.get',
+      'vexolith.business-dna.create',
+      'vexolith.business-dna.validate',
+      'vexolith.business-dna.save',
+      'vexolith.business-dna.get',
       'vexolith.webgl.evaluate'
     ]) {
       assert.ok(tools.some(tool => tool.name === name), 'Missing MCP tool: ' + name);
@@ -125,6 +129,41 @@ async function main() {
     });
     assert.equal(created.ok, true);
     assert.equal(created.project.id, 'mcp-smoke-project');
+
+    const dnaCreated = await callTool(38, 'vexolith.business-dna.create', {
+      projectId: 'mcp-smoke-project',
+      businessContext: {
+        subvertical: 'developer productivity tool',
+        businessModel: 'open-source agent tooling',
+        market: 'global',
+        positioning: 'evidence-led design engineering',
+        primaryConversion: 'install-and-connect'
+      }
+    });
+    assert.equal(dnaCreated.ok, true);
+    assert.equal(dnaCreated.document.status, 'draft');
+    assert.equal(dnaCreated.validation.valid, true);
+    assert.equal(dnaCreated.validation.ready, false);
+    assert.equal(dnaCreated.artifactPath, 'docs/vexolith/mcp-smoke-project/business-visual-dna.json');
+
+    const dnaValidation = await callTool(39, 'vexolith.business-dna.validate', { document: dnaCreated.document });
+    assert.equal(dnaValidation.validation.valid, true);
+    assert.ok(dnaValidation.validation.readinessGaps.some(gap => gap.includes('visual exemplars')));
+
+    const dnaSaved = await callTool(40, 'vexolith.business-dna.save', {
+      projectId: 'mcp-smoke-project',
+      document: {
+        ...dnaCreated.document,
+        visualThesis: { ...dnaCreated.document.visualThesis, concept: 'A precise visual system for developer workflow clarity.' }
+      }
+    });
+    assert.equal(dnaSaved.ok, true);
+
+    const dnaLoaded = await callTool(41, 'vexolith.business-dna.get', { projectId: 'mcp-smoke-project' });
+    assert.equal(dnaLoaded.ok, true);
+    assert.equal(dnaLoaded.document.visualThesis.concept, 'A precise visual system for developer workflow clarity.');
+    const dnaFile = JSON.parse(await fs.readFile(path.join(projectRoot, 'docs', 'vexolith', 'mcp-smoke-project', 'business-visual-dna.json'), 'utf8'));
+    assert.equal(dnaFile.projectId, 'mcp-smoke-project');
 
     const observed = await callTool(4, 'vexolith.reference.add', {
       id: 'mcp-smoke-project',
@@ -331,7 +370,7 @@ async function main() {
       /External submission statuses require explicit confirmation/
     );
 
-    console.log('Vexolith MCP smoke test passed: 36 tools, contextual palette, motion system and 3D stack recommendations, local visual audit registration, project listing/persistence, design contracts, release gates, distribution readiness, and local submission tracking.');
+    console.log('Vexolith MCP smoke test passed: 40 tools, persisted Business Visual DNA lifecycle, contextual palette, motion system and 3D stack recommendations, local visual audit registration, project listing/persistence, design contracts, release gates, distribution readiness, and local submission tracking.');
   } finally {
     child.kill('SIGTERM');
     await new Promise(resolve => {

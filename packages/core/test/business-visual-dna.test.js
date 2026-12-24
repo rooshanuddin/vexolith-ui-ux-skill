@@ -1,0 +1,199 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const os=require('node:os');
+const path=require('node:path');
+const {BUSINESS_VISUAL_DNA_SCHEMA_VERSION,createBusinessVisualDNA,validateBusinessVisualDNA,ProjectStore}=require('../index');
+
+function readyDna(){
+  const d=createBusinessVisualDNA({status:'ready',projectId:'northstar-cafe'});
+  Object.assign(d.businessContext,{
+    name:'Northstar Cafe',vertical:'food-beverage',subvertical:'bakery',businessModel:'local cafe',
+    market:'Karachi, Pakistan',audience:'local coffee and dessert customers',positioning:'craft-led neighborhood cafe',
+    offer:'coffee, pastries and table reservations',primaryConversion:'reserve',
+    verifiedFacts:[{fact:'Weekend opening hours are published.',sourceUrls:['https://northstar.example/hours']}],
+    assumptions:[{statement:'Customers value pre-order pickup.',confidence:'low'}]
+  });
+  const source=(url,role,interaction)=>({
+    url,role,accessStatus:'reachable',evidenceConfidence:'high',capturedAt:'2026-12-24T12:00:00.000Z',
+    artifactPaths:['research/'+role+'.png'],testedInteractions:interaction?[interaction]:[],
+    observations:[{statement:'A concrete visible behavior was inspected.',classification:'observed',artifactPaths:['research/'+role+'.png']}]
+  });
+  d.researchSet.sources=[
+    source('https://northstar.example','business'),
+    source('https://competitor-one.example','competitor'),
+    source('https://competitor-two.example','competitor'),
+    source('https://visual-one.example','visual-example','scroll'),
+    source('https://visual-two.example','visual-example','drag'),
+    source('https://threejs.org/docs/','technical')
+  ];
+  d.researchSet.methodology='Desktop and mobile evidence capture; observations separated from inference.';
+  d.competitiveMap.competitors=[
+    {name:'Competitor One',url:'https://competitor-one.example'},
+    {name:'Competitor Two',url:'https://competitor-two.example'}
+  ];
+  d.competitiveMap.competitorPatterns=['Menu and reservation are visible'];
+  d.competitiveMap.categorySameness=['Generic food photography hero'];
+  d.competitiveMap.gaps=['No signature preparation story'];
+  d.competitiveMap.opportunity='Show the signature pastry while keeping menu and reservation accessible.';
+  Object.assign(d.experienceModel,{
+    primaryArchetype:'reveal-transformation',supportingArchetypes:['book-reserve'],
+    visitorJobs:['Understand the pastry','Reserve a table'],
+    journey:[{step:'discover',question:'What is special?',action:'Inspect the signature pastry'}],
+    conversionPath:['hero story','menu','reserve']
+  });
+  Object.assign(d.visualThesis,{
+    concept:'An editorial portrait of the pastry craft.',emotionalRegister:'welcoming and tactile',
+    visualMetaphor:'Layered dough opening into the finished pastry.',signatureMoment:'Ingredient-to-pastry reveal.',
+    differentiation:'Feature the real signature item and cafe setting.'
+  });
+  for(const [key,value] of Object.entries({
+    typography:'Display serif with legible sans body.',typeScale:'Fluid 16–72px scale.',
+    paletteRoles:'Espresso ink, warm paper, pastry gold.',composition:'Editorial asymmetric layout.',
+    grid:'12-column desktop grid.',surfaces:'Warm matte surfaces.',depth:'Shallow physical depth.',
+    materials:'Procedural dough and ceramic.',lighting:'Soft warm key and fill.',
+    imageTreatment:'Natural food photography.',artDirection:'Craft-led and brand-specific.'
+  }))d.visualLanguage[key]=value;
+  d.contentModel.sections=[{id:'signature',visitorQuestion:'What should I try?',message:'Meet the house pastry.',evidence:['approved menu'],mediaRequirement:'Real pastry photography.',action:'View menu'}];
+  d.assetPlan.assets=[{kind:'photograph',description:'Signature pastry',source:'Owner-supplied file',owner:'Client',license:'Written permission',localPath:'assets/pastry.jpg',optimization:'AVIF variants',fallback:'Optimized JPEG'}];
+  Object.assign(d.threeDScene,{
+    purpose:'Explain pastry layers.',frameworkAdapter:'three.js',renderer:'three.js',
+    sceneGraph:'Pastry root with dough, filling and finished states.',
+    geometryMaterialStrategy:'Procedural pastry and ceramic materials.',cameraPath:'Slow push-in and shallow orbit.',
+    lights:'Soft key, fill and environment.',interactionModel:'Scroll story with optional drag inspection.',
+    assetPolicy:'Procedural geometry and licensed photography only.',
+    renderBudget:{startupMs:1200,gpuMemoryMB:96,maxDpr:1.5,drawCalls:80,assetWeightMB:2.5},
+    fallback:'Static labelled cutaway image and full DOM copy.'
+  });
+  Object.assign(d.motionScore,{
+    triggers:['scroll','drag'],
+    states:{initial:'Whole pastry',intermediate:'Ingredient layers separate',final:'Finished pastry and reservation CTA'},
+    timingEasingStagger:'Measured 900ms ease-out.',scrollMapping:'Native scroll progress; no hijack.',
+    interruption:'Pause while offscreen.',reducedMotion:'Use static labelled cutaway.'
+  });
+  Object.assign(d.responsiveContract,{
+    desktop:'Large scene beside editorial content.',tablet:'Reduce camera range and materials.',
+    mobile:'Static poster and concise stack.',touchAlternative:'Tap to inspect layers; keep native scrolling.'
+  });
+  Object.assign(d.domContract,{
+    essentialContentInDom:true,controlsInDom:true,formsInDom:true,ctasInDom:true,
+    canvasBoundary:'Canvas explains the product; all essential content and actions stay semantic DOM.'
+  });
+  Object.assign(d.qualityBudgets,{startupMs:1200,gpuMemoryMB:96,maxDpr:1.5,drawCalls:80,assetWeightMB:2.5,mainThreadMs:40});
+  Object.assign(d.rightsAndRisk,{
+    softwareLicenses:['Three.js MIT'],assetRights:['Owner-supplied photography licensed in writing.'],
+    consent:['Written release for identifiable staff/guest images.'],
+    privacy:['Reservation data is handled by the approved booking provider.'],claimsToVerify:[]
+  });
+  d.acceptanceCriteria=[
+    'The signature item is accurately represented and owner-approved.',
+    'Menu and reservation remain available without WebGL.',
+    'Desktop, tablet and mobile pass visual review.',
+    'Reduced-motion and offscreen pause behavior are verified.',
+    'Fallback and performance budgets pass on a constrained device.'
+  ];
+  return d;
+}
+
+test('creates a complete-shape Business Visual DNA draft',()=>{
+  const dna=createBusinessVisualDNA({projectId:'northstar-cafe',businessContext:{name:'Northstar Cafe',vertical:'food-beverage'}});
+  assert.equal(dna.schemaVersion,BUSINESS_VISUAL_DNA_SCHEMA_VERSION);
+  assert.equal(dna.status,'draft');
+  assert.deepEqual(dna.researchSet.sources,[]);
+  assert.equal(validateBusinessVisualDNA(dna).valid,true);
+  assert.equal(validateBusinessVisualDNA(dna).ready,false);
+});
+
+test('rejects unsupported verticals, unknown archetypes and unsafe evidence paths',()=>{
+  const dna=createBusinessVisualDNA();
+  dna.businessContext.vertical='cryptocurrency';
+  dna.experienceModel.primaryArchetype='immersive-whatever';
+  dna.researchSet.sources.push({
+    url:'https://example.com',role:'visual-example',accessStatus:'reachable',evidenceConfidence:'high',
+    artifactPaths:['../../outside.png'],testedInteractions:[],observations:[]
+  });
+  const result=validateBusinessVisualDNA(dna);
+  assert.equal(result.valid,false);
+  assert.ok(result.errors.some(x=>x.includes('not a supported business vertical')));
+  assert.ok(result.errors.some(x=>x.includes('registered archetype')));
+  assert.ok(result.errors.some(x=>x.includes('unsafe project-relative path')));
+});
+
+test('enforces the one-primary/two-supporting archetype rule and a real Three.js renderer',()=>{
+  const tooMany=createBusinessVisualDNA();
+  tooMany.experienceModel.primaryArchetype='reveal-transformation';
+  tooMany.experienceModel.supportingArchetypes=['book-reserve','discover-map','portfolio-proof'];
+  tooMany.threeDScene.renderer='CSS gradients only';
+  tooMany.threeDScene.frameworkAdapter='vanilla CSS';
+  const result=validateBusinessVisualDNA(tooMany);
+  assert.ok(result.errors.some(x=>x.includes('at most two archetypes')));
+  assert.ok(result.errors.some(x=>x.includes('renderer must identify Three.js')));
+  assert.ok(result.errors.some(x=>x.includes('frameworkAdapter must identify Three.js')));
+});
+
+test('rejects Windows drive-prefixed evidence paths',()=>{
+  const dna=createBusinessVisualDNA();
+  dna.researchSet.sources.push({
+    url:'https://example.com',role:'business',accessStatus:'reachable',evidenceConfidence:'high',
+    artifactPaths:['C:/Users/Public/evidence.png'],testedInteractions:[],observations:[]
+  });
+  const result=validateBusinessVisualDNA(dna);
+  assert.ok(result.errors.some(x=>x.includes('unsafe project-relative path')));
+});
+
+test('observed reference mechanics require evidence artifacts',()=>{
+  const dna=createBusinessVisualDNA();
+  dna.researchSet.sources.push({
+    url:'https://example.com/ref',role:'visual-example',accessStatus:'reachable',evidenceConfidence:'high',
+    artifactPaths:[],testedInteractions:[],
+    observations:[{statement:'Object moves on scroll.',classification:'observed',artifactPaths:[]}]
+  });
+  const result=validateBusinessVisualDNA(dna);
+  assert.equal(result.valid,false);
+  assert.ok(result.errors.some(x=>x.includes('observed evidence requires artifactPaths')));
+});
+
+test('ready status is blocked until research and production contracts are complete',()=>{
+  const result=validateBusinessVisualDNA(createBusinessVisualDNA({status:'ready'}));
+  assert.equal(result.valid,false);
+  assert.equal(result.ready,false);
+  assert.ok(result.errors.some(x=>x.includes('status cannot be ready')));
+  assert.ok(result.readinessGaps.some(x=>x.includes('competitors')));
+  assert.ok(result.readinessGaps.some(x=>x.includes('visual exemplars')));
+  assert.ok(result.readinessGaps.some(x=>x.includes('threeDScene')));
+});
+
+test('ready status accepts a complete evidence-backed business and design contract',()=>{
+  const result=validateBusinessVisualDNA(readyDna());
+  assert.deepEqual(result.errors,[]);
+  assert.deepEqual(result.readinessGaps,[]);
+  assert.equal(result.ready,true);
+});
+
+test('ProjectStore persists the DNA artifact and exposes it to a new store instance',async t=>{
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'vexolith-business-dna-'));
+  t.after(()=>fs.rm(root,{recursive:true,force:true}));
+  const store=new ProjectStore(root);
+  await store.create({name:'Northstar Cafe',vertical:'food-beverage',objective:'Drive reservations'});
+  const dna=createBusinessVisualDNA({projectId:'northstar-cafe',businessContext:{vertical:'food-beverage'}});
+  await store.saveBusinessVisualDNA('northstar-cafe',dna);
+  const artifact=path.join(root,'docs','vexolith','northstar-cafe','business-visual-dna.json');
+  assert.equal(JSON.parse(await fs.readFile(artifact,'utf8')).projectId,'northstar-cafe');
+  const reloaded=await new ProjectStore(root).getBusinessVisualDNA('northstar-cafe');
+  assert.equal(reloaded.projectId,'northstar-cafe');
+  assert.equal(reloaded.businessContext.vertical,'food-beverage');
+  const project=await store.get('northstar-cafe');
+  assert.equal(project.artifacts.businessVisualDNA,'docs/vexolith/northstar-cafe/business-visual-dna.json');
+});
+
+test('ProjectStore refuses a DNA artifact belonging to a different project',async t=>{
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'vexolith-business-dna-owner-'));
+  t.after(()=>fs.rm(root,{recursive:true,force:true}));
+  const store=new ProjectStore(root);
+  await store.create({name:'Northstar Cafe',vertical:'food-beverage',objective:'Drive reservations'});
+  await assert.rejects(
+    store.saveBusinessVisualDNA('northstar-cafe',createBusinessVisualDNA({projectId:'another-project'})),
+    /does not match project/
+  );
+});

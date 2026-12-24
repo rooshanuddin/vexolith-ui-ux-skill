@@ -131,7 +131,7 @@ async function launchAndVerify(label) {
 
     const listed = await request('tools/list');
     if (listed.error) throw new Error('tools/list failed: ' + JSON.stringify(listed.error));
-    assert.equal(listed.result?.tools?.length, 36);
+    assert.equal(listed.result?.tools?.length, 40);
     assert.ok(listed.result.tools.some(tool => tool.name === 'vexolith.motion.system.recommend'));
     assert.ok(listed.result.tools.some(tool => tool.name === 'vexolith.3d.stack.recommend'));
     return { version: initialized.result.serverInfo.version, toolCount: listed.result.tools.length };

@@ -276,8 +276,8 @@ if (!motionSystem.includes('for every visual website/product experience')) {
 const visualDna = read('knowledge/business-visual-dna/system.md');
 if (!visualDna.includes('Mandatory Three.js product principle')) errors.push('Business Visual DNA has no mandatory Three.js contract');
 
-if (!skill.includes('business-visual-dna.json before UI implementation')) {
-  errors.push('Skill must require a persisted Business Visual DNA artifact before implementation');
+if (!skill.includes('business-visual-dna.json') || !skill.includes('MCP lifecycle') || !skill.includes('docs/vexolith/<projectId>/business-visual-dna.json')) {
+  errors.push('Skill must require a persisted Business Visual DNA artifact and documented project-scoped lifecycle before implementation');
 }
 
 const coreContracts = require('../packages/core/contracts');
@@ -380,8 +380,8 @@ if (motionRecommendSchema.includes('framer-motion') || motionRecommendSchema.inc
 }
 
 const toolCount = mcpSource.split("name: 'vexolith.").length - 1;
-if (toolCount !== 36) errors.push('Expected 36 MCP tools, found ' + toolCount);
-if (!mcpSource.includes('36 tools')) errors.push('MCP startup tool inventory message is stale');
+if (toolCount !== 40) errors.push('Expected 40 MCP tools, found ' + toolCount);
+if (!mcpSource.includes('40 tools')) errors.push('MCP startup tool inventory message is stale');
 
 if (skill.includes('Prime N Tech')) warnings.push('Legacy Prime N Tech benchmark text still appears in the skill');
 
@@ -391,4 +391,4 @@ if (errors.length) {
   process.exit(1);
 }
 warnings.forEach(warning => console.warn('WARNING: ' + warning));
-console.log('Vexolith skill, Business Visual DNA, 20 verticals, 12 archetypes, 36-tool MCP inventory, versioned plugin manifests, and marketplace registry validated.');
+console.log('Vexolith skill, Business Visual DNA, 20 verticals, 12 archetypes, 40-tool MCP inventory, versioned plugin manifests, and marketplace registry validated.');

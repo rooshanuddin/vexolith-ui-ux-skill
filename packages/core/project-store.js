@@ -3,7 +3,8 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { createProject, validateProject, migrateProject } = require('./contracts');
+const { createProject, validateProject, migrateProject, addArtifact } = require('./contracts');
+const { validateBusinessVisualDNA } = require('./business-visual-dna');
 
 const pendingWrites = new Map();
 
@@ -92,6 +93,89 @@ class ProjectStore {
 
   async get(id) {
     return this.read(id);
+  }
+
+
+  async saveBusinessVisualDNA(id, document) {
+    safeId(id);
+    if (!document || typeof document !== 'object' || Array.isArray(document)) {
+      throw new TypeError('business visual DNA document must be an object');
+    }
+    if (document.projectId && document.projectId !== id) {
+      throw new Error('business visual DNA projectId does not match project');
+    }
+    return withLock(id, async () => {
+      const current = await this.read(id);
+      if (!current) throw new Error('project not found: ' + id);
+      const nextDocument = JSON.parse(JSON.stringify(document));
+      nextDocument.projectId = id;
+      nextDocument.updatedAt = new Date().toISOString();
+      const validation = validateBusinessVisualDNA(nextDocument);
+      if (!validation.valid) {
+        throw new Error('business visual DNA is invalid: ' + validation.errors.join('; '));
+      }
+
+      const relativePath = 'docs/vexolith/' + id + '/business-visual-dna.json';
+      const destination = path.resolve(this.projectRoot, relativePath);
+      const relativeCheck = path.relative(this.projectRoot, destination);
+      if (!relativeCheck || relativeCheck.startsWith('..') || path.isAbsolute(relativeCheck)) {
+        throw new Error('business visual DNA artifact path escaped the project directory');
+      }
+      await fs.mkdir(path.dirname(destination), { recursive: true });
+      const temporary = destination + '.' + process.pid + '.' + crypto.randomUUID() + '.tmp';
+      try {
+        await fs.writeFile(temporary, JSON.stringify(nextDocument, null, 2) + '\n', {
+          encoding: 'utf8',
+          flag: 'wx'
+        });
+        await fs.rename(temporary, destination);
+      } catch (error) {
+        await fs.rm(temporary, { force: true }).catch(() => undefined);
+        throw error;
+      }
+
+      const nextProject = addArtifact(current, 'businessVisualDNA', relativePath);
+      nextProject.updatedAt = nextDocument.updatedAt;
+      await this.write(nextProject);
+      return nextDocument;
+    });
+  }
+
+  async getBusinessVisualDNA(id) {
+    const project = await this.read(id);
+    if (!project) return null;
+    const relativePath = project.artifacts.businessVisualDNA;
+    if (!relativePath) return null;
+    if (typeof relativePath !== 'string' || relativePath.startsWith('/') ||
+        relativePath.includes('..') || relativePath.includes('\\')) {
+      throw new Error('business visual DNA artifact path is unsafe');
+    }
+    const destination = path.resolve(this.projectRoot, relativePath);
+    const relativeCheck = path.relative(this.projectRoot, destination);
+    if (!relativeCheck || relativeCheck.startsWith('..') || path.isAbsolute(relativeCheck)) {
+      throw new Error('business visual DNA artifact path escaped the project directory');
+    }
+    let raw;
+    try {
+      raw = await fs.readFile(destination, 'utf8');
+    } catch (error) {
+      if (error.code === 'ENOENT') throw new Error('business visual DNA artifact is missing: ' + destination);
+      throw error;
+    }
+    let document;
+    try {
+      document = JSON.parse(raw);
+    } catch (error) {
+      throw new Error('business visual DNA artifact is corrupt: ' + error.message);
+    }
+    if (!document || document.projectId !== id) {
+      throw new Error('business visual DNA artifact belongs to a different project');
+    }
+    const validation = validateBusinessVisualDNA(document);
+    if (!validation.valid) {
+      throw new Error('business visual DNA artifact is invalid: ' + validation.errors.join('; '));
+    }
+    return document;
   }
 
   async list(options = {}) {

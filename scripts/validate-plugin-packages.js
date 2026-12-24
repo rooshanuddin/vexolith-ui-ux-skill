@@ -84,7 +84,7 @@ for (const provider of providers) {
     exists(base + 'reference-engine/local-audit.js');
     const bundledMcp = fs.readFileSync(path.join(outputRoot, base, 'mcp-server/index.js'), 'utf8');
     const bundledToolCount = bundledMcp.split("name: 'vexolith.").length - 1;
-    if (bundledToolCount !== 36) errors.push(provider + ': expected 36 bundled MCP tools, found ' + bundledToolCount);
+    if (bundledToolCount !== 40) errors.push(provider + ': expected 40 bundled MCP tools, found ' + bundledToolCount);
     if (!bundledMcp.includes('vexolith.visual.audit')) errors.push(provider + ': local visual audit tool is missing');
 
     exists(base + 'packages/core/design-contracts.js');

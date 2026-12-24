@@ -62,7 +62,7 @@ node scripts/landing-smoke-test.js
 
 Browser-capture dependencies are optional during setup. For local browser research, install them with npm ci in reference-engine and then install Chromium through Playwright.
 
-The build generates ten provider bundles, including a VS Code Copilot Agent Plugin 1.0 package with its native Skill and MCP configuration. The shared MCP server exposes 36 tools. The motion-system recommender always includes a business-specific Three.js scene plan. Project data defaults to the current working directory's .vexolith/projects/ folder; set VEXOLITH_PROJECT_ROOT only when the host runs from a different working directory.
+The build generates ten provider bundles, including a VS Code Copilot Agent Plugin 1.0 package with its native Skill and MCP configuration. The shared MCP server exposes 40 tools, including a persisted Business Visual DNA create, validate, save and reload lifecycle. The motion-system recommender always includes a business-specific Three.js scene plan. Project data defaults to the current working directory's .vexolith/projects/ folder; set VEXOLITH_PROJECT_ROOT only when the host runs from a different working directory.
 ## What's in this alpha
 
 ### Canonical skill
@@ -128,7 +128,8 @@ Captures remain \`captured_unverified\` until the agent reviews the artifacts.
 | Release and distribution | release.evaluate, distribution.targets, distribution.readiness, distribution.record | 4 |
 | Original SPATIAL tools | strategy, reference, architecture, tokens, scene, audit, role-map | 7 |
 | Experimental Design Genome / legacy federation | genome.create, genome.mutate, genome.breed, genome.fitness, genome.list, federation.status | 6 |
-| **Total** | | **36** |
+| Business Visual DNA | business-dna.create, business-dna.validate, business-dna.save, business-dna.get | 4 |
+| **Total** | | **40** |
 
 The Design Genome fitness value is a token heuristic. It is not a browser performance
 measurement, WCAG certification or objective measure of visual quality. The SPATIAL and

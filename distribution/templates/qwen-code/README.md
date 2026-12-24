@@ -26,7 +26,7 @@ Browser capture is optional and requires Playwright and Chromium in the referenc
 runtime. The core design, Business Visual DNA, validation, motion and Three.js architecture
 tools remain available without Chromium.
 
-The portable package exposes 36 Vexolith MCP tools, including business-aware research priors,
+The portable package exposes 40 Vexolith MCP tools, including business-aware research priors,
 release gates, license-aware motion recommendations and business-specific Three.js stack plans.
 
 This is a portable local package. It is not evidence of inclusion in a Qwen-owned marketplace.
