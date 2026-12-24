@@ -87,7 +87,7 @@ Without a global install, prefix later commands with `npm exec --yes --package=g
 | VS Code GitHub Copilot | `~/.copilot/skills/vexolith` (personal) or `.github/skills/vexolith` (workspace) | `$COPILOT_HOME/mcp-config.json` or `~/.copilot/mcp-config.json`; workspace `.mcp.json` when workspace MCP config is enabled |
 | Windsurf | Generic skill path where supported | MCP adapter only |
 
-The shared skill is placed once in `~/.agents/skills/vexolith`; Claude Code, Cursor and Cline also receive copies in their documented native skill directories. Codex, OpenCode, Qwen Code, Gemini CLI and Antigravity can use the shared Agent Skills path. Host-specific MCP configuration remains separate because each product uses a different config file or CLI command. For team-shared or remote workspaces, commit a project-scoped skill under the host's project path rather than relying on a local user's global skill.
+The shared skill is placed once in `~/.agents/skills/vexolith`; Claude Code, Cursor, Cline and VS Code Copilot also receive copies in their documented native skill directories. VS Code Copilot uses `$COPILOT_HOME/skills/vexolith` when COPILOT_HOME is set, otherwise `~/.copilot/skills/vexolith`. Codex, OpenCode, Qwen Code, Gemini CLI and Antigravity can use the shared Agent Skills path. Host-specific MCP configuration remains separate because each product uses a different config file or CLI command. For team-shared or remote workspaces, commit a project-scoped skill under the host's project path rather than relying on a local user's global skill.
 
 The exact adapter registry and documentation links are in `distribution/agent-support.json`. A separate VS Code Copilot Agent Plugin 1.0 bundle is generated under `.dist/plugins/vscode-copilot/`; it includes the Vexolith Skill and local MCP server. The local installer still writes personal/workspace config for users who prefer not to install the plugin. Publishing to the VS Code Marketplace is a separate maintainer action and is not implied by a successful build. VS Code Copilot workspace MCP setup writes `.mcp.json`; enable the Copilot workspace-root MCP configuration setting for the workspace file to be loaded. The personal config is the default for all workspaces.
 
@@ -104,7 +104,7 @@ Without the browser package, the main design, research planning, motion, Three.j
 ## What the installer changes
 
 Global installs are stored under:
-- Skill: `~/.agents/skills/vexolith` (plus Claude Code's native path)
+- Skill: `~/.agents/skills/vexolith` (plus Claude Code, Cursor, Cline and VS Code Copilot native paths)
 - MCP runtime: `~/.vexolith/runtime`
 - Installer metadata: `~/.vexolith/.vexolith-install.json`
 
