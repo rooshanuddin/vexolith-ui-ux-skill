@@ -21,6 +21,8 @@ vexolith setup --auto
 
 The one-line npm exec command above is the no-global-install option.
 
+`vexolith update` is an idempotent re-apply of the version already installed. It does not run `git pull` or update the global npm/GitHub package on its own. Upgrade that package first, then run `vexolith update --auto` to refresh managed Skill/runtime files.
+
 The command:
 1. Detects supported agent CLIs and existing MCP configuration files.
 2. Installs the complete Vexolith skill, including its knowledge directory, into the shared Agent Skills folder and only the necessary native compatibility paths.
@@ -55,7 +57,10 @@ vexolith setup --scope project
 # Check the actual local MCP handshake and tool inventory
 vexolith doctor
 
-# Update files and runtime to the current repository version
+# Upgrade the globally installed Vexolith CLI/package from GitHub
+npm install --global github:rooshanuddin/vexolith-ui-ux-skill
+
+# Reapply the version now installed to Skills and MCP runtime
 vexolith update --auto
 
 # Remove only paths/config entries created by the Vexolith installer
