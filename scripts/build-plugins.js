@@ -93,6 +93,17 @@ async function buildProvider(provider) {
   await copyDirectory(template, output);
   await copySkill(output);
 
+  if (provider.id === 'opencode') {
+    const defaultSkillRoot = path.join(output, 'skills', 'vexolith');
+    const nativeSkillRoot = path.join(output, 'skills', 'vexolith-opencode');
+    await fs.rename(defaultSkillRoot, nativeSkillRoot);
+    const skillFile = path.join(nativeSkillRoot, 'SKILL.md');
+    const skillText = await fs.readFile(skillFile, 'utf8');
+    const updatedSkill = skillText.replace(/^name:\\s*vexolith\\s*$/m, 'name: vexolith-opencode');
+    if (updatedSkill === skillText) throw new Error('OpenCode bundle source Skill is missing the canonical name: vexolith frontmatter.');
+    await fs.writeFile(skillFile, updatedSkill, 'utf8');
+  }
+
   if (provider.id === 'qwen-code') {
     const portableTemplate = path.join(TEMPLATE_ROOT, 'agent-plugin');
     await fs.copyFile(path.join(portableTemplate, 'plugin.json'), path.join(output, 'plugin.json'));
