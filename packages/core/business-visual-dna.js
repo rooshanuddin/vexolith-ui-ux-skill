@@ -17,7 +17,7 @@ const isObject=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const isText=x=>typeof x==='string'&&x.trim().length>0;
 const validDate=x=>x===null||x===undefined||(isText(x)&&Number.isFinite(Date.parse(x)));
 const httpUrl=x=>{if(!isText(x))return false;try{const u=new URL(x);return u.protocol==='http:'||u.protocol==='https:';}catch{return false;}};
-const hostOf=x=>{try{return new URL(x).hostname.toLowerCase().replace(/^www\\./,'');}catch{return null;}};
+const hostOf=x=>{try{return new URL(x).hostname.toLowerCase().replace(/^www\./,'');}catch{return null;}};
 const safePath=x=>isText(x)&&!x.startsWith('/')&&!/^[a-z]:/i.test(x)&&!x.includes('\\')&&x.split('/').every(p=>p&&p!=='.'&&p!=='..');
 const clone=x=>JSON.parse(JSON.stringify(x));
 function verifyProjectArtifact(projectRoot,relativePath,label,err,gap){
@@ -146,6 +146,21 @@ function validateBusinessVisualDNA(doc,options={}){
   }
 
   const sources=research&&Array.isArray(research.sources)?research.sources:[];
+  const evidencePathOwners=new Map();
+  for(const source of sources){
+    if(!source||!['business','competitor','visual-example'].includes(source.role))continue;
+    const owner=hostOf(source.finalUrl||source.url);
+    if(!owner)continue;
+    const paths=new Set([
+      ...(Array.isArray(source.artifactPaths)?source.artifactPaths:[]),
+      ...(Array.isArray(source.observations)?source.observations.flatMap(observation=>Array.isArray(observation&&observation.artifactPaths)?observation.artifactPaths:[]):[])]);
+    for(const relativePath of paths){
+      const prior=evidencePathOwners.get(relativePath);
+      if(prior&&prior!==owner)err('Research evidence path '+relativePath+' is reused across distinct source domains '+prior+' and '+owner+'. Capture independent artifacts for each source.');
+      else evidencePathOwners.set(relativePath,owner);
+    }
+  }
+
   const businessSources=sources.filter(s=>s&&s.role==='business'&&s.accessStatus==='reachable'&&Array.isArray(s.artifactPaths)&&s.artifactPaths.length>0&&Array.isArray(s.observations)&&s.observations.some(o=>o&&o.classification==='observed'&&Array.isArray(o.artifactPaths)&&o.artifactPaths.length>0));
   if(businessSources.length<1)gap('Capture at least one reachable official business source with artifact-backed observations.');
   if(b&&Array.isArray(b.verifiedFacts)){
@@ -163,13 +178,19 @@ function validateBusinessVisualDNA(doc,options={}){
     if(Array.isArray(c.competitorPatterns)&&!c.competitorPatterns.length)gap('Record the observed competitor patterns and category table stakes.');
     if(Array.isArray(c.categorySameness)&&!c.categorySameness.length)gap('Record the category sameness that the design should avoid.');
     if(Array.isArray(c.gaps)&&!c.gaps.length)gap('Record competitor or category experience gaps.');
-    const mappedCompetitors=(Array.isArray(c.competitors)?c.competitors:[]).filter(item=>
-      isObject(item)&&sources.some(source=>source&&source.role==='competitor'&&source.accessStatus==='reachable'&&
-        hostOf(source.url)===hostOf(item.url)&&Array.isArray(source.artifactPaths)&&source.artifactPaths.length>0&&
-        Array.isArray(source.observations)&&source.observations.some(observation=>observation&&observation.classification==='observed'&&Array.isArray(observation.artifactPaths)&&observation.artifactPaths.length>0))
-    );
-    if(mappedCompetitors.length<2&&!isText(c.competitorsUnavailableReason))gap('Capture artifact-backed observations for at least two direct competitor sources and map them to competitiveMap.competitors.');
-    else if(mappedCompetitors.length<2)warnings.push('Direct competitor evidence is unavailable by documented reason; do not present the competitor gap analysis as comprehensive.');    req(c.opportunity,'competitiveMap.opportunity');
+    const declaredCompetitorHosts=(Array.isArray(c.competitors)?c.competitors:[]).map(item=>hostOf(item&&item.url)).filter(Boolean);
+    if(new Set(declaredCompetitorHosts).size!==declaredCompetitorHosts.length)err('competitiveMap.competitors must represent distinct source domains; the same domain cannot count as two competitors.');
+    const mappedCompetitorHosts=new Set();
+    for(const item of Array.isArray(c.competitors)?c.competitors:[]){
+      if(!isObject(item))continue;
+      const host=hostOf(item.url);
+      const hasEvidence=host&&sources.some(source=>source&&source.role==='competitor'&&source.accessStatus==='reachable'&&
+        hostOf(source.finalUrl||source.url)===host&&Array.isArray(source.artifactPaths)&&source.artifactPaths.length>0&&
+        Array.isArray(source.observations)&&source.observations.some(observation=>observation&&observation.classification==='observed'&&Array.isArray(observation.artifactPaths)&&observation.artifactPaths.length>0));
+      if(hasEvidence)mappedCompetitorHosts.add(host);
+    }
+    if(mappedCompetitorHosts.size<2&&!isText(c.competitorsUnavailableReason))gap('Capture artifact-backed observations for at least two distinct direct competitor domains and map them to competitiveMap.competitors.');
+    else if(mappedCompetitorHosts.size<2)warnings.push('Direct competitor evidence is unavailable by documented reason; do not present the competitor gap analysis as comprehensive.');    req(c.opportunity,'competitiveMap.opportunity');
   }
 
   const e=doc.experienceModel;
@@ -253,8 +274,9 @@ function validateBusinessVisualDNA(doc,options={}){
   else if(doc.acceptanceCriteria.length<5)gap('Define at least five measurable acceptance criteria.');
 
   const visuals=sources.filter(s=>s&&s.role==='visual-example'&&s.accessStatus==='reachable'&&Array.isArray(s.observations)&&s.observations.some(o=>o&&o.classification==='observed'&&Array.isArray(o.artifactPaths)&&o.artifactPaths.length>0));
+  const visualHosts=new Set(visuals.map(source=>hostOf(source.finalUrl||source.url)).filter(Boolean));
   const technical=sources.filter(s=>s&&s.role==='technical'&&s.accessStatus==='reachable'&&Array.isArray(s.artifactPaths)&&s.artifactPaths.length>0&&Array.isArray(s.observations)&&s.observations.some(o=>o&&o.classification==='observed'&&Array.isArray(o.artifactPaths)&&o.artifactPaths.length>0));
-  if(visuals.length<2)gap('Inspect at least two relevant visual exemplars and record observed mechanics.');
+  if(visualHosts.size<2)gap('Inspect at least two relevant visual exemplars from distinct source domains and record observed mechanics.');
   if(technical.length<1)gap('Add at least one accessible first-party technical source with artifact-backed observations.');
 
   if(doc.status==='ready'||doc.status==='approved'){
