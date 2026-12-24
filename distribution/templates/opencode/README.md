@@ -1,8 +1,6 @@
 # Vexolith OpenCode plugin
 
-The native OpenCode plugin bundles the Vexolith skill and its knowledge corpus, then exposes
-the `/vexolith` command. The command injects the bundled skill into the current session; it does
-not register a separately discoverable OpenCode skill folder.
+The native OpenCode plugin bundles and registers Vexolith as a native OpenCode Skill through `ctx.skill.transform`, and also exposes the `/vexolith` command. The registered Skill is automatically discoverable by OpenCode; the command remains available for explicit workflow activation.
 The shared Vexolith MCP server is a separate local process and must be configured separately
 when you want the 36 MCP tools.
 
@@ -51,8 +49,7 @@ opencode plugin add @vexolith/opencode-plugin@alpha
 opencode plugin list
 ```
 
-Then restart OpenCode and run `/vexolith`. Confirm that the command loads the full Business
-Visual DNA, category matrix, experience archetypes, motion system and Three.js scene policy.
+Then restart OpenCode. Confirm that Vexolith appears in the native Skills list and that `/vexolith` is available for explicit activation. Verify the native Skill loads the complete Business Visual DNA, category matrix, experience archetypes, motion system and Three.js scene policy.
 Use `opencode plugin check` to verify package update status.
 
 ## Connect the Vexolith MCP server
