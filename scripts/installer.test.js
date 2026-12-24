@@ -118,7 +118,7 @@ test('project-scoped Codex install is reversible and never removes the shared us
   const config = path.join(project, '.codex', 'config.toml');
   assert.equal(fs.existsSync(skill), true);
   assert.equal(fs.existsSync(runtime), true);
-  assert.match(fs.readFileSync(config, 'utf8'), /\\[mcp_servers\\.vexolith\\]/);
+  assert.ok(fs.readFileSync(config, 'utf8').includes('[mcp_servers.vexolith]'));
   assert.match(fs.readFileSync(config, 'utf8'), /# BEGIN VEXOLITH MANAGED MCP/);
 
   const remove = spawnSync(process.execPath, [
