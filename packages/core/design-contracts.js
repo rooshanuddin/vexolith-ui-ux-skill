@@ -322,6 +322,11 @@ function evaluateReleaseReadiness(report) {
   const blocked = [];
   const failures = [];
   const gates = report && report.gates;
+  const deliverableType = report && report.deliverableType ? String(report.deliverableType) : 'visual_product';
+  const validDeliverableTypes = ['visual_website', 'visual_product', 'non_visual'];
+  if (!validDeliverableTypes.includes(deliverableType)) {
+    errors.push('deliverableType must be visual_website, visual_product, or non_visual');
+  }
   if (!gates || typeof gates !== 'object' || Array.isArray(gates)) {
     return {
       productionReady: false,
@@ -352,6 +357,18 @@ function evaluateReleaseReadiness(report) {
       errors.push('gate ' + id + ' is not_applicable without a reason');
       blocked.push(id);
       continue;
+    }
+    if (id === 'threeDScene' && gate.status === 'not_applicable') {
+      if (deliverableType !== 'non_visual') {
+        errors.push('threeDScene can be not_applicable only when deliverableType is explicitly non_visual');
+        blocked.push(id);
+        continue;
+      }
+      if (!report.nonVisualReason || !String(report.nonVisualReason).trim()) {
+        errors.push('non-visual deliverables must include report.nonVisualReason before the Three.js gate can be not_applicable');
+        blocked.push(id);
+        continue;
+      }
     }
     if (gate.status === 'fail') failures.push(id);
     if (gate.status === 'blocked') blocked.push(id);
