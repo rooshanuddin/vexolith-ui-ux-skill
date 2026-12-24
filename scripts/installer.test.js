@@ -128,7 +128,7 @@ test('project-scoped Codex install is reversible and never removes the shared us
   assert.match(fs.readFileSync(config, 'utf8'), /# BEGIN VEXOLITH MANAGED MCP/);
 
   const remove = spawnSync(process.execPath, [
-    cli, 'uninstall', '--scope', 'project', '--project', project, '--agent', 'codex'
+    cli, 'uninstall', '--scope', 'project', '--project', project
   ], { encoding: 'utf8', env, timeout: 30000 });
   assert.equal(remove.status, 0, remove.stderr || remove.stdout);
   assert.equal(fs.existsSync(skill), false);
@@ -157,7 +157,7 @@ test('project-scoped Cline setup never writes to the user-global MCP settings fi
   const runtime = path.join(home, '.vexolith', 'runtime', 'mcp-server', 'index.js');
   assert.equal(fs.existsSync(runtime), true);
   const remove = spawnSync(process.execPath, [
-    cli, 'uninstall', '--scope', 'project', '--project', project, '--agent', 'cline'
+    cli, 'uninstall', '--scope', 'project', '--project', project
   ], { encoding: 'utf8', env, timeout: 30000 });
   assert.equal(remove.status, 0, remove.stderr || remove.stdout);
   assert.equal(fs.existsSync(runtime), true);
@@ -188,7 +188,7 @@ test('project-scoped Cursor install and uninstall remove both native skill and M
   assert.ok(JSON.parse(fs.readFileSync(config, 'utf8')).mcpServers.vexolith);
 
   const remove = spawnSync(process.execPath, [
-    cli, 'uninstall', '--scope', 'project', '--project', project, '--agent', 'cursor'
+    cli, 'uninstall', '--scope', 'project', '--project', project
   ], { encoding: 'utf8', env, timeout: 30000 });
   assert.equal(remove.status, 0, remove.stderr || remove.stdout);
   assert.equal(fs.existsSync(path.dirname(sharedSkill)), false);
