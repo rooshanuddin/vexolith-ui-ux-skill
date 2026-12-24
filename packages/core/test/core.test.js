@@ -8,7 +8,7 @@ const path = require('node:path');
 
 const {
   createProject, validateReference, transitionProject, addReference, addArtifact,
-  ProjectStore, safeId, getVerticalPolicy, evaluateWebGLNeed, getReferencePriority, PHASES, addDecision
+  ProjectStore, safeId, getVerticalPolicy, evaluateWebGLNeed, getReferencePriority, PHASES, addDecision, migrateProject
 } = require('../index');
 
 test('creates a normalized project for a supported vertical', () => {
@@ -18,7 +18,7 @@ test('creates a normalized project for a supported vertical', () => {
   }, { now: () => '2026-12-23T12:00:00.000Z' });
   assert.equal(project.id, 'prime-n-tech');
   assert.equal(project.phase, 'brief');
-  assert.equal(project.schemaVersion, 1);
+  assert.equal(project.schemaVersion, 2);
 });
 
 test('rejects unknown verticals and missing business objectives', () => {
@@ -127,10 +127,35 @@ test('project decisions are uniquely recorded with an audit trail', () => {
   }), /already exists/);
 });
 
-test('workflow phases continue through production readiness and distribution', () => {
-  assert.deepEqual(PHASES.slice(-2), ['production', 'distribution']);
+test('workflow phases match the documented 11-phase sequence', () => {
+  assert.deepEqual(PHASES, [
+    'brief', 'research', 'strategy', 'design', 'architecture',
+    'motion', 'implementation', 'verification', 'production', 'distribution', 'handoff'
+  ]);
   const project = createProject({ name: 'Release Test', vertical: 'saas', objective: 'Ship the product' });
   assert.throws(() => transitionProject(project, 'production'), /invalid phase transition/);
+  const research = transitionProject(project, 'research');
+  const strategy = transitionProject(research, 'strategy');
+  const design = transitionProject(strategy, 'design');
+  const architecture = transitionProject(design, 'architecture');
+  assert.equal(transitionProject(architecture, 'motion').phase, 'motion');
+});
+
+test('migrates v1 projects into the documented phase order without losing progress', () => {
+  const legacy = {
+    schemaVersion: 1, id: 'legacy-project', name: 'Legacy project',
+    vertical: 'saas', objective: 'Ship the product', audience: null, constraints: [],
+    phase: 'handoff',
+    completedPhases: ['brief', 'research', 'strategy', 'design', 'motion', 'implementation', 'verification'],
+    artifacts: {}, references: [], decisions: [], submissions: [], releaseReports: [],
+    createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-02T00:00:00.000Z'
+  };
+  const migrated = migrateProject(legacy);
+  assert.equal(migrated.schemaVersion, 2);
+  assert.equal(migrated.phase, 'production');
+  assert.ok(migrated.completedPhases.includes('architecture'));
+  assert.ok(!migrated.completedPhases.includes('handoff'));
+  assert.equal(legacy.schemaVersion, 1);
 });
 
 test('project store lists valid records with optional vertical and phase filters', async (t) => {
