@@ -135,7 +135,7 @@ function stripJsonComments(input) {
     }
     if (char === ',') {
       let next = i + 1;
-      while (next < output.length && /\\s/.test(output[next])) next++;
+      while (next < output.length && /\s/.test(output[next])) next++;
       if (output[next] === '}' || output[next] === ']') continue;
     }
     clean += char;
