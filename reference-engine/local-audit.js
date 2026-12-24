@@ -121,7 +121,7 @@ async function walkPageForCapture(page, options = {}) {
       if (current >= bottom - 2) break;
 
       const next = Math.min(bottom, current + step);
-      window.scrollTo({ top: next, left: 0, behavior: 'instant' });
+      window.scrollTo({ top: next, left: 0, behavior: 'auto' });
       await nextFrame();
       if (settleMs > 0) await new Promise(resolve => setTimeout(resolve, settleMs));
       steps += 1;
@@ -131,7 +131,7 @@ async function walkPageForCapture(page, options = {}) {
     const finalScrollY = Math.max(0, Math.round(window.scrollY));
     const reachedBottom = finalScrollY + window.innerHeight >= height - 2;
 
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     await nextFrame();
     root.style.scrollBehavior = previousScrollBehavior;
 

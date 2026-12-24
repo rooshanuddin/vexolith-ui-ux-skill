@@ -116,7 +116,7 @@ async function main() {
     }
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
+    await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'auto' }));
     await page.waitForTimeout(80);
     await page.screenshot({ path: path.join(artifactsDir, 'mobile-viewport.png'), fullPage: false, animations: 'disabled' });
     const toggle = page.locator('#mobile-toggle');
