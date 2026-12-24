@@ -278,7 +278,9 @@ function configureCli(agent,server,o){
   say('[dry-run] '+agent.mcp.command+' '+args.join(' '));
   return true;
  }
- const existing=run(agent.mcp.command,listArgs,{encoding:'utf8',cwd});
+ const existing=o.preflightCliInventories&&o.preflightCliInventories[agent.id]
+  ?o.preflightCliInventories[agent.id]
+  :run(agent.mcp.command,listArgs,{encoding:'utf8',cwd});
  if(existing.status!==0){
   say('Could not safely inspect existing '+agent.name+' MCP servers; no changes made. Add the server manually after checking '+agent.mcp.docs);
   return false;
@@ -327,6 +329,7 @@ function configureJson(agent,server,o){
  }
 }
 function preflightSetup(o){
+ o.preflightCliInventories={};
  const genericSkill=o.scope==='project'?path.join(o.projectRoot,'.agents','skills','vexolith'):path.join(HOME,'.agents','skills','vexolith');
  const ids=detectAgents(o);
  const skillTargets=[genericSkill,...ids.flatMap(id=>agentSkillTargets(AGENTS.find(item=>item.id===id),o))];
@@ -353,6 +356,7 @@ function preflightSetup(o){
   } else if(agent.mcp.kind==='cli'&&hasBinary(agent.mcp.command)){
    const cwd=o.scope==='project'?o.projectRoot:process.cwd();
    const result=run(agent.mcp.command,['mcp','list'],{encoding:'utf8',cwd});
+   o.preflightCliInventories[agent.id]=result;
    if(result.status===0){
     const inventory=(String(result.stdout||'')+'\\n'+String(result.stderr||'')).replace(/\\\\/g,'/').toLowerCase();
     if(/\\bvexolith\\b/i.test(inventory)&&!inventory.includes(path.join(RUNTIME,'mcp-server','index.js').replace(/\\\\/g,'/').toLowerCase()))throw Error(agent.name+' already has an MCP server named vexolith with a different target; it was left untouched.');
