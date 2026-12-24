@@ -129,12 +129,23 @@ function configureCli(agent,server,o){
  if(!hasBinary(agent.mcp.command)){say('Manual MCP step for '+agent.name+': '+agent.mcp.docs);return false;}
  const scopeArgs=o.scope==='project'&&(agent.id==='claude-code'||agent.id==='gemini-cli')?['--scope','project']:[];
  const listArgs=['mcp','list',...scopeArgs];
- if(o.dryRun){say('[dry-run] inspect '+agent.mcp.command+' '+listArgs.join(' '));const args=fillArgs(agent.mcp,server);if(o.scope==='project'){const i=args.indexOf('user');if(i>=0)args[i]='project';}say('[dry-run] '+agent.mcp.command+' '+args.join(' '));return true;}
+ if(o.dryRun){
+  say('[dry-run] inspect '+agent.mcp.command+' '+listArgs.join(' '));
+  const args=fillArgs(agent.mcp,server);
+  if(o.scope==='project'){const i=args.indexOf('user');if(i>=0)args[i]='project';}
+  say('[dry-run] '+agent.mcp.command+' '+args.join(' '));
+  return true;
+ }
  const existing=run(agent.mcp.command,listArgs,{encoding:'utf8'});
- if(existing.status!==0){say('Could not safely inspect existing '+agent.name+' MCP servers; no changes made. Add the server manually after checking '+agent.mcp.docs);return false;}
- const inventory=String(existing.stdout||'')+'\\n'+String(existing.stderr||'');
+ if(existing.status!==0){
+  say('Could not safely inspect existing '+agent.name+' MCP servers; no changes made. Add the server manually after checking '+agent.mcp.docs);
+  return false;
+ }
+ const inventory=String(existing.stdout||'')+'\n'+String(existing.stderr||'');
  if(/\bvexolith\b/i.test(inventory)){
- if(/\bvexolith\b/i.test(inventory)){
+  const normalizedInventory=inventory.replace(/\\/g,'/').toLowerCase();
+  const normalizedServer=server.replace(/\\/g,'/').toLowerCase();
+  if(normalizedInventory.includes(normalizedServer)){say(agent.name+' already points vexolith to this runtime.');return true;}
   throw Error(agent.name+' already has an MCP server named vexolith. Its target could not be verified; it was left untouched.');
  }
  const args=fillArgs(agent.mcp,server);
@@ -197,26 +208,68 @@ function uninstall(o){
  }else say('Shared user-level runtime was retained; project uninstall does not remove global Vexolith files.');
  say('Uninstall complete; unmarked settings were preserved.');
 }
+function hostAttached(agent,o,server){
+ if(!agent)return false;
+ if(agent.id==='codex'&&o.scope==='project'){
+  const file=codexProjectConfig(o.projectRoot);
+  if(!fs.existsSync(file))return false;
+  const content=fs.readFileSync(file,'utf8');
+  return content.includes('# BEGIN VEXOLITH MANAGED MCP')&&content.includes(JSON.stringify(server));
+ }
+ if(agent.mcp.kind==='json'){
+  const file=getConfigFile(agent,o);
+  if(!file||!fs.existsSync(file))return false;
+  const config=readJsonConfig(file);
+  const entry=getEntry(config,agent.mcp.shape);
+  return !!entry&&entryUsesRuntime(entry,server,agent.mcp.shape);
+ }
+ if(agent.mcp.kind==='cli'){
+  if(!hasBinary(agent.mcp.command))return false;
+  const args=['mcp','list'];
+  if(agent.id==='gemini-cli')args.push('--scope',o.scope==='project'?'project':'user');
+  if(agent.id==='claude-code'&&o.scope==='project')args.push('--scope','project');
+  const result=run(agent.mcp.command,args,{encoding:'utf8'});
+  if(result.status!==0)return false;
+  const output=(String(result.stdout||'')+'\n'+String(result.stderr||'')).replace(/\\/g,'/').toLowerCase();
+  return output.includes('vexolith')&&output.includes(server.replace(/\\/g,'/').toLowerCase());
+ }
+ return false;
+}
 function doctor(o){
  const skill=o.scope==='project'?path.join(o.projectRoot,'.agents','skills','vexolith'):path.join(HOME,'.agents','skills','vexolith');
  const checks=[
   ['Agent Skill',fs.existsSync(path.join(skill,'SKILL.md'))],
-  ['Business Visual DNA knowledge',fs.existsSync(path.join(skill,'knowledge','business-visual-dna','system.md'))],
-  ['Shared MCP runtime',fs.existsSync(path.join(RUNTIME,'mcp-server','index.js'))],
-  ['MCP SDK dependency',fs.existsSync(path.join(RUNTIME,'mcp-server','node_modules','@modelcontextprotocol','sdk'))],
-  ['Runtime ownership marker',isManaged(RUNTIME,'runtime')]
+  ['Business Visual DNA knowledge',fs.existsSync(path.join(skill,'knowledge','business-visual-dna','system.md'))]
  ];
- for(const [label,ok] of checks)say((ok?'PASS ':'FAIL ')+label);
- let handshake=false;
- if(checks.every(item=>item[1])){
-  const server=path.join(RUNTIME,'mcp-server','index.js');
-  const probe=run(NODE,[path.join(ROOT,'scripts','mcp-healthcheck.js'),server],{cwd:o.scope==='project'?o.projectRoot:process.cwd()});
-  handshake=probe.status===0;
-  if(probe.stdout)say(String(probe.stdout).trim());
-  if(probe.stderr)say(String(probe.stderr).trim());
-  say((handshake?'PASS ':'FAIL ')+'MCP initialize + tools/list handshake');
- }else say('SKIP MCP handshake until the runtime and dependencies are installed.');
- checks.push(['MCP handshake',handshake]);
+ if(o.mcp!==false){
+  checks.push(
+   ['Shared MCP runtime',fs.existsSync(path.join(RUNTIME,'mcp-server','index.js'))],
+   ['MCP SDK dependency',fs.existsSync(path.join(RUNTIME,'mcp-server','node_modules','@modelcontextprotocol','sdk'))],
+   ['Runtime ownership marker',isManaged(RUNTIME,'runtime')]
+  );
+  for(const [label,ok] of checks)say((ok?'PASS ':'FAIL ')+label);
+  let handshake=false;
+  if(checks.slice(0,5).every(item=>item[1])){
+   const server=path.join(RUNTIME,'mcp-server','index.js');
+   const probe=run(NODE,[path.join(ROOT,'scripts','mcp-healthcheck.js'),server],{cwd:o.scope==='project'?o.projectRoot:process.cwd()});
+   handshake=probe.status===0;
+   if(probe.stdout)say(String(probe.stdout).trim());
+   if(probe.stderr)say(String(probe.stderr).trim());
+   say((handshake?'PASS ':'FAIL ')+'MCP server protocol handshake + tools/list');
+  }else say('SKIP MCP handshake until the runtime and dependencies are installed.');
+  checks.push(['MCP server handshake',handshake]);
+  const ids=o.all?AGENTS.map(agent=>agent.id):o.agents.length?o.agents:detectAgents(o);
+  if(!ids.length)say('WARN No supported host detected. The shared skill/runtime are ready, but no agent is attached yet.');
+  for(const id of ids){
+   const agent=AGENTS.find(item=>item.id===id);
+   const attached=hostAttached(agent,o,path.join(RUNTIME,'mcp-server','index.js'));
+   checks.push(['Host MCP attached: '+(agent?agent.name:id),attached]);
+   if(!attached)say('MANUAL/FAIL '+(agent?agent.name:id)+' is not verified as attached to the Vexolith runtime.');
+  }
+ }else{
+  for(const [label,ok] of checks)say((ok?'PASS ':'FAIL ')+label);
+  say('MCP checks skipped because --no-mcp was specified.');
+ }
  const count=checks.filter(item=>item[1]).length;
  say('Doctor: '+count+'/'+checks.length+' checks passed.');
  if(count!==checks.length)process.exitCode=1;
