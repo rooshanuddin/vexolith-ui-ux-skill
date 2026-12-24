@@ -70,7 +70,7 @@ async function main() {
     }, { projectRoot: root });
 
     assert.equal(result.report.status, 'browser_evidence_captured_review_required');
-    assert.equal(result.report.viewports.desktop.counts.headings, 2);
+    assert.equal(result.report.viewports.desktop.counts.headings, 5, 'Fixture includes the two original headings and three scroll-reveal headings');
     assert.equal(result.report.viewports.mobile.reducedMotion, 'reduce');
     assert.equal(result.report.viewports.mobile.document.horizontalOverflow, false);
     assert.deepEqual(result.report.viewports.desktop.failedImages, []);
