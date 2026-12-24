@@ -26,11 +26,12 @@ visual audit.
 
 ## Data boundary
 
-MCP project records are stored in the process working directory's .vexolith/projects folder
-unless VEXOLITH_PROJECT_ROOT is configured. Reference screenshots and recordings are stored
-under .vexolith/references. Only public HTTP(S) pages are captured; robots.txt and private
-network destinations are checked. The tool does not sign in, bypass gates, submit forms, or
-crawl a website.
+The bundled MCP configuration defaults `VEXOLITH_PROJECT_ROOT` to `${PLUGIN_DATA}/project`,
+a writable per-installation data directory. Project records are stored under its
+`.vexolith/projects/` directory. Set `VEXOLITH_PROJECT_ROOT` explicitly only when you intend
+to use another project data root. Reference screenshots and recordings remain local. Only
+public HTTP(S) pages are captured; robots.txt and private network destinations are checked.
+The tool does not sign in, bypass gates, submit forms, or crawl a website.
 
 ## Status
 
