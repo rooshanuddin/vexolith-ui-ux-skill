@@ -96,7 +96,7 @@ function getConfigFile(agent,o){
  }
  if(agent.id==='cline'){
   if(o.scope==='project')return null;
-  return process.env.CLINE_MCP_SETTINGS_PATH||path.join(process.env.CLINE_DATA_DIR||path.join(HOME,'.cline','data'),'settings','cline_mcp_settings.json');
+  return process.env.CLINE_MCP_SETTINGS_PATH||path.join(process.env.CLINE_DATA_DIR||path.join(process.env.CLINE_DIR||path.join(HOME,'.cline'),'data'),'settings','cline_mcp_settings.json');
  }
  if(o.scope==='global')return agent.mcp.file?path.join(HOME,agent.mcp.file):null;
  if(agent.id==='opencode')return path.join(o.projectRoot,'opencode.json');
