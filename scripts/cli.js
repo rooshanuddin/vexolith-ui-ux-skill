@@ -59,8 +59,12 @@ function backupFile(file){
  return backup;
 }
 function backupExisting(target){
- const backup=target+'.vexolith-backup-'+new Date().toISOString().replace(/[:.]/g,'-');
- fs.renameSync(target,backup);say('Existing path preserved at: '+backup);return backup;
+ const dir=path.join(HOME,'.vexolith','backups');
+ fs.mkdirSync(dir,{recursive:true});
+ const backup=path.join(dir,path.basename(target)+'.'+Date.now()+'.bak');
+ fs.cpSync(target,backup,{recursive:true,errorOnExist:true});
+ fs.rmSync(target,{recursive:true,force:true});
+ say('Existing path preserved at: '+backup);return backup;
 }
 function copySkill(target,o){
  if(o.dryRun){say('[dry-run] Skill + complete knowledge -> '+target);return;}
