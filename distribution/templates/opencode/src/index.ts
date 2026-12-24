@@ -33,5 +33,6 @@ export default Plugin.define({
         },
       })
     })
+    await ctx.command.reload()
   },
 })
