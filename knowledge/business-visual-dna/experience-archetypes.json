@@ -1,0 +1,366 @@
+{
+  "schemaVersion": 1,
+  "archetypes": [
+    {
+      "id": "reveal-transformation",
+      "label": "Reveal and transformation",
+      "visitorJob": "Understand the product through a meaningful change over time.",
+      "triggers": [
+        "scroll",
+        "drag",
+        "click"
+      ],
+      "threeDGrammar": [
+        "object or material transformation",
+        "camera reveal",
+        "state progression"
+      ],
+      "bestFor": [
+        "food",
+        "CPG",
+        "fashion",
+        "automotive",
+        "architecture"
+      ],
+      "conversionPatterns": [
+        "view product",
+        "buy",
+        "explore craft"
+      ],
+      "risks": [
+        "spectacle without information",
+        "scroll hijack"
+      ]
+    },
+    {
+      "id": "configure-compare",
+      "label": "Configure and compare",
+      "visitorJob": "Choose variants and understand what changes.",
+      "triggers": [
+        "click",
+        "drag",
+        "keyboard"
+      ],
+      "threeDGrammar": [
+        "variant state changes",
+        "camera orbit",
+        "modular parts"
+      ],
+      "bestFor": [
+        "automotive",
+        "fashion",
+        "SaaS plans",
+        "consumer products",
+        "interiors"
+      ],
+      "conversionPatterns": [
+        "configure",
+        "compare",
+        "request quote"
+      ],
+      "risks": [
+        "unavailable options",
+        "inaccurate representations"
+      ]
+    },
+    {
+      "id": "build-bundle",
+      "label": "Build and bundle",
+      "visitorJob": "Compose a product set or plan with a clear total.",
+      "triggers": [
+        "select",
+        "drag",
+        "add/remove"
+      ],
+      "threeDGrammar": [
+        "objects assemble into a composition",
+        "spatial grouping"
+      ],
+      "bestFor": [
+        "food boxes",
+        "CPG",
+        "retail",
+        "subscriptions"
+      ],
+      "conversionPatterns": [
+        "add to cart",
+        "subscribe",
+        "save bundle"
+      ],
+      "risks": [
+        "unclear pricing",
+        "keyboard-inaccessible builder"
+      ]
+    },
+    {
+      "id": "discover-map",
+      "label": "Discover and map",
+      "visitorJob": "Explore items, places or service areas spatially.",
+      "triggers": [
+        "pan",
+        "zoom",
+        "select pin",
+        "filter"
+      ],
+      "threeDGrammar": [
+        "terrain/map depth",
+        "spatial cluster",
+        "route"
+      ],
+      "bestFor": [
+        "real estate",
+        "travel",
+        "local services",
+        "retail"
+      ],
+      "conversionPatterns": [
+        "open listing",
+        "directions",
+        "inquiry"
+      ],
+      "risks": [
+        "false location data",
+        "map-only access"
+      ]
+    },
+    {
+      "id": "tour-walkthrough",
+      "label": "Tour and walkthrough",
+      "visitorJob": "Build a spatial understanding of a property, venue or product.",
+      "triggers": [
+        "scroll",
+        "drag",
+        "click",
+        "hotspot"
+      ],
+      "threeDGrammar": [
+        "camera path",
+        "room/space sequence",
+        "hotspot-linked details"
+      ],
+      "bestFor": [
+        "real estate",
+        "hospitality",
+        "architecture",
+        "events"
+      ],
+      "conversionPatterns": [
+        "book",
+        "view",
+        "schedule tour"
+      ],
+      "risks": [
+        "motion sickness",
+        "unverified floorplans"
+      ]
+    },
+    {
+      "id": "book-reserve",
+      "label": "Book and reserve",
+      "visitorJob": "Find a suitable time, seat, room or capacity and commit.",
+      "triggers": [
+        "date/time selection",
+        "seat selection",
+        "filter"
+      ],
+      "threeDGrammar": [
+        "spatial seat/room context supporting a DOM booking control"
+      ],
+      "bestFor": [
+        "restaurant",
+        "hotel",
+        "venue",
+        "clinic",
+        "fitness"
+      ],
+      "conversionPatterns": [
+        "reserve",
+        "book",
+        "appointment"
+      ],
+      "risks": [
+        "fake availability",
+        "canvas-only controls"
+      ]
+    },
+    {
+      "id": "process-craft-story",
+      "label": "Process and craft story",
+      "visitorJob": "Understand how the product or service is made or delivered.",
+      "triggers": [
+        "scroll",
+        "step navigation",
+        "play"
+      ],
+      "threeDGrammar": [
+        "exploded view",
+        "ingredient/material journey",
+        "process stages"
+      ],
+      "bestFor": [
+        "food",
+        "manufacturing",
+        "agency",
+        "architecture",
+        "beauty"
+      ],
+      "conversionPatterns": [
+        "inquire",
+        "buy",
+        "visit"
+      ],
+      "risks": [
+        "unsupported provenance claims"
+      ]
+    },
+    {
+      "id": "portfolio-proof",
+      "label": "Portfolio and proof narrative",
+      "visitorJob": "Evaluate competence through attributable work.",
+      "triggers": [
+        "scroll",
+        "filter",
+        "hover",
+        "open case"
+      ],
+      "threeDGrammar": [
+        "spatial gallery",
+        "project object transition",
+        "depth layering"
+      ],
+      "bestFor": [
+        "agency",
+        "creative studio",
+        "architecture",
+        "artist"
+      ],
+      "conversionPatterns": [
+        "inquire",
+        "book consultation",
+        "view case"
+      ],
+      "risks": [
+        "fake clients or outcomes"
+      ]
+    },
+    {
+      "id": "product-system-explainer",
+      "label": "Product and system explainer",
+      "visitorJob": "Understand software, workflow, infrastructure or service complexity.",
+      "triggers": [
+        "scroll",
+        "select workflow",
+        "hover",
+        "click"
+      ],
+      "threeDGrammar": [
+        "nodes and edges",
+        "data flow",
+        "layered system model",
+        "state transitions"
+      ],
+      "bestFor": [
+        "SaaS",
+        "developer tools",
+        "fintech",
+        "logistics",
+        "health tech"
+      ],
+      "conversionPatterns": [
+        "try",
+        "sign up",
+        "book demo"
+      ],
+      "risks": [
+        "abstract diagram that hides the actual product"
+      ]
+    },
+    {
+      "id": "live-data-exploration",
+      "label": "Live data exploration",
+      "visitorJob": "Inspect changing or comparative information.",
+      "triggers": [
+        "filter",
+        "time range",
+        "select metric"
+      ],
+      "threeDGrammar": [
+        "spatial data field",
+        "3D plot only where it improves comprehension"
+      ],
+      "bestFor": [
+        "analytics",
+        "science",
+        "finance",
+        "climate",
+        "industrial monitoring"
+      ],
+      "conversionPatterns": [
+        "explore demo",
+        "sign up",
+        "request analysis"
+      ],
+      "risks": [
+        "distorting scales or implying unsupported precision"
+      ]
+    },
+    {
+      "id": "editorial-campaign",
+      "label": "Editorial campaign",
+      "visitorJob": "Follow one strong brand story and act.",
+      "triggers": [
+        "scroll",
+        "play",
+        "chapter navigation"
+      ],
+      "threeDGrammar": [
+        "cinematic scene transition",
+        "3D typographic or product environment"
+      ],
+      "bestFor": [
+        "launches",
+        "fashion",
+        "food",
+        "entertainment",
+        "nonprofit campaigns"
+      ],
+      "conversionPatterns": [
+        "shop now",
+        "register",
+        "subscribe"
+      ],
+      "risks": [
+        "slow loading and weak content hierarchy"
+      ]
+    },
+    {
+      "id": "marketplace-catalog",
+      "label": "Marketplace and catalog",
+      "visitorJob": "Find and compare the correct item from many options.",
+      "triggers": [
+        "search",
+        "filter",
+        "sort",
+        "compare"
+      ],
+      "threeDGrammar": [
+        "product/space preview supporting, never replacing, structured results"
+      ],
+      "bestFor": [
+        "real estate",
+        "retail",
+        "B2B catalogs",
+        "automotive",
+        "travel"
+      ],
+      "conversionPatterns": [
+        "select item",
+        "contact seller",
+        "checkout"
+      ],
+      "risks": [
+        "3D slows search or hides list information"
+      ]
+    }
+  ]
+}
