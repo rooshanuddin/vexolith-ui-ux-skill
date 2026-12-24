@@ -66,18 +66,25 @@ test('vertical policy is specific and rejects unknown categories', () => {
   assert.throws(() => getVerticalPolicy('generic'), /unsupported vertical/);
 });
 
-test('WebGL is rejected unless value, budget, and fallback are present', () => {
-  const denied = evaluateWebGLNeed({
+test('Three.js stays mandatory while readiness requires a performance budget and fallback', () => {
+  const constrained = evaluateWebGLNeed({
     storytellingValue: 1, spatialValue: 1, interactionValue: 1, brandValue: 1,
     performanceBudgetAvailable: false, fallbackAvailable: true
   });
-  assert.equal(denied.justified, false);
-  assert.ok(denied.reasons.length > 0);
-  const allowed = evaluateWebGLNeed({
+  assert.equal(constrained.required, true);
+  assert.equal(constrained.justified, true);
+  assert.equal(constrained.ready, false);
+  assert.equal(constrained.sceneComplexity, 'low');
+  assert.ok(constrained.reasons.some(reason => reason.includes('performance budget')));
+
+  const ready = evaluateWebGLNeed({
     storytellingValue: 0.9, spatialValue: 0.9, interactionValue: 0.8, brandValue: 0.9,
     performanceBudgetAvailable: true, fallbackAvailable: true
   });
-  assert.equal(allowed.justified, true);
+  assert.equal(ready.required, true);
+  assert.equal(ready.justified, true);
+  assert.equal(ready.ready, true);
+  assert.equal(ready.sceneComplexity, 'rich');
 });
 
 test('reference priority is stable and OpenRouter remains first', () => {
