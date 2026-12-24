@@ -34,7 +34,7 @@ function paletteResult(palette, brandColors = {}) {
     id:palette.id,name:palette.name,scheme:palette.scheme,tags:palette.tags,moods:palette.moods,
     rationale:'Designed around ' + (palette.moods || []).join(', ') + ' cues and the content contexts ' + (palette.tags || []).slice(0,5).join(', ') + '. Treat this as a starting direction and verify against the actual brand, imagery and interface states.',
     colors:{ ...colors, actionText },
-    cssVariables:Object.entries({ ...colors, actionText }).map(([role,value]) => '--color-' + role.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase()) + ': ' + value + ';').join('\\n'),
+    cssVariables:Object.entries({ ...colors, actionText }).map(([role,value]) => '--color-' + role.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase()) + ': ' + value + ';').join('\n'),
     tokens:Object.fromEntries(Object.entries(colors).map(([role,value])=>['color.'+role,value]).concat([['color.actionText',actionText]])),
     contrast:{checks:pairs,failures:failed.map(pair=>({foreground:pair.foreground,background:pair.background,ratio:pair.ratio,required:pair.required}))},
     warnings:failed.map(pair=>pair.foreground+' on '+pair.background+' fails the selected contrast threshold ('+pair.ratio+':1 < '+pair.required+':1). Adjust before implementation.')
