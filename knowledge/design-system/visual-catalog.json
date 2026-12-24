@@ -530,7 +530,8 @@
       "implementation": [
         "css",
         "web-animations",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Render immediately; remove translation."
     },
@@ -558,7 +559,8 @@
       "implementation": [
         "css",
         "web-animations",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Show complete content without clipping."
     },
@@ -586,7 +588,8 @@
       "implementation": [
         "css",
         "web-animations",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Render at final scale."
     },
@@ -614,7 +617,8 @@
       "implementation": [
         "css",
         "web-animations",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Show panel in final position."
     },
@@ -642,7 +646,8 @@
       "implementation": [
         "css",
         "web-animations",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Show all items immediately; avoid artificial delays."
     },
@@ -697,7 +702,8 @@
       "implementation": [
         "css",
         "web-animations",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Use a non-rotating content swap."
     },
@@ -725,7 +731,8 @@
       "implementation": [
         "web-animations",
         "framer-motion",
-        "react-spring"
+        "react-spring",
+        "motion"
       ],
       "reduced": "Use a static state change."
     },
@@ -909,7 +916,8 @@
       "implementation": [
         "css-scroll-timeline",
         "web-animations",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Use a single static composition."
     },
@@ -937,7 +945,8 @@
       "implementation": [
         "css-scroll-timeline",
         "framer-motion",
-        "threejs"
+        "threejs",
+        "motion"
       ],
       "reduced": "Show final state or ordinary step-by-step content."
     },
@@ -963,7 +972,8 @@
       "easing": "scroll-linked",
       "implementation": [
         "css-sticky",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Use normal document flow with all steps visible."
     },
@@ -989,7 +999,8 @@
       "easing": "scroll-linked",
       "implementation": [
         "css-scroll-timeline",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Use a native horizontal scroller or stacked vertical items."
     },
@@ -1015,7 +1026,8 @@
       "easing": "scroll-linked",
       "implementation": [
         "css",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Render fully emphasized or plain text."
     },
@@ -1043,7 +1055,8 @@
       "implementation": [
         "css",
         "web-animations",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Render complete unanimated text in reading order."
     },
@@ -1070,7 +1083,8 @@
       "easing": "ease-out",
       "implementation": [
         "web-animations",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Show final value immediately."
     },
@@ -1363,7 +1377,8 @@
       "implementation": [
         "view-transitions",
         "css",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Swap content immediately."
     },
@@ -1390,7 +1405,8 @@
       "easing": "cubic-bezier(0.2,0.8,0.2,1)",
       "implementation": [
         "view-transitions",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Navigate directly to destination."
     },
@@ -1471,7 +1487,8 @@
       "easing": "ease-in-out",
       "implementation": [
         "css",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Use a flat route change."
     },
@@ -1683,7 +1700,8 @@
       "implementation": [
         "web-animations",
         "framer-motion",
-        "react-spring"
+        "react-spring",
+        "motion"
       ],
       "reduced": "Use a static arrival."
     },
@@ -1711,7 +1729,8 @@
       "implementation": [
         "css",
         "web-animations",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Replace the content without rotation."
     },
@@ -1789,7 +1808,8 @@
       "easing": "spring",
       "implementation": [
         "web-animations",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Show the final state immediately."
     },
@@ -2322,7 +2342,8 @@
       "easing": "scroll-linked",
       "implementation": [
         "css-sticky",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Show cards in normal document flow."
     },
@@ -2350,7 +2371,8 @@
       "implementation": [
         "css",
         "view-transitions",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Swap view directly and preserve focus."
     },
@@ -2378,7 +2400,8 @@
       "implementation": [
         "view-transitions",
         "framer-motion",
-        "css"
+        "css",
+        "motion"
       ],
       "reduced": "Navigate directly to the destination."
     },
@@ -2406,7 +2429,8 @@
       "implementation": [
         "css",
         "view-transitions",
-        "framer-motion"
+        "framer-motion",
+        "motion"
       ],
       "reduced": "Swap items immediately with position announcement."
     },
@@ -2757,7 +2781,8 @@
       "implementation": [
         "web-animations",
         "framer-motion",
-        "react-spring"
+        "react-spring",
+        "motion"
       ],
       "reduced": "Snap to the final state without overshoot."
     },
