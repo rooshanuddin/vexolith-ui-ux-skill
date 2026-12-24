@@ -81,11 +81,11 @@ A normal marketing page should use a layered motion grammar:
 6. **Exit/route:** preserve continuity with a small transition, not a full-page curtain for every route.
 7. **Ambient:** limit to one meaningful ambient layer and pause it when hidden or when reduced motion is enabled.
 
-A dashboard or enterprise app should prioritize state, focus, loading and feedback over cinematic scroll animation. Motion is not a visual theme applied equally to every product.
+A dashboard or enterprise app should prioritize state, focus, loading and feedback over cinematic scroll animation. Its required Three.js scene should explain a real system, workflow, data relationship or product model rather than add cinematic noise. Motion is not a visual theme applied equally to every product.
 
 ## 6. Implementation engine decision
 
-Choose one primary DOM motion engine per page/app, then a separate 3D renderer only when required:
+Choose one primary DOM motion engine per page/app and a Three.js renderer for the required business-specific scene:
 - **CSS transitions/keyframes:** default for small hover, focus, press and simple state changes.
 - **Web Animations API:** imperative browser-native animation with no extra runtime package.
 - **Motion:** React/DOM choreography, gestures, layout changes and scroll-linked animation.
@@ -93,7 +93,7 @@ Choose one primary DOM motion engine per page/app, then a separate 3D renderer o
 - **Theatre.js Core:** authored keyframe/timeline choreography for 3D or DOM; Studio remains a separate AGPL development tool.
 - **Lottie player:** short, pre-rendered vector animations where vector assets are properly licensed.
 - **Lenis:** optional smooth scrolling only when the product has a genuine reason; do not hijack native scroll.
-- **Three.js / React Three Fiber:** actual interactive 3D scenes, not ordinary interface transitions.
+- **Three.js / React Three Fiber / Threlte:** the required business-specific 3D scene; it is not a replacement for ordinary DOM interface transitions.
 
 Do not install Motion, GSAP and another animation engine by habit. Avoid overlapping engines unless the responsibility boundary is explicit (for example: Motion for DOM controls, Three.js for scene rendering, and Theatre Core for the authored camera path).
 
