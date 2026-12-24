@@ -89,12 +89,15 @@ async function main() {
     const listed = await request(2, 'tools/list', {});
     const tools = listed.result && listed.result.tools;
     assert.ok(Array.isArray(tools), 'MCP tools/list returned no tools');
-    assert.equal(tools.length, 31, 'Expected 31 MCP tools');
+    assert.equal(tools.length, 34, 'Expected 34 MCP tools');
     for (const name of [
       'vexolith.reference.capture',
       'vexolith.visual.audit',
       'vexolith.decision.add',
       'vexolith.project.list',
+      'vexolith.design.palette.recommend',
+      'vexolith.motion.recommend',
+      'vexolith.design.catalog',
       'vexolith.design.contrast',
       'vexolith.design.tokens.validate',
       'vexolith.architecture.validate',
@@ -178,6 +181,17 @@ async function main() {
     const listedProjects = await callTool(18, 'vexolith.project.list', { vertical: 'developer-tool' });
     assert.equal(listedProjects.projects.length, 1);
 
+    const palette = await callTool(30, 'vexolith.design.palette.recommend', { vertical: 'restaurant', scheme: 'light', mood: ['warm','welcoming'] });
+    assert.equal(palette.recommendations.length, 3);
+    assert.ok(palette.recommendations[0].tokens['color.canvas']);
+
+    const motionSuggestions = await callTool(31, 'vexolith.motion.recommend', { context: ['button','cta'], triggers: ['hover','focus'], framework: 'css', intensity: 'subtle' });
+    assert.ok(motionSuggestions.recommendations.some(item => ['fill-sweep','button-lift'].includes(item.id)));
+
+    const visualCatalog = await callTool(32, 'vexolith.design.catalog', {});
+    assert.ok(visualCatalog.catalog.paletteCount >= 10);
+    assert.ok(visualCatalog.catalog.motionPatternCount >= 30);
+
     const contrast = await callTool(19, 'vexolith.design.contrast', {
       foreground: '#000000', background: '#ffffff'
     });
@@ -241,7 +255,7 @@ async function main() {
       /External submission statuses require explicit confirmation/
     );
 
-    console.log('Vexolith MCP smoke test passed: 31 tools, local visual audit registration, project listing/persistence, design contracts, release gates, distribution readiness, and local submission tracking.');
+    console.log('Vexolith MCP smoke test passed: 34 tools, contextual palette and motion recommendations, visual catalog, local visual audit registration, project listing/persistence, design contracts, release gates, distribution readiness, and local submission tracking.');
   } finally {
     child.kill('SIGTERM');
     await new Promise(resolve => {
