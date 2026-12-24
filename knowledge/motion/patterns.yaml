@@ -25,3 +25,13 @@ patterns:
   - id: menu-category-transition
     use_when: Menu categories or collections need clear state changes.
     constraints: Content remains immediately readable; motion never blocks purchasing, booking, or navigation.
+
+  - id: contextual-microinteraction
+    use_when: A control or component needs state feedback tied to its action.
+    constraints: Provide equivalent focus and touch feedback; keep the hit target stable and use semantic color/state tokens.
+  - id: accessible-state-transition
+    use_when: Tabs, accordions, dialogs, filters, or product states change.
+    constraints: Preserve focus, announce meaningful state changes, and keep content available without animation.
+  - id: loading-progress-feedback
+    use_when: A real asynchronous operation is pending or has measurable progress.
+    constraints: Never fabricate progress; distinguish determinate from indeterminate states and provide text status.
