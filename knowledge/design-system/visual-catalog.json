@@ -1,0 +1,1559 @@
+{
+  "schemaVersion": 1,
+  "palettes": [
+    {
+      "id": "editorial-ink",
+      "name": "Editorial Ink",
+      "scheme": "light",
+      "tags": [
+        "editorial",
+        "luxury",
+        "fashion",
+        "portfolio",
+        "culture",
+        "minimal",
+        "premium"
+      ],
+      "verticals": [
+        "fashion",
+        "freelancer",
+        "agency",
+        "custom"
+      ],
+      "moods": [
+        "refined",
+        "quiet",
+        "confident",
+        "timeless"
+      ],
+      "colors": {
+        "canvas": "#F6F3EE",
+        "surface": "#FFFFFF",
+        "elevated": "#ECE7DF",
+        "text": "#211F1C",
+        "textMuted": "#625E58",
+        "primary": "#8B4A3C",
+        "secondary": "#C6A27E",
+        "accent": "#253B35",
+        "border": "#D8D1C7",
+        "success": "#276749",
+        "warning": "#8A5A12",
+        "danger": "#B42318"
+      }
+    },
+    {
+      "id": "botanical-studio",
+      "name": "Botanical Studio",
+      "scheme": "light",
+      "tags": [
+        "organic",
+        "wellness",
+        "sustainable",
+        "hospitality",
+        "food",
+        "nature",
+        "human"
+      ],
+      "verticals": [
+        "restaurant",
+        "agency",
+        "custom"
+      ],
+      "moods": [
+        "warm",
+        "grounded",
+        "optimistic",
+        "calm"
+      ],
+      "colors": {
+        "canvas": "#F3F4EC",
+        "surface": "#FFFFFF",
+        "elevated": "#E7EBDD",
+        "text": "#1E2A22",
+        "textMuted": "#59665C",
+        "primary": "#315C43",
+        "secondary": "#A7B88A",
+        "accent": "#C4774B",
+        "border": "#D4DDCE",
+        "success": "#286447",
+        "warning": "#93631C",
+        "danger": "#A83C35"
+      }
+    },
+    {
+      "id": "citrus-market",
+      "name": "Citrus Market",
+      "scheme": "light",
+      "tags": [
+        "commerce",
+        "food",
+        "energy",
+        "friendly",
+        "conversion",
+        "retail"
+      ],
+      "verticals": [
+        "fashion",
+        "restaurant",
+        "custom"
+      ],
+      "moods": [
+        "energetic",
+        "approachable",
+        "fresh",
+        "playful"
+      ],
+      "colors": {
+        "canvas": "#FFF9EF",
+        "surface": "#FFFFFF",
+        "elevated": "#FFF0D7",
+        "text": "#2B2118",
+        "textMuted": "#6B5947",
+        "primary": "#B94721",
+        "secondary": "#E9A23B",
+        "accent": "#315C50",
+        "border": "#E9D9C5",
+        "success": "#2E6B45",
+        "warning": "#8A5A12",
+        "danger": "#B42318"
+      }
+    },
+    {
+      "id": "clinical-blueprint",
+      "name": "Clinical Blueprint",
+      "scheme": "light",
+      "tags": [
+        "healthcare",
+        "finance",
+        "security",
+        "trust",
+        "precision",
+        "enterprise",
+        "data"
+      ],
+      "verticals": [
+        "saas",
+        "paas",
+        "developer-tool",
+        "custom"
+      ],
+      "moods": [
+        "trustworthy",
+        "precise",
+        "calm",
+        "serious"
+      ],
+      "colors": {
+        "canvas": "#F4F7FA",
+        "surface": "#FFFFFF",
+        "elevated": "#EAF0F5",
+        "text": "#172536",
+        "textMuted": "#526477",
+        "primary": "#155E91",
+        "secondary": "#4E9AB8",
+        "accent": "#167A70",
+        "border": "#D6E0E8",
+        "success": "#23734D",
+        "warning": "#93651C",
+        "danger": "#B42318"
+      }
+    },
+    {
+      "id": "cobalt-console",
+      "name": "Cobalt Console",
+      "scheme": "dark",
+      "tags": [
+        "developer",
+        "technology",
+        "infrastructure",
+        "ai",
+        "data",
+        "technical",
+        "modern"
+      ],
+      "verticals": [
+        "developer-tool",
+        "paas",
+        "saas"
+      ],
+      "moods": [
+        "confident",
+        "technical",
+        "focused",
+        "futuristic"
+      ],
+      "colors": {
+        "canvas": "#0B1220",
+        "surface": "#111D30",
+        "elevated": "#182A42",
+        "text": "#F1F6FC",
+        "textMuted": "#A6B6C9",
+        "primary": "#65A9FF",
+        "secondary": "#8B9CFF",
+        "accent": "#54D6C7",
+        "border": "#2B405A",
+        "success": "#55C78A",
+        "warning": "#F2BD62",
+        "danger": "#FF7D86"
+      }
+    },
+    {
+      "id": "obsidian-copper",
+      "name": "Obsidian Copper",
+      "scheme": "dark",
+      "tags": [
+        "luxury",
+        "premium",
+        "architecture",
+        "craft",
+        "finance",
+        "editorial"
+      ],
+      "verticals": [
+        "agency",
+        "saas",
+        "freelancer",
+        "custom"
+      ],
+      "moods": [
+        "dramatic",
+        "refined",
+        "confident",
+        "warm"
+      ],
+      "colors": {
+        "canvas": "#151311",
+        "surface": "#201D19",
+        "elevated": "#2A2621",
+        "text": "#F3EEE7",
+        "textMuted": "#B8AEA1",
+        "primary": "#D28A55",
+        "secondary": "#E2B98C",
+        "accent": "#82978A",
+        "border": "#454039",
+        "success": "#77B58D",
+        "warning": "#E5B45B",
+        "danger": "#E17C72"
+      }
+    },
+    {
+      "id": "electric-lab",
+      "name": "Electric Lab",
+      "scheme": "dark",
+      "tags": [
+        "experimental",
+        "creative",
+        "ai",
+        "technology",
+        "media",
+        "bold",
+        "innovation"
+      ],
+      "verticals": [
+        "developer-tool",
+        "agency",
+        "saas",
+        "custom"
+      ],
+      "moods": [
+        "energetic",
+        "bold",
+        "inventive",
+        "expressive"
+      ],
+      "colors": {
+        "canvas": "#101014",
+        "surface": "#19191F",
+        "elevated": "#24242D",
+        "text": "#F7F7FA",
+        "textMuted": "#B6B6C4",
+        "primary": "#B8F34A",
+        "secondary": "#8E7CFF",
+        "accent": "#FF7A59",
+        "border": "#3B3B48",
+        "success": "#85D69A",
+        "warning": "#F5C45E",
+        "danger": "#FF7777"
+      }
+    },
+    {
+      "id": "oceanic-trust",
+      "name": "Oceanic Trust",
+      "scheme": "dark",
+      "tags": [
+        "enterprise",
+        "security",
+        "finance",
+        "data",
+        "saas",
+        "infrastructure"
+      ],
+      "verticals": [
+        "saas",
+        "paas",
+        "developer-tool"
+      ],
+      "moods": [
+        "trustworthy",
+        "calm",
+        "precise",
+        "confident"
+      ],
+      "colors": {
+        "canvas": "#071923",
+        "surface": "#0D2633",
+        "elevated": "#153746",
+        "text": "#EFF8FA",
+        "textMuted": "#A7C0C8",
+        "primary": "#4CC9C0",
+        "secondary": "#5E9ED6",
+        "accent": "#E4B66B",
+        "border": "#28505C",
+        "success": "#5EC58E",
+        "warning": "#E9BD68",
+        "danger": "#F08080"
+      }
+    },
+    {
+      "id": "soft-lilac",
+      "name": "Soft Lilac",
+      "scheme": "light",
+      "tags": [
+        "consumer",
+        "community",
+        "creative",
+        "education",
+        "friendly",
+        "wellness"
+      ],
+      "verticals": [
+        "saas",
+        "freelancer",
+        "custom"
+      ],
+      "moods": [
+        "gentle",
+        "optimistic",
+        "friendly",
+        "approachable"
+      ],
+      "colors": {
+        "canvas": "#F7F4FA",
+        "surface": "#FFFFFF",
+        "elevated": "#EEE7F5",
+        "text": "#292333",
+        "textMuted": "#665D70",
+        "primary": "#65518A",
+        "secondary": "#A58CC6",
+        "accent": "#C77B91",
+        "border": "#DED5E8",
+        "success": "#36745B",
+        "warning": "#92621D",
+        "danger": "#B23D54"
+      }
+    },
+    {
+      "id": "mono-precision",
+      "name": "Mono Precision",
+      "scheme": "light",
+      "tags": [
+        "minimal",
+        "developer",
+        "architecture",
+        "editorial",
+        "technical",
+        "professional"
+      ],
+      "verticals": [
+        "developer-tool",
+        "paas",
+        "freelancer",
+        "agency"
+      ],
+      "moods": [
+        "minimal",
+        "precise",
+        "serious",
+        "timeless"
+      ],
+      "colors": {
+        "canvas": "#F5F5F2",
+        "surface": "#FFFFFF",
+        "elevated": "#EAEAE5",
+        "text": "#171817",
+        "textMuted": "#5D625E",
+        "primary": "#303B37",
+        "secondary": "#777F79",
+        "accent": "#B45D3D",
+        "border": "#D7DAD4",
+        "success": "#276749",
+        "warning": "#8A5A12",
+        "danger": "#B42318"
+      }
+    },
+    {
+      "id": "sunset-hospitality",
+      "name": "Sunset Hospitality",
+      "scheme": "light",
+      "tags": [
+        "restaurant",
+        "hospitality",
+        "travel",
+        "experience",
+        "food",
+        "warm"
+      ],
+      "verticals": [
+        "restaurant",
+        "custom"
+      ],
+      "moods": [
+        "welcoming",
+        "warm",
+        "sensory",
+        "optimistic"
+      ],
+      "colors": {
+        "canvas": "#FAF2E9",
+        "surface": "#FFFFFF",
+        "elevated": "#F1E2D2",
+        "text": "#33231C",
+        "textMuted": "#70574A",
+        "primary": "#A8432D",
+        "secondary": "#D58C58",
+        "accent": "#45675B",
+        "border": "#E4D1C1",
+        "success": "#3F7356",
+        "warning": "#97631C",
+        "danger": "#B23D35"
+      }
+    },
+    {
+      "id": "signal-green",
+      "name": "Signal Green",
+      "scheme": "dark",
+      "tags": [
+        "climate",
+        "sustainability",
+        "science",
+        "data",
+        "technology",
+        "monitoring"
+      ],
+      "verticals": [
+        "saas",
+        "paas",
+        "developer-tool",
+        "custom"
+      ],
+      "moods": [
+        "optimistic",
+        "scientific",
+        "grounded",
+        "progressive"
+      ],
+      "colors": {
+        "canvas": "#0D1714",
+        "surface": "#14231E",
+        "elevated": "#1D3028",
+        "text": "#F0F7F2",
+        "textMuted": "#ADC0B4",
+        "primary": "#72D6A0",
+        "secondary": "#A8D76D",
+        "accent": "#7CC8D8",
+        "border": "#314B3E",
+        "success": "#72D6A0",
+        "warning": "#E8C16A",
+        "danger": "#F08080"
+      }
+    },
+    {
+      "id": "rose-commerce",
+      "name": "Rose Commerce",
+      "scheme": "light",
+      "tags": [
+        "fashion",
+        "beauty",
+        "lifestyle",
+        "consumer",
+        "commerce",
+        "premium"
+      ],
+      "verticals": [
+        "fashion",
+        "custom"
+      ],
+      "moods": [
+        "expressive",
+        "elegant",
+        "warm",
+        "modern"
+      ],
+      "colors": {
+        "canvas": "#FAF4F3",
+        "surface": "#FFFFFF",
+        "elevated": "#F2E5E3",
+        "text": "#302224",
+        "textMuted": "#705E60",
+        "primary": "#9B4359",
+        "secondary": "#D29AA4",
+        "accent": "#4B6661",
+        "border": "#E7D5D5",
+        "success": "#39745A",
+        "warning": "#94651E",
+        "danger": "#B42318"
+      }
+    }
+  ],
+  "motion": [
+    {
+      "id": "fade-up",
+      "name": "Fade In Up",
+      "family": "entrance",
+      "trigger": [
+        "load",
+        "scroll"
+      ],
+      "tags": [
+        "reveal",
+        "editorial",
+        "general"
+      ],
+      "purpose": "Introduce content with a small vertical offset and opacity change.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        280,
+        520
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css",
+        "web-animations",
+        "framer-motion"
+      ],
+      "reduced": "Render immediately; remove translation."
+    },
+    {
+      "id": "mask-reveal",
+      "name": "Clip / Mask Reveal",
+      "family": "entrance",
+      "trigger": [
+        "load",
+        "scroll"
+      ],
+      "tags": [
+        "editorial",
+        "premium",
+        "storytelling"
+      ],
+      "purpose": "Reveal a visual or heading through a clipped region.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        450,
+        850
+      ],
+      "easing": "cubic-bezier(0.16,1,0.3,1)",
+      "implementation": [
+        "css",
+        "web-animations",
+        "framer-motion"
+      ],
+      "reduced": "Show complete content without clipping."
+    },
+    {
+      "id": "scale-pop",
+      "name": "Scale / Pop In",
+      "family": "entrance",
+      "trigger": [
+        "load",
+        "state"
+      ],
+      "tags": [
+        "feedback",
+        "consumer",
+        "product"
+      ],
+      "purpose": "Give a small element a clear arrival cue.",
+      "cost": "low",
+      "intensity": "expressive",
+      "duration": [
+        180,
+        360
+      ],
+      "easing": "cubic-bezier(0.2,0.8,0.2,1)",
+      "implementation": [
+        "css",
+        "web-animations",
+        "framer-motion"
+      ],
+      "reduced": "Render at final scale."
+    },
+    {
+      "id": "slide-in",
+      "name": "Directional Slide",
+      "family": "entrance",
+      "trigger": [
+        "load",
+        "state"
+      ],
+      "tags": [
+        "navigation",
+        "panel",
+        "product"
+      ],
+      "purpose": "Establish spatial relationship for a panel or menu.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        220,
+        420
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css",
+        "web-animations",
+        "framer-motion"
+      ],
+      "reduced": "Show panel in final position."
+    },
+    {
+      "id": "stagger",
+      "name": "Staggered Reveal",
+      "family": "entrance",
+      "trigger": [
+        "scroll",
+        "load"
+      ],
+      "tags": [
+        "lists",
+        "cards",
+        "editorial"
+      ],
+      "purpose": "Show hierarchy across related items without animating everything at once.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        320,
+        650
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css",
+        "web-animations",
+        "framer-motion"
+      ],
+      "reduced": "Show all items immediately; avoid artificial delays."
+    },
+    {
+      "id": "blur-in",
+      "name": "Blur to Sharp",
+      "family": "entrance",
+      "trigger": [
+        "load",
+        "scroll"
+      ],
+      "tags": [
+        "media",
+        "editorial",
+        "premium"
+      ],
+      "purpose": "Focus attention on a visual as it enters.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        350,
+        650
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css",
+        "web-animations"
+      ],
+      "reduced": "Show image sharp immediately."
+    },
+    {
+      "id": "flip-3d",
+      "name": "3D Flip",
+      "family": "entrance",
+      "trigger": [
+        "state",
+        "click"
+      ],
+      "tags": [
+        "cards",
+        "onboarding",
+        "spatial"
+      ],
+      "purpose": "Expose a second face when two-sided information is meaningful.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        350,
+        650
+      ],
+      "easing": "ease-in-out",
+      "implementation": [
+        "css",
+        "web-animations",
+        "framer-motion"
+      ],
+      "reduced": "Use a non-rotating content swap."
+    },
+    {
+      "id": "bounce-in",
+      "name": "Bounce In",
+      "family": "entrance",
+      "trigger": [
+        "load",
+        "state"
+      ],
+      "tags": [
+        "playful",
+        "consumer",
+        "feedback"
+      ],
+      "purpose": "Use controlled overshoot for playful, non-critical feedback.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        380,
+        700
+      ],
+      "easing": "spring",
+      "implementation": [
+        "web-animations",
+        "framer-motion",
+        "react-spring"
+      ],
+      "reduced": "Use a static state change."
+    },
+    {
+      "id": "pulse",
+      "name": "Pulse",
+      "family": "attention",
+      "trigger": [
+        "time",
+        "state"
+      ],
+      "tags": [
+        "status",
+        "live",
+        "notification"
+      ],
+      "purpose": "Draw attention to a live state without obscuring surrounding content.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        900,
+        1600
+      ],
+      "easing": "ease-in-out",
+      "implementation": [
+        "css",
+        "web-animations"
+      ],
+      "reduced": "Use a static status indicator."
+    },
+    {
+      "id": "shake",
+      "name": "Shake",
+      "family": "attention",
+      "trigger": [
+        "state"
+      ],
+      "tags": [
+        "validation",
+        "error",
+        "feedback"
+      ],
+      "purpose": "Signal a rejected or invalid action; pair with clear text and focus.",
+      "cost": "low",
+      "intensity": "expressive",
+      "duration": [
+        240,
+        420
+      ],
+      "easing": "keyframes",
+      "implementation": [
+        "css",
+        "web-animations"
+      ],
+      "reduced": "Use error text, icon and border without movement."
+    },
+    {
+      "id": "float",
+      "name": "Float / Bob",
+      "family": "ambient",
+      "trigger": [
+        "time"
+      ],
+      "tags": [
+        "hero",
+        "illustration",
+        "spatial"
+      ],
+      "purpose": "Add low-amplitude ambient motion to a non-interactive visual.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        3000,
+        6000
+      ],
+      "easing": "ease-in-out",
+      "implementation": [
+        "css",
+        "web-animations"
+      ],
+      "reduced": "Freeze the illustration."
+    },
+    {
+      "id": "marquee",
+      "name": "Kinetic Marquee",
+      "family": "ambient",
+      "trigger": [
+        "time"
+      ],
+      "tags": [
+        "logos",
+        "ticker",
+        "editorial"
+      ],
+      "purpose": "Move a repeated non-essential strip at a constant pace.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        12000,
+        30000
+      ],
+      "easing": "linear",
+      "implementation": [
+        "css"
+      ],
+      "reduced": "Show a static wrapped or horizontally scrollable list."
+    },
+    {
+      "id": "gradient-flow",
+      "name": "Gradient Flow",
+      "family": "ambient",
+      "trigger": [
+        "time"
+      ],
+      "tags": [
+        "background",
+        "brand",
+        "ambient"
+      ],
+      "purpose": "Create slow background color movement when it reinforces the visual concept.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        8000,
+        18000
+      ],
+      "easing": "linear",
+      "implementation": [
+        "css"
+      ],
+      "reduced": "Use a still gradient."
+    },
+    {
+      "id": "particle-field",
+      "name": "Particle / Node Field",
+      "family": "ambient",
+      "trigger": [
+        "time",
+        "pointer"
+      ],
+      "tags": [
+        "technology",
+        "science",
+        "data",
+        "spatial"
+      ],
+      "purpose": "Visualize actual relationships or data; never add arbitrary particles as filler.",
+      "cost": "high",
+      "intensity": "expressive",
+      "duration": [
+        10000,
+        30000
+      ],
+      "easing": "linear",
+      "implementation": [
+        "canvas",
+        "threejs"
+      ],
+      "reduced": "Use a static diagram or image."
+    },
+    {
+      "id": "parallax",
+      "name": "Parallax Layers",
+      "family": "scroll",
+      "trigger": [
+        "scroll"
+      ],
+      "tags": [
+        "depth",
+        "editorial",
+        "media"
+      ],
+      "purpose": "Create depth between background and foreground layers.",
+      "cost": "medium",
+      "intensity": "subtle",
+      "duration": [
+        400,
+        1000
+      ],
+      "easing": "scroll-linked",
+      "implementation": [
+        "css-scroll-timeline",
+        "web-animations",
+        "framer-motion"
+      ],
+      "reduced": "Use a single static composition."
+    },
+    {
+      "id": "scroll-scrub",
+      "name": "Scroll Scrub Timeline",
+      "family": "scroll",
+      "trigger": [
+        "scroll"
+      ],
+      "tags": [
+        "storytelling",
+        "product-demo",
+        "data",
+        "spatial"
+      ],
+      "purpose": "Tie a meaningful visual state directly to scroll progress.",
+      "cost": "high",
+      "intensity": "expressive",
+      "duration": [
+        600,
+        1600
+      ],
+      "easing": "scroll-linked",
+      "implementation": [
+        "css-scroll-timeline",
+        "framer-motion",
+        "threejs"
+      ],
+      "reduced": "Show final state or ordinary step-by-step content."
+    },
+    {
+      "id": "sticky-story",
+      "name": "Sticky / Pinned Story",
+      "family": "scroll",
+      "trigger": [
+        "scroll"
+      ],
+      "tags": [
+        "storytelling",
+        "product-demo",
+        "architecture"
+      ],
+      "purpose": "Keep a visual anchor while related explanatory content changes.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        700,
+        1500
+      ],
+      "easing": "scroll-linked",
+      "implementation": [
+        "css-sticky",
+        "framer-motion"
+      ],
+      "reduced": "Use normal document flow with all steps visible."
+    },
+    {
+      "id": "horizontal-track",
+      "name": "Horizontal Scroll Track",
+      "family": "scroll",
+      "trigger": [
+        "scroll"
+      ],
+      "tags": [
+        "gallery",
+        "portfolio",
+        "timeline"
+      ],
+      "purpose": "Present a genuinely wide sequence with spatial continuity.",
+      "cost": "high",
+      "intensity": "expressive",
+      "duration": [
+        600,
+        1500
+      ],
+      "easing": "scroll-linked",
+      "implementation": [
+        "css-scroll-timeline",
+        "framer-motion"
+      ],
+      "reduced": "Use a native horizontal scroller or stacked vertical items."
+    },
+    {
+      "id": "text-fill",
+      "name": "Text Fill / Word Highlight",
+      "family": "typography",
+      "trigger": [
+        "scroll"
+      ],
+      "tags": [
+        "editorial",
+        "storytelling",
+        "reading"
+      ],
+      "purpose": "Emphasize a short line while preserving readable text.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        450,
+        1000
+      ],
+      "easing": "scroll-linked",
+      "implementation": [
+        "css",
+        "framer-motion"
+      ],
+      "reduced": "Render fully emphasized or plain text."
+    },
+    {
+      "id": "split-text",
+      "name": "Split Text Reveal",
+      "family": "typography",
+      "trigger": [
+        "load",
+        "scroll"
+      ],
+      "tags": [
+        "headline",
+        "editorial",
+        "premium"
+      ],
+      "purpose": "Reveal short display copy by line or word.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        350,
+        750
+      ],
+      "easing": "cubic-bezier(0.16,1,0.3,1)",
+      "implementation": [
+        "css",
+        "web-animations",
+        "framer-motion"
+      ],
+      "reduced": "Render complete unanimated text in reading order."
+    },
+    {
+      "id": "counter",
+      "name": "Number Counter",
+      "family": "typography",
+      "trigger": [
+        "scroll",
+        "state"
+      ],
+      "tags": [
+        "metrics",
+        "data",
+        "proof"
+      ],
+      "purpose": "Animate a verified numeric value; do not imply false live data.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        500,
+        1200
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "web-animations",
+        "framer-motion"
+      ],
+      "reduced": "Show final value immediately."
+    },
+    {
+      "id": "typewriter",
+      "name": "Typewriter",
+      "family": "typography",
+      "trigger": [
+        "load",
+        "state"
+      ],
+      "tags": [
+        "terminal",
+        "code",
+        "playful"
+      ],
+      "purpose": "Simulate typing only for short decorative or illustrative text.",
+      "cost": "low",
+      "intensity": "expressive",
+      "duration": [
+        600,
+        1800
+      ],
+      "easing": "steps",
+      "implementation": [
+        "css",
+        "web-animations"
+      ],
+      "reduced": "Show complete text immediately."
+    },
+    {
+      "id": "scramble",
+      "name": "Text Scramble",
+      "family": "typography",
+      "trigger": [
+        "load",
+        "state"
+      ],
+      "tags": [
+        "technology",
+        "terminal",
+        "playful"
+      ],
+      "purpose": "Briefly reveal a short label; never scramble essential instructions.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        450,
+        900
+      ],
+      "easing": "steps",
+      "implementation": [
+        "web-animations",
+        "javascript"
+      ],
+      "reduced": "Show final readable text."
+    },
+    {
+      "id": "underline",
+      "name": "Underline Slide",
+      "family": "hover",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "tags": [
+        "links",
+        "navigation",
+        "text"
+      ],
+      "purpose": "Provide clear link affordance without shifting layout.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        140,
+        260
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css"
+      ],
+      "reduced": "Keep underline visible on focus and touch."
+    },
+    {
+      "id": "fill-sweep",
+      "name": "Button Fill Sweep",
+      "family": "hover",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "tags": [
+        "button",
+        "cta",
+        "conversion"
+      ],
+      "purpose": "Reinforce button interactivity with a directional fill transition.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        160,
+        280
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css"
+      ],
+      "reduced": "Use a clear static hover/focus color."
+    },
+    {
+      "id": "button-lift",
+      "name": "Button Lift / Press",
+      "family": "hover",
+      "trigger": [
+        "hover",
+        "focus",
+        "click"
+      ],
+      "tags": [
+        "button",
+        "cta",
+        "feedback"
+      ],
+      "purpose": "Give tactile feedback without changing the hit target.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        120,
+        220
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css"
+      ],
+      "reduced": "Use color and border feedback."
+    },
+    {
+      "id": "card-tilt",
+      "name": "3D Card Tilt",
+      "family": "hover",
+      "trigger": [
+        "pointer",
+        "hover"
+      ],
+      "tags": [
+        "cards",
+        "product",
+        "showcase"
+      ],
+      "purpose": "Add restrained pointer parallax to a non-essential card surface.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        160,
+        320
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "javascript",
+        "css"
+      ],
+      "reduced": "Disable tilt; preserve a static card."
+    },
+    {
+      "id": "spotlight",
+      "name": "Cursor Spotlight",
+      "family": "hover",
+      "trigger": [
+        "pointer",
+        "hover"
+      ],
+      "tags": [
+        "cards",
+        "showcase",
+        "premium"
+      ],
+      "purpose": "Reveal a subtle local highlight that preserves text contrast.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        120,
+        260
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css",
+        "javascript"
+      ],
+      "reduced": "Use a static surface highlight."
+    },
+    {
+      "id": "image-zoom",
+      "name": "Image Zoom / Pan",
+      "family": "hover",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "tags": [
+        "media",
+        "commerce",
+        "gallery"
+      ],
+      "purpose": "Reveal image detail inside a clipped media frame.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        220,
+        420
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css"
+      ],
+      "reduced": "Show image at rest scale."
+    },
+    {
+      "id": "icon-shift",
+      "name": "Icon / Arrow Shift",
+      "family": "hover",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "tags": [
+        "navigation",
+        "button",
+        "feedback"
+      ],
+      "purpose": "Confirm action direction with a small icon movement.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        120,
+        220
+      ],
+      "easing": "ease-out",
+      "implementation": [
+        "css"
+      ],
+      "reduced": "Keep icon static."
+    },
+    {
+      "id": "glitch",
+      "name": "Glitch / RGB Split",
+      "family": "hover",
+      "trigger": [
+        "hover"
+      ],
+      "tags": [
+        "experimental",
+        "technology",
+        "art"
+      ],
+      "purpose": "Use rarely as a brand signature on non-essential display media.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        180,
+        420
+      ],
+      "easing": "steps",
+      "implementation": [
+        "css",
+        "svg"
+      ],
+      "reduced": "Use clean static artwork."
+    },
+    {
+      "id": "crossfade",
+      "name": "Crossfade / Dissolve",
+      "family": "page",
+      "trigger": [
+        "state",
+        "click"
+      ],
+      "tags": [
+        "routes",
+        "tabs",
+        "gallery"
+      ],
+      "purpose": "Transition between related views while maintaining context.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        180,
+        360
+      ],
+      "easing": "ease-in-out",
+      "implementation": [
+        "view-transitions",
+        "css",
+        "framer-motion"
+      ],
+      "reduced": "Swap content immediately."
+    },
+    {
+      "id": "shared-element",
+      "name": "Shared Element / Morph",
+      "family": "page",
+      "trigger": [
+        "click",
+        "state"
+      ],
+      "tags": [
+        "product",
+        "gallery",
+        "navigation"
+      ],
+      "purpose": "Preserve spatial continuity when a selected item expands into detail.",
+      "cost": "high",
+      "intensity": "expressive",
+      "duration": [
+        300,
+        650
+      ],
+      "easing": "cubic-bezier(0.2,0.8,0.2,1)",
+      "implementation": [
+        "view-transitions",
+        "framer-motion"
+      ],
+      "reduced": "Navigate directly to destination."
+    },
+    {
+      "id": "curtain",
+      "name": "Curtain / Shutter",
+      "family": "page",
+      "trigger": [
+        "click",
+        "state"
+      ],
+      "tags": [
+        "creative",
+        "portfolio",
+        "editorial"
+      ],
+      "purpose": "Create a deliberate scene change between major sections or routes.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        350,
+        700
+      ],
+      "easing": "cubic-bezier(0.76,0,0.24,1)",
+      "implementation": [
+        "css",
+        "view-transitions"
+      ],
+      "reduced": "Use direct content transition."
+    },
+    {
+      "id": "iris",
+      "name": "Iris / Circle Wipe",
+      "family": "page",
+      "trigger": [
+        "click",
+        "state"
+      ],
+      "tags": [
+        "theme",
+        "creative",
+        "navigation"
+      ],
+      "purpose": "Reveal a new theme or scene from a user action origin.",
+      "cost": "medium",
+      "intensity": "expressive",
+      "duration": [
+        350,
+        700
+      ],
+      "easing": "ease-in-out",
+      "implementation": [
+        "css",
+        "view-transitions"
+      ],
+      "reduced": "Apply new state immediately."
+    },
+    {
+      "id": "cube",
+      "name": "Cube / 3D Route Flip",
+      "family": "page",
+      "trigger": [
+        "click",
+        "state"
+      ],
+      "tags": [
+        "onboarding",
+        "story",
+        "spatial"
+      ],
+      "purpose": "Use only when turning a face is a meaningful metaphor.",
+      "cost": "high",
+      "intensity": "expressive",
+      "duration": [
+        450,
+        800
+      ],
+      "easing": "ease-in-out",
+      "implementation": [
+        "css",
+        "framer-motion"
+      ],
+      "reduced": "Use a flat route change."
+    },
+    {
+      "id": "skeleton",
+      "name": "Skeleton Shimmer",
+      "family": "loading",
+      "trigger": [
+        "state",
+        "time"
+      ],
+      "tags": [
+        "loading",
+        "data",
+        "app"
+      ],
+      "purpose": "Represent the shape of content while it is genuinely loading.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        1200,
+        2000
+      ],
+      "easing": "linear",
+      "implementation": [
+        "css"
+      ],
+      "reduced": "Use a static skeleton or concise loading status."
+    },
+    {
+      "id": "progress",
+      "name": "Progress Indicator",
+      "family": "loading",
+      "trigger": [
+        "state",
+        "time"
+      ],
+      "tags": [
+        "loading",
+        "upload",
+        "form",
+        "process"
+      ],
+      "purpose": "Communicate real progress or clearly indeterminate activity.",
+      "cost": "low",
+      "intensity": "subtle",
+      "duration": [
+        200,
+        500
+      ],
+      "easing": "linear",
+      "implementation": [
+        "css",
+        "web-animations"
+      ],
+      "reduced": "Keep progress state visible without animation."
+    },
+    {
+      "id": "orbit",
+      "name": "Orbiting Elements",
+      "family": "ambient",
+      "trigger": [
+        "time"
+      ],
+      "tags": [
+        "hero",
+        "spatial",
+        "technology"
+      ],
+      "purpose": "Show relationships around a meaningful central object; avoid orbital clutter.",
+      "cost": "high",
+      "intensity": "expressive",
+      "duration": [
+        8000,
+        20000
+      ],
+      "easing": "linear",
+      "implementation": [
+        "css",
+        "threejs"
+      ],
+      "reduced": "Use a static labelled diagram."
+    }
+  ]
+}
