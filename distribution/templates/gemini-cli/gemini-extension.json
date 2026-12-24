@@ -1,6 +1,6 @@
 {
   "name": "vexolith",
-  "version": "2.2.0-alpha.1",
+  "version": "2.5.0-alpha.1",
   "description": "Evidence-driven design engineering for web products and AI coding agent workflows.",
   "mcpServers": {
     "vexolith": {
