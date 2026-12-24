@@ -83,7 +83,7 @@ function getConfigFile(agent,o){
  if(agent.id==='cursor')return path.join(o.projectRoot,'.cursor','mcp.json');
  if(agent.id==='qwen-code')return path.join(o.projectRoot,'.qwen','settings.json');
  if(agent.id==='antigravity')return path.join(o.projectRoot,'.agents','mcp_config.json');
- if(agent.id==='cline')return process.env.CLINE_MCP_SETTINGS_PATH||path.join(process.env.CLINE_DATA_DIR||path.join(HOME,'.cline','data'),'settings','cline_mcp_settings.json');
+ if(agent.id==='cline'){if(o.scope==='project')return null;return process.env.CLINE_MCP_SETTINGS_PATH||path.join(process.env.CLINE_DATA_DIR||path.join(HOME,'.cline','data'),'settings','cline_mcp_settings.json');}
  return null;
 }
 function getEntry(c,shape){return shape==='opencode'?c.mcp?.servers?.vexolith:shape==='vscode'?c.servers?.vexolith:c.mcpServers?.vexolith;}
