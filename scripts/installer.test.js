@@ -197,3 +197,77 @@ test('project-scoped Cursor install and uninstall remove both native skill and M
   assert.equal(remaining.mcpServers, undefined);
   fs.rmSync(temp, { recursive: true, force: true });
 });
+
+
+test('project-scoped VS Code Copilot setup installs native Skill and workspace MCP config', () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'vexolith-copilot-project-'));
+  const home = path.join(temp, 'home');
+  const project = path.join(temp, 'project');
+  fs.mkdirSync(home, { recursive: true });
+  fs.mkdirSync(project, { recursive: true });
+  const cli = path.join(__dirname, 'cli.js');
+  const env = { ...process.env, HOME: home, USERPROFILE: home, COPILOT_HOME: path.join(home, '.copilot') };
+  const setup = spawnSync(process.execPath, [
+    cli, 'setup', '--scope', 'project', '--project', project,
+    '--agent', 'vscode-copilot', '--no-deps'
+  ], { encoding: 'utf8', env, timeout: 30000 });
+  assert.equal(setup.status, 0, setup.stderr || setup.stdout);
+  const sharedSkill = path.join(project, '.agents', 'skills', 'vexolith', 'SKILL.md');
+  const nativeSkill = path.join(project, '.github', 'skills', 'vexolith', 'SKILL.md');
+  const config = path.join(project, '.mcp.json');
+  assert.equal(fs.existsSync(sharedSkill), true);
+  assert.equal(fs.existsSync(nativeSkill), true);
+  const parsed = JSON.parse(fs.readFileSync(config, 'utf8'));
+  assert.equal(parsed.mcpServers.vexolith.command, process.execPath);
+  assert.ok(parsed.mcpServers.vexolith.args.some(value => value.endsWith(path.join('mcp-server', 'index.js'))));
+
+  const remove = spawnSync(process.execPath, [
+    cli, 'uninstall', '--scope', 'project', '--project', project
+  ], { encoding: 'utf8', env, timeout: 30000 });
+  assert.equal(remove.status, 0, remove.stderr || remove.stdout);
+  assert.equal(fs.existsSync(path.dirname(sharedSkill)), false);
+  assert.equal(fs.existsSync(path.dirname(nativeSkill)), false);
+  assert.equal(JSON.parse(fs.readFileSync(config, 'utf8')).mcpServers, undefined);
+  fs.rmSync(temp, { recursive: true, force: true });
+});
+
+test('global VS Code Copilot setup honors COPILOT_HOME and preserves existing MCP servers', () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'vexolith-copilot-global-'));
+  const home = path.join(temp, 'home');
+  const copilotHome = path.join(temp, 'custom-copilot');
+  fs.mkdirSync(home, { recursive: true });
+  fs.mkdirSync(copilotHome, { recursive: true });
+  const config = path.join(copilotHome, 'mcp-config.json');
+  fs.writeFileSync(config, JSON.stringify({ mcpServers: { existing: { command: 'node', args: ['existing.js'] } } }), 'utf8');
+  const cli = path.join(__dirname, 'cli.js');
+  const env = { ...process.env, HOME: home, USERPROFILE: home, COPILOT_HOME: copilotHome };
+  const setup = spawnSync(process.execPath, [
+    cli, 'setup', '--scope', 'global', '--agent', 'vscode-copilot', '--no-deps'
+  ], { encoding: 'utf8', env, timeout: 30000 });
+  assert.equal(setup.status, 0, setup.stderr || setup.stdout);
+  const parsed = JSON.parse(fs.readFileSync(config, 'utf8'));
+  assert.ok(parsed.mcpServers.existing);
+  assert.ok(parsed.mcpServers.vexolith);
+  assert.equal(fs.existsSync(path.join(copilotHome, 'skills', 'vexolith', 'SKILL.md')), true);
+  fs.rmSync(temp, { recursive: true, force: true });
+});
+
+test('Cline global MCP config honors CLINE_DIR when CLINE_DATA_DIR is unset', () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'vexolith-cline-dir-'));
+  const home = path.join(temp, 'home');
+  const clineDir = path.join(temp, 'custom-cline');
+  fs.mkdirSync(home, { recursive: true });
+  const cli = path.join(__dirname, 'cli.js');
+  const env = { ...process.env, HOME: home, USERPROFILE: home, CLINE_DIR: clineDir };
+  delete env.CLINE_DATA_DIR;
+  delete env.CLINE_MCP_SETTINGS_PATH;
+  const setup = spawnSync(process.execPath, [
+    cli, 'setup', '--scope', 'global', '--agent', 'cline', '--no-deps'
+  ], { encoding: 'utf8', env, timeout: 30000 });
+  assert.equal(setup.status, 0, setup.stderr || setup.stdout);
+  const config = path.join(clineDir, 'data', 'settings', 'cline_mcp_settings.json');
+  const parsed = JSON.parse(fs.readFileSync(config, 'utf8'));
+  assert.ok(parsed.mcpServers.vexolith);
+  assert.deepEqual(parsed.mcpServers.vexolith.autoApprove, []);
+  fs.rmSync(temp, { recursive: true, force: true });
+});
