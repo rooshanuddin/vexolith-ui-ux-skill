@@ -231,8 +231,30 @@ function configureJson(agent,server,o){
  const file=getConfigFile(agent,o);if(!file){say('MCP config for '+agent.name+' needs its documented setup route: '+agent.mcp.docs);return false;}
  if(o.dryRun){say('[dry-run] MCP config -> '+file);return true;}
  const config=readJsonConfig(file);const shape=agent.mcp.shape;const current=getEntry(config,shape);
- if(current&&!entryUsesRuntime(current,server,shape))throw Error(agent.name+' already has an unrelated MCP entry named vexolith; left untouched: '+file);
- addServerEntry(config,shape,makeServerEntry(server,NODE,agent.mcp.cline===true));writeJsonConfig(file,config);say('MCP configured: '+file);return true;
+ if(current){
+  if(!entryUsesRuntime(current,server,shape))throw Error(agent.name+' already has an unrelated MCP entry named vexolith; left untouched: '+file);
+  say('MCP already points to the Vexolith runtime; existing entry was preserved: '+file);
+  return true;
+ }
+ const state=readInstallerState(o);
+ const record={agentId:agent.id,file:path.resolve(file),shape,server:path.resolve(server),scope:o.scope,createdAt:new Date().toISOString()};
+ state.mcpEntries=state.mcpEntries.filter(item=>installerEntryKey(item)!==installerEntryKey(record));
+ state.mcpEntries.push(record);
+ // Persist ownership before editing the host file. A crash can leave a harmless
+ // state record without an entry, but cannot leave a new entry without ownership.
+ writeInstallerState(o,state);
+ try{
+  addServerEntry(config,shape,makeServerEntry(server,NODE,agent.mcp.cline===true));
+  writeJsonConfig(file,config);
+  say('MCP configured: '+file);
+  return true;
+ }catch(error){
+  const rollback=readInstallerState(o);
+  rollback.mcpEntries=rollback.mcpEntries.filter(item=>installerEntryKey(item)!==installerEntryKey(record));
+  if(rollback.mcpEntries.length)writeInstallerState(o,rollback);
+  else removeEmptyInstallerState(o);
+  throw error;
+ }
 }
 function setup(o){
  if(o.scope==='project'&&!fs.existsSync(o.projectRoot))throw Error('Project directory not found: '+o.projectRoot);
@@ -249,27 +271,6 @@ function setup(o){
  else say('Setup complete. Run vexolith doctor.');
 }
 function removeManaged(target,o,kind){if(!isManaged(target,kind))return;if(o.dryRun){say('[dry-run] remove '+target);return;}fs.rmSync(target,{recursive:true,force:true});say('Removed '+target);}
-function managedAgentIds(o){
- const server=path.join(RUNTIME,'mcp-server','index.js');
- return AGENTS.filter(agent=>{
-  if(agentSkillTargets(agent,o).some(target=>isManaged(target,'skill')))return true;
-  if(o.scope==='project'&&agent.id==='codex'){
-   const file=codexProjectConfig(o.projectRoot);
-   if(fs.existsSync(file)&&fs.readFileSync(file,'utf8').includes('# BEGIN VEXOLITH MANAGED MCP'))return true;
-  }
-  if(agent.mcp.kind==='json'){
-   const file=getConfigFile(agent,o);
-   if(file&&fs.existsSync(file)){
-    try{
-     const config=readJsonConfig(file);
-     const entry=getEntry(config,agent.mcp.shape);
-     if(entry&&entryUsesRuntime(entry,server,agent.mcp.shape))return true;
-    }catch{}
-   }
-  }
-  return false;
- }).map(agent=>agent.id);
-}
 function uninstall(o){
  const ids=[...new Set([...detectAgents(o),...managedAgentIds(o)])];
  let retainRuntime=false;
