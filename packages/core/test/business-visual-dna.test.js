@@ -118,10 +118,13 @@ test('resolves canonical and legacy vertical labels without forcing unknown subv
 
 test('an unlisted subvertical remains valid for exploration but blocks ready status',()=>{
   const dna=readyDna();
+  dna.status='draft';
   dna.businessContext.subvertical='fermentation lab';
   const result=validateBusinessVisualDNA(dna);
   assert.equal(result.valid,true);
   assert.equal(result.ready,false);
+  dna.status='ready';
+  assert.equal(validateBusinessVisualDNA(dna).valid,false);
   assert.ok(result.warnings.some(x=>x.includes('not a registered match')));
   assert.ok(result.readinessGaps.some(x=>x.includes('unlisted subvertical')));
 });
