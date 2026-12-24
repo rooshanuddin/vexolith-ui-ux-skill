@@ -348,6 +348,7 @@ for (const requiredFile of ['scripts/cli.js', 'scripts/installer-core.js', 'scri
   }
 }
 
+const mcpSource = read('mcp-server/index.js');
 const motionToolStart = mcpSource.indexOf("name: 'vexolith.motion.system.recommend'");
 const motionToolEnd = mcpSource.indexOf("name: 'vexolith.3d.stack.recommend'", motionToolStart);
 const motionToolSchema = motionToolStart >= 0 && motionToolEnd > motionToolStart
@@ -359,7 +360,7 @@ if (!motionToolSchema.includes('hasVisualAnimationBuilder')) {
 if (motionToolSchema.includes('framer-motion') || motionToolSchema.includes('react-spring')) {
   errors.push('Motion system MCP input must not advertise legacy/unregistered React motion engines');
 }
-const mcpSource = read('mcp-server/index.js');
+
 const toolCount = mcpSource.split("name: 'vexolith.").length - 1;
 if (toolCount !== 36) errors.push('Expected 36 MCP tools, found ' + toolCount);
 if (!mcpSource.includes('36 tools')) errors.push('MCP startup tool inventory message is stale');
