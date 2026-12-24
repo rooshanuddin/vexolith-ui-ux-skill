@@ -6,11 +6,151 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
-const { RELEASE_GATES } = require('../packages/core');
+const { RELEASE_GATES, createBusinessVisualDNA } = require('../packages/core');
 
 const root = path.resolve(__dirname, '..');
 const serverPath = path.join(root, 'mcp-server', 'index.js');
 const projectRootPromise = fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-mcp-smoke-'));
+
+
+function createReadyBusinessVisualDNA(projectId) {
+  const dna = createBusinessVisualDNA({ status: 'ready', projectId });
+  Object.assign(dna.businessContext, {
+    name: 'Northstar Cafe', vertical: 'food-beverage', subvertical: 'bakery',
+    businessModel: 'local cafe', market: 'Karachi, Pakistan',
+    audience: 'local coffee and dessert customers', positioning: 'craft-led neighborhood cafe',
+    offer: 'coffee, pastries and table reservations', primaryConversion: 'reserve',
+    verifiedFacts: [{ fact: 'Weekend opening hours are published.', sourceUrls: ['https://northstar.example/hours'] }],
+    assumptions: [{ statement: 'Customers value pre-order pickup.', confidence: 'low' }]
+  });
+  const source = (url, role, interaction) => {
+    const artifact = 'evidence/' + projectId + '/' + role + '.png';
+    return {
+      url, role, accessStatus: 'reachable', evidenceConfidence: 'high',
+      capturedAt: '2026-12-24T12:00:00.000Z',
+      viewport: { width: 1440, height: 900, device: 'desktop' },
+      artifactPaths: [artifact], testedInteractions: interaction ? [interaction] : [],
+      observations: [{
+        statement: 'A concrete visible behavior was inspected.',
+        classification: 'observed', artifactPaths: [artifact]
+      }]
+    };
+  };
+  dna.researchSet.sources = [
+    source('https://northstar.example', 'business'),
+    source('https://competitor-one.example', 'competitor'),
+    source('https://competitor-two.example', 'competitor'),
+    source('https://visual-one.example', 'visual-example', 'scroll'),
+    source('https://visual-two.example', 'visual-example', 'drag'),
+    source('https://threejs.org/docs/', 'technical')
+  ];
+  dna.researchSet.methodology = 'Desktop and mobile evidence capture; observations separated from inference.';
+  Object.assign(dna.competitiveMap, {
+    competitors: [
+      { name: 'Competitor One', url: 'https://competitor-one.example' },
+      { name: 'Competitor Two', url: 'https://competitor-two.example' }
+    ],
+    competitorPatterns: ['Menu and reservation are visible'],
+    categorySameness: ['Generic food photography hero'],
+    gaps: ['No signature preparation story'],
+    opportunity: 'Show the signature pastry while keeping menu and reservation accessible.'
+  });
+  Object.assign(dna.experienceModel, {
+    primaryArchetype: 'reveal-transformation', supportingArchetypes: ['book-reserve'],
+    visitorJobs: ['Understand the pastry', 'Reserve a table'],
+    journey: [{ step: 'discover', question: 'What is special?', action: 'Inspect the signature pastry' }],
+    conversionPath: ['hero story', 'menu', 'reserve']
+  });
+  Object.assign(dna.visualThesis, {
+    concept: 'An editorial portrait of the pastry craft.',
+    emotionalRegister: 'welcoming and tactile',
+    visualMetaphor: 'Layered dough opening into the finished pastry.',
+    signatureMoment: 'Ingredient-to-pastry reveal.',
+    differentiation: 'Feature the real signature item and cafe setting.'
+  });
+  Object.assign(dna.visualLanguage, {
+    typography: 'Display serif with legible sans body.', typeScale: 'Fluid 16–72px scale.',
+    paletteRoles: 'Espresso ink, warm paper, pastry gold.', composition: 'Editorial asymmetric layout.',
+    grid: '12-column desktop grid.', surfaces: 'Warm matte surfaces.', depth: 'Shallow physical depth.',
+    materials: 'Procedural dough and ceramic.', lighting: 'Soft warm key and fill.',
+    imageTreatment: 'Natural food photography.', artDirection: 'Craft-led and brand-specific.'
+  });
+  dna.contentModel.sections = [{
+    id: 'signature', visitorQuestion: 'What should I try?', message: 'Meet the house pastry.',
+    evidence: ['approved menu'], mediaRequirement: 'Real pastry photography.', action: 'View menu'
+  }];
+  dna.assetPlan.assets = [{
+    kind: 'photograph', description: 'Signature pastry', source: 'Owner-supplied file',
+    owner: 'Client', license: 'Written permission',
+    localPath: 'assets/' + projectId + '/pastry.jpg',
+    optimization: 'AVIF variants', fallback: 'Optimized JPEG'
+  }];
+  Object.assign(dna.threeDScene, {
+    purpose: 'Explain pastry layers.', frameworkAdapter: 'three.js', renderer: 'three.js',
+    sceneGraph: 'Pastry root with dough, filling and finished states.',
+    geometryMaterialStrategy: 'Procedural pastry and ceramic materials.',
+    cameraPath: 'Slow push-in and shallow orbit.', lights: 'Soft key, fill and environment.',
+    interactionModel: 'Scroll story with optional drag inspection.',
+    assetPolicy: 'Procedural geometry and licensed photography only.',
+    renderBudget: { startupMs: 1200, gpuMemoryMB: 96, maxDpr: 1.5, drawCalls: 80, assetWeightMB: 2.5 },
+    fallback: 'Static labelled cutaway image and full DOM copy.'
+  });
+  Object.assign(dna.motionScore, {
+    triggers: ['scroll', 'drag'],
+    states: { initial: 'Whole pastry', intermediate: 'Ingredient layers separate', final: 'Finished pastry and reservation CTA' },
+    timingEasingStagger: 'Measured 900ms ease-out.',
+    scrollMapping: 'Native scroll progress; no hijack.',
+    interruption: 'Pause while offscreen.',
+    reducedMotion: 'Use static labelled cutaway.'
+  });
+  Object.assign(dna.responsiveContract, {
+    desktop: 'Large scene beside editorial content.',
+    tablet: 'Reduce camera range and materials.',
+    mobile: 'Static poster and concise stack.',
+    touchAlternative: 'Tap to inspect layers; keep native scrolling.'
+  });
+  Object.assign(dna.domContract, {
+    essentialContentInDom: true, controlsInDom: true, formsInDom: true, ctasInDom: true,
+    canvasBoundary: 'Canvas explains the product; all essential content and actions stay semantic DOM.'
+  });
+  Object.assign(dna.qualityBudgets, {
+    startupMs: 1200, gpuMemoryMB: 96, maxDpr: 1.5, drawCalls: 80,
+    assetWeightMB: 2.5, mainThreadMs: 40
+  });
+  Object.assign(dna.rightsAndRisk, {
+    softwareLicenses: ['Three.js MIT'],
+    assetRights: ['Owner-supplied photography licensed in writing.'],
+    consent: ['Written release for identifiable staff/guest images.'],
+    privacy: ['Reservation data is handled by the approved booking provider.'],
+    claimsToVerify: []
+  });
+  dna.acceptanceCriteria = [
+    'The signature item is accurately represented and owner-approved.',
+    'Menu and reservation remain available without WebGL.',
+    'Desktop, tablet and mobile pass visual review.',
+    'Reduced-motion and offscreen pause behavior are verified.',
+    'Fallback and performance budgets pass on a constrained device.'
+  ];
+  return dna;
+}
+
+async function writeBusinessVisualDNAEvidence(root, dna) {
+  const paths = new Set();
+  for (const source of dna.researchSet.sources) {
+    for (const file of source.artifactPaths || []) paths.add(file);
+    for (const observation of source.observations || []) {
+      for (const file of observation.artifactPaths || []) paths.add(file);
+    }
+  }
+  for (const asset of dna.assetPlan.assets || []) {
+    if (asset.localPath) paths.add(asset.localPath);
+  }
+  for (const relative of paths) {
+    const destination = path.join(root, ...relative.split('/'));
+    await fs.mkdir(path.dirname(destination), { recursive: true });
+    await fs.writeFile(destination, 'verified smoke-test evidence fixture', 'utf8');
+  }
+}
 
 async function main() {
   const projectRoot = await projectRootPromise;
@@ -402,6 +542,36 @@ async function main() {
       }),
       /External submission statuses require explicit confirmation/
     );
+
+    const readyProject = await callTool(45, 'vexolith.project.create', {
+      name: 'MCP Smoke Ready DNA',
+      vertical: 'food-beverage',
+      objective: 'Verify ready-state evidence checks through MCP'
+    });
+    assert.equal(readyProject.ok, true);
+    assert.equal(readyProject.project.id, 'mcp-smoke-ready-dna');
+
+    const readyDocument = createReadyBusinessVisualDNA('mcp-smoke-ready-dna');
+    await writeBusinessVisualDNAEvidence(projectRoot, readyDocument);
+    const readyValidation = await callTool(46, 'vexolith.business-dna.validate', { document: readyDocument });
+    assert.equal(readyValidation.validation.valid, true);
+    assert.equal(readyValidation.validation.ready, true);
+    assert.deepEqual(readyValidation.validation.readinessGaps, []);
+
+    const readySaved = await callTool(47, 'vexolith.business-dna.save', {
+      projectId: 'mcp-smoke-ready-dna',
+      document: readyDocument
+    });
+    assert.equal(readySaved.ok, true);
+    assert.equal(readySaved.validation.valid, true);
+    assert.equal(readySaved.validation.ready, true);
+    assert.deepEqual(readySaved.validation.readinessGaps, []);
+
+    const readyReloaded = await callTool(48, 'vexolith.business-dna.get', { projectId: 'mcp-smoke-ready-dna' });
+    assert.equal(readyReloaded.ok, true);
+    assert.equal(readyReloaded.validation.valid, true);
+    assert.equal(readyReloaded.validation.ready, true);
+    assert.deepEqual(readyReloaded.validation.readinessGaps, []);
 
     console.log('Vexolith MCP smoke test passed: 40 tools, persisted Business Visual DNA lifecycle, contextual palette, motion system and 3D stack recommendations, local visual audit registration, project listing/persistence, design contracts, release gates, distribution readiness, and local submission tracking.');
   } finally {
