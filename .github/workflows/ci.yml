@@ -116,3 +116,22 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
           include-hidden-files: true
+
+  installer-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate core, provider packages and installer tests on Windows
+        run: npm run check
+
+      - name: Smoke-test PowerShell-compatible CLI entry points
+        shell: pwsh
+        run: |
+          node scripts/cli.js list
+          node scripts/cli.js setup --scope project --project "$env:RUNNER_TEMP" --agent cursor --no-deps --dry-run
