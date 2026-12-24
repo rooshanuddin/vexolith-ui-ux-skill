@@ -135,3 +135,29 @@ test('project-scoped Codex install is reversible and never removes the shared us
   assert.doesNotMatch(fs.readFileSync(config, 'utf8'), /# BEGIN VEXOLITH MANAGED MCP/);
   fs.rmSync(temp, { recursive: true, force: true });
 });
+
+
+test('project-scoped Cline setup never writes to the user-global MCP settings file', () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'vexolith-cline-project-'));
+  const home = path.join(temp, 'home');
+  const project = path.join(temp, 'project');
+  fs.mkdirSync(home, { recursive: true });
+  fs.mkdirSync(project, { recursive: true });
+  const cli = path.join(__dirname, 'cli.js');
+  const env = { ...process.env, HOME: home, USERPROFILE: home };
+  const setup = spawnSync(process.execPath, [
+    cli, 'setup', '--scope', 'project', '--project', project,
+    '--agent', 'cline', '--no-deps'
+  ], { encoding: 'utf8', env, timeout: 30000 });
+  assert.equal(setup.status, 0, setup.stderr || setup.stdout);
+  assert.equal(fs.existsSync(path.join(home, '.cline', 'data', 'settings', 'cline_mcp_settings.json')), false);
+  assert.equal(fs.existsSync(path.join(project, '.agents', 'skills', 'vexolith', 'SKILL.md')), true);
+  const runtime = path.join(home, '.vexolith', 'runtime', 'mcp-server', 'index.js');
+  assert.equal(fs.existsSync(runtime), true);
+  const remove = spawnSync(process.execPath, [
+    cli, 'uninstall', '--scope', 'project', '--project', project, '--agent', 'cline'
+  ], { encoding: 'utf8', env, timeout: 30000 });
+  assert.equal(remove.status, 0, remove.stderr || remove.stdout);
+  assert.equal(fs.existsSync(runtime), true);
+  fs.rmSync(temp, { recursive: true, force: true });
+});
