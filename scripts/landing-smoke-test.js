@@ -6,7 +6,7 @@ const path = require('node:path');
 const fs = require('node:fs/promises');
 const { pathToFileURL } = require('node:url');
 const http = require('node:http');
-const { auditLocalPage } = require('../reference-engine/local-audit');
+const { auditLocalPage, walkPageForCapture } = require('../reference-engine/local-audit');
 const { chromium } = require('../reference-engine/node_modules/playwright');
 
 async function startStaticServer(root) {
@@ -57,14 +57,27 @@ async function main() {
 
     await page.goto(pathToFileURL(path.join(root, 'landing.html')).href, { waitUntil: 'load' });
     await page.screenshot({ path: path.join(artifactsDir, 'desktop-viewport.png'), fullPage: false, animations: 'disabled' });
+    const landingCapture = await walkPageForCapture(page, { settleMs: 50, stepRatio: 0.55, maxSteps: 120 });
+    assert.equal(landingCapture.reachedBottom, true, 'Landing full-page capture must reach the document bottom');
+    const revealState = await page.locator('.reveal-ready').evaluateAll(elements => ({
+      total: elements.length,
+      hidden: elements.filter(element => !element.classList.contains('is-visible')).length
+    }));
+    assert.ok(revealState.total > 0, 'Landing smoke must exercise real scroll-reveal targets');
+    assert.equal(revealState.hidden, 0, 'Every landing reveal target must be activated before full-page capture');
     await page.screenshot({ path: path.join(artifactsDir, 'desktop-full-page.png'), fullPage: true, animations: 'disabled' });
 
     assert.equal(await page.title(), 'Vexolith — Design engineering for the agents that build the web');
     const heading = await page.locator('h1').innerText();
     assert.match(heading, /Design engineering for the/);
     assert.match(heading, /agents/);
-    assert.equal(await page.locator('.tool-list code').count(), 31);
+    assert.equal(await page.locator('.tool-list code').count(), 40);
     assert.equal(await page.locator('#ecosystem .ecosystem-card').count(), 10);
+    assert.equal(await page.locator('.cap-card h3').filter({ hasText: 'Business Visual DNA' }).count(), 1);
+    assert.equal(await page.locator('.tool-group h3').filter({ hasText: 'Business Visual DNA' }).count(), 1);
+    for (const tool of ['vexolith.business-dna.create', 'vexolith.business-dna.validate', 'vexolith.business-dna.save', 'vexolith.business-dna.get']) {
+      assert.equal(await page.locator('.tool-list code').filter({ hasText: tool }).count(), 1, 'Missing Business Visual DNA tool: ' + tool);
+    }
     assert.ok(await page.locator('a[href="SKILL.md"]').count());
     assert.ok(await page.locator('a[href="distribution/submission-plan.md"]').count());
 
@@ -103,6 +116,8 @@ async function main() {
     }
 
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'auto' }));
+    await page.waitForTimeout(80);
     await page.screenshot({ path: path.join(artifactsDir, 'mobile-viewport.png'), fullPage: false, animations: 'disabled' });
     const toggle = page.locator('#mobile-toggle');
     assert.equal(await toggle.isVisible(), true);
@@ -137,7 +152,7 @@ async function main() {
     for (const artifact of audit.artifacts) await fs.access(path.join(auditRoot, artifact));
 
     assert.deepEqual(errors, [], 'Landing page emitted runtime or console errors');
-    console.log('Vexolith landing test passed: 31-tool catalog, SVG assets, interactions, responsive layout, reduced motion and four-viewport visual evidence.');
+    console.log('Vexolith landing test passed: 40-tool catalog, Business Visual DNA capability, SVG assets, interactions, responsive layout, reduced motion and four-viewport visual evidence.');
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));

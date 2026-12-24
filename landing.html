@@ -455,7 +455,7 @@
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="topline">
-    <strong>VEXOLITH 2.2 ALPHA</strong>
+    <strong>VEXOLITH v2.5.0-alpha.1</strong>
     <span>&nbsp;·&nbsp; Local-first design engineering for coding agents</span>
     <a href="distribution/submission-plan.md">Marketplace route status</a>
   </div>
@@ -542,7 +542,7 @@
               </div>
               <div class="visual-base">
                 <span>SHARED CORE <strong>·</strong> PROJECT STATE <strong>·</strong> MCP</span>
-                <span>31 TOOLS</span>
+                <span>40 TOOLS</span>
               </div>
               <div class="visual-tags">
                 <span>SKILL</span><span>PLAYWRIGHT</span><span>MCP</span><span>PLUGIN ADAPTERS</span>
@@ -552,8 +552,8 @@
         </div>
 
         <div class="hero-facts" aria-label="Vexolith product facts">
-          <div class="fact"><strong>31</strong><span>Local MCP tools</span></div>
-          <div class="fact"><strong>9</strong><span>Provider package targets</span></div>
+          <div class="fact"><strong>40</strong><span>Local MCP tools</span></div>
+          <div class="fact"><strong>10</strong><span>Provider package targets</span></div>
           <div class="fact"><strong>11</strong><span>Canonical skill phases</span></div>
           <div class="fact"><strong>MIT</strong><span>Open-source license</span></div>
         </div>
@@ -648,6 +648,12 @@
             <p>Generate native/local templates and keep each provider's manifest, transport, install steps and review prerequisites separate.</p>
             <span class="cap-status">Alpha · generated packages need host tests</span>
           </article>
+          <article class="cap-card">
+            <div class="cap-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3 20 7v5c0 4.6-3.3 7.6-8 9-4.7-1.4-8-4.4-8-9V7l8-4Z"/><path d="M8 10h8M8 14h5M8 17h3"/></svg></div>
+            <h3>Business Visual DNA</h3>
+            <p>Persist verified business facts, explicit assumptions, competitor research, experience archetypes, original visual direction, Three.js scene plans, motion, rights and performance budgets.</p>
+            <span class="cap-status">Implemented · project artifact + readiness validation</span>
+          </article>
         </div>
       </div>
     </section>
@@ -676,7 +682,7 @@
                 <span class="layer-number">03</span><span><strong>Evidence engine</strong><small>Public URL capture and local artifacts</small></span><span class="layer-tag">BROWSER</span>
               </button>
               <button class="layer" data-layer="3" aria-pressed="false">
-                <span class="layer-number">04</span><span><strong>MCP surface</strong><small>31 tools grouped around real engineering tasks</small></span><span class="layer-tag">TOOLS</span>
+                <span class="layer-number">04</span><span><strong>MCP surface</strong><small>40 tools grouped around real engineering tasks</small></span><span class="layer-tag">TOOLS</span>
               </button>
               <button class="layer" data-layer="4" aria-pressed="false">
                 <span class="layer-number">05</span><span><strong>Release + distribution</strong><small>Evidence gates and provider readiness checks</small></span><span class="layer-tag">SHIP</span>
@@ -694,7 +700,7 @@
         </div>
         <div class="data-boundary">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>
-          <p><strong>Current data boundary:</strong> project records and reference artifacts are stored locally under the configured project root. Vexolith does not yet provide hosted multi-tenant state or cross-device federation.</p>
+          <p><strong>Current data boundary:</strong> project records, evidence and Business Visual DNA artifacts are stored locally under the configured project root. A project's DNA document is saved at <code>docs/vexolith/&lt;projectId&gt;/business-visual-dna.json</code>. Vexolith does not yet provide hosted multi-tenant state or cross-device federation.</p>
         </div>
       </div>
     </section>
@@ -706,10 +712,10 @@
             <div class="eyebrow">04 / MCP surface</div>
             <h2>Tools agents can call.</h2>
           </div>
-          <p>31 tools are grouped by task. The original SPATIAL and Design Genome areas remain labelled as legacy or experimental while the shared core expands.</p>
+          <p>40 tools are grouped by task. The original SPATIAL and Design Genome areas remain labelled as legacy or experimental while the shared core expands.</p>
         </div>
         <div class="mcp-head">
-          <span class="tool-count"><span class="status-dot"></span> 31 tools declared in MCP source</span>
+          <span class="tool-count"><span class="status-dot"></span> 40 tools declared in MCP source</span>
           <a class="button button-secondary" href="mcp-server/README.md">MCP setup guide ↗</a>
         </div>
         <div class="tool-grid">
@@ -734,12 +740,22 @@
             </ul>
           </article>
           <article class="tool-group">
-            <h3>Design validation <span>4</span></h3>
+            <h3>Design intelligence & validation <span>7</span></h3>
             <ul class="tool-list">
+              <li><code>vexolith.design.palette.recommend</code></li>
+              <li><code>vexolith.motion.recommend</code></li>
+              <li><code>vexolith.design.catalog</code></li>
               <li><code>vexolith.design.contrast</code></li>
               <li><code>vexolith.design.tokens.validate</code></li>
               <li><code>vexolith.architecture.validate</code></li>
               <li><code>vexolith.motion.validate</code></li>
+            </ul>
+          </article>
+          <article class="tool-group">
+            <h3>Motion system & 3D architecture <span>2</span></h3>
+            <ul class="tool-list">
+              <li><code>vexolith.motion.system.recommend</code></li>
+              <li><code>vexolith.3d.stack.recommend</code></li>
             </ul>
           </article>
           <article class="tool-group">
@@ -749,6 +765,15 @@
               <li><code>vexolith.distribution.targets</code></li>
               <li><code>vexolith.distribution.readiness</code></li>
               <li><code>vexolith.distribution.record</code></li>
+            </ul>
+          </article>
+          <article class="tool-group">
+            <h3>Business Visual DNA <span>4</span></h3>
+            <ul class="tool-list">
+              <li><code>vexolith.business-dna.create</code></li>
+              <li><code>vexolith.business-dna.validate</code></li>
+              <li><code>vexolith.business-dna.save</code></li>
+              <li><code>vexolith.business-dna.get</code></li>
             </ul>
           </article>
           <article class="tool-group">
@@ -1133,7 +1158,7 @@
         {
           kicker: "Layer 02 / Shared core",
           title: "Deterministic contracts behind the prompt.",
-          description: "Project state, decisions, design validation and release readiness are implemented as reusable code, so provider-specific wrappers do not rewrite the same rules.",
+          description: "Project state, decisions, the versioned Business Visual DNA artifact, evidence readiness, design validation and release decisions are reusable code across providers.",
           path: "packages/core · contracts · design validators · distribution policy"
         },
         {
@@ -1145,8 +1170,8 @@
         {
           kicker: "Layer 04 / MCP",
           title: "One task-oriented tool surface.",
-          description: "Thirty-one MCP tools expose project state, evidence capture, design checks, release gates, distribution readiness and the retained legacy tool sets.",
-          path: "mcp-server/index.js · stdio · 31 declared tools"
+          description: "Forty MCP tools expose project state, evidence capture, Business Visual DNA, design checks, release gates, distribution readiness and retained legacy tools.",
+          path: "mcp-server/index.js · stdio · 40 declared tools"
         },
         {
           kicker: "Layer 05 / Release + distribution",

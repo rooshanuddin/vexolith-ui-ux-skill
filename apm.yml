@@ -1,6 +1,6 @@
 # Agent Package Manager manifest for Vexolith Design Engineering
 name: vexolith-ui-ux-skill
-version: "2.2.0-alpha.1"
+version: "2.5.0-alpha.1"
 description: "Evidence-driven design engineering for coding agents: research, architecture, design validation, browser capture, release gates and provider packaging."
 author: Rooshan Uddin Shaikh
 license: MIT
@@ -56,26 +56,42 @@ mcp:
       name: vexolith.genome.list
     - id: vexolith.federation.status
       name: vexolith.federation.status
+    - id: vexolith.visual.audit
+      name: vexolith.visual.audit
+    - id: vexolith.reference.capture
+      name: vexolith.reference.capture
     - id: vexolith.project.create
       name: vexolith.project.create
     - id: vexolith.project.get
       name: vexolith.project.get
-    - id: vexolith.project.list
-      name: vexolith.project.list
     - id: vexolith.project.advance
       name: vexolith.project.advance
-    - id: vexolith.decision.add
-      name: vexolith.decision.add
-    - id: vexolith.reference.capture
-      name: vexolith.reference.capture
-    - id: vexolith.visual.audit
-      name: vexolith.visual.audit
     - id: vexolith.reference.add
       name: vexolith.reference.add
     - id: vexolith.vertical.get
       name: vexolith.vertical.get
-    - id: vexolith.webgl.evaluate
-      name: vexolith.webgl.evaluate
+    - id: vexolith.business-dna.create
+      name: vexolith.business-dna.create
+    - id: vexolith.business-dna.validate
+      name: vexolith.business-dna.validate
+    - id: vexolith.business-dna.save
+      name: vexolith.business-dna.save
+    - id: vexolith.business-dna.get
+      name: vexolith.business-dna.get
+    - id: vexolith.decision.add
+      name: vexolith.decision.add
+    - id: vexolith.project.list
+      name: vexolith.project.list
+    - id: vexolith.design.palette.recommend
+      name: vexolith.design.palette.recommend
+    - id: vexolith.motion.recommend
+      name: vexolith.motion.recommend
+    - id: vexolith.design.catalog
+      name: vexolith.design.catalog
+    - id: vexolith.motion.system.recommend
+      name: vexolith.motion.system.recommend
+    - id: vexolith.3d.stack.recommend
+      name: vexolith.3d.stack.recommend
     - id: vexolith.design.contrast
       name: vexolith.design.contrast
     - id: vexolith.design.tokens.validate
@@ -92,6 +108,8 @@ mcp:
       name: vexolith.distribution.readiness
     - id: vexolith.distribution.record
       name: vexolith.distribution.record
+    - id: vexolith.webgl.evaluate
+      name: vexolith.webgl.evaluate
 
 harnesses:
   claude-code:

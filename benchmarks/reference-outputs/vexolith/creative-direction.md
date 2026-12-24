@@ -42,7 +42,7 @@ The design's visual signature is a dark graphite canvas, pale high-contrast type
 
 - Left: small alpha-status marker, concise H1, two-line product description, install/docs actions.
 - Right: interactive architecture panel built from HTML/SVG with clear labels, a highlighted current workflow stage, and visible MCP/project/data boundaries.
-- Under the hero: factual capabilities strip (skill workflow, local capture, design contracts, release gates, 31 MCP tools).
+- Under the hero: factual capabilities strip (skill workflow, local capture, design contracts, release gates, 40 MCP tools).
 - Keep core message and actions visible when JavaScript is disabled.
 
 ## Quickstart
@@ -58,11 +58,12 @@ The live copy must be verified against package scripts and dependency paths. A p
 ## Capability hierarchy
 
 1. **Research with evidence:** local Playwright capture, screenshots, page facts, robots and private-network checks.
-2. **Design contracts:** contrast calculation, token validation, page architecture and motion checks.
-3. **Project memory:** local project state, sequential workflow phases and auditable decisions.
-4. **Engineering workflow:** repository inspection, implementation boundaries and test discipline.
-5. **Production gate:** evidence-backed checks for build, runtime, conversion, responsive, keyboard, accessibility, reduced motion, security, performance, legal and support.
-6. **Distribution planning:** provider-specific package generation and submission readiness after production acceptance.
+2. **Business Visual DNA:** a versioned project artifact for verified facts, assumptions, competitive research, primary/supporting archetypes, visual thesis, Three.js scene, motion, rights and measurable budgets.
+3. **Design contracts:** contrast calculation, token validation, page architecture and motion checks.
+4. **Project memory:** local project state, sequential workflow phases and auditable decisions.
+5. **Engineering workflow:** repository inspection, implementation boundaries and test discipline.
+6. **Production gate:** evidence-backed checks for build, runtime, conversion, responsive, keyboard, accessibility, reduced motion, security, performance, legal and support.
+7. **Distribution planning:** provider-specific package generation and submission readiness after production acceptance.
 
 Clearly mark where a capability is implemented but not fully tested against all providers. Do not equate an alpha package template with marketplace acceptance.
 
@@ -71,9 +72,9 @@ Clearly mark where a capability is implemented but not fully tested against all 
 Show five layers:
 
 - **Agent interface:** skill + provider adapters.
-- **Shared core:** project contracts, design validators, vertical policies and release evaluation.
+- **Shared core:** project contracts, the persisted Business Visual DNA artifact, design validators, vertical policies and release evaluation.
 - **Evidence engine:** Playwright capture and local reference artifacts.
-- **MCP surface:** 31 grouped tools.
+- **MCP surface:** 40 grouped tools.
 - **Release/distribution:** evidence gate, provider package builder, per-provider submission trackers.
 
 Show the current local-only persistence boundary. Do not draw a remote cloud database or multi-tenant federation that does not exist.
@@ -82,12 +83,15 @@ Show the current local-only persistence boundary. Do not draw a remote cloud dat
 
 Group actual tools into task families rather than displaying 30 unstructured names:
 
-- Project & decision state: create, get, list, advance, decision.add.
-- Reference research: capture, add.
-- Design checks: contrast, tokens.validate, architecture.validate, motion.validate, vertical.get, webgl.evaluate.
-- Release: release.evaluate.
-- Distribution: targets, readiness, record.
-- Legacy capabilities: SPATIAL and experimental Design Genome tools, with explicit legacy/experimental label.
+- Project & decision state: create, get, list, advance, decision.add, vertical.get.
+- Reference research: capture, visual audit, add, WebGL evaluation.
+- Design intelligence and validation: palette/motion recommendations, catalog, contrast, tokens, architecture and motion validation.
+- Motion and 3D architecture: motion-system and Three.js stack recommendations.
+- Business Visual DNA: create, validate, save and get the project artifact.
+- Release and distribution: release evaluation, provider targets, readiness and local submission records.
+- Legacy capabilities: SPATIAL and experimental Design Genome tools, with explicit legacy/experimental labels.
+
+The 40-tool inventory is checked in CI against the MCP server source and provider bundles.
 
 The count must be generated from the source or checked in CI before the website content is released.
 

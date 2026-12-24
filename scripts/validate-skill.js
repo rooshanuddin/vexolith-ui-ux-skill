@@ -292,6 +292,33 @@ if (rootPackage && rootPackage.version !== '2.5.0-alpha.1') {
   errors.push('Root package version does not match the skill version');
 }
 
+for (const sourceManifestPath of [
+  'distribution/templates/antigravity/.antigravity-plugin/plugin.json',
+  'distribution/templates/claude/.claude-plugin/plugin.json',
+  'distribution/templates/cursor/.cursor-plugin/plugin.json',
+  'distribution/templates/gemini-cli/gemini-extension.json',
+  'distribution/templates/openai-skills/plugin.json'
+]) {
+  const sourceManifest = parseJson(sourceManifestPath);
+  if (rootPackage && sourceManifest && sourceManifest.version !== rootPackage.version) {
+    errors.push(sourceManifestPath + ' version does not match the root package version');
+  }
+}
+
+const apmManifest = read('apm.yml');
+if (rootPackage && apmManifest) {
+  const apmVersionLine = apmManifest.split(/\r?\n/).find(line => line.trim().startsWith('version:'));
+  const apmVersion = apmVersionLine ? apmVersionLine.replace(/^version:\s*/, '').replace(/^["']|["']$/g, '') : null;
+  if (apmVersion !== rootPackage.version) errors.push('apm.yml version does not match the root package version');
+  const apmToolNames = [...apmManifest.matchAll(/^\s+- id:\s*(vexolith\.[\w.-]+)/gm)].map(match => match[1]);
+  const mcpSource = read('mcp-server/index.js') || '';
+  const mcpToolNames = [...mcpSource.matchAll(/name: '(vexolith\.[^']+)'/g)].map(match => match[1]);
+  if (new Set(apmToolNames).size !== apmToolNames.length) errors.push('apm.yml contains duplicate MCP tool IDs');
+  if (JSON.stringify(apmToolNames) !== JSON.stringify(mcpToolNames)) {
+    errors.push('apm.yml MCP tool inventory must exactly match mcp-server/index.js in declared order');
+  }
+}
+
 for (const manifestPath of ['.claude-plugin/plugin.json', '.claude-plugin/marketplace.json']) {
   const manifest = parseJson(manifestPath);
   if (rootPackage && manifest && manifest.version !== rootPackage.version) {
