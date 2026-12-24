@@ -68,6 +68,13 @@ Select one primary archetype and at most two supporting archetypes from `experie
 
 A category does not dictate one archetype. A subvertical, business model, audience and conversion determine the match.
 
+## 4A. Reference case study baseline
+
+Read `reference-cases/motionsites-food-and-property.md` before using the five MotionSites
+specimens as examples. It distinguishes page-described facts, capture-observed composition,
+inference and unknown implementation details. Use it to learn the category/archetype split,
+not to copy the reference artwork or choreography.
+
 ## 5. Evidence-led research loop
 
 Build a small, high-signal research set instead of browsing endlessly:
