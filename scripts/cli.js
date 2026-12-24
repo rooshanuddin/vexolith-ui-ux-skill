@@ -192,8 +192,30 @@ function setup(o){
  else say('Setup complete. Run vexolith doctor.');
 }
 function removeManaged(target,o,kind){if(!isManaged(target,kind))return;if(o.dryRun){say('[dry-run] remove '+target);return;}fs.rmSync(target,{recursive:true,force:true});say('Removed '+target);}
+function projectManagedAgentIds(o){
+ if(o.scope!=='project')return [];
+ const server=path.join(RUNTIME,'mcp-server','index.js');
+ return AGENTS.filter(agent=>{
+  if((agent.skillPaths||[]).some(relative=>isManaged(path.join(o.projectRoot,relative),'skill')))return true;
+  if(agent.id==='codex'){
+   const file=codexProjectConfig(o.projectRoot);
+   if(fs.existsSync(file)&&fs.readFileSync(file,'utf8').includes('# BEGIN VEXOLITH MANAGED MCP'))return true;
+  }
+  if(agent.mcp.kind==='json'){
+   const file=getConfigFile(agent,o);
+   if(file&&fs.existsSync(file)){
+    try{
+     const config=readJsonConfig(file);
+     const entry=getEntry(config,agent.mcp.shape);
+     if(entry&&entryUsesRuntime(entry,server,agent.mcp.shape))return true;
+    }catch{}
+   }
+  }
+  return false;
+ }).map(agent=>agent.id);
+}
 function uninstall(o){
- const ids=detectAgents(o);
+ const ids=[...new Set([...detectAgents(o),...projectManagedAgentIds(o)])];
  let retainRuntime=false;
  say('Removing only Vexolith-marked files and matching MCP entries.');
  removeManaged(o.scope==='project'?path.join(o.projectRoot,'.agents','skills','vexolith'):path.join(HOME,'.agents','skills','vexolith'),o,'skill');
