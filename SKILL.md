@@ -122,7 +122,7 @@ Default reference priority:
    product or usage information into a visual narrative, hero art direction, and transitions
    between scenes and content.
 2. **Awwwards** — secondary study for composition, typographic craft, interaction quality,
-   category-specific art direction, and technically justified WebGL.
+   category-specific art direction, purposeful business-specific Three.js storytelling, and implementation quality.
 3. **Landing Love** — third study for full-page pacing, hero-to-section transitions,
    scroll choreography, responsive sequencing, and interaction patterns.
 
