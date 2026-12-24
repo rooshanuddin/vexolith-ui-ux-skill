@@ -148,7 +148,6 @@ Design Genome tools are retained as legacy/experimental surfaces while the share
 - OpenCode native Skill + command plugin
 - Cline MCP setup/submission guide
 - VS Code GitHub Copilot Agent Plugin 1.0 bundle (Skill + MCP)
-- VS Code GitHub Copilot Agent Plugin 1.0 bundle (Skill + MCP)
 
 \`npm run validate:plugins\` checks the generated manifests, skills, local MCP paths and
 package contents. The templates are not provider approvals or public listings.
