@@ -194,7 +194,7 @@ function recommend3DStack(input = {}) {
   const packageList = recommendations.flatMap(item => item.packages);
   const installation = recommendations.map(item => item.install).filter(Boolean);
   const warnings = [];
-  if (complexity === 'low' && sceneIntent !== 'shader-background') warnings.push('Re-evaluate whether a static image, CSS perspective or SVG explains the concept more efficiently than a 3D renderer.');
+  if (complexity === 'low') warnings.push('Three.js remains mandatory: use a small procedural scene, lower geometry/texture budgets and restrained motion rather than removing the renderer.');
   if (assetType === 'gltf' || assetType === 'mixed') warnings.push('Verify the GLB/GLTF model, textures, material maps and environment/HDRI licenses independently.');
   if (input.reducedMotion !== false) warnings.push('Provide a static scene poster and disable camera travel, pointer parallax and continuous object rotation under reduced motion.');
   warnings.push('Keep headings, labels, navigation, controls and essential product information in semantic DOM outside the canvas.');
@@ -202,7 +202,8 @@ function recommend3DStack(input = {}) {
   warnings.push('Keep native document scrolling. Synchronize camera state from scroll progress rather than capturing wheel/touch events.');
 
   return {
-    status: 'architecture-shortlist-requires-asset-and-browser-validation',
+    status: 'mandatory-threejs-architecture-shortlist-requires-asset-and-browser-validation',
+    requirement: 'A business-specific Three.js scene is mandatory for every new visual website or product experience.',
     input: { framework: validated.framework, sceneIntent, complexity, assetType, features: [...features] },
     architecture: validated.framework === 'react'
       ? 'DOM-first React application with one lazy-loaded React Three Fiber canvas, scene components and accessible DOM controls.'
@@ -238,22 +239,23 @@ function recommendMotionSystem(input = {}) {
     framework,
     purpose: input.purpose || '',
     context: input.context || [],
-    features: [...features, ...(input.requires3D ? ['3d'] : [])],
+    features: [...features, '3d'],
     licensePolicy: input.licensePolicy || 'free-commercial',
     productKind: input.productKind || 'website',
     allowRestrictedComponents: input.allowRestrictedComponents === true,
     limit: 6
   });
-  const scene = input.requires3D
-    ? recommend3DStack({
-        framework,
-        sceneIntent: input.sceneIntent || 'product-showcase',
-        complexity: input.sceneComplexity || 'moderate',
-        assetType: input.assetType || 'mixed',
-        features: input.sceneFeatures || [],
-        physics: input.physics === true,
-        reducedMotion: input.reducedMotion
-      })
+  const scene = recommend3DStack({
+    framework,
+    sceneIntent: input.sceneIntent || 'business-specific-experience',
+    complexity: input.sceneComplexity || 'moderate',
+    assetType: input.assetType || 'procedural',
+    features: input.sceneFeatures || [],
+    physics: input.physics === true,
+    reducedMotion: input.reducedMotion
+  });
+  const threeDPolicyWarning = input.requires3D === false
+    ? 'A false requires3D input is overridden: Vexolith requires a business-specific Three.js scene for every new visual website or product experience.'
     : null;
 
   const personalityTokens = {
@@ -294,9 +296,11 @@ function recommendMotionSystem(input = {}) {
     motionShortlist,
     libraryStack: stack,
     threeDStack: scene,
+    threeDRequirement: { required: true, businessSpecific: true, userMustNotRequest: true },
+    policyWarnings: threeDPolicyWarning ? [threeDPolicyWarning] : [],
     choreography: [
       { id: 'page-entry', sequence: 'Short hero entrance; keep headline and primary action immediately available.', trigger: 'load', concurrency: 'low' },
-      { id: 'signature-scene', sequence: input.requires3D ? 'Reveal the scene progressively; synchronize one meaningful camera/object change with the product story.' : 'Use a DOM/SVG product demonstration; no canvas unless separately justified.', trigger: 'load-or-scroll', concurrency: 'one-signature-sequence' },
+      { id: 'signature-scene', sequence: 'Render the required business-specific Three.js scene; synchronize one meaningful camera/object or model-state change with the business story and keep essential content in DOM.', trigger: 'load-or-scroll', concurrency: 'one-signature-sequence' },
       { id: 'section-rhythm', sequence: 'Vary stillness, masks and small reveals; avoid a repeated fade-up on every section.', trigger: 'scroll', concurrency: 'one-section-group' },
       { id: 'micro-feedback', sequence: 'Use consistent hover, focus-visible, press and tap feedback for controls.', trigger: 'hover-focus-press', concurrency: 'immediate' },
       { id: 'route-state', sequence: 'Use a restrained crossfade/shared element only when it preserves context; retain direct navigation fallback.', trigger: 'route-or-state', concurrency: 'low' }
