@@ -20,7 +20,7 @@ not a production release and has not been approved or published in provider mark
 
 ## Start here — install in seconds
 
-Requirements: Node.js 20+ and npm.
+Requirements: Node.js 20+, npm and Git.
 
 **One command** (PowerShell, macOS, or Linux):
 
@@ -86,7 +86,7 @@ own landing page; no NestJS visual identity, wording, code or artwork is reused.
 
 ### Shared core
 
-- Versioned project contracts and workflow phases through distribution.
+- Versioned project contracts, automatic v1-to-v2 migration, and the documented 11-phase workflow through handoff.
 - Local persistence, project listing and auditable decisions.
 - Reference evidence states: observed, inferred, unavailable and unverified.
 - A 20-family extensible business vertical matrix plus vertical profiles and 12 experience archetypes; business category and visitor experience are classified independently.
