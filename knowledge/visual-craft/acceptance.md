@@ -83,7 +83,7 @@ clipped essential labels, hover-only interactions, or tiny controls.
 - Avoid mandatory third-party CDNs for core visuals or interactions.
 - Respect reduced motion, keyboard input, touch, and low-power devices.
 - Verify font and image loading, console errors, failed requests, layout shifts, and overflow.
-- Keep dependencies free for the intended use and document exact versions and license class. Prefer MIT/Apache; explicitly review custom terms such as GSAP Standard License and restrictions such as React Bits Commons Clause. Do not package restricted component source as a competing library.\n- License every model, texture, HDRI, font, Lottie file and 3D asset separately from its renderer/player.
+- Keep dependencies free for the intended use and document exact versions and license class. Prefer MIT/Apache; explicitly review custom terms such as the GSAP Standard No Charge License (including its visual-animation-builder prohibition) and restrictions such as React Bits Commons Clause. Do not package restricted component source as a competing library.\n- License every model, texture, HDRI, font, Lottie file and 3D asset separately from its renderer/player.
 - No paid API, premium asset pack, paid component library, or required subscription.
 
 ## 7. Browser proof, not source-code optimism
