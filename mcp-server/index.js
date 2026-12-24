@@ -1005,7 +1005,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.motion.system.recommend',
-      description: 'Build a task-aware motion design system with personality, semantic timing, page choreography, accessibility/performance contracts, library stack and a mandatory business-specific Three.js scene.',
+      description: 'Build a task-aware motion design system with personality, semantic timing, page choreography, accessibility/performance contracts, license-aware library shortlist and a mandatory business-specific Three.js scene. Set hasVisualAnimationBuilder=true when users can visually create, edit or manage animations; this excludes GSAP under its Standard No Charge License restriction.'
       inputSchema: { type: 'object', properties: {
         framework: { type: 'string', enum: ['auto','vanilla','react','vue','svelte'] },
         purpose: { type: 'string' }, context: { type: 'array', items: { type: 'string' } },
@@ -1013,7 +1013,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         intensity: { type: 'string', enum: ['subtle','balanced','expressive'] },
         features: { type: 'array', items: { type: 'string' } },
         triggers: { type: 'array', items: { type: 'string', enum: ['load','scroll','hover','focus','click','pointer','time','state'] } },
-        motionFramework: { type: 'string', enum: ['css','web-animations','motion','framer-motion','react-spring','javascript','auto'] },
+        motionFramework: { type: 'string', enum: ['css','css-scroll-timeline','css-sticky','web-animations','motion','gsap','javascript','svg','canvas','threejs','view-transitions','auto'] },
         requires3D: { type: 'boolean' }, sceneIntent: { type: 'string' },
         sceneComplexity: { type: 'string', enum: ['low','moderate','high'] },
         assetType: { type: 'string', enum: ['procedural','gltf','shader','mixed'] },
@@ -1022,6 +1022,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         licensePolicy: { type: 'string', enum: ['permissive-only','free-commercial'] },
         productKind: { type: 'string', enum: ['website','app','component-library','template-marketplace','agent-tool','other'] },
         allowRestrictedComponents: { type: 'boolean' },
+        hasVisualAnimationBuilder: { type: 'boolean' },
         limit: { type: 'integer', minimum: 1, maximum: 20 }
       } }
     },
