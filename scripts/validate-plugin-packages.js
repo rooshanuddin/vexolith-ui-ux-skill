@@ -105,6 +105,21 @@ const portableMcp = json('agent-plugin/mcp.json');
 if (portableMcp && portableMcp.mcpServers?.vexolith?.type !== 'stdio') {
   errors.push('Portable Agent Plugin must declare the local MCP transport as stdio');
 }
+for (const provider of ['agent-plugin', 'qwen-code', 'vscode-copilot']) {
+  const base = path.join(outputRoot, provider);
+  const config = JSON.parse(fs.readFileSync(path.join(base, 'mcp.json'), 'utf8'));
+  const entry = config.mcpServers && config.mcpServers.vexolith;
+  if (!fs.existsSync(path.join(base, 'mcp-bootstrap.js'))) {
+    errors.push(provider + ': bundled MCP bootstrap script is missing');
+  }
+  if (!entry || !String(entry.args?.[0] || '').endsWith('mcp-bootstrap.js')) {
+    errors.push(provider + ': MCP config must launch the dependency bootstrap');
+  }
+  if (!String(entry?.env?.VEXOLITH_PROJECT_ROOT || '').includes('${PLUGIN_DATA}')) {
+    errors.push(provider + ': MCP project data must be stored under PLUGIN_DATA');
+  }
+}
+
 
 const vscodeCopilot = json('vscode-copilot/plugin.json');
 checkVersion(vscodeCopilot, 'vscode-copilot/plugin.json');
