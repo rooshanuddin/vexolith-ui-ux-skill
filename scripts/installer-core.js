@@ -159,7 +159,10 @@ function readJsonConfig(file) {
 function writeJsonConfig(file, value, options = {}) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   if (fs.existsSync(file) && options.backup !== false) {
-    const backup = file + '.vexolith-backup-' + new Date().toISOString().replace(/[:.]/g, '-') + '-' + crypto.randomBytes(3).toString('hex');
+    const backupDir = options.backupDir || path.join(os.homedir(), '.vexolith', 'backups');
+    fs.mkdirSync(backupDir, { recursive: true });
+    const digest = crypto.createHash('sha256').update(path.resolve(file)).digest('hex').slice(0, 12);
+    const backup = path.join(backupDir, path.basename(file) + '.' + digest + '.' + Date.now() + '.bak');
     fs.copyFileSync(file, backup);
   }
   const temporary = file + '.vexolith-' + process.pid + '.tmp';
