@@ -75,8 +75,10 @@ clipped essential labels, hover-only interactions, or tiny controls.
 
 - Keep essential content and actions in semantic HTML.
 - Use SVG for crisp diagrams, icons, and vector identity where appropriate.
-- Use CSS/GSAP for DOM motion; use Three.js/WebGL only when spatial depth materially improves
-  the explanation or brand experience.
+- Use CSS/GSAP for DOM motion and include a meaningful business-specific Three.js scene in
+  every new visual website/product experience. Keep complexity proportional to the task; when
+  spatial storytelling is subtle, use a compact procedural scene rather than skipping the renderer.
+  Keep essential information in semantic DOM and provide a tested static fallback.
 - Lazy-load expensive scenes and pause offscreen render loops.
 - Avoid mandatory third-party CDNs for core visuals or interactions.
 - Respect reduced motion, keyboard input, touch, and low-power devices.
