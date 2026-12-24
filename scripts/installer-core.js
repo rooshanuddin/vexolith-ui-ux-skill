@@ -62,7 +62,7 @@ const AGENTS = Object.freeze([
   {
     id: 'gemini-cli',
     name: 'Gemini CLI',
-    binaries: ['gemini'], presencePaths: ['.gemini'],
+    binaries: ['gemini'], presencePaths: [],
     skillPaths: [],
     mcp: { kind: 'cli', command: 'gemini', add: ['mcp', 'add', '--scope', 'user', '--transport', 'stdio', MANAGED_SERVER_NAME, '{{node}}', '{{server}}'], remove: ['mcp', 'remove', MANAGED_SERVER_NAME], docs: 'https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html' },
     note: 'MCP is configured natively. Gemini CLI skills/extensions are a separate provider format.'
