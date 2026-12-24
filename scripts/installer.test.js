@@ -50,8 +50,7 @@ test('OpenCode uses its native mcp.servers configuration shape', () => {
     servers: {
       vexolith: {
         type: 'local',
-        command: ['/node', '/runtime/mcp-server/index.js'],
-        enabled: true
+        command: ['/node', '/runtime/mcp-server/index.js']
       }
     }
   });
