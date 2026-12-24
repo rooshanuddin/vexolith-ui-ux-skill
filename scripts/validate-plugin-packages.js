@@ -203,6 +203,7 @@ try {
     'scripts/cli.js',
     'scripts/installer-core.js',
     'scripts/mcp-healthcheck.js',
+    'scripts/run-tests.js',
     'mcp-server/index.js',
     'mcp-server/package-lock.json',
     'packages/core/motion-architecture.js'
