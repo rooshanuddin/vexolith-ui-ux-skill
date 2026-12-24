@@ -418,7 +418,7 @@ async function vexolithBusinessDnaCreate(args) {
 }
 
 function vexolithBusinessDnaValidate(args) {
-  return vexolithCoreResult({ ok: true, validation: validateBusinessVisualDNA(args.document) });
+  return vexolithCoreResult({ ok: true, validation: validateBusinessVisualDNA(args.document, { projectRoot: projectStore.projectRoot }) });
 }
 
 async function vexolithBusinessDnaSave(args) {

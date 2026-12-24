@@ -6,6 +6,19 @@ const os=require('node:os');
 const path=require('node:path');
 const {BUSINESS_VISUAL_DNA_SCHEMA_VERSION,createBusinessVisualDNA,resolveBusinessTaxonomy,validateBusinessVisualDNA,ProjectStore}=require('../index');
 
+async function writeEvidenceFiles(root,dna){
+  const paths=new Set();
+  for(const source of dna.researchSet.sources){
+    for(const file of source.artifactPaths||[])paths.add(file);
+    for(const observation of source.observations||[])for(const file of observation.artifactPaths||[])paths.add(file);
+  }
+  for(const asset of dna.assetPlan.assets||[])if(asset.localPath)paths.add(asset.localPath);
+  for(const relative of paths){
+    const destination=path.join(root,...relative.split('/'));
+    await fs.mkdir(path.dirname(destination),{recursive:true});
+    await fs.writeFile(destination,'evidence fixture','utf8');
+  }
+}
 function readyDna(){
   const d=createBusinessVisualDNA({status:'ready',projectId:'northstar-cafe'});
   Object.assign(d.businessContext,{
@@ -233,13 +246,39 @@ test('ready status is blocked until research and production contracts are comple
   assert.ok(result.readinessGaps.some(x=>x.includes('threeDScene')));
 });
 
-test('ready status accepts a complete evidence-backed business and design contract',()=>{
-  const result=validateBusinessVisualDNA(readyDna());
+test('ready status accepts a complete evidence-backed business and design contract',async t=>{
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'vexolith-business-dna-ready-'));
+  t.after(()=>fs.rm(root,{recursive:true,force:true}));
+  const dna=readyDna();
+  await writeEvidenceFiles(root,dna);
+  const result=validateBusinessVisualDNA(dna,{projectRoot:root});
   assert.deepEqual(result.errors,[]);
   assert.deepEqual(result.readinessGaps,[]);
   assert.equal(result.ready,true);
 });
 
+test('ready status is blocked when evidence paths are merely listed but files are missing',()=>{
+  const result=validateBusinessVisualDNA(readyDna(),{projectRoot:process.cwd()});
+  assert.equal(result.valid,false);
+  assert.equal(result.ready,false);
+  assert.ok(result.readinessGaps.some(gap=>gap.includes('does not exist on disk')));
+});
+
+test('ready status refuses evidence files reached through a symlink',async t=>{
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'vexolith-business-dna-evidence-link-'));
+  const outside=await fs.mkdtemp(path.join(os.tmpdir(),'vexolith-business-dna-evidence-outside-'));
+  t.after(async()=>{await fs.rm(root,{recursive:true,force:true});await fs.rm(outside,{recursive:true,force:true});});
+  const dna=readyDna();
+  await writeEvidenceFiles(root,dna);
+  const target=path.join(root,'research','business.png');
+  const external=path.join(outside,'evidence.png');
+  await fs.writeFile(external,'outside evidence','utf8');
+  await fs.rm(target);
+  try{await fs.symlink(external,target,process.platform==='win32'?'file':undefined);}catch(error){if(['EPERM','EACCES','ENOTSUP'].includes(error.code)){t.skip('File symlinks are unavailable in this environment');return;}throw error;}
+  const result=validateBusinessVisualDNA(dna,{projectRoot:root});
+  assert.equal(result.ready,false);
+  assert.ok(result.errors.some(error=>error.includes('symbolic link')));
+});
 test('ProjectStore persists the DNA artifact and exposes it to a new store instance',async t=>{
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'vexolith-business-dna-'));
   t.after(()=>fs.rm(root,{recursive:true,force:true}));

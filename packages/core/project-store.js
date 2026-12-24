@@ -136,7 +136,7 @@ class ProjectStore {
       const nextDocument = JSON.parse(JSON.stringify(document));
       nextDocument.projectId = id;
       nextDocument.updatedAt = new Date().toISOString();
-      const validation = validateBusinessVisualDNA(nextDocument);
+      const validation = validateBusinessVisualDNA(nextDocument, { projectRoot: this.projectRoot });
       if (!validation.valid) {
         throw new Error('business visual DNA is invalid: ' + validation.errors.join('; '));
       }
@@ -205,7 +205,7 @@ class ProjectStore {
     if (!document || document.projectId !== id) {
       throw new Error('business visual DNA artifact belongs to a different project');
     }
-    const validation = validateBusinessVisualDNA(document);
+    const validation = validateBusinessVisualDNA(document, { projectRoot: this.projectRoot });
     if (!validation.valid) {
       throw new Error('business visual DNA artifact is invalid: ' + validation.errors.join('; '));
     }

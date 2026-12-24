@@ -1,5 +1,8 @@
 'use strict';
 
+const fs=require('node:fs');
+const path=require('node:path');
+
 const matrix=require('../../knowledge/business-visual-dna/vertical-matrix.json');
 const archetypes=require('../../knowledge/business-visual-dna/experience-archetypes.json');
 const BUSINESS_VISUAL_DNA_SCHEMA_VERSION=1;
@@ -17,6 +20,28 @@ const httpUrl=x=>{if(!isText(x))return false;try{const u=new URL(x);return u.pro
 const hostOf=x=>{try{return new URL(x).hostname.toLowerCase().replace(/^www\\./,'');}catch{return null;}};
 const safePath=x=>isText(x)&&!x.startsWith('/')&&!/^[a-z]:/i.test(x)&&!x.includes('\\')&&x.split('/').every(p=>p&&p!=='.'&&p!=='..');
 const clone=x=>JSON.parse(JSON.stringify(x));
+function verifyProjectArtifact(projectRoot,relativePath,label,err,gap){
+  if(!safePath(relativePath)){err(label+' must be a safe project-relative file path');return;}
+  let rootReal;
+  try{rootReal=fs.realpathSync(projectRoot);}catch(error){gap('Project root cannot be resolved to verify evidence files: '+error.message);return;}
+  let current=rootReal;
+  const segments=relativePath.split('/');
+  for(let index=0;index<segments.length;index+=1){
+    current=path.join(current,segments[index]);
+    let stat;
+    try{stat=fs.lstatSync(current);}catch(error){
+      if(error.code==='ENOENT'){gap(label+' does not exist on disk: '+relativePath);return;}
+      err(label+' could not be inspected: '+relativePath+' ('+error.message+')');return;
+    }
+    if(stat.isSymbolicLink()){err(label+' must not resolve through a symbolic link: '+relativePath);return;}
+    const leaf=index===segments.length-1;
+    if(!leaf&&!stat.isDirectory()){err(label+' contains a non-directory path component: '+relativePath);return;}
+    if(leaf&&!stat.isFile()){err(label+' must resolve to a regular file: '+relativePath);return;}
+  }
+  const real=fs.realpathSync(current);
+  const relative=path.relative(rootReal,real);
+  if(!relative||relative==='..'||relative.startsWith('..'+path.sep)||path.isAbsolute(relative))err(label+' resolves outside the project root: '+relativePath);
+}
 const LEGACY_VERTICAL_ALIASES=Object.freeze({agency:'agency-professional-services',freelancer:'agency-professional-services',saas:'saas-software',paas:'developer-tools','developer-tool':'developer-tools',fashion:'fashion-luxury',restaurant:'food-beverage'});
 const SUBVERTICAL_ALIASES=Object.freeze({bakery:'bakery / patisserie',patisserie:'bakery / patisserie','quick service restaurant':'quick service / QSR',qsr:'quick service / QSR','d2c food':'D2C packaged food / beverage','d2c packaged food':'D2C packaged food / beverage',api:'API platform',devops:'cloud / DevOps','ev charging':'EV charging'});
 const normalizeTaxonomyLabel=value=>String(value||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
@@ -62,7 +87,7 @@ function createBusinessVisualDNA(input={},options={}){
   },input);
 }
 
-function validateBusinessVisualDNA(doc){
+function validateBusinessVisualDNA(doc,options={}){
   const errors=[],warnings=[],readinessGaps=[];
   const err=x=>errors.push(x),gap=x=>readinessGaps.push(x);
   const obj=(x,n)=>{if(!isObject(x)){err(n+' must be an object');return false;}return true;};
@@ -232,6 +257,26 @@ function validateBusinessVisualDNA(doc){
   if(visuals.length<2)gap('Inspect at least two relevant visual exemplars and record observed mechanics.');
   if(technical.length<1)gap('Add at least one accessible first-party technical source with artifact-backed observations.');
 
+  if(doc.status==='ready'||doc.status==='approved'){
+    if(!isText(options.projectRoot))gap('A projectRoot is required to verify that ready/approved evidence files actually exist on disk.');
+    else {
+      const evidencePaths=new Set();
+      for(const [i,source] of sources.entries()){
+        if(!source||!isObject(source))continue;
+        for(const value of Array.isArray(source.artifactPaths)?source.artifactPaths:[])evidencePaths.add('researchSet.sources['+i+'].artifactPaths: '+value+'|'+value);
+        for(const [j,observation] of (Array.isArray(source.observations)?source.observations:[]).entries()){
+          for(const value of Array.isArray(observation&&observation.artifactPaths)?observation.artifactPaths:[])evidencePaths.add('researchSet.sources['+i+'].observations['+j+'].artifactPaths: '+value+'|'+value);
+        }
+      }
+      for(const [i,asset] of (Array.isArray(assets&&assets.assets)?assets.assets:[]).entries()){
+        if(asset&&isText(asset.localPath))evidencePaths.add('assetPlan.assets['+i+'].localPath: '+asset.localPath+'|'+asset.localPath);
+      }
+      for(const item of evidencePaths){
+        const split=item.indexOf('|');
+        verifyProjectArtifact(options.projectRoot,item.slice(split+1),item.slice(0,split),err,gap);
+      }
+    }
+  }
   const ready=errors.length===0&&readinessGaps.length===0;
   if((doc.status==='ready'||doc.status==='approved')&&!ready)err('status cannot be '+doc.status+' while readiness gaps remain');
   if(doc.status==='draft'&&readinessGaps.length)warnings.push('Draft is structurally valid but not ready for design sign-off.');
