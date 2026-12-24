@@ -58,7 +58,7 @@ Start the local stdio MCP server:
 node mcp-server/index.js
 ~~~
 
-The MCP server exposes 31 tools. Project data defaults to the current working directory's
+The MCP server exposes 34 tools. Project data defaults to the current working directory's
 \`.vexolith/projects/\` folder; set \`VEXOLITH_PROJECT_ROOT\` to an explicit project data
 directory when the host runs from a different working directory.
 
@@ -91,7 +91,9 @@ own landing page; no NestJS visual identity, wording, code or artwork is reused.
 - Reference evidence states: observed, inferred, unavailable and unverified.
 - Vertical profiles for agencies, freelancers, SaaS, PaaS, developer tools, fashion,
   restaurants and custom products.
-- Contrast, design-token, page-architecture and motion-plan validators.
+- Contextual color palette recommendation, semantic role tokens and contrast validation.
+- A 40-pattern motion catalogue spanning eight interaction families, with task-aware recommendations and reduced-motion fallbacks.
+- Page-architecture and motion-plan validators.
 - Conservative WebGL justification policy.
 - Evidence-backed production release gates.
 - Provider-specific distribution readiness and local submission tracking.
@@ -117,11 +119,11 @@ Captures remain \`captured_unverified\` until the agent reviews the artifacts.
 |---|---|---:|
 | Project and decisions | project.create, project.get, project.list, project.advance, decision.add, vertical.get | 6 |
 | Research and evidence | reference.capture, reference.add, visual.audit, webgl.evaluate | 4 |
-| Design validation | design.contrast, design.tokens.validate, architecture.validate, motion.validate | 4 |
+| Design intelligence and validation | design.palette.recommend, motion.recommend, design.catalog, design.contrast, design.tokens.validate, architecture.validate, motion.validate | 7 |
 | Release and distribution | release.evaluate, distribution.targets, distribution.readiness, distribution.record | 4 |
 | Original SPATIAL tools | strategy, reference, architecture, tokens, scene, audit, role-map | 7 |
 | Experimental Design Genome / legacy federation | genome.create, genome.mutate, genome.breed, genome.fitness, genome.list, federation.status | 6 |
-| **Total** | | **31** |
+| **Total** | | **34** |
 
 The Design Genome fitness value is a token heuristic. It is not a browser performance
 measurement, WCAG certification or objective measure of visual quality. The SPATIAL and
