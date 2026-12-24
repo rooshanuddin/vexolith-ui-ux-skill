@@ -1,7 +1,7 @@
 {
   "name": "vexolith-ui-ux-skill",
-  "version": "2.2.0-alpha.1",
-  "description": "Evidence-driven design engineering for websites, developer tools, agent platforms and MCP ecosystems.",
+  "version": "2.3.0-alpha.1",
+  "description": "Evidence-driven design engineering with contextual color palette intelligence, motion recommendations, browser evidence and production release gates.",
   "author": "Rooshan Uddin Shaikh",
   "license": "MIT",
   "homepage": "https://github.com/rooshanuddin/vexolith-ui-ux-skill",
@@ -74,7 +74,10 @@
       "vexolith.distribution.targets",
       "vexolith.distribution.readiness",
       "vexolith.distribution.record",
-      "vexolith.visual.audit"
+      "vexolith.visual.audit",
+      "vexolith.design.palette.recommend",
+      "vexolith.motion.recommend",
+      "vexolith.design.catalog"
     ]
   }
 }
