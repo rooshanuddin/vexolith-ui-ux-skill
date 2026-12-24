@@ -369,7 +369,7 @@ function preflightSetup(o){
    projectSafeFile(file,o,false);
    if(fs.existsSync(file)){
     const current=fs.readFileSync(file,'utf8');
-    const hasSection=/^\\s*\\[mcp_servers\\.(?:\"vexolith\"|vexolith)\\]\\s*$/m.test(current);
+    const hasSection=/^\s*\[mcp_servers\.(?:\"vexolith\"|vexolith)\]\s*$/m.test(current);
     const hasMarker=current.includes('# BEGIN VEXOLITH MANAGED MCP')&&current.includes('# END VEXOLITH MANAGED MCP');
     const expectedServer=path.join(RUNTIME,'mcp-server','index.js');
     if((hasSection||current.includes('# BEGIN VEXOLITH MANAGED MCP'))&&(!hasMarker||!current.includes(JSON.stringify(expectedServer)))){
@@ -381,8 +381,8 @@ function preflightSetup(o){
    const result=run(agent.mcp.command,['mcp','list'],{encoding:'utf8',cwd});
    o.preflightCliInventories[agent.id]=result;
    if(result.status===0){
-    const inventory=(String(result.stdout||'')+'\\n'+String(result.stderr||'')).replace(/\\\\/g,'/').toLowerCase();
-    if(/\\bvexolith\\b/i.test(inventory)&&!inventory.includes(path.join(RUNTIME,'mcp-server','index.js').replace(/\\\\/g,'/').toLowerCase()))throw Error(agent.name+' already has an MCP server named vexolith with a different target; it was left untouched.');
+    const inventory=(String(result.stdout||'')+'\n'+String(result.stderr||'')).replace(/\\/g,'/').toLowerCase();
+    if(/\bvexolith\b/i.test(inventory)&&!inventory.includes(path.join(RUNTIME,'mcp-server','index.js').replace(/\\/g,'/').toLowerCase()))throw Error(agent.name+' already has an MCP server named vexolith with a different target; it was left untouched.');
    }
   }
  }
