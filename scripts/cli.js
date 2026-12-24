@@ -85,9 +85,19 @@ function projectSafeFile(file,o,createParents=false){
 function normalizeProjectRoot(o){
  if(o.scope==='project'){
   if(!fs.existsSync(o.projectRoot))throw Error('Project directory not found: '+o.projectRoot);
-  const stat=fs.lstatSync(o.projectRoot);
-  if(!stat.isDirectory()&&!stat.isSymbolicLink())throw Error('Project path is not a directory: '+o.projectRoot);
-  o.projectRoot=fs.realpathSync(o.projectRoot);
+  const real=fs.realpathSync(o.projectRoot);
+  if(!fs.statSync(real).isDirectory())throw Error('Project path is not a directory: '+o.projectRoot);
+  o.projectRoot=real;
+ }
+}
+function assertNoSymlinkEntries(root){
+ if(!fs.existsSync(root))return;
+ const stack=[root];
+ while(stack.length){
+  const current=stack.pop();
+  const stat=fs.lstatSync(current);
+  if(stat.isSymbolicLink())throw Error('Installer refuses to copy through a symlink in an existing managed tree: '+current);
+  if(stat.isDirectory())for(const entry of fs.readdirSync(current,{withFileTypes:true}))stack.push(path.join(current,entry.name));
  }
 }
 function marker(kind,target){return {managedBy:'vexolith-installer',schemaVersion:1,version:INSTALL_VERSION,kind,source:ROOT,target,installedAt:new Date().toISOString()};}
@@ -109,7 +119,11 @@ function backupExisting(target){
 }
 function copySkill(target,o){
  if(o.dryRun){say('[dry-run] Skill + complete knowledge -> '+target);return;}
- installPath(target,o,{createParents:true,createLeafDirectory:true,leafType:'directory'});
+ installPath(target,o,{createParents:true,leafType:'directory'});
+ if(fs.existsSync(target)){assertNoSymlinkEntries(target);}
+ installPath(path.join(target,'SKILL.md'),o,{leafType:'file'});
+ installPath(path.join(target,'knowledge'),o,{leafType:'directory'});
+ installPath(path.join(target,MARKER),o,{leafType:'file'});
  if(fs.existsSync(target)&&!isManaged(target,'skill')){
   if(!o.force)throw Error('Skill folder exists without a Vexolith ownership marker: '+target+'. Inspect it or use --force to preserve it as a backup before replacing.');
   backupExisting(target);
@@ -121,7 +135,8 @@ function copySkill(target,o){
 }
 function ensureRuntime(o){
  if(o.dryRun){say('[dry-run] MCP runtime -> '+RUNTIME);return;}
- installPath(RUNTIME,{scope:'global'},{createParents:true,createLeafDirectory:true,leafType:'directory'});
+ installPath(RUNTIME,{scope:'global'},{createParents:true,leafType:'directory'});
+ if(fs.existsSync(RUNTIME))assertNoSymlinkEntries(RUNTIME);
  if(fs.existsSync(RUNTIME)&&!isManaged(RUNTIME,'runtime')){
   if(!o.force)throw Error('Runtime folder exists without a Vexolith marker: '+RUNTIME+'. Inspect it or use --force to preserve it as a backup before replacing.');
   backupExisting(RUNTIME);
@@ -312,15 +327,18 @@ function configureJson(agent,server,o){
  }
 }
 function preflightSetup(o){
- const targets=[path.join(o.projectRoot||HOME,'.agents','skills','vexolith')];
- if(o.scope==='global')targets.pop();
+ const genericSkill=o.scope==='project'?path.join(o.projectRoot,'.agents','skills','vexolith'):path.join(HOME,'.agents','skills','vexolith');
  const ids=detectAgents(o);
+ const skillTargets=[genericSkill,...ids.flatMap(id=>agentSkillTargets(AGENTS.find(item=>item.id===id),o))];
+ for(const target of [...new Set(skillTargets)]){
+  installPath(target,o,{leafType:'directory'});
+  if(fs.existsSync(target)){
+   assertNoSymlinkEntries(target);
+   if(!isManaged(target,'skill')&&!o.force)throw Error('Skill folder exists without a Vexolith ownership marker: '+target+'. Inspect it or use --force to preserve it as a backup before replacing.');
+  }
+ }
  for(const id of ids){
   const agent=AGENTS.find(item=>item.id===id);
-  for(const target of agentSkillTargets(agent,o)){
-   installPath(target,o,{leafType:'directory'});
-   if(fs.existsSync(target)&&!isManaged(target,'skill')&&!o.force)throw Error('Skill folder exists without a Vexolith ownership marker: '+target+'. Inspect it or use --force to preserve it as a backup before replacing.');
-  }
   if(agent.mcp.kind==='json'){
    const file=getConfigFile(agent,o);
    if(file){
