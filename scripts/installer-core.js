@@ -172,8 +172,7 @@ function makeServerEntry(serverPath, nodePath, cline = false) {
     command: nodePath,
     args: [serverPath],
     env: {},
-    disabled: false
-  };
+    };
   if (cline) entry.autoApprove = [];
   return entry;
 }
@@ -239,8 +238,18 @@ function writeMarker(directory, data) {
   fs.writeFileSync(path.join(directory, MARKER), JSON.stringify(data, null, 2) + '\n');
 }
 
-function isManaged(directory) {
-  return fs.existsSync(path.join(directory, MARKER));
+function isManaged(directory, expectedKind) {
+  const markerPath = path.join(directory, MARKER);
+  if (!fs.existsSync(markerPath)) return false;
+  try {
+    const marker = JSON.parse(fs.readFileSync(markerPath, 'utf8'));
+    if (marker.managedBy !== 'vexolith-installer' || marker.schemaVersion !== 1) return false;
+    if (!marker.target || path.resolve(marker.target) !== path.resolve(directory)) return false;
+    if (!['skill', 'runtime', 'home'].includes(marker.kind)) return false;
+    return !expectedKind || marker.kind === expectedKind;
+  } catch {
+    return false;
+  }
 }
 
 module.exports = {
