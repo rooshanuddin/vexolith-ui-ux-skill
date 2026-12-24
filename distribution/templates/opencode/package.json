@@ -1,6 +1,6 @@
 {
   "name": "@vexolith/opencode-plugin",
-  "version": "2.2.0-alpha.1",
+  "version": "2.4.0-alpha.1",
   "type": "module",
   "description": "Vexolith design engineering commands for OpenCode.",
   "license": "MIT",
@@ -10,9 +10,14 @@
   },
   "files": [
     "src",
-    "README.md"
+    "skills",
+    "README.md",
+    "LICENSE"
   ],
   "dependencies": {
     "@opencode/plugin": "latest"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
