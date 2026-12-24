@@ -90,14 +90,25 @@ function normalizeProjectRoot(o){
   o.projectRoot=real;
  }
 }
-function assertNoSymlinkEntries(root){
+function assertNoSymlinkEntries(root,options={}){
  if(!fs.existsSync(root))return;
+ const ignored=new Set(options.ignoreDirectoryNames||[]);
  const stack=[root];
  while(stack.length){
   const current=stack.pop();
   const stat=fs.lstatSync(current);
   if(stat.isSymbolicLink())throw Error('Installer refuses to copy through a symlink in an existing managed tree: '+current);
-  if(stat.isDirectory())for(const entry of fs.readdirSync(current,{withFileTypes:true}))stack.push(path.join(current,entry.name));
+  if(stat.isDirectory()){
+   for(const entry of fs.readdirSync(current,{withFileTypes:true})){
+    const child=path.join(current,entry.name);
+    if(ignored.has(entry.name)){
+     const childStat=fs.lstatSync(child);
+     if(childStat.isSymbolicLink()||!childStat.isDirectory())throw Error('Installer refuses an unsafe ignored directory: '+child);
+     continue;
+    }
+    stack.push(child);
+   }
+  }
  }
 }
 function marker(kind,target){return {managedBy:'vexolith-installer',schemaVersion:1,version:INSTALL_VERSION,kind,source:ROOT,target,installedAt:new Date().toISOString()};}
@@ -136,7 +147,7 @@ function copySkill(target,o){
 function ensureRuntime(o){
  if(o.dryRun){say('[dry-run] MCP runtime -> '+RUNTIME);return;}
  installPath(RUNTIME,{scope:'global'},{createParents:true,leafType:'directory'});
- if(fs.existsSync(RUNTIME))assertNoSymlinkEntries(RUNTIME);
+ if(fs.existsSync(RUNTIME))assertNoSymlinkEntries(RUNTIME,{ignoreDirectoryNames:['node_modules']});
  if(fs.existsSync(RUNTIME)&&!isManaged(RUNTIME,'runtime')){
   if(!o.force)throw Error('Runtime folder exists without a Vexolith marker: '+RUNTIME+'. Inspect it or use --force to preserve it as a backup before replacing.');
   backupExisting(RUNTIME);
