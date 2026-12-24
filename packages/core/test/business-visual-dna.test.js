@@ -115,7 +115,7 @@ test('rejects unsupported verticals, unknown archetypes and unsafe evidence path
   });
   const result=validateBusinessVisualDNA(dna);
   assert.equal(result.valid,false);
-  assert.ok(result.errors.some(x=>x.includes('unsupported business vertical')));
+  assert.ok(result.errors.some(x=>x.includes('not a supported business vertical')));
   assert.ok(result.errors.some(x=>x.includes('registered archetype')));
   assert.ok(result.errors.some(x=>x.includes('unsafe project-relative path')));
 });
