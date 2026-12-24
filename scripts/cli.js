@@ -130,13 +130,29 @@ function readInstallerState(o){
  if(!state||state.schemaVersion!==1||state.managedBy!=='vexolith-installer'||state.scope!==o.scope||!Array.isArray(state.mcpEntries)){
   throw new Error('Installer state has an unsupported schema at '+file+'. No MCP entries were removed.');
  }
+ for(const item of state.mcpEntries){
+  if(!item||typeof item.agentId!=='string'||!AGENTS.some(agent=>agent.id===item.agentId)||
+     typeof item.file!=='string'||!path.isAbsolute(item.file)||
+     typeof item.server!=='string'||!path.isAbsolute(item.server)||
+     typeof item.shape!=='string'||!['mcpServers','opencode','vscode'].includes(item.shape)||
+     item.scope!==o.scope){
+   throw new Error('Installer state contains an invalid MCP ownership record at '+file+'. No MCP entries were removed.');
+  }
+ }
  return state;
 }
 function writeInstallerState(o,state){
  const file=installerStateFile(o);
  fs.mkdirSync(path.dirname(file),{recursive:true});
  state.updatedAt=new Date().toISOString();
- fs.writeFileSync(file,JSON.stringify(state,null,2)+'\\n','utf8');
+ const temporary=file+'.'+process.pid+'.'+require('node:crypto').randomUUID()+'.tmp';
+ try{
+  fs.writeFileSync(temporary,JSON.stringify(state,null,2)+'\\n','utf8');
+  fs.renameSync(temporary,file);
+ }catch(error){
+  try{fs.rmSync(temporary,{force:true});}catch{}
+  throw error;
+ }
 }
 function removeEmptyInstallerState(o){
  const file=installerStateFile(o);
