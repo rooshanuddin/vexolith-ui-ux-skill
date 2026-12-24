@@ -35,14 +35,14 @@ const AGENTS = Object.freeze([
     id: 'cursor',
     name: 'Cursor',
     binaries: ['cursor'],
-    skillPaths: ['.cursor/skills/vexolith'],
+    skillPaths: [],
     mcp: { kind: 'json', file: '.cursor/mcp.json', shape: 'mcpServers', docs: 'https://docs.cursor.com/context/mcp' }
   },
   {
     id: 'cline',
     name: 'Cline',
     binaries: ['cline'],
-    skillPaths: ['.cline/skills/vexolith'],
+    skillPaths: [],
     mcp: { kind: 'json', file: '.cline/data/settings/cline_mcp_settings.json', shape: 'mcpServers', cline: true, docs: 'https://docs.cline.bot/mcp/mcp-overview' }
   },
   {
