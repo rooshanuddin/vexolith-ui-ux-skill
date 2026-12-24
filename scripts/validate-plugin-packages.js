@@ -173,6 +173,9 @@ const openCodeSource = read('opencode/src/index.ts');
 if (!openCodeSource.includes('Plugin.define') || !openCodeSource.includes('ctx.skill.transform') || !openCodeSource.includes('ctx.skill.reload') || !openCodeSource.includes('Skill.ID.make("vexolith")') || !openCodeSource.includes('ctx.command.transform') || !openCodeSource.includes('ctx.command.reload')) {
   errors.push('OpenCode package does not register its native command through the official plugin API');
 }
+if (!openCodeSource.includes('existing.path !== skillPath') || !openCodeSource.includes('left that user-owned skill untouched')) {
+  errors.push('OpenCode plugin must protect an unrelated pre-existing Vexolith skill ID');
+}
 if (!openCodeSource.includes('fileURLToPath(import.meta.url)')) {
   errors.push('OpenCode plugin must resolve bundled skill files relative to the installed package');
 }
