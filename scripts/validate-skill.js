@@ -324,6 +324,11 @@ if (agentSupport) {
     if (JSON.stringify(registryPaths) !== JSON.stringify(implementationPaths)) {
       errors.push('Agent skill paths disagree between registry and installer for ' + adapter.id);
     }
+    const registryProjectPaths = (registry.projectSkillPaths || []).map(value => value.startsWith('./') ? value.slice(2) : value);
+    const implementationProjectPaths = adapter.projectSkillPaths || [];
+    if (JSON.stringify(registryProjectPaths) !== JSON.stringify(implementationProjectPaths)) {
+      errors.push('Agent project skill paths disagree between registry and installer for ' + adapter.id);
+    }
   }
   if (rootPackage && agentSupport.version !== rootPackage.version) {
     errors.push('Agent support registry version does not match the root package version');
@@ -332,7 +337,7 @@ if (agentSupport) {
     errors.push('Agent support registry must describe at least eight native adapters');
   }
   const agentIds = new Set((agentSupport.agents || []).map(agent => agent.id));
-  for (const required of ['claude-code', 'codex', 'opencode', 'cursor', 'cline', 'qwen-code', 'antigravity', 'gemini-cli', 'windsurf']) {
+  for (const required of ['claude-code', 'codex', 'opencode', 'cursor', 'cline', 'qwen-code', 'antigravity', 'gemini-cli', 'vscode-copilot', 'windsurf']) {
     if (!agentIds.has(required)) errors.push('Agent support registry is missing adapter: ' + required);
   }
   if (!agentSupport.canonicalSkill?.globalPath || !agentSupport.genericFallback?.mcpConfigShape) {
