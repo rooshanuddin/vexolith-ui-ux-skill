@@ -58,7 +58,7 @@ Start the local stdio MCP server:
 node mcp-server/index.js
 ~~~
 
-The MCP server exposes 34 tools. Project data defaults to the current working directory's
+The MCP server exposes 36 tools. Project data defaults to the current working directory's
 \`.vexolith/projects/\` folder; set \`VEXOLITH_PROJECT_ROOT\` to an explicit project data
 directory when the host runs from a different working directory.
 
@@ -92,7 +92,10 @@ own landing page; no NestJS visual identity, wording, code or artwork is reused.
 - Vertical profiles for agencies, freelancers, SaaS, PaaS, developer tools, fashion,
   restaurants and custom products.
 - Contextual color palette recommendation, semantic role tokens and contrast validation.
-- An 85-pattern motion catalogue spanning ten interaction families, including named easing functions, with task-aware recommendations and reduced-motion fallbacks.
+- An 85-pattern motion catalogue spanning ten interaction families, with nine easing functions and reduced-motion alternatives.
+- A motion design system with personality, semantic timing tokens, section choreography, focus/touch parity, scroll contracts and performance lifecycle.
+- A license-aware motion/3D library registry covering Motion, GSAP, Three.js, React Three Fiber, Drei, Threlte, Theatre.js, Lottie, React Bits and optional scene helpers.
+- Framework-aware Three.js/WebGL scene recommendations with DOM boundaries, GLTF asset pipeline, fallback, reduced-motion, GPU and cleanup requirements.
 - Page-architecture and motion-plan validators.
 - Conservative WebGL justification policy.
 - Evidence-backed production release gates.
@@ -119,11 +122,11 @@ Captures remain \`captured_unverified\` until the agent reviews the artifacts.
 |---|---|---:|
 | Project and decisions | project.create, project.get, project.list, project.advance, decision.add, vertical.get | 6 |
 | Research and evidence | reference.capture, reference.add, visual.audit, webgl.evaluate | 4 |
-| Design intelligence and validation | design.palette.recommend, motion.recommend, design.catalog, design.contrast, design.tokens.validate, architecture.validate, motion.validate | 7 |
+| Design intelligence and validation | design.palette.recommend, motion.recommend, design.catalog, design.contrast, design.tokens.validate, architecture.validate, motion.validate | 7 |\n| Motion system and 3D architecture | motion.system.recommend, 3d.stack.recommend | 2 |
 | Release and distribution | release.evaluate, distribution.targets, distribution.readiness, distribution.record | 4 |
 | Original SPATIAL tools | strategy, reference, architecture, tokens, scene, audit, role-map | 7 |
 | Experimental Design Genome / legacy federation | genome.create, genome.mutate, genome.breed, genome.fitness, genome.list, federation.status | 6 |
-| **Total** | | **34** |
+| **Total** | | **36** |
 
 The Design Genome fitness value is a token heuristic. It is not a browser performance
 measurement, WCAG certification or objective measure of visual quality. The SPATIAL and
@@ -190,7 +193,7 @@ token consumption without measurements.
 - \`mcp-server/\` — local stdio MCP server.
 - \`reference-engine/\` — local Playwright reference capture.
 - \`knowledge/verticals/\` — business and developer-tool profiles.
-- \`knowledge/motion/\` — motion patterns and constraints.
+- \`knowledge/motion/\` — motion system, 85 patterns, inspiration research, implementation recipes and license-aware library registry.\n- \`knowledge/3d/\` — renderer selection, scene architecture, DOM/canvas boundaries and WebGL fallback contracts.
 - \`knowledge/marketplace/\` — official distribution routes and prerequisites.
 - \`distribution/templates/\` — provider-specific package templates.
 - \`scripts/build-plugins.js\` — provider package builder.
