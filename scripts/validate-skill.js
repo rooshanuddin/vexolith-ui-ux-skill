@@ -365,6 +365,14 @@ if (!motionToolSchema.includes('hasVisualAnimationBuilder')) {
 if (motionToolSchema.includes('framer-motion') || motionToolSchema.includes('react-spring')) {
   errors.push('Motion system MCP input must not advertise legacy/unregistered React motion engines');
 }
+const motionRecommendStart = mcpSource.indexOf("name: 'vexolith.motion.recommend'");
+const motionRecommendEnd = mcpSource.indexOf("name: 'vexolith.design.catalog'", motionRecommendStart);
+const motionRecommendSchema = motionRecommendStart >= 0 && motionRecommendEnd > motionRecommendStart
+  ? mcpSource.slice(motionRecommendStart, motionRecommendEnd)
+  : '';
+if (motionRecommendSchema.includes('framer-motion') || motionRecommendSchema.includes('react-spring')) {
+  errors.push('Motion pattern MCP input must not advertise removed React motion engine identifiers');
+}
 
 const toolCount = mcpSource.split("name: 'vexolith.").length - 1;
 if (toolCount !== 36) errors.push('Expected 36 MCP tools, found ' + toolCount);
