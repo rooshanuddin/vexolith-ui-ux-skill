@@ -992,7 +992,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         vertical: { type: 'string' }, tags: { type: 'array', items: { type: 'string' } },
         triggers: { type: 'array', items: { type: 'string', enum: ['load','scroll','hover','focus','click','pointer','time','state'] } },
         intensity: { type: 'string', enum: ['subtle','balanced','expressive'] },
-        framework: { type: 'string', enum: ['css','web-animations','framer-motion','react-spring','javascript','threejs','canvas','view-transitions','css-scroll-timeline','css-sticky','auto'] },
+        framework: { type: 'string', enum: ['css','web-animations','motion','framer-motion','react-spring','javascript','threejs','canvas','view-transitions','css-scroll-timeline','css-sticky','auto'] },
         reducedMotion: { type: 'string', enum: ['static','simplified'] }, limit: { type: 'integer', minimum: 1, maximum: 20 }
       } }
     },
