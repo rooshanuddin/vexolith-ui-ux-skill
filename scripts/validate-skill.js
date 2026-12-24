@@ -28,7 +28,7 @@ function parseJson(relative) {
   }
 }
 
-const skill = read('SKILL.md');
+const skill = read('SKILL.md').replace(/\r\n/g, '\n');
 if (!skill) errors.push('SKILL.md is missing');
 if (!skill.startsWith('---\n')) errors.push('SKILL.md is missing YAML frontmatter');
 const frontmatterEnd = skill.indexOf('\n---\n', 4);
