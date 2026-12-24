@@ -166,7 +166,7 @@ if (rootPackage && rootPackage.version !== '2.3.0-alpha.1') {
 const mcpSource = read('mcp-server/index.js');
 const toolCount = mcpSource.split("name: 'vexolith.").length - 1;
 if (toolCount !== 36) errors.push('Expected 36 MCP tools, found ' + toolCount);
-if (!mcpSource.includes('34 tools')) errors.push('MCP startup tool inventory message is stale');
+if (!mcpSource.includes('36 tools')) errors.push('MCP startup tool inventory message is stale');
 
 if (skill.includes('Prime N Tech')) warnings.push('Legacy Prime N Tech benchmark text still appears in the skill');
 
