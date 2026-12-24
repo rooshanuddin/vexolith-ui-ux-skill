@@ -189,6 +189,12 @@ if (!String(gemini?.mcpServers?.vexolith?.args?.[0] || '').includes('\${extensio
 
 const openCode = json('opencode/package.json');
 checkVersion(openCode, 'opencode/package.json');
+const openCodeMcpConfig = json('opencode/opencode.jsonc');
+if (openCodeMcpConfig?.mcp?.servers?.vexolith?.type !== 'local' ||
+    !Array.isArray(openCodeMcpConfig?.mcp?.servers?.vexolith?.command) ||
+    openCodeMcpConfig?.mcp?.vexolith) {
+  errors.push('OpenCode config example must use the V2 mcp.servers shape for a local Vexolith server');
+}
 const openCodeSource = read('opencode/src/index.ts');
 if (!openCodeSource.includes('Plugin.define') || !openCodeSource.includes('ctx.skill.transform') || !openCodeSource.includes('ctx.skill.reload') || !openCodeSource.includes('Skill.ID.make("vexolith-opencode")') || !openCodeSource.includes('ctx.command.transform') || !openCodeSource.includes('ctx.command.reload')) {
   errors.push('OpenCode package does not register its native command through the official plugin API');

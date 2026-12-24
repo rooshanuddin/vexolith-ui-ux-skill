@@ -16,10 +16,10 @@ npm pack --dry-run
 
 Before publishing, verify that the package preview contains:
 - `src/index.ts`
-- `skills/vexolith/SKILL.md`
-- `skills/vexolith/knowledge/business-visual-dna/`
-- `skills/vexolith/knowledge/motion/`
-- `skills/vexolith/knowledge/3d/`
+- `skills/vexolith-opencode/SKILL.md`
+- `skills/vexolith-opencode/knowledge/business-visual-dna/`
+- `skills/vexolith-opencode/knowledge/motion/`
+- `skills/vexolith-opencode/knowledge/3d/`
 - `LICENSE`
 
 The package manifest's `files` allowlist includes the generated `skills/` directory.
