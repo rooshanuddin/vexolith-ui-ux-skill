@@ -140,7 +140,7 @@ Every non-trivial project produces:
 - Page-level choreography map.
 - Component interaction-state map.
 - Motion library selection with versions, licenses and why alternatives were rejected.
-- 3D scene specification, if applicable.
+- A business-specific Three.js scene specification for every visual website/product experience, including renderer, scene purpose, performance budget, fallback and reduced-motion behavior. Non-visual deliverables must record why the scene gate is not applicable.
 - Reduced-motion, touch, keyboard and low-power behavior.
 - Performance budget and browser evidence.
 - A final `vexolith.motion.validate` report.
