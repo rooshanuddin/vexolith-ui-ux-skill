@@ -86,6 +86,11 @@ async function main() {
     if (!initialized.result || !initialized.result.protocolVersion) {
       throw new Error('MCP initialize returned an invalid result.');
     }
+    const packageManifest = JSON.parse(require('node:fs').readFileSync(path.join(path.dirname(serverPath), 'package.json'), 'utf8'));
+    const advertisedVersion = initialized.result.serverInfo && initialized.result.serverInfo.version;
+    if (advertisedVersion !== packageManifest.version) {
+      throw new Error('MCP server version mismatch: advertised ' + advertisedVersion + ', package ' + packageManifest.version);
+    }
 
     child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
 
@@ -108,6 +113,7 @@ async function main() {
     if (exit.code !== 0) throw new Error('MCP server exited with code ' + exit.code + (stderr ? ': ' + stderr : ''));
 
     console.log('MCP initialize + initialized notification + tools/list passed.');
+    console.log('Server version: ' + advertisedVersion);
     console.log('Tool count: ' + tools.length);
     if (tools.length !== 36) throw new Error('Expected 36 tools; received ' + tools.length);
     for (const required of ['vexolith.design.catalog', 'vexolith.motion.system.recommend', 'vexolith.3d.stack.recommend']) {
