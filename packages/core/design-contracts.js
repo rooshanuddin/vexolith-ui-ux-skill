@@ -247,8 +247,16 @@ function validateMotionPlan(plan) {
       errors.push(prefix + '.trigger is invalid');
     }
     const duration = Number(sequence.durationMs);
-    if (!Number.isFinite(duration) || duration < 0 || duration > 2000) {
-      errors.push(prefix + '.durationMs must be between 0 and 2000');
+    const maximumDuration = sequence.loop === true ? 60000 : 2000;
+    if (!Number.isFinite(duration) || duration < 0 || duration > maximumDuration) {
+      errors.push(prefix + '.durationMs must be between 0 and ' + maximumDuration + (sequence.loop === true ? ' for a loop cycle' : ' for a non-looping transition'));
+    }
+    if (sequence.loop !== undefined && typeof sequence.loop !== 'boolean') errors.push(prefix + '.loop must be a boolean when provided');
+    if (sequence.easing !== undefined) {
+      const easing = String(sequence.easing).trim();
+      const named = ['linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out', 'spring', 'bounce', 'steps', 'keyframes', 'scroll-linked'];
+      const bezier = /^cubic-bezier\(\s*-?(?:\d+\.?\d*|\.\d+)\s*,\s*-?(?:\d+\.?\d*|\.\d+)\s*,\s*-?(?:\d+\.?\d*|\.\d+)\s*,\s*-?(?:\d+\.?\d*|\.\d+)\s*\)$/i;
+      if (!named.includes(easing) && !bezier.test(easing)) errors.push(prefix + '.easing must be a supported named curve or cubic-bezier()');
     }
     if (!sequence.reducedMotion || !['static', 'simplified'].includes(sequence.reducedMotion)) {
       errors.push(prefix + '.reducedMotion must be static or simplified');
@@ -266,7 +274,7 @@ function validateMotionPlan(plan) {
     if (sequence.essentialContentBlocked === true) {
       errors.push(prefix + ' blocks essential content during motion');
     }
-    if (sequence.durationMs > 1200) warnings.push(prefix + ' uses a long animation; justify the duration');
+    if (duration > 1200 && sequence.loop !== true) warnings.push(prefix + ' uses a long non-looping animation; justify the duration');
   }
 
   return { valid: errors.length === 0, errors, warnings };
