@@ -234,8 +234,28 @@ if (rootPackage && mcpLock && mcpLock.version !== rootPackage.version) {
 }
 
 const agentSupport = parseJson('distribution/agent-support.json');
-if (agentSupport && (!Array.isArray(agentSupport.agents) || agentSupport.agents.length < 8)) {
-  errors.push('Agent support registry must describe at least eight native adapters');
+if (agentSupport) {
+  if (rootPackage && agentSupport.version !== rootPackage.version) {
+    errors.push('Agent support registry version does not match the root package version');
+  }
+  if (!Array.isArray(agentSupport.agents) || agentSupport.agents.length < 8) {
+    errors.push('Agent support registry must describe at least eight native adapters');
+  }
+  const agentIds = new Set((agentSupport.agents || []).map(agent => agent.id));
+  for (const required of ['claude-code', 'codex', 'opencode', 'cursor', 'cline', 'qwen-code', 'antigravity', 'gemini-cli', 'windsurf']) {
+    if (!agentIds.has(required)) errors.push('Agent support registry is missing adapter: ' + required);
+  }
+  if (!agentSupport.canonicalSkill?.globalPath || !agentSupport.genericFallback?.mcpConfigShape) {
+    errors.push('Agent support registry must define canonical skill and generic MCP fallbacks');
+  }
+}
+if (!rootPackage?.bin?.vexolith || rootPackage.bin.vexolith !== 'scripts/cli.js') {
+  errors.push('Root package must expose the universal vexolith CLI binary');
+}
+for (const requiredFile of ['scripts/cli.js', 'scripts/installer-core.js', 'scripts/mcp-healthcheck.js']) {
+  if (!rootPackage?.files?.some(entry => requiredFile.startsWith(entry.replace(/\\/$/, '') + '/') || entry === requiredFile)) {
+    errors.push('Root package files allowlist is missing ' + requiredFile);
+  }
 }
 
 const mcpSource = read('mcp-server/index.js');
