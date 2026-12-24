@@ -44,10 +44,19 @@ function parseArgs(argv){
  }
  return o;
 }
+function agentSkillTargets(agent,o){
+ if(o.scope==='project'){
+  return (agent.projectSkillPaths||agent.skillPaths||[]).map(relative=>path.join(o.projectRoot,relative));
+ }
+ if(agent.id==='vscode-copilot'){
+  return [path.join(process.env.COPILOT_HOME||path.join(HOME,'.copilot'),'skills','vexolith')];
+ }
+ return (agent.skillPaths||[]).map(relative=>path.join(HOME,relative));
+}
 function detectAgents(o){
  if(o.all)return AGENTS.map(a=>a.id);
  if(o.agents.length){const unknown=o.agents.filter(id=>!AGENTS.some(a=>a.id===id));if(unknown.length)throw Error('Unsupported agent ID: '+unknown.join(', '));return [...new Set(o.agents)];}
- return AGENTS.filter(a=>a.binaries.some(hasBinary)||configExists(a)||(a.presencePaths||[]).some(p=>fs.existsSync(path.join(HOME,p)))||(a.presenceFiles||[]).some(p=>fs.existsSync(path.join(HOME,p)))).map(a=>a.id);
+ return AGENTS.filter(a=>a.binaries.some(hasBinary)||configExists(a)||(a.presencePaths||[]).some(p=>fs.existsSync(path.join(HOME,p)))||(a.presenceFiles||[]).some(p=>fs.existsSync(path.join(HOME,p)))||agentSkillTargets(a,{scope:'global'}).some(target=>fs.existsSync(target))).map(a=>a.id);
 }
 function marker(kind,target){return {managedBy:'vexolith-installer',schemaVersion:1,version:INSTALL_VERSION,kind,source:ROOT,target,installedAt:new Date().toISOString()};}
 function backupFile(file){
@@ -184,8 +193,7 @@ function setup(o){
  if(o.scope==='project'&&!fs.existsSync(o.projectRoot))throw Error('Project directory not found: '+o.projectRoot);
  const ids=detectAgents(o);say('Vexolith universal setup '+INSTALL_VERSION);say('Scope: '+o.scope);say('Agents: '+(ids.length?ids.join(', '):'none detected; generic fallback'));
  copySkill(o.scope==='project'?path.join(o.projectRoot,'.agents','skills','vexolith'):path.join(HOME,'.agents','skills','vexolith'),o);
- if(o.scope==='global')for(const id of ids){const a=AGENTS.find(x=>x.id===id);for(const p of a.skillPaths)copySkill(path.join(HOME,p),o);}
- else for(const id of ids){const a=AGENTS.find(x=>x.id===id);for(const p of (a.projectSkillPaths||a.skillPaths))copySkill(path.join(o.projectRoot,p),o);}
+ for(const id of ids){const a=AGENTS.find(x=>x.id===id);for(const target of agentSkillTargets(a,o))copySkill(target,o);}
  if(o.mcp){
   ensureRuntime(o);const server=path.join(RUNTIME,'mcp-server','index.js');let count=0;
   for(const id of ids){const a=AGENTS.find(x=>x.id===id);const ok=a.mcp.kind==='cli'?configureCli(a,server,o):configureJson(a,server,o);if(ok)count++;}
@@ -196,12 +204,11 @@ function setup(o){
  else say('Setup complete. Run vexolith doctor.');
 }
 function removeManaged(target,o,kind){if(!isManaged(target,kind))return;if(o.dryRun){say('[dry-run] remove '+target);return;}fs.rmSync(target,{recursive:true,force:true});say('Removed '+target);}
-function projectManagedAgentIds(o){
- if(o.scope!=='project')return [];
+function managedAgentIds(o){
  const server=path.join(RUNTIME,'mcp-server','index.js');
  return AGENTS.filter(agent=>{
-  if((agent.projectSkillPaths||agent.skillPaths||[]).some(relative=>isManaged(path.join(o.projectRoot,relative),'skill')))return true;
-  if(agent.id==='codex'){
+  if(agentSkillTargets(agent,o).some(target=>isManaged(target,'skill')))return true;
+  if(o.scope==='project'&&agent.id==='codex'){
    const file=codexProjectConfig(o.projectRoot);
    if(fs.existsSync(file)&&fs.readFileSync(file,'utf8').includes('# BEGIN VEXOLITH MANAGED MCP'))return true;
   }
@@ -219,12 +226,11 @@ function projectManagedAgentIds(o){
  }).map(agent=>agent.id);
 }
 function uninstall(o){
- const ids=[...new Set([...detectAgents(o),...projectManagedAgentIds(o)])];
+ const ids=[...new Set([...detectAgents(o),...managedAgentIds(o)])];
  let retainRuntime=false;
  say('Removing only Vexolith-marked files and matching MCP entries.');
  removeManaged(o.scope==='project'?path.join(o.projectRoot,'.agents','skills','vexolith'):path.join(HOME,'.agents','skills','vexolith'),o,'skill');
- if(o.scope==='global')for(const id of ids){const a=AGENTS.find(x=>x.id===id);for(const p of a.skillPaths)removeManaged(path.join(HOME,p),o,'skill');}
- if(o.scope==='project')for(const id of ids){const a=AGENTS.find(x=>x.id===id);for(const p of (a.projectSkillPaths||a.skillPaths))removeManaged(path.join(o.projectRoot,p),o,'skill');}
+ for(const id of ids){const a=AGENTS.find(x=>x.id===id);for(const target of agentSkillTargets(a,o))removeManaged(target,o,'skill');}
  for(const id of ids){
   const a=AGENTS.find(x=>x.id===id);if(!a)continue;
   if(o.scope==='project'&&a.id==='codex'){removeCodexProjectEntry(codexProjectConfig(o.projectRoot),o);continue;}
