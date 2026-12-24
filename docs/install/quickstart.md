@@ -4,13 +4,22 @@ Vexolith ships one canonical Agent Skill, one shared local MCP runtime, and smal
 
 ## Fast install
 
-Requirements: Node.js 20 or newer, npm, and an MCP-compatible AI coding agent.
+Requirements: Node.js 20 or newer, npm, Git, and an MCP-compatible AI coding agent.
 
 Run this in PowerShell, macOS Terminal, or Linux:
 
 ```bash
 npm exec --yes --package=github:rooshanuddin/vexolith-ui-ux-skill -- vexolith setup --auto
 ```
+
+For a persistent global command, install the GitHub package once:
+
+```bash
+npm install --global github:rooshanuddin/vexolith-ui-ux-skill
+vexolith setup --auto
+```
+
+The one-line npm exec command above is the no-global-install option.
 
 The command:
 1. Detects supported agent CLIs and existing MCP configuration files.
@@ -56,7 +65,7 @@ vexolith uninstall
 vexolith list
 ```
 
-Run `npm exec --yes --package=github:rooshanuddin/vexolith-ui-ux-skill -- vexolith <command>` to invoke the CLI without a global install.
+Without a global install, prefix later commands with `npm exec --yes --package=github:rooshanuddin/vexolith-ui-ux-skill --`, for example: `npm exec --yes --package=github:rooshanuddin/vexolith-ui-ux-skill -- vexolith doctor`.
 
 ## Supported hosts
 
