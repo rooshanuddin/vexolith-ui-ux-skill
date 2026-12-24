@@ -96,6 +96,55 @@ async function collectBrowserFacts(page) {
   });
 }
 
+
+async function walkPageForCapture(page, options = {}) {
+  const config = {
+    settleMs: Number.isFinite(options.settleMs) ? Math.max(0, options.settleMs) : 60,
+    stepRatio: Number.isFinite(options.stepRatio) ? Math.min(0.85, Math.max(0.25, options.stepRatio)) : 0.6,
+    maxSteps: Number.isFinite(options.maxSteps) ? Math.max(1, Math.min(240, Math.floor(options.maxSteps))) : 120
+  };
+  return page.evaluate(async ({ settleMs, stepRatio, maxSteps }) => {
+    const root = document.documentElement;
+    const previousScrollBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    const step = Math.max(240, Math.floor(window.innerHeight * stepRatio));
+    let steps = 0;
+    let height = Math.max(root.scrollHeight, document.body?.scrollHeight || 0);
+
+    const nextFrame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await nextFrame();
+
+    while (steps < maxSteps) {
+      height = Math.max(root.scrollHeight, document.body?.scrollHeight || 0);
+      const bottom = Math.max(0, height - window.innerHeight);
+      const current = Math.max(0, Math.round(window.scrollY));
+      if (current >= bottom - 2) break;
+
+      const next = Math.min(bottom, current + step);
+      window.scrollTo({ top: next, left: 0, behavior: 'instant' });
+      await nextFrame();
+      if (settleMs > 0) await new Promise(resolve => setTimeout(resolve, settleMs));
+      steps += 1;
+    }
+
+    height = Math.max(root.scrollHeight, document.body?.scrollHeight || 0);
+    const finalScrollY = Math.max(0, Math.round(window.scrollY));
+    const reachedBottom = finalScrollY + window.innerHeight >= height - 2;
+
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    await nextFrame();
+    root.style.scrollBehavior = previousScrollBehavior;
+
+    return {
+      steps,
+      reachedBottom,
+      documentHeight: height,
+      viewportHeight: window.innerHeight,
+      finalScrollY
+    };
+  }, config);
+}
+
 async function auditLocalPage(input, options = {}) {
   if (!input || typeof input !== 'object') throw new TypeError('Audit input must be an object');
   const url = parseLocalUrl(input.url);
@@ -174,10 +223,16 @@ async function auditLocalPage(input, options = {}) {
 
     const fullPageHeight = reports.desktop.document.height;
     let fullPageScreenshot = null;
+    let fullPagePreparation = null;
     if (fullPageHeight <= 16000) {
       const fullPath = path.join(outputDir, 'full-page.png');
       await page.setViewportSize({ width: 1440, height: 960 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
+      fullPagePreparation = await walkPageForCapture(page, {
+        settleMs: 55,
+        stepRatio: 0.55,
+        maxSteps: 120
+      });
       await page.screenshot({ path: fullPath, fullPage: true, animations: 'disabled', timeout: 20000 });
       fullPageScreenshot = path.relative(projectRoot, fullPath).replace(/\\/g, '/');
     }
@@ -208,16 +263,10 @@ async function auditLocalPage(input, options = {}) {
     });
     await videoPage.goto(url.toString(), { waitUntil: 'domcontentloaded', timeout: 30000 });
     await videoPage.evaluate(() => document.fonts ? document.fonts.ready : Promise.resolve());
-    await videoPage.evaluate(async () => {
-      const height = Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0);
-      const step = Math.max(480, Math.floor(window.innerHeight * 0.72));
-      const count = Math.min(14, Math.ceil(height / step));
-      for (let index = 0; index < count; index += 1) {
-        window.scrollTo(0, Math.min(height, index * step));
-        await new Promise(resolve => setTimeout(resolve, 850));
-      }
-      window.scrollTo(0, 0);
-      await new Promise(resolve => setTimeout(resolve, 350));
+    const scrollVideoPreparation = await walkPageForCapture(videoPage, {
+      settleMs: 700,
+      stepRatio: 0.72,
+      maxSteps: 120
     });
 
     await videoContext.close();
@@ -236,6 +285,8 @@ async function auditLocalPage(input, options = {}) {
       capturedAt: new Date().toISOString(),
       viewports: reports,
       fullPageScreenshot,
+      fullPagePreparation,
+      scrollVideoPreparation,
       scrollVideo: path.relative(projectRoot, scrollVideoPath).replace(/\\/g, '/'),
       consoleErrors: errors,
       failedRequests,
@@ -264,4 +315,4 @@ async function auditLocalPage(input, options = {}) {
   }
 }
 
-module.exports = { auditLocalPage, parseLocalUrl, collectBrowserFacts };
+module.exports = { auditLocalPage, parseLocalUrl, collectBrowserFacts, walkPageForCapture };

@@ -6,7 +6,7 @@ const path = require('node:path');
 const fs = require('node:fs/promises');
 const { pathToFileURL } = require('node:url');
 const http = require('node:http');
-const { auditLocalPage } = require('../reference-engine/local-audit');
+const { auditLocalPage, walkPageForCapture } = require('../reference-engine/local-audit');
 const { chromium } = require('../reference-engine/node_modules/playwright');
 
 async function startStaticServer(root) {
@@ -57,6 +57,14 @@ async function main() {
 
     await page.goto(pathToFileURL(path.join(root, 'landing.html')).href, { waitUntil: 'load' });
     await page.screenshot({ path: path.join(artifactsDir, 'desktop-viewport.png'), fullPage: false, animations: 'disabled' });
+    const landingCapture = await walkPageForCapture(page, { settleMs: 50, stepRatio: 0.55, maxSteps: 120 });
+    assert.equal(landingCapture.reachedBottom, true, 'Landing full-page capture must reach the document bottom');
+    const revealState = await page.locator('.reveal-ready').evaluateAll(elements => ({
+      total: elements.length,
+      hidden: elements.filter(element => !element.classList.contains('is-visible')).length
+    }));
+    assert.ok(revealState.total > 0, 'Landing smoke must exercise real scroll-reveal targets');
+    assert.equal(revealState.hidden, 0, 'Every landing reveal target must be activated before full-page capture');
     await page.screenshot({ path: path.join(artifactsDir, 'desktop-full-page.png'), fullPage: true, animations: 'disabled' });
 
     assert.equal(await page.title(), 'Vexolith — Design engineering for the agents that build the web');
@@ -108,6 +116,8 @@ async function main() {
     }
 
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
+    await page.waitForTimeout(80);
     await page.screenshot({ path: path.join(artifactsDir, 'mobile-viewport.png'), fullPage: false, animations: 'disabled' });
     const toggle = page.locator('#mobile-toggle');
     assert.equal(await toggle.isVisible(), true);
