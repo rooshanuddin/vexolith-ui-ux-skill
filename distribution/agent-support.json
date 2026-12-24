@@ -3,270 +3,135 @@
   "version": "2.5.0-alpha.1",
   "canonicalSkill": {
     "id": "vexolith",
+    "format": "Agent Skills",
     "source": "SKILL.md",
     "globalPath": "~/.agents/skills/vexolith",
     "projectPath": ".agents/skills/vexolith",
-    "note": "Open Agent Skills format. Hosts without Agent Skills discovery can still use the MCP tools where MCP is supported."
+    "contents": [
+      "SKILL.md",
+      "knowledge/**"
+    ],
+    "note": "The canonical portable skill. Provider-specific directories are installed as copies where documented."
   },
   "agents": [
     {
       "id": "claude-code",
       "name": "Claude Code",
-      "binaries": [
-        "claude"
-      ],
-      "globalSkillPaths": [
+      "level": "native-skill-and-mcp",
+      "skillPaths": [
         "~/.claude/skills/vexolith"
       ],
-      "projectSkillPaths": [
-        ".claude/skills/vexolith"
-      ],
-      "mcp": {
-        "type": "cli",
-        "command": "claude",
-        "addArgs": [
-          "mcp",
-          "add",
-          "--scope",
-          "user",
-          "--transport",
-          "stdio",
-          "vexolith",
-          "--",
-          "{{node}}",
-          "{{server}}"
-        ],
-        "removeArgs": [
-          "mcp",
-          "remove",
-          "vexolith"
-        ],
-        "manualUrl": "https://code.claude.com/docs/en/mcp"
-      }
+      "mcp": "Claude CLI: claude mcp add --scope user --transport stdio vexolith -- node <server>",
+      "docs": "https://code.claude.com/docs/en/mcp"
     },
     {
       "id": "codex",
-      "name": "Codex CLI / Codex desktop / IDE",
-      "binaries": [
-        "codex"
-      ],
-      "globalSkillPaths": [
+      "name": "Codex CLI / IDE",
+      "level": "native-skill-and-mcp",
+      "skillPaths": [
         "~/.codex/skills/vexolith"
       ],
-      "projectSkillPaths": [
-        ".agents/skills/vexolith"
-      ],
-      "mcp": {
-        "type": "cli",
-        "command": "codex",
-        "addArgs": [
-          "mcp",
-          "add",
-          "vexolith",
-          "--",
-          "{{node}}",
-          "{{server}}"
-        ],
-        "removeArgs": [
-          "mcp",
-          "remove",
-          "vexolith"
-        ],
-        "manualUrl": "https://developers.openai.com/codex/mcp"
-      }
-    },
-    {
-      "id": "cursor",
-      "name": "Cursor",
-      "binaries": [
-        "cursor"
-      ],
-      "globalSkillPaths": [
-        "~/.cursor/skills/vexolith"
-      ],
-      "projectSkillPaths": [
-        ".cursor/skills/vexolith"
-      ],
-      "mcp": {
-        "type": "json",
-        "path": "~/.cursor/mcp.json",
-        "shape": "mcpServers",
-        "manualUrl": "https://docs.cursor.com/context/mcp"
-      }
+      "mcp": "Codex CLI: codex mcp add vexolith -- node <server>",
+      "docs": "https://developers.openai.com/codex/mcp"
     },
     {
       "id": "opencode",
       "name": "OpenCode",
-      "binaries": [
-        "opencode"
-      ],
-      "globalSkillPaths": [
+      "level": "native-skill-and-mcp",
+      "skillPaths": [
         "~/.config/opencode/skills/vexolith"
       ],
-      "projectSkillPaths": [
-        ".opencode/skills/vexolith"
+      "mcp": "Native opencode.json mcp.servers adapter",
+      "docs": "https://opencode.ai/docs/mcp-servers"
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "level": "native-skill-and-mcp",
+      "skillPaths": [
+        "~/.cursor/skills/vexolith"
       ],
-      "mcp": {
-        "type": "json",
-        "path": "~/.config/opencode/opencode.json",
-        "shape": "opencode",
-        "manualUrl": "https://opencode.ai/docs/mcp-servers"
-      }
+      "mcp": "Native ~/.cursor/mcp.json mcpServers adapter",
+      "docs": "https://docs.cursor.com/context/mcp"
     },
     {
       "id": "cline",
       "name": "Cline",
-      "binaries": [
-        "cline"
-      ],
-      "globalSkillPaths": [
+      "level": "native-skill-and-mcp",
+      "skillPaths": [
         "~/.cline/skills/vexolith"
       ],
-      "projectSkillPaths": [
-        ".cline/skills/vexolith"
-      ],
-      "mcp": {
-        "type": "json",
-        "path": "~/.cline/data/settings/cline_mcp_settings.json",
-        "shape": "cline",
-        "manualUrl": "https://docs.cline.bot/mcp/mcp-overview"
-      }
+      "mcp": "Native cline_mcp_settings.json adapter; autoApprove remains empty",
+      "docs": "https://docs.cline.bot/mcp/mcp-overview"
     },
     {
       "id": "qwen-code",
       "name": "Qwen Code",
-      "binaries": [
-        "qwen"
-      ],
-      "globalSkillPaths": [
+      "level": "native-skill-and-mcp",
+      "skillPaths": [
         "~/.qwen/skills/vexolith"
       ],
-      "projectSkillPaths": [
-        ".qwen/skills/vexolith"
-      ],
-      "mcp": {
-        "type": "json",
-        "path": "~/.qwen/settings.json",
-        "shape": "mcpServers",
-        "manualUrl": "https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/"
-      }
+      "mcp": "Native ~/.qwen/settings.json mcpServers adapter",
+      "docs": "https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/"
     },
     {
       "id": "antigravity",
-      "name": "Google Antigravity App / CLI",
-      "binaries": [
-        "agy",
-        "antigravity"
+      "name": "Google Antigravity",
+      "level": "native-skill-and-mcp",
+      "skillPaths": [
+        "~/.gemini/config/skills/vexolith",
+        "~/.agents/skills/vexolith"
       ],
-      "globalSkillPaths": [
-        "~/.gemini/config/skills/vexolith"
-      ],
-      "projectSkillPaths": [
-        ".agents/skills/vexolith"
-      ],
-      "mcp": {
-        "type": "json",
-        "path": "~/.gemini/config/mcp_config.json",
-        "shape": "mcpServers",
-        "manualUrl": "https://antigravity.google/docs/mcp/"
-      }
+      "mcp": "Native ~/.gemini/config/mcp_config.json adapter",
+      "docs": "https://antigravity.google/docs/mcp/"
     },
     {
       "id": "gemini-cli",
       "name": "Gemini CLI",
-      "binaries": [
-        "gemini"
-      ],
-      "globalSkillPaths": [
-        "~/.agents/skills/vexolith"
-      ],
-      "projectSkillPaths": [
-        ".agents/skills/vexolith"
-      ],
-      "mcp": {
-        "type": "cli",
-        "command": "gemini",
-        "addArgs": [
-          "mcp",
-          "add",
-          "--scope",
-          "user",
-          "--transport",
-          "stdio",
-          "vexolith",
-          "{{node}}",
-          "{{server}}"
-        ],
-        "removeArgs": [
-          "mcp",
-          "remove",
-          "vexolith"
-        ],
-        "fallbackPath": "~/.gemini/settings.json",
-        "fallbackShape": "mcpServers",
-        "manualUrl": "https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html"
-      }
+      "level": "mcp-native-skill-extension-separate",
+      "skillPaths": [],
+      "mcp": "Gemini CLI: gemini mcp add --scope user --transport stdio vexolith node <server>",
+      "docs": "https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html",
+      "note": "The Vexolith extension/GEMINI.md package is a separate native format; the generic Agent Skill path is not represented as native Gemini CLI skill discovery."
     },
     {
       "id": "windsurf",
       "name": "Windsurf",
-      "binaries": [
-        "windsurf"
-      ],
-      "globalSkillPaths": [
-        "~/.codeium/windsurf/skills/vexolith"
-      ],
-      "projectSkillPaths": [
-        ".windsurf/skills/vexolith"
-      ],
-      "mcp": {
-        "type": "json",
-        "path": "~/.codeium/windsurf/mcp_config.json",
-        "shape": "mcpServers",
-        "manualUrl": "https://docs.windsurf.com/windsurf/cascade/mcp"
-      }
-    },
-    {
-      "id": "roo-code",
-      "name": "Roo Code",
-      "binaries": [],
-      "globalSkillPaths": [
-        "~/.roo/skills/vexolith"
-      ],
-      "projectSkillPaths": [
-        ".roo/skills/vexolith"
-      ],
-      "mcp": {
-        "type": "project-json",
-        "path": ".roo/mcp.json",
-        "shape": "mcpServers",
-        "manualUrl": "https://roocode.com/docs/features/mcp/using-mcp-in-roo/"
-      }
-    },
-    {
-      "id": "vscode-copilot",
-      "name": "VS Code / GitHub Copilot",
-      "binaries": [
-        "code"
-      ],
-      "globalSkillPaths": [
-        "~/.agents/skills/vexolith"
-      ],
-      "projectSkillPaths": [
-        ".agents/skills/vexolith"
-      ],
-      "mcp": {
-        "type": "project-json",
-        "path": ".vscode/mcp.json",
-        "shape": "vscode",
-        "manualUrl": "https://code.visualstudio.com/docs/copilot/chat/mcp-servers"
-      }
+      "level": "mcp-adapter-only",
+      "skillPaths": [],
+      "mcp": "Native mcp_config.json adapter",
+      "docs": "https://docs.windsurf.com/windsurf/cascade/mcp",
+      "note": "Installer configures MCP only; no native Agent Skills discovery is claimed."
     }
   ],
   "genericFallback": {
     "skill": "~/.agents/skills/vexolith",
     "projectSkill": ".agents/skills/vexolith",
-    "mcpConfigExample": "mcpServers.vexolith",
-    "note": "For any other agent that implements Agent Skills and/or MCP. This is a compatibility path, not a claim of native plugin approval."
-  }
+    "mcpConfigShape": "mcpServers.vexolith",
+    "command": [
+      "node",
+      "<absolute-path>/mcp-server/index.js"
+    ],
+    "note": "For additional hosts that support the Agent Skills format and/or MCP. This is not a claim of native plugin approval."
+  },
+  "exceptions": [
+    {
+      "host": "ChatGPT web",
+      "status": "not-covered-by-local-stdio-installer",
+      "reason": "A local STDIO server cannot be attached to ChatGPT web as a public connector; a separately hosted HTTPS MCP service with authentication and production safeguards is required.",
+      "docs": "https://platform.openai.com/docs/guides/developer-mode"
+    },
+    {
+      "host": "Roo Code",
+      "status": "manual-validation-required",
+      "reason": "The installer does not modify global VS Code extension storage. Add project MCP configuration through the official Roo MCP interface.",
+      "docs": "https://roocode.com/docs/features/mcp/using-mcp-in-roo/"
+    },
+    {
+      "host": "VS Code Copilot",
+      "status": "manual-validation-required",
+      "reason": "Use the shared Agent Skill path where supported and add the STDIO server through the host MCP configuration UI/project file.",
+      "docs": "https://code.visualstudio.com/docs/copilot/chat/mcp-servers"
+    }
+  ]
 }
