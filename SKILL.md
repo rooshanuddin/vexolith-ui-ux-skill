@@ -245,7 +245,7 @@ For each selected reference, record URL, viewport, date, evidence path, trigger,
 
 Produce business-visual-dna.json before UI implementation. Include category/subcategory, business model, market, audience, conversion journey, competitive map, selected archetypes, original visual thesis, design tokens, content architecture, asset rights, Three.js storyboard, motion score, DOM contract, responsive contract and measurable acceptance criteria. Persist observed facts separately from inference and assumptions.
 
-Call \`vexolith.motion.system.recommend\` to create the motion-system blueprint. Supply framework, product purpose, vertical, personality (2–3 attributes), intensity, triggers, reduced-motion requirement, license policy and the business-specific Three.js scene intent. Three.js is mandatory for every new visual website/product task; never ask the user to request it. The result should define:
+Call \`vexolith.motion.system.recommend\` to create the motion-system blueprint. Supply framework, product purpose, vertical, personality (2–3 attributes), intensity, triggers, reduced-motion requirement, license policy, product kind, whether the product includes a user-facing visual animation builder (`hasVisualAnimationBuilder`), and the business-specific Three.js scene intent. Three.js is mandatory for every new visual website/product task; never ask the user to request it. The result should define:
 - Motion personality and exclusions.
 - Duration, easing, distance, scale, stagger and spring tokens.
 - Page-level choreography and component state transitions.
