@@ -13,7 +13,7 @@ const { Server } = require('@modelcontextprotocol/sdk/server');
 const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');
 const { createGene, createGenome, mutateGenome, breedGenomes, scoreFitness } = require('../design-genome/engine/genome');
 const z = require('zod');
-const { ProjectStore, transitionProject, addReference, recordSubmission, addDecision, getVerticalPolicy, evaluateWebGLNeed, evaluateContrast, validateTokenSystem, validatePageArchitecture, validateMotionPlan, evaluateReleaseReadiness, getDistributionTargets, evaluateDistributionReadiness, PHASES, VERTICALS } = require('../packages/core');
+const { ProjectStore, transitionProject, addReference, recordSubmission, addDecision, createBusinessVisualDNA, validateBusinessVisualDNA, getVerticalPolicy, evaluateWebGLNeed, evaluateContrast, validateTokenSystem, validatePageArchitecture, validateMotionPlan, evaluateReleaseReadiness, getDistributionTargets, evaluateDistributionReadiness, PHASES, VERTICALS } = require('../packages/core');
 const projectStore = new ProjectStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
 const { captureReference } = require('../reference-engine/capture');
 const { auditLocalPage } = require('../reference-engine/local-audit');
@@ -388,6 +388,47 @@ async function vexolithProjectAdvance(args) {
 async function vexolithReferenceAdd(args) {
   const project = await projectStore.update(args.id, draft => addReference(draft, args.reference));
   return vexolithCoreResult({ ok: true, project });
+}
+
+
+async function vexolithBusinessDnaCreate(args) {
+  const project = await projectStore.get(args.projectId);
+  if (!project) return vexolithCoreResult({ ok: false, error: 'project_not_found', projectId: args.projectId });
+  const existing = await projectStore.getBusinessVisualDNA(args.projectId);
+  if (existing) return vexolithCoreResult({ ok: false, error: 'business_visual_dna_already_exists', projectId: args.projectId });
+  const document = createBusinessVisualDNA({
+    projectId: args.projectId,
+    businessContext: {
+      name: project.name, vertical: project.vertical, audience: project.audience,
+      offer: project.objective, ...(args.businessContext || {})
+    }
+  });
+  const saved = await projectStore.saveBusinessVisualDNA(args.projectId, document);
+  return vexolithCoreResult({
+    ok: true, document: saved, validation: validateBusinessVisualDNA(saved),
+    artifactPath: 'docs/vexolith/' + args.projectId + '/business-visual-dna.json'
+  });
+}
+
+function vexolithBusinessDnaValidate(args) {
+  return vexolithCoreResult({ ok: true, validation: validateBusinessVisualDNA(args.document) });
+}
+
+async function vexolithBusinessDnaSave(args) {
+  const saved = await projectStore.saveBusinessVisualDNA(args.projectId, args.document);
+  return vexolithCoreResult({
+    ok: true, document: saved, validation: validateBusinessVisualDNA(saved),
+    artifactPath: 'docs/vexolith/' + args.projectId + '/business-visual-dna.json'
+  });
+}
+
+async function vexolithBusinessDnaGet(args) {
+  const document = await projectStore.getBusinessVisualDNA(args.projectId);
+  if (!document) return vexolithCoreResult({ ok: false, error: 'business_visual_dna_not_found', projectId: args.projectId });
+  return vexolithCoreResult({
+    ok: true, document, validation: validateBusinessVisualDNA(document),
+    artifactPath: 'docs/vexolith/' + args.projectId + '/business-visual-dna.json'
+  });
 }
 
 function vexolithVerticalGet(args) {
@@ -946,6 +987,42 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       }
     },
     {
+      name: 'vexolith.business-dna.create',
+      description: 'Create and persist a structured Business Visual DNA draft from a saved project brief. Seeds the business context and leaves unresolved research and design fields explicit.',
+      inputSchema: {
+        type: 'object',
+        properties: { projectId: { type: 'string' }, businessContext: { type: 'object' } },
+        required: ['projectId']
+      }
+    },
+    {
+      name: 'vexolith.business-dna.validate',
+      description: 'Validate a Business Visual DNA document, separating structural errors from readiness gaps and enforcing evidence labels, competitor/exemplar research, Three.js, DOM, responsive, rights and performance contracts.',
+      inputSchema: {
+        type: 'object',
+        properties: { document: { type: 'object' } },
+        required: ['document']
+      }
+    },
+    {
+      name: 'vexolith.business-dna.save',
+      description: 'Save or update a valid Business Visual DNA artifact under docs/vexolith/<projectId>/ and register it with the project. Ready/approved status is blocked until all readiness requirements pass.',
+      inputSchema: {
+        type: 'object',
+        properties: { projectId: { type: 'string' }, document: { type: 'object' } },
+        required: ['projectId', 'document']
+      }
+    },
+    {
+      name: 'vexolith.business-dna.get',
+      description: 'Load the persisted Business Visual DNA artifact and its validation/readiness report for a project.',
+      inputSchema: {
+        type: 'object',
+        properties: { projectId: { type: 'string' } },
+        required: ['projectId']
+      }
+    },
+    {
       name: 'vexolith.decision.add',
       description: 'Persist a unique design or engineering decision with its rationale, alternatives, and evidence references.',
       inputSchema: {
@@ -1186,6 +1263,10 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
     case 'vexolith.project.advance': return vexolithProjectAdvance(args);
     case 'vexolith.reference.add': return vexolithReferenceAdd(args);
     case 'vexolith.vertical.get': return vexolithVerticalGet(args);
+    case 'vexolith.business-dna.create': return vexolithBusinessDnaCreate(args);
+    case 'vexolith.business-dna.validate': return vexolithBusinessDnaValidate(args);
+    case 'vexolith.business-dna.save': return vexolithBusinessDnaSave(args);
+    case 'vexolith.business-dna.get': return vexolithBusinessDnaGet(args);
     case 'vexolith.webgl.evaluate': return vexolithWebGLEvaluate(args);
     case 'vexolith.decision.add': return vexolithDecisionAdd(args);
     case 'vexolith.project.list': return vexolithProjectList(args);
@@ -1209,6 +1290,6 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
 
 const transport = new StdioServerTransport();
 server.connect(transport);
-console.error('Vexolith MCP server running on stdio (36 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 23 shared-core)');
+console.error('Vexolith MCP server running on stdio (40 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 27 shared-core)');
 
 // MCP schemas defined at top of file

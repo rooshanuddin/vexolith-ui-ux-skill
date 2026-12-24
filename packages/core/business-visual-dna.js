@@ -58,7 +58,7 @@ function validateBusinessVisualDNA(doc){
   if(doc.schemaVersion!==1)err('schemaVersion must be 1');
   if(!DNA_STATUSES.includes(doc.status))err('status must be one of: '+DNA_STATUSES.join(', '));
   if(doc.projectId!==null&&doc.projectId!==undefined&&(typeof doc.projectId!=='string'||!/^[a-z0-9][a-z0-9-]{0,62}$/.test(doc.projectId)))err('projectId must be a safe lowercase project slug or null');
-  if(!validDate(doc.createdAt)||!validDate(doc.updatedAt))err('createdAt and updatedAt must be valid timestamps');
+  if(!isText(doc.createdAt)||!Number.isFinite(Date.parse(doc.createdAt))||!isText(doc.updatedAt)||!Number.isFinite(Date.parse(doc.updatedAt)))err('createdAt and updatedAt must be valid timestamps');
 
   const b=doc.businessContext;
   if(obj(b,'businessContext')){
