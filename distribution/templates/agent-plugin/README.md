@@ -8,8 +8,8 @@ standard and local stdio MCP servers.
 - Canonical Vexolith skill under skills/vexolith/.
 - Shared project, design, release and distribution contracts.
 - Local public-reference capture engine.
-- 30 MCP tools exposed through the bundled stdio server.
-- Vertical profiles and motion-pattern knowledge.
+- 36 MCP tools exposed through the bundled stdio server, including Business Visual DNA, design validation, and business-specific Three.js recommendations.
+- 20 business vertical families, 12 experience archetypes, 85 motion patterns, library/license metadata, and Three.js scene architecture.
 
 ## Install prerequisites
 
