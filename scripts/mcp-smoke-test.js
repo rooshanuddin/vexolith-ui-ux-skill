@@ -181,16 +181,19 @@ async function main() {
     const listedProjects = await callTool(18, 'vexolith.project.list', { vertical: 'developer-tool' });
     assert.equal(listedProjects.projects.length, 1);
 
-    const palette = await callTool(30, 'vexolith.design.palette.recommend', { vertical: 'restaurant', scheme: 'light', mood: ['warm','welcoming'] });
+    const palette = await callTool(30, 'vexolith.design.palette.recommend', { vertical: 'restaurant', scheme: 'light', mood: ['warm','welcoming'], brandColors: { primary: '#9A452C', text: '#222222' } });
     assert.equal(palette.recommendations.length, 3);
     assert.ok(palette.recommendations[0].tokens['color.canvas']);
+    assert.equal(palette.recommendations[0].colors.primary, '#9A452C');
+    assert.ok(palette.recommendations[0].cssVariables.includes('--color-primary: #9A452C;'));
 
     const motionSuggestions = await callTool(31, 'vexolith.motion.recommend', { context: ['button','cta'], triggers: ['hover','focus'], framework: 'css', intensity: 'subtle' });
     assert.ok(motionSuggestions.recommendations.some(item => ['fill-sweep','button-lift'].includes(item.id)));
 
     const visualCatalog = await callTool(32, 'vexolith.design.catalog', {});
     assert.ok(visualCatalog.catalog.paletteCount >= 10);
-    assert.ok(visualCatalog.catalog.motionPatternCount >= 30);
+    assert.ok(visualCatalog.catalog.motionPatternCount >= 80);
+    assert.ok(visualCatalog.catalog.easingFunctions.length >= 8);
 
     const contrast = await callTool(19, 'vexolith.design.contrast', {
       foreground: '#000000', background: '#ffffff'
