@@ -189,7 +189,7 @@ if (!String(gemini?.mcpServers?.vexolith?.args?.[0] || '').includes('\${extensio
 const openCode = json('opencode/package.json');
 checkVersion(openCode, 'opencode/package.json');
 const openCodeSource = read('opencode/src/index.ts');
-if (!openCodeSource.includes('Plugin.define') || !openCodeSource.includes('ctx.skill.transform') || !openCodeSource.includes('ctx.skill.reload') || !openCodeSource.includes('Skill.ID.make("vexolith")') || !openCodeSource.includes('ctx.command.transform') || !openCodeSource.includes('ctx.command.reload')) {
+if (!openCodeSource.includes('Plugin.define') || !openCodeSource.includes('ctx.skill.transform') || !openCodeSource.includes('ctx.skill.reload') || !openCodeSource.includes('Skill.ID.make("vexolith-opencode")') || !openCodeSource.includes('ctx.command.transform') || !openCodeSource.includes('ctx.command.reload')) {
   errors.push('OpenCode package does not register its native command through the official plugin API');
 }
 if (!openCodeSource.includes('existing.path !== skillPath') || !openCodeSource.includes('left that user-owned skill untouched')) {
@@ -202,10 +202,10 @@ if (!openCode?.exports?.['.']) errors.push('OpenCode package must declare its se
 if (!openCode?.files?.includes('skills')) {
   errors.push('OpenCode npm package must include the generated skills directory in its files allowlist');
 }
-if (!read('opencode/skills/vexolith/SKILL.md').includes('Business Visual DNA')) {
+if (!read('opencode/skills/vexolith-opencode/SKILL.md').includes('Business Visual DNA') || !read('opencode/skills/vexolith-opencode/SKILL.md').includes('name: vexolith-opencode')) {
   errors.push('OpenCode package is missing the current Vexolith Business Visual DNA skill');
 }
-if (!fs.existsSync(path.join(outputRoot, 'opencode', 'skills', 'vexolith', 'knowledge', 'business-visual-dna', 'system.md'))) {
+if (!fs.existsSync(path.join(outputRoot, 'opencode', 'skills', 'vexolith-opencode', 'knowledge', 'business-visual-dna', 'system.md'))) {
   errors.push('OpenCode package is missing Business Visual DNA knowledge files');
 }
 
