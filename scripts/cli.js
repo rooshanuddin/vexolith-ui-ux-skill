@@ -17,7 +17,7 @@ function run(cmd,args,extra={}){
  if(process.platform==='win32'){
   const quote=value=>'"'+String(value).replace(/"/g,'""')+'"';
   const commandLine=[cmd,...args].map(quote).join(' ');
-  return spawnSync(process.env.ComSpec||'cmd.exe',['/d','/s','/c','"'+commandLine+'"'],{encoding:'utf8',windowsHide:true,...extra});
+  return spawnSync(process.env.ComSpec||'cmd.exe',['/d','/s','/c','"'+commandLine+'"'],{encoding:'utf8',...extra,windowsHide:true,windowsVerbatimArguments:true});
  }
  return spawnSync(cmd,args,{encoding:'utf8',windowsHide:true,...extra});
 }
