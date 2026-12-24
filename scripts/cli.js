@@ -178,7 +178,7 @@ function setup(o){
 }
 function removeManaged(target,o,kind){if(!isManaged(target,kind))return;if(o.dryRun){say('[dry-run] remove '+target);return;}fs.rmSync(target,{recursive:true,force:true});say('Removed '+target);}
 function uninstall(o){
- const ids=o.all?AGENTS.map(a=>a.id):o.agents.length?o.agents:AGENTS.filter(a=>a.binaries.some(hasBinary)||configExists(a)||(a.presencePaths||[]).some(p=>fs.existsSync(path.join(HOME,p)))).map(a=>a.id);
+ const ids=detectAgents(o);
  say('Removing only Vexolith-marked files and matching MCP entries.');
  removeManaged(o.scope==='project'?path.join(o.projectRoot,'.agents','skills','vexolith'):path.join(HOME,'.agents','skills','vexolith'),o,'skill');
  if(o.scope==='global')for(const id of ids){const a=AGENTS.find(x=>x.id===id);for(const p of a.skillPaths)removeManaged(path.join(HOME,p),o,'skill');}
@@ -235,6 +235,35 @@ function hostAttached(agent,o,server){
  }
  return false;
 }
+function hostAttached(agent,o,server){
+ if(!agent)return false;
+ if(agent.id==='codex'&&o.scope==='project'){
+  const file=codexProjectConfig(o.projectRoot);
+  if(!fs.existsSync(file))return false;
+  const content=fs.readFileSync(file,'utf8');
+  return content.includes('# BEGIN VEXOLITH MANAGED MCP')&&content.includes(JSON.stringify(server));
+ }
+ if(agent.mcp.kind==='json'){
+  const file=getConfigFile(agent,o);
+  if(!file||!fs.existsSync(file))return false;
+  try{
+   const config=readJsonConfig(file);
+   const entry=getEntry(config,agent.mcp.shape);
+   return !!entry&&entryUsesRuntime(entry,server,agent.mcp.shape);
+  }catch{return false;}
+ }
+ if(agent.mcp.kind==='cli'){
+  if(!hasBinary(agent.mcp.command))return false;
+  const args=['mcp','list'];
+  if(agent.id==='gemini-cli')args.push('--scope',o.scope==='project'?'project':'user');
+  if(agent.id==='claude-code'&&o.scope==='project')args.push('--scope','project');
+  const result=run(agent.mcp.command,args,{encoding:'utf8'});
+  if(result.status!==0)return false;
+  const output=(String(result.stdout||'')+'\n'+String(result.stderr||'')).replace(/\\/g,'/').toLowerCase();
+  return output.includes('vexolith')&&output.includes(server.replace(/\\/g,'/').toLowerCase());
+ }
+ return false;
+}
 function doctor(o){
  const skill=o.scope==='project'?path.join(o.projectRoot,'.agents','skills','vexolith'):path.join(HOME,'.agents','skills','vexolith');
  const checks=[
@@ -258,13 +287,13 @@ function doctor(o){
    say((handshake?'PASS ':'FAIL ')+'MCP server protocol handshake + tools/list');
   }else say('SKIP MCP handshake until the runtime and dependencies are installed.');
   checks.push(['MCP server handshake',handshake]);
-  const ids=o.all?AGENTS.map(agent=>agent.id):o.agents.length?o.agents:detectAgents(o);
+  const ids=detectAgents(o);
   if(!ids.length)say('WARN No supported host detected. The shared skill/runtime are ready, but no agent is attached yet.');
   for(const id of ids){
    const agent=AGENTS.find(item=>item.id===id);
    const attached=hostAttached(agent,o,path.join(RUNTIME,'mcp-server','index.js'));
-   checks.push(['Host MCP attached: '+(agent?agent.name:id),attached]);
-   if(!attached)say('MANUAL/FAIL '+(agent?agent.name:id)+' is not verified as attached to the Vexolith runtime.');
+   checks.push(['Host MCP attached: '+agent.name,attached]);
+   if(!attached)say('MANUAL/FAIL '+agent.name+' is not verified as attached to the Vexolith runtime.');
   }
  }else{
   for(const [label,ok] of checks)say((ok?'PASS ':'FAIL ')+label);
