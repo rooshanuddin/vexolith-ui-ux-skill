@@ -60,7 +60,7 @@
       "skillPaths": [
         "~/.cline/skills/vexolith"
       ],
-      "mcp": "CLI/global config: ~/.cline/data/settings/cline_mcp_settings.json; honors CLINE_MCP_SETTINGS_PATH and CLINE_DATA_DIR. Project MCP setup is manual.",
+      "mcp": "CLI/global config: ~/.cline/data/settings/cline_mcp_settings.json; honors CLINE_MCP_SETTINGS_PATH, CLINE_DATA_DIR and CLINE_DIR. Project MCP setup is manual.",
       "docs": "https://docs.cline.bot/mcp/mcp-overview",
       "note": "Cline discovers the native user skill path and the workspace .cline/skills path. The shared .agents copy is retained for other compatible agents."
     },
