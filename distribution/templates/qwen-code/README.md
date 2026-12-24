@@ -5,10 +5,17 @@ the canonical Vexolith skill and local stdio MCP server.
 
 ## Install
 
-Install the plugin from the public Git repository or a generated package directory using
-the current Qwen Code Agent Plugins command documented by your installed version. For local
-validation, install the package from a fresh directory, inspect its manifest, and test the
-server tools.
+For a source checkout, generate the portable package and install that directory:
+
+    npm run build:plugins
+    qwen extensions install ./.dist/plugins/qwen-code
+
+For a one-command personal setup, use the shared installer instead:
+
+    npm exec --yes --package=github:rooshanuddin/vexolith-ui-ux-skill -- vexolith setup --agent qwen-code
+
+The generated bundle uses the portable Agent Plugins v1 format; it is not a Qwen-owned
+marketplace listing.
 
 Node.js 20+ and npm are required. The bundled `mcp-bootstrap.js` installs the pinned
 MCP server dependencies into the host's writable plugin data directory on first launch, then
