@@ -272,29 +272,81 @@ function setup(o){
 }
 function removeManaged(target,o,kind){if(!isManaged(target,kind))return;if(o.dryRun){say('[dry-run] remove '+target);return;}fs.rmSync(target,{recursive:true,force:true});say('Removed '+target);}
 function uninstall(o){
- const ids=[...new Set([...detectAgents(o),...managedAgentIds(o)])];
+ const state=readInstallerState(o);
+ const ids=o.agents.length
+  ? [...new Set(detectAgents(o))]
+  : [...new Set([...detectAgents(o),...managedAgentIds(o,state)])];
+ const selected=new Set(ids);
  let retainRuntime=false;
- say('Removing only Vexolith-marked files and matching MCP entries.');
+ say('Removing only installer-owned MCP entries and Vexolith-marked files.');
  removeManaged(o.scope==='project'?path.join(o.projectRoot,'.agents','skills','vexolith'):path.join(HOME,'.agents','skills','vexolith'),o,'skill');
- for(const id of ids){const a=AGENTS.find(x=>x.id===id);for(const target of agentSkillTargets(a,o))removeManaged(target,o,'skill');}
  for(const id of ids){
-  const a=AGENTS.find(x=>x.id===id);if(!a)continue;
-  if(o.scope==='project'&&a.id==='codex'){removeCodexProjectEntry(codexProjectConfig(o.projectRoot),o);continue;}
-  if(a.mcp.kind==='json'){
-   const file=getConfigFile(a,o);
-   if(file&&fs.existsSync(file)){
-    const config=readJsonConfig(file);const shape=a.mcp.shape;const entry=getEntry(config,shape);const server=path.join(RUNTIME,'mcp-server','index.js');
-    if(entry&&entryUsesRuntime(entry,server,shape)){removeServerEntry(config,shape);if(!o.dryRun)writeJsonConfig(file,config);say('Removed MCP entry: '+file);}
-    else if(entry)say('Kept unrelated MCP entry: '+file);
-   }
-  }else if(a.mcp.kind==='cli'){
-   const args=o.scope==='project'&&(a.id==='claude-code'||a.id==='gemini-cli')?[...a.mcp.remove,'--scope','project']:a.mcp.remove;
-   const attached=hostAttached(a,o,path.join(RUNTIME,'mcp-server','index.js'));
-   if((attached===true||attached===null)&&o.scope==='global')retainRuntime=true;
-   if(attached===true)say('Verified CLI-managed MCP entry remains attached and was not removed automatically. Verify the target, run: '+a.mcp.command+' '+args.join(' ')+', then rerun uninstall to remove the shared runtime.');
-   else if(attached===null)say('Could not verify the CLI-managed MCP entry because the provider CLI is missing or its MCP list command failed. To avoid breaking a possible existing connection, the shared runtime is retained. Inspect the host and run: '+a.mcp.command+' '+args.join(' ')+', then rerun uninstall.');
+  const agent=AGENTS.find(item=>item.id===id);
+  if(agent)for(const target of agentSkillTargets(agent,o))removeManaged(target,o,'skill');
+ }
+
+ const remainingRecords=[];
+ for(const record of state.mcpEntries){
+  if(!selected.has(record.agentId)){
+   remainingRecords.push(record);
+   continue;
+  }
+  if(!fs.existsSync(record.file))continue;
+  const config=readJsonConfig(record.file);
+  const entry=getEntry(config,record.shape);
+  if(entry&&entryUsesRuntime(entry,record.server,record.shape)){
+   removeServerEntry(config,record.shape);
+   if(!o.dryRun)writeJsonConfig(record.file,config);
+   say('Removed installer-created MCP entry: '+record.file);
+  }else if(entry){
+   say('Preserved MCP entry changed after Vexolith setup: '+record.file);
   }
  }
+
+ for(const id of ids){
+  const agent=AGENTS.find(item=>item.id===id);
+  if(!agent)continue;
+  if(o.scope==='project'&&agent.id==='codex'){
+   removeCodexProjectEntry(codexProjectConfig(o.projectRoot),o);
+   continue;
+  }
+  if(agent.mcp.kind==='json'){
+   const hasRecord=state.mcpEntries.some(record=>record.agentId===agent.id);
+   if(!hasRecord){
+    const file=getConfigFile(agent,o);
+    if(file&&fs.existsSync(file)){
+     const config=readJsonConfig(file);
+     const entry=getEntry(config,agent.mcp.shape);
+     const runtimeServer=path.join(RUNTIME,'mcp-server','index.js');
+     if(entry&&entryUsesRuntime(entry,runtimeServer,agent.mcp.shape)){
+      if(o.scope==='global')retainRuntime=true;
+      say('Preserved a matching MCP entry that was not created by this installer: '+file);
+     }else if(entry){
+      say('Kept unrelated MCP entry: '+file);
+     }
+    }
+   }
+  }else if(agent.mcp.kind==='cli'){
+   const args=o.scope==='project'&&(agent.id==='claude-code'||agent.id==='gemini-cli')
+    ?[...agent.mcp.remove,'--scope','project']
+    :agent.mcp.remove;
+   const attached=hostAttached(agent,o,path.join(RUNTIME,'mcp-server','index.js'));
+   if((attached===true||attached===null)&&o.scope==='global')retainRuntime=true;
+   if(attached===true)say('Verified CLI-managed MCP entry remains attached and was not removed automatically. Verify the target, run: '+agent.mcp.command+' '+args.join(' ')+', then rerun uninstall to remove the shared runtime.');
+   else if(attached===null)say('Could not verify the CLI-managed MCP entry because the provider CLI is missing or its MCP list command failed. To avoid breaking a possible existing connection, the shared runtime is retained. Inspect the host and run: '+agent.mcp.command+' '+args.join(' ')+', then rerun uninstall.');
+  }
+ }
+
+ if(!o.dryRun){
+  state.mcpEntries=remainingRecords;
+  if(remainingRecords.length)writeInstallerState(o,state);
+  else removeEmptyInstallerState(o);
+ }
+ // A partial global uninstall must not remove a shared runtime used by another
+ // host that was not selected for removal.
+ if(o.scope==='global'&&o.agents.length>0)retainRuntime=true;
+ if(o.scope==='global'&&remainingRecords.length>0)retainRuntime=true;
+
  if(o.scope==='global'&&!retainRuntime){
   removeManaged(RUNTIME,o,'runtime');
   if(!o.dryRun){
@@ -303,9 +355,9 @@ function uninstall(o){
    try{fs.rmdirSync(path.join(HOME,'.vexolith'));}catch{}
   }
  }else if(o.scope==='global'&&retainRuntime){
-  say('Shared runtime retained at '+RUNTIME+' so the remaining CLI MCP entry does not become broken. Remove that entry and rerun uninstall.');
+  say('Shared runtime retained at '+RUNTIME+' because another installer-owned or pre-existing MCP connection may still reference it.');
  }else say('Shared user-level runtime was retained; project uninstall does not remove global Vexolith files.');
- say('Uninstall complete; unmarked settings were preserved.');
+ say('Uninstall complete; unmarked settings and pre-existing matching entries were preserved.');
 }
 function hostAttached(agent,o,server){
  if(!agent)return false;
