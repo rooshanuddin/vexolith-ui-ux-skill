@@ -269,6 +269,13 @@ if (!skill.includes('business-visual-dna.json before UI implementation')) {
   errors.push('Skill must require a persisted Business Visual DNA artifact before implementation');
 }
 
+const coreContracts = require('../packages/core/contracts');
+const expectedWorkflowPhases = ['brief', 'research', 'strategy', 'design', 'architecture', 'motion', 'implementation', 'verification', 'production', 'distribution', 'handoff'];
+if (coreContracts.SCHEMA_VERSION !== 2) errors.push('Project contract schema must be version 2');
+if (JSON.stringify(coreContracts.PHASES) !== JSON.stringify(expectedWorkflowPhases)) {
+  errors.push('Core project phases must match the documented 11-phase workflow order');
+}
+if (typeof coreContracts.migrateProject !== 'function') errors.push('Project contract must migrate legacy v1 state');
 const rootPackage = parseJson('package.json');
 if (rootPackage && rootPackage.version !== '2.5.0-alpha.1') {
   errors.push('Root package version does not match the skill version');
