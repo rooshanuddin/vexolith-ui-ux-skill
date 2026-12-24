@@ -153,6 +153,7 @@ test('project-scoped Cline setup never writes to the user-global MCP settings fi
   assert.equal(setup.status, 0, setup.stderr || setup.stdout);
   assert.equal(fs.existsSync(path.join(home, '.cline', 'data', 'settings', 'cline_mcp_settings.json')), false);
   assert.equal(fs.existsSync(path.join(project, '.agents', 'skills', 'vexolith', 'SKILL.md')), true);
+  assert.equal(fs.existsSync(path.join(project, '.cline', 'skills', 'vexolith', 'SKILL.md')), true);
   const runtime = path.join(home, '.vexolith', 'runtime', 'mcp-server', 'index.js');
   assert.equal(fs.existsSync(runtime), true);
   const remove = spawnSync(process.execPath, [
@@ -160,5 +161,39 @@ test('project-scoped Cline setup never writes to the user-global MCP settings fi
   ], { encoding: 'utf8', env, timeout: 30000 });
   assert.equal(remove.status, 0, remove.stderr || remove.stdout);
   assert.equal(fs.existsSync(runtime), true);
+  assert.equal(fs.existsSync(path.join(project, '.agents', 'skills', 'vexolith')), false);
+  assert.equal(fs.existsSync(path.join(project, '.cline', 'skills', 'vexolith')), false);
+  fs.rmSync(temp, { recursive: true, force: true });
+});
+
+
+test('project-scoped Cursor install and uninstall remove both native skill and MCP config', () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'vexolith-cursor-project-'));
+  const home = path.join(temp, 'home');
+  const project = path.join(temp, 'project');
+  fs.mkdirSync(home, { recursive: true });
+  fs.mkdirSync(project, { recursive: true });
+  const cli = path.join(__dirname, 'cli.js');
+  const env = { ...process.env, HOME: home, USERPROFILE: home };
+  const setup = spawnSync(process.execPath, [
+    cli, 'setup', '--scope', 'project', '--project', project,
+    '--agent', 'cursor', '--no-deps'
+  ], { encoding: 'utf8', env, timeout: 30000 });
+  assert.equal(setup.status, 0, setup.stderr || setup.stdout);
+  const sharedSkill = path.join(project, '.agents', 'skills', 'vexolith', 'SKILL.md');
+  const nativeSkill = path.join(project, '.cursor', 'skills', 'vexolith', 'SKILL.md');
+  const config = path.join(project, '.cursor', 'mcp.json');
+  assert.equal(fs.existsSync(sharedSkill), true);
+  assert.equal(fs.existsSync(nativeSkill), true);
+  assert.ok(JSON.parse(fs.readFileSync(config, 'utf8')).mcpServers.vexolith);
+
+  const remove = spawnSync(process.execPath, [
+    cli, 'uninstall', '--scope', 'project', '--project', project, '--agent', 'cursor'
+  ], { encoding: 'utf8', env, timeout: 30000 });
+  assert.equal(remove.status, 0, remove.stderr || remove.stdout);
+  assert.equal(fs.existsSync(path.dirname(sharedSkill)), false);
+  assert.equal(fs.existsSync(path.dirname(nativeSkill)), false);
+  const remaining = JSON.parse(fs.readFileSync(config, 'utf8'));
+  assert.equal(remaining.mcpServers, undefined);
   fs.rmSync(temp, { recursive: true, force: true });
 });
