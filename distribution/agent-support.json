@@ -11,7 +11,7 @@
       "SKILL.md",
       "knowledge/**"
     ],
-    "note": "The universal installer writes one global copy. Some providers also receive their documented native directory; adapters that discover ~/.agents/skills reuse the canonical copy to avoid duplicate skill IDs."
+    "note": "The installer writes one shared global copy. Claude Code receives its separately documented ~/.claude/skills path; interoperable Agent Skills hosts reuse ~/.agents/skills to avoid duplicate IDs."
   },
   "agents": [
     {
@@ -49,7 +49,7 @@
       "name": "Cursor",
       "level": "native-skill-and-mcp",
       "skillPaths": [
-        "~/.cursor/skills/vexolith"
+        "~/.agents/skills/vexolith"
       ],
       "mcp": "Native ~/.cursor/mcp.json mcpServers adapter",
       "docs": "https://docs.cursor.com/context/mcp"
@@ -59,7 +59,7 @@
       "name": "Cline",
       "level": "native-skill-and-mcp",
       "skillPaths": [
-        "~/.cline/skills/vexolith"
+        "~/.agents/skills/vexolith"
       ],
       "mcp": "Native cline_mcp_settings.json adapter; autoApprove remains empty",
       "docs": "https://docs.cline.bot/mcp/mcp-overview"
