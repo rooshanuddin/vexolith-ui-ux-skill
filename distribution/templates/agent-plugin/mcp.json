@@ -5,11 +5,13 @@
       "type": "stdio",
       "command": "node",
       "args": [
-        "${PLUGIN_ROOT}/mcp-server/index.js"
+        "${PLUGIN_ROOT}/mcp-bootstrap.js"
       ],
       "cwd": "${PLUGIN_ROOT}",
       "env": {
-        "VEXOLITH_PROJECT_ROOT": "${PLUGIN_ROOT}/.vexolith"
+        "VEXOLITH_PLUGIN_ROOT": "${PLUGIN_ROOT}",
+        "VEXOLITH_PLUGIN_DATA": "${PLUGIN_DATA}",
+        "VEXOLITH_PROJECT_ROOT": "${PLUGIN_DATA}/project"
       }
     }
   }
