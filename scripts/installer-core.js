@@ -21,14 +21,14 @@ const AGENTS = Object.freeze([
     id: 'codex',
     name: 'Codex CLI and Codex IDE',
     binaries: ['codex'],
-    skillPaths: ['.codex/skills/vexolith'],
+    skillPaths: [],
     mcp: { kind: 'cli', command: 'codex', add: ['mcp', 'add', MANAGED_SERVER_NAME, '--', '{{node}}', '{{server}}'], remove: ['mcp', 'remove', MANAGED_SERVER_NAME], docs: 'https://developers.openai.com/codex/mcp' }
   },
   {
     id: 'opencode',
     name: 'OpenCode',
     binaries: ['opencode'],
-    skillPaths: ['.config/opencode/skills/vexolith'],
+    skillPaths: [],
     mcp: { kind: 'json', file: '.config/opencode/opencode.json', shape: 'opencode', docs: 'https://opencode.ai/docs/mcp-servers' }
   },
   {
@@ -49,14 +49,14 @@ const AGENTS = Object.freeze([
     id: 'qwen-code',
     name: 'Qwen Code',
     binaries: ['qwen'],
-    skillPaths: ['.qwen/skills/vexolith'],
+    skillPaths: [],
     mcp: { kind: 'json', file: '.qwen/settings.json', shape: 'mcpServers', docs: 'https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/' }
   },
   {
     id: 'antigravity',
     name: 'Google Antigravity',
     binaries: ['agy', 'antigravity'],
-    skillPaths: ['.gemini/config/skills/vexolith'],
+    skillPaths: [],
     mcp: { kind: 'json', file: '.gemini/config/mcp_config.json', shape: 'mcpServers', docs: 'https://antigravity.google/docs/mcp/' }
   },
   {
