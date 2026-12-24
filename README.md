@@ -1,9 +1,9 @@
 # Vexolith — Design Engineering for Coding Agents
 
-Vexolith is a model-independent design engineering system for AI coding agents. It turns
-design intent into a traceable workflow: inspect the product and repository, research real
-references, define original art direction, validate the architecture and motion, implement
-the work, and evaluate production readiness with evidence.
+Vexolith is a model-independent business-aware design engineering system for AI coding agents. It turns
+plain-language business requests into category research, a distinct experience archetype,
+Business Visual DNA, original art direction, a business-specific Three.js scene, implementation
+and evidence-based verification.
 
 The product landing page is \`landing.html\`. The current branch is an internal alpha; it is
 not a production release and has not been approved or published in provider marketplaces.
@@ -58,7 +58,7 @@ Start the local stdio MCP server:
 node mcp-server/index.js
 ~~~
 
-The MCP server exposes 36 tools. The shared motion-system recommender always includes the mandatory Three.js scene plan. Project data defaults to the current working directory's
+The MCP server exposes 36 tools. The shared motion-system recommender always includes the mandatory Three.js scene plan. The shared motion-system recommender always includes the mandatory Three.js scene plan. Project data defaults to the current working directory's
 \`.vexolith/projects/\` folder; set \`VEXOLITH_PROJECT_ROOT\` to an explicit project data
 directory when the host runs from a different working directory.
 
