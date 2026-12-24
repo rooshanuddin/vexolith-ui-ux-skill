@@ -98,6 +98,7 @@ test('motion system produces a coherent token and choreography contract', () => 
   assert.equal(result.choreography.length, 5);
   assert.ok(result.threeDStack.recommendations.some(item => item.id === 'react-three-fiber'));
   assert.ok(result.accessibility.some(item => item.includes('prefers-reduced-motion')));
+  assert.ok(result.motionShortlist.recommendations.some(item => item.selectedImplementation === 'motion'));
 });
 
 test('library registry exposes a substantial verified inventory and inspiration sources', () => {
