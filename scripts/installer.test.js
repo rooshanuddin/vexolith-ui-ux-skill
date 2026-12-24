@@ -26,6 +26,9 @@ test('JSONC parser removes comments and trailing commas without altering URL str
   const parsed = JSON.parse(stripJsonComments(raw));
   assert.equal(parsed.url, 'https://example.com/a//b');
   assert.equal(parsed.mcpServers.other.args[0], 'server.js');
+  const stringWithJsonPunctuation = JSON.parse(stripJsonComments('{"text":", } and , ]", "array": [1, 2,],}'));
+  assert.equal(stringWithJsonPunctuation.text, ', } and , ]');
+  assert.deepEqual(stringWithJsonPunctuation.array, [1, 2]);
 });
 
 test('JSON config updates preserve unrelated server entries', () => {
@@ -84,6 +87,7 @@ test('CLI defaults to global automatic setup and accepts explicit agent lists', 
   assert.equal(defaults.command, 'setup');
   assert.equal(defaults.scope, 'global');
   assert.equal(defaults.mcp, true);
+  assert.equal(parseArgs(['setup', '--auto']).auto, true);
   assert.deepEqual(parseArgs(['setup', '--agent', 'codex,opencode']).agents, ['codex', 'opencode']);
   assert.equal(parseArgs(['setup', '--scope', 'project']).scope, 'project');
   assert.equal(parseArgs(['setup', '--with-browser']).browser, true);
