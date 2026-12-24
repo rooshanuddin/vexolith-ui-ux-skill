@@ -132,12 +132,17 @@ function validateBusinessVisualDNA(doc){
   const scene=doc.threeDScene;
   if(obj(scene,'threeDScene')){
     for(const k of ['purpose','frameworkAdapter','renderer','sceneGraph','geometryMaterialStrategy','cameraPath','lights','interactionModel','assetPolicy','fallback'])req(scene[k],'threeDScene.'+k);
-    if(!obj(scene.renderBudget,'threeDScene.renderBudget')){}else for(const k of ['startupMs','gpuMemoryMB','maxDpr','drawCalls','assetWeightMB'])if(!Number.isFinite(Number(scene.renderBudget[k]))||Number(scene.renderBudget[k])<=0)err('threeDScene.renderBudget.'+k+' must be a positive number');
+    if(!obj(scene.renderBudget,'threeDScene.renderBudget')){}else for(const k of ['startupMs','gpuMemoryMB','maxDpr','drawCalls','assetWeightMB']){
+      const value=scene.renderBudget[k];
+      if(value===null||value===undefined)gap('threeDScene.renderBudget.'+k+' is missing');
+      else if(typeof value!=='number'||!Number.isFinite(value)||value<=0)err('threeDScene.renderBudget.'+k+' must be a positive number');
+    }
   }
 
   const motion=doc.motionScore;
   if(obj(motion,'motionScore')){
     arr(motion.triggers,'motionScore.triggers');
+    if(Array.isArray(motion.triggers)&&!motion.triggers.length)gap('Document at least one motion trigger.');
     if(obj(motion.states,'motionScore.states'))for(const k of ['initial','intermediate','final'])req(motion.states[k],'motionScore.states.'+k);
     for(const k of ['timingEasingStagger','scrollMapping','interruption','reducedMotion'])req(motion[k],'motionScore.'+k);
   }
@@ -152,7 +157,11 @@ function validateBusinessVisualDNA(doc){
     req(dom.canvasBoundary,'domContract.canvasBoundary');
   }
   const budgets=doc.qualityBudgets;
-  if(obj(budgets,'qualityBudgets'))for(const k of ['startupMs','gpuMemoryMB','maxDpr','drawCalls','assetWeightMB','mainThreadMs'])if(!Number.isFinite(Number(budgets[k]))||Number(budgets[k])<=0)err('qualityBudgets.'+k+' must be a positive number');
+  if(obj(budgets,'qualityBudgets'))for(const k of ['startupMs','gpuMemoryMB','maxDpr','drawCalls','assetWeightMB','mainThreadMs']){
+    const value=budgets[k];
+    if(value===null||value===undefined)gap('qualityBudgets.'+k+' is missing');
+    else if(typeof value!=='number'||!Number.isFinite(value)||value<=0)err('qualityBudgets.'+k+' must be a positive number');
+  }
   const risks=doc.rightsAndRisk;
   if(obj(risks,'rightsAndRisk')){
     for(const k of ['softwareLicenses','assetRights','consent','privacy','claimsToVerify'])arr(risks[k],'rightsAndRisk.'+k);
