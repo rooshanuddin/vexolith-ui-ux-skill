@@ -33,6 +33,18 @@ The command:
 
 Restart the agent if it does not refresh its skill list automatically.
 
+## Business Visual DNA workflow
+
+The shared MCP exposes four project-scoped Business Visual DNA operations: `vexolith.business-dna.create`, `vexolith.business-dna.validate`, `vexolith.business-dna.save`, and `vexolith.business-dna.get`. Use `vexolith.design.catalog` to inspect the vertical and archetype registries, then call `vexolith.vertical.get` with the inferred `vertical` and optional `subvertical`.
+
+Interpret the resolver explicitly:
+- `matched`: use the returned canonical vertical and subvertical in the DNA artifact.
+- `needs-research`: preserve the user's niche wording and research it; do not silently substitute a nearby category. Record an explicit assumption/question and clear the readiness gap with evidence or an approved registry update.
+- `custom`: keep the business brief-led rather than forcing it into a predefined category.
+- `unresolved`: do not invent a category mapping. Use a custom profile or ask one focused question when the distinction changes the experience.
+
+A draft may be saved while research is incomplete. `ready` and `approved` require source-backed business facts and competitor/exemplar research, capture dates and viewport metadata, and actual evidence/asset files on disk under the active project root. Missing screenshots, symlinked evidence, unresolved subverticals, or undocumented competitor gaps block sign-off.
+
 ## Commands
 
 ```bash
@@ -110,7 +122,7 @@ Global installs are stored under:
 
 The installer backs up existing JSON/JSONC config files before editing them. Backups are stored outside the project at `~/.vexolith/backups/` and are intentionally retained after uninstall. It adds or updates only the named `vexolith` MCP entry; unrelated servers are kept. Rewriting JSONC to JSON preserves data entries but normalizes formatting and removes comments; the backup retains the original file. If a different server already uses the name `vexolith`, setup stops instead of overwriting it. Cline's `autoApprove` remains empty. `CLINE_DIR` relocates Cline's global configuration root and native Skill directory together; `CLINE_MCP_SETTINGS_PATH` and `CLINE_DATA_DIR` override the MCP settings file and data directory independently.
 
-The doctor starts the installed MCP server, performs an initialize + tools/list handshake, and checks that all 36 tools—including the business catalog and Three.js recommendations—are available. Project records created by Vexolith 2.4 are migrated from schema v1 to v2 on first read; the migration preserves completed work while aligning the phase order with the 11-phase skill workflow. For release evaluation, a visual website/product cannot mark `threeDScene` not applicable. A non-visual artifact must set `deliverableType: "non_visual"` and supply `nonVisualReason`.
+The doctor starts the installed MCP server, performs an initialize + tools/list handshake, and checks that all 40 tools—including canonical subvertical resolution, the Business Visual DNA lifecycle, motion intelligence and Three.js recommendations—are available. Project records created by Vexolith 2.4 are migrated from schema v1 to v2 on first read; the migration preserves completed work while aligning the phase order with the 11-phase skill workflow. For release evaluation, a visual website/product cannot mark `threeDScene` not applicable. A non-visual artifact must set `deliverableType: "non_visual"` and supply `nonVisualReason`.
 
 Project-scope Codex setup writes a clearly marked block to `.codex/config.toml`; Claude Code and Gemini CLI use their project scopes, while hosts without a safe project-level MCP route are left for manual configuration. Project-scope host config points to the shared runtime in the current user's home directory and is therefore machine-specific: do not commit those generated MCP entries for team use. Add the relevant config file to `.git/info/exclude` or `.gitignore`, or use global scope for personal installations. Project uninstall removes only project files/configuration and deliberately retains the shared user runtime. Global uninstall removes the managed user runtime. Uninstall removes only directories containing a Vexolith ownership marker. It leaves unmarked files and unknown MCP entries untouched. CLI-managed host entries may display their explicit provider removal command rather than deleting an entry the installer cannot independently verify.
 

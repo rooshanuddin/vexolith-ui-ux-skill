@@ -200,7 +200,7 @@ test('documented competitor unavailability is a valid alternative to two direct 
     await writeEvidenceFiles(root,dna);
     const result=validateBusinessVisualDNA(dna,{projectRoot:root});
     assert.deepEqual(result.errors,[]);
-    assert.deepEqual(result.readinessGaps,[]);
+    assert.deepEqual(result.readinessGaps,[],JSON.stringify(result.readinessGaps,null,2));
     assert.equal(result.ready,true);
     assert.ok(result.warnings.some(warning=>warning.includes('Direct competitor evidence is unavailable')));
   }finally{

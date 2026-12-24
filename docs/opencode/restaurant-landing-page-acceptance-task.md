@@ -37,8 +37,10 @@ OpenCode must:
 1. Inspect the target repository and identify existing framework, routing, styling, build/test scripts and constraints. Preserve working code and data; do not replace the project architecture without a concrete reason.
 2. Infer a plausible restaurant subvertical, business model, target audience, market assumptions and primary visitor conversion. When details are missing, use a clearly labeled fictional demo business and record assumptions; do not invent facts and present them as real.
 3. Read the Business Visual DNA vertical matrix and select the best experience archetype. A restaurant category by itself is not a layout or visual direction.
+   - Call `vexolith.design.catalog`, then `vexolith.vertical.get` with the inferred vertical and subvertical.
+   - Record the resolver result. For `matched`, use canonical values. For `needs-research`, preserve the niche wording and collect evidence; never silently substitute a nearby subvertical. For `custom` or `unresolved`, state the reasoning and keep the category brief-led.
 4. Research 2–3 relevant restaurants or food brands for category conventions, information architecture and conversion patterns. Research 2–4 visual references selected for the inferred archetype, including the MotionSites case-study file and relevant Awwwards/Landing Love examples. Use official technical documentation for the actual scene implementation.
-5. Produce `business-visual-dna.json` before UI implementation. Also create:
+5. Produce `business-visual-dna.json` before UI implementation. Save it as a draft, call `vexolith.business-dna.validate`, and do not mark it ready until all evidence artifacts have been written to disk under the active project root. Verified facts must map to reachable official-business source records; competitors must have mapped artifact-backed observations, or a clear `competitorsUnavailableReason` must document why direct competitors cannot be verified. Reachable business, competitor and visual reference records must include capture date and viewport dimensions/device. Also create:
    - `research/competitor-map.md`
    - `research/reference-cards.md`
    - `design/three-scene-storyboard.md`
@@ -86,6 +88,8 @@ Record:
 - The agent only writes a 3D plan but does not implement the scene.
 - The scene is the only way to read the menu or use the primary action.
 - The system skips business research or the Business Visual DNA artifact.
+- The Business Visual DNA artifact claims ready/approved while source or asset evidence files are missing, outside the project root, or reached through symlinks.
+- The artifact silently maps an unlisted subvertical to a different registered subvertical without evidence and an explicit decision.
 - It presents fabricated business facts as real.
 - Reduced-motion, mobile/touch, keyboard or WebGL-fallback behavior is broken.
 - Premium/unclear-license assets or paid services are required.
@@ -104,7 +108,8 @@ A passing demo needs every automatic gate cleared and at least 20/25. A visually
 Return:
 - installed Vexolith package version and proof the package is installed, not locally substituted;
 - MCP tools that were successfully called;
-- inferred vertical, subvertical, business model and selected archetypes;
+- inferred vertical, original subvertical wording, canonical taxonomy resolution result, business model and selected archetypes;
+- Business Visual DNA validation status, readiness gaps, capture dates/viewports, and proof every ready-state evidence path resolves to an existing regular file inside the project root;
 - one-paragraph explanation of the visual thesis;
 - path to every Business Visual DNA/research/scene artifact;
 - exact Three.js scene implementation location and proof it rendered;
