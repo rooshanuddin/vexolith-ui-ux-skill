@@ -158,6 +158,29 @@ test('migrates v1 projects into the documented phase order without losing progre
   assert.equal(legacy.schemaVersion, 1);
 });
 
+test('project store persists migrated legacy state on first read', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-migrate-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const file = path.join(root, '.vexolith', 'projects', 'old-project.json');
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  await fs.writeFile(file, JSON.stringify({
+    schemaVersion: 1, id: 'old-project', name: 'Old project', vertical: 'saas',
+    objective: 'Ship a product', audience: null, constraints: [],
+    phase: 'production',
+    completedPhases: ['brief', 'research', 'strategy', 'design', 'motion', 'implementation', 'verification', 'handoff'],
+    artifacts: {}, references: [], decisions: [], submissions: [], releaseReports: [],
+    createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-02T00:00:00.000Z'
+  }), 'utf8');
+  const store = new ProjectStore(root);
+  const loaded = await store.get('old-project');
+  assert.equal(loaded.schemaVersion, 2);
+  assert.equal(loaded.phase, 'production');
+  assert.ok(loaded.completedPhases.includes('architecture'));
+  assert.ok(!loaded.completedPhases.includes('handoff'));
+  const persisted = JSON.parse(await fs.readFile(file, 'utf8'));
+  assert.equal(persisted.schemaVersion, 2);
+});
+
 test('project store lists valid records with optional vertical and phase filters', async (t) => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-list-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
