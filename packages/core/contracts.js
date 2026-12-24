@@ -2,7 +2,8 @@
 
 const SCHEMA_VERSION = 1;
 
-const VERTICALS = Object.freeze([
+const BUSINESS_VERTICAL_MATRIX = require('../../knowledge/business-visual-dna/vertical-matrix.json');
+const VERTICALS = Object.freeze([...new Set([
   'agency',
   'freelancer',
   'saas',
@@ -10,8 +11,10 @@ const VERTICALS = Object.freeze([
   'developer-tool',
   'fashion',
   'restaurant',
-  'custom'
-]);
+  'real-estate',
+  'custom',
+  ...BUSINESS_VERTICAL_MATRIX.verticals.map(item => item.id)
+])]);
 
 const PHASES = Object.freeze([
   'brief',
