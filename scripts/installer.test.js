@@ -61,6 +61,7 @@ test('OpenCode uses its native mcp.servers configuration shape', () => {
 test('Cline entry never pre-approves tools', () => {
   const entry = makeServerEntry('/runtime/mcp-server/index.js', '/node', true);
   assert.deepEqual(entry.autoApprove, []);
+  assert.equal(entry.disabled, undefined);
 });
 
 test('JSON config write creates a backup before replacing an existing file', () => {
@@ -80,8 +81,10 @@ test('ownership marker is explicit and does not claim unmarked paths', () => {
   const directory = path.join(temp, 'managed');
   fs.mkdirSync(directory);
   assert.equal(isManaged(directory), false);
-  writeMarker(directory, { managedBy: 'vexolith-installer', kind: 'skill' });
+  writeMarker(directory, { managedBy: 'vexolith-installer', schemaVersion: 1, kind: 'skill', target: directory });
   assert.equal(isManaged(directory), true);
+  writeMarker(directory, { managedBy: 'vexolith-installer', schemaVersion: 1, kind: 'runtime', target: path.join(temp, 'other') });
+  assert.equal(isManaged(directory), false);
   fs.rmSync(temp, { recursive: true, force: true });
 });
 
