@@ -108,6 +108,7 @@ Before selecting visual references, read:
 - knowledge/business-visual-dna/vertical-matrix.json for business categories and subcategories.
 - knowledge/business-visual-dna/experience-archetypes.json for visitor-task archetypes.
 - knowledge/business-visual-dna/research-protocol.md for evidence capture and video decomposition.
+- knowledge/business-visual-dna/reference-cases/motionsites-food-and-property.md for evidence-graded food and property exemplars.
 
 Classify both the business vertical/subvertical and the visitor's experience archetype. An
 industry name is not a visual template. A restaurant may need a dish transformation, flavor
@@ -251,7 +252,7 @@ Call \`vexolith.motion.system.recommend\` to create the motion-system blueprint.
 - One signature sequence plus restrained supporting feedback.
 - Library stack and license-aware alternatives.
 - Accessibility, interruption, native-scroll and performance contracts.
-- Optional 3D scene plan and static fallbacks.
+- Mandatory business-specific Three.js scene plan, progressive fallback and performance budget.
 
 Use \`vexolith.motion.recommend\` for narrower interaction-specific shortlists and \`vexolith.motion.validate\` for the final sequence plan. Do not apply every pattern returned by the catalogue.
 
