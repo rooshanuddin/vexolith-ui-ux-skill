@@ -280,3 +280,28 @@ test('Cline global MCP config honors CLINE_DIR when CLINE_DATA_DIR is unset', ()
   assert.deepEqual(parsed.mcpServers.vexolith.autoApprove, []);
   fs.rmSync(temp, { recursive: true, force: true });
 });
+
+
+test('global uninstall retains shared runtime when a detected CLI host cannot be inspected', () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'vexolith-unverified-cli-'));
+  const home = path.join(temp, 'home');
+  const emptyPath = path.join(temp, 'empty-path');
+  fs.mkdirSync(path.join(home, '.codex'), { recursive: true });
+  fs.mkdirSync(emptyPath, { recursive: true });
+  const cli = path.join(__dirname, 'cli.js');
+  const env = { ...process.env, HOME: home, USERPROFILE: home, PATH: emptyPath };
+  const setup = spawnSync(process.execPath, [
+    cli, 'setup', '--scope', 'global', '--agent', 'codex', '--no-deps'
+  ], { encoding: 'utf8', env, timeout: 30000 });
+  assert.equal(setup.status, 0, setup.stderr || setup.stdout);
+  const runtime = path.join(home, '.vexolith', 'runtime', 'mcp-server', 'index.js');
+  assert.equal(fs.existsSync(runtime), true);
+
+  const remove = spawnSync(process.execPath, [
+    cli, 'uninstall'
+  ], { encoding: 'utf8', env, timeout: 30000 });
+  assert.equal(remove.status, 0, remove.stderr || remove.stdout);
+  assert.equal(fs.existsSync(runtime), true);
+  assert.match(remove.stdout, /shared runtime is retained|Shared runtime retained/i);
+  fs.rmSync(temp, { recursive: true, force: true });
+});
