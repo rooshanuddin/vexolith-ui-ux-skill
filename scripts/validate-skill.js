@@ -76,6 +76,7 @@ const requiredPaths = [
   'knowledge/verticals/custom.yaml',
   'knowledge/motion/patterns.yaml',
   'knowledge/motion/catalog.md',
+  'knowledge/motion/implementation-recipes.md',
   'knowledge/design-system/color-intelligence.md',
   'knowledge/design-system/visual-catalog.json',
   'knowledge/visual-craft/acceptance.md',
@@ -133,6 +134,13 @@ if (assetManifest) {
       if (!asset.path || !exists(asset.path)) errors.push('Asset manifest path is missing: ' + (asset.path || 'unnamed'));
     }
   }
+}
+
+const visualCatalog = parseJson('knowledge/design-system/visual-catalog.json');
+if (visualCatalog) {
+  if (!Array.isArray(visualCatalog.palettes) || visualCatalog.palettes.length < 10) errors.push('Visual catalog must contain at least 10 palette directions');
+  if (!Array.isArray(visualCatalog.motion) || visualCatalog.motion.length < 80) errors.push('Visual catalog must contain at least 80 motion patterns');
+  if (!Array.isArray(visualCatalog.easingFunctions) || visualCatalog.easingFunctions.length < 8) errors.push('Visual catalog must define easing functions');
 }
 
 const rootPackage = parseJson('package.json');
