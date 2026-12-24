@@ -89,7 +89,7 @@ Choose one primary DOM motion engine per page/app and a Three.js renderer for th
 - **CSS transitions/keyframes:** default for small hover, focus, press and simple state changes.
 - **Web Animations API:** imperative browser-native animation with no extra runtime package.
 - **Motion:** React/DOM choreography, gestures, layout changes and scroll-linked animation.
-- **GSAP:** detailed cross-element timelines, scroll orchestration, SVG morphing or motion paths when its additional control is justified. It is free for commercial use under the GSAP Standard License; it is not an MIT/Apache substitute.
+- **GSAP:** detailed cross-element timelines, scroll orchestration, SVG morphing or motion paths when its additional control is justified. Its Standard No Charge License permits commercial use on websites, web applications and digital interfaces, but prohibits use in tools that let users create, edit or manage visual animations in a way that competes with Webflow-style animation builders without prior written permission. It is a custom license, not an MIT/Apache substitute. Declare `hasVisualAnimationBuilder` before recommending it.
 - **Theatre.js Core:** authored keyframe/timeline choreography for 3D or DOM; Studio remains a separate AGPL development tool.
 - **Lottie player:** short, pre-rendered vector animations where vector assets are properly licensed.
 - **Lenis:** optional smooth scrolling only when the product has a genuine reason; do not hijack native scroll.
