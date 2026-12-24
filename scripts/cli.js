@@ -83,7 +83,7 @@ function getConfigFile(agent,o){
  if(agent.id==='cursor')return path.join(o.projectRoot,'.cursor','mcp.json');
  if(agent.id==='qwen-code')return path.join(o.projectRoot,'.qwen','settings.json');
  if(agent.id==='antigravity')return path.join(o.projectRoot,'.agents','mcp_config.json');
- if(agent.id==='cline')return process.env.CLINE_MCP_SETTINGS_PATH||path.join(process.env.CLINE_DATA_DIR||HOME,'.cline','data','settings','cline_mcp_settings.json');
+ if(agent.id==='cline')return process.env.CLINE_MCP_SETTINGS_PATH||path.join(process.env.CLINE_DATA_DIR||path.join(HOME,'.cline','data'),'settings','cline_mcp_settings.json');
  return null;
 }
 function getEntry(c,shape){return shape==='opencode'?c.mcp?.servers?.vexolith:shape==='vscode'?c.servers?.vexolith:c.mcpServers?.vexolith;}
@@ -225,7 +225,7 @@ function listAgents(){
  say('Any MCP-compatible host can connect to ~/.vexolith/runtime/mcp-server/index.js.');
  say('ChatGPT web requires a hosted remote MCP endpoint; this local installer does not create one.');
 }
-function help(){say('Vexolith universal installer\n\n  vexolith setup [--auto | --all | --agent id,id] [--scope global|project]\n  vexolith doctor\n  vexolith update [options]\n  vexolith uninstall [--agent id]\n  vexolith list\n\n  --with-browser  Install optional Playwright and Chromium\n  --no-mcp        Install the skill only\n  --no-deps       Copy runtime without npm install\n  --dry-run       Preview changes\n  --force         Replace an unmarked runtime directory');}
+function help(){say('Vexolith universal installer\n\n  vexolith setup [--auto | --all | --agent id,id] [--scope global|project]\n  vexolith doctor\n  vexolith update [options]\n  vexolith uninstall [--agent id]\n  vexolith list\n\n  --with-browser  Install optional Playwright and Chromium\n  --no-mcp        Install the skill only\n  --no-deps       Copy runtime without npm install\n  --dry-run       Preview changes\n  --force         Back up and replace unmarked install paths');}
 function main(){
  let o;try{o=parseArgs(process.argv.slice(2));}catch(e){process.stderr.write('ERROR: '+e.message+'\n');process.exitCode=1;return;}
  if(o.help||o.command==='help')return help();
