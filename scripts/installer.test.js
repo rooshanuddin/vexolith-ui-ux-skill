@@ -231,6 +231,39 @@ test('project-scoped VS Code Copilot setup installs native Skill and workspace M
   fs.rmSync(temp, { recursive: true, force: true });
 });
 
+test('uninstall preserves a pre-existing Cursor MCP entry that already points to the Vexolith runtime', () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'vexolith-preserve-existing-mcp-'));
+  const home = path.join(temp, 'home');
+  const cursorDir = path.join(home, '.cursor');
+  fs.mkdirSync(cursorDir, { recursive: true });
+  const runtimeServer = path.join(home, '.vexolith', 'runtime', 'mcp-server', 'index.js');
+  const config = path.join(cursorDir, 'mcp.json');
+  fs.writeFileSync(config, JSON.stringify({
+    mcpServers: {
+      vexolith: { command: process.execPath, args: [runtimeServer], env: {} },
+      unrelated: { command: 'node', args: ['keep-me.js'] }
+    }
+  }), 'utf8');
+  const cli = path.join(__dirname, 'cli.js');
+  const env = { ...process.env, HOME: home, USERPROFILE: home };
+  const setup = spawnSync(process.execPath, [
+    cli, 'setup', '--scope', 'global', '--agent', 'cursor', '--no-deps'
+  ], { encoding: 'utf8', env, timeout: 30000 });
+  assert.equal(setup.status, 0, setup.stderr || setup.stdout);
+  const stateFile = path.join(home, '.vexolith', 'installer-state.json');
+  assert.equal(fs.existsSync(stateFile), false, 'an existing connection must not be claimed as installer-owned');
+
+  const remove = spawnSync(process.execPath, [cli, 'uninstall'], {
+    encoding: 'utf8', env, timeout: 30000
+  });
+  assert.equal(remove.status, 0, remove.stderr || remove.stdout);
+  const remaining = JSON.parse(fs.readFileSync(config, 'utf8'));
+  assert.ok(remaining.mcpServers.vexolith);
+  assert.ok(remaining.mcpServers.unrelated);
+  assert.equal(fs.existsSync(runtimeServer), true, 'runtime must remain while a pre-existing connection references it');
+  fs.rmSync(temp, { recursive: true, force: true });
+});
+
 test('global VS Code Copilot setup honors COPILOT_HOME and preserves existing MCP servers', () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'vexolith-copilot-global-'));
   const home = path.join(temp, 'home');
@@ -249,6 +282,9 @@ test('global VS Code Copilot setup honors COPILOT_HOME and preserves existing MC
   assert.ok(parsed.mcpServers.existing);
   assert.ok(parsed.mcpServers.vexolith);
   assert.equal(fs.existsSync(path.join(copilotHome, 'skills', 'vexolith', 'SKILL.md')), true);
+  const ownership = JSON.parse(fs.readFileSync(path.join(home, '.vexolith', 'installer-state.json'), 'utf8'));
+  assert.equal(ownership.mcpEntries.length, 1);
+  assert.equal(ownership.mcpEntries[0].agentId, 'vscode-copilot');
 
   const remove = spawnSync(process.execPath, [
     cli, 'uninstall'
