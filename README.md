@@ -157,7 +157,7 @@ package contents. The templates are not provider approvals or public listings.
 Marketplace distribution is a post-production phase. Before a submission, Vexolith needs a
 release report with evidence for build, runtime, primary conversion, responsive behavior,
 keyboard and accessibility checks, reduced motion, security, performance, legal/licensing,
-documentation and support.
+documentation and support. Visual products must pass the Three.js scene gate; only a report with `deliverableType: non_visual` and a separate `nonVisualReason` can mark that gate not applicable.
 
 The current MCP server is local stdio; no hosted multi-tenant remote MCP endpoint exists yet.
 Public remote connector submissions may require HTTPS transport, authentication/OAuth, domain
