@@ -97,7 +97,7 @@ function entryUsesRuntime(entry,server,shape){
 function codexProjectConfig(projectRoot){return path.join(projectRoot,'.codex','config.toml');}
 function addCodexProjectEntry(file,server,o){
  const current=fs.existsSync(file)?fs.readFileSync(file,'utf8'):'';
- if(/^\\s*\\[mcp_servers(?:\\.|\\s*\\.)["']?vexolith["']?\\s*\\]/m.test(current)||current.includes('# BEGIN VEXOLITH MANAGED MCP')){
+ if(/^\s*\[mcp_servers\.(?:"vexolith"|vexolith)\]\s*$/m.test(current)||current.includes('# BEGIN VEXOLITH MANAGED MCP')){
   if(current.includes(server)&&current.includes('# BEGIN VEXOLITH MANAGED MCP')){say('Codex project MCP already configured: '+file);return true;}
   throw Error('Codex project config already defines mcp_servers.vexolith; left untouched: '+file);
  }
@@ -112,16 +112,16 @@ function addCodexProjectEntry(file,server,o){
   'args = ['+JSON.stringify(server)+']',
   '# END VEXOLITH MANAGED MCP',
   ''
- ].join('\\n');
+ ].join('\n');
  fs.writeFileSync(file,current+block,'utf8');
  say('Codex project MCP configured: '+file);return true;
 }
 function removeCodexProjectEntry(file,o){
  if(!fs.existsSync(file))return;
  const current=fs.readFileSync(file,'utf8');
- const block=/# BEGIN VEXOLITH MANAGED MCP\\r?\\n[\\s\\S]*?# END VEXOLITH MANAGED MCP\\r?\\n?/g;
+ const block=/# BEGIN VEXOLITH MANAGED MCP\r?\n[\s\S]*?# END VEXOLITH MANAGED MCP(?:\r?\n)?/g;
  if(!block.test(current)){say('Kept Codex project config without a Vexolith ownership block: '+file);return;}
- if(!o.dryRun)fs.writeFileSync(file,current.replace(block,'').trimEnd()+'\\n','utf8');
+ if(!o.dryRun)fs.writeFileSync(file,current.replace(block,'').trimEnd()+'\n','utf8');
  say('Removed Codex project MCP block: '+file);
 }
 function configureCli(agent,server,o){
