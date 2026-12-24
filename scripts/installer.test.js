@@ -67,10 +67,12 @@ test('JSON config write creates a backup before replacing an existing file', () 
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'vexolith-installer-'));
   const file = path.join(temp, 'settings.json');
   fs.writeFileSync(file, '{ "other": true }\n');
-  writeJsonConfig(file, { other: true, mcpServers: {} });
-  const backups = fs.readdirSync(temp).filter(name => name.includes('.vexolith-backup-'));
+  const backupDir = path.join(temp, 'backups');
+  writeJsonConfig(file, { other: true, mcpServers: {} }, { backupDir });
+  const backups = fs.readdirSync(backupDir).filter(name => name.endsWith('.bak'));
   assert.equal(backups.length, 1);
-  assert.match(fs.readFileSync(path.join(temp, backups[0]), 'utf8'), /"other": true/);
+  assert.match(fs.readFileSync(path.join(backupDir, backups[0]), 'utf8'), /"other": true/);
+  assert.equal(fs.readdirSync(temp).some(name => name.includes('.vexolith-backup-')), false);
   assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { other: true, mcpServers: {} });
   fs.rmSync(temp, { recursive: true, force: true });
 });
