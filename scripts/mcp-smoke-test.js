@@ -89,7 +89,7 @@ async function main() {
     const listed = await request(2, 'tools/list', {});
     const tools = listed.result && listed.result.tools;
     assert.ok(Array.isArray(tools), 'MCP tools/list returned no tools');
-    assert.equal(tools.length, 34, 'Expected 34 MCP tools');
+    assert.equal(tools.length, 36, 'Expected 36 MCP tools');
     for (const name of [
       'vexolith.reference.capture',
       'vexolith.visual.audit',
@@ -98,6 +98,8 @@ async function main() {
       'vexolith.design.palette.recommend',
       'vexolith.motion.recommend',
       'vexolith.design.catalog',
+      'vexolith.motion.system.recommend',
+      'vexolith.3d.stack.recommend',
       'vexolith.design.contrast',
       'vexolith.design.tokens.validate',
       'vexolith.architecture.validate',
@@ -195,6 +197,26 @@ async function main() {
     assert.ok(visualCatalog.catalog.motionPatternCount >= 80);
     assert.ok(visualCatalog.catalog.easingFunctions.length >= 8);
 
+    const motionSystem = await callTool(33, 'vexolith.motion.system.recommend', {
+      framework: 'react', vertical: 'developer-tool',
+      purpose: 'explain the product and provide responsive interaction feedback',
+      personality: ['precise','confident'], features: ['gesture'],
+      intensity: 'balanced', reducedMotion: true,
+      licensePolicy: 'permissive-only', productKind: 'agent-tool'
+    });
+    assert.equal(motionSystem.status, 'motion-system-blueprint-requires-design-review');
+    assert.ok(motionSystem.tokens.durationMs.normal === 280);
+    assert.ok(motionSystem.accessibility.some(item => item.includes('prefers-reduced-motion')));
+    assert.ok(!motionSystem.libraryStack.recommendations.some(item => item.id === 'react-bits'));
+
+    const threeStack = await callTool(34, 'vexolith.3d.stack.recommend', {
+      framework: 'react', sceneIntent: 'product-showcase',
+      complexity: 'moderate', assetType: 'procedural', features: []
+    });
+    assert.ok(threeStack.recommendations.some(item => item.id === 'three'));
+    assert.ok(threeStack.recommendations.some(item => item.id === 'react-three-fiber'));
+    assert.ok(threeStack.warnings.some(item => item.includes('native document scrolling')));
+
     const contrast = await callTool(19, 'vexolith.design.contrast', {
       foreground: '#000000', background: '#ffffff'
     });
@@ -258,7 +280,7 @@ async function main() {
       /External submission statuses require explicit confirmation/
     );
 
-    console.log('Vexolith MCP smoke test passed: 34 tools, contextual palette and motion recommendations, visual catalog, local visual audit registration, project listing/persistence, design contracts, release gates, distribution readiness, and local submission tracking.');
+    console.log('Vexolith MCP smoke test passed: 36 tools, contextual palette, motion system and 3D stack recommendations, local visual audit registration, project listing/persistence, design contracts, release gates, distribution readiness, and local submission tracking.');
   } finally {
     child.kill('SIGTERM');
     await new Promise(resolve => {
