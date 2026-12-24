@@ -35,6 +35,30 @@ test('free-commercial motion stack can select GSAP with an explicit custom-licen
   assert.ok(gsap.selectionReason.includes('custom license'));
 });
 
+test('GSAP is excluded for visual animation builder products under its Standard No Charge License', () => {
+  const allowedClient = recommendMotionStack({
+    framework: 'vanilla',
+    purpose: ['complex-timelines', 'scroll-storytelling'],
+    features: ['timeline', 'scroll'],
+    licensePolicy: 'free-commercial',
+    productKind: 'agent-tool',
+    hasVisualAnimationBuilder: false
+  });
+  assert.ok(allowedClient.recommendations.some(item => item.id === 'gsap'));
+
+  const visualBuilder = recommendMotionStack({
+    framework: 'vanilla',
+    purpose: ['complex-timelines', 'visual-editor'],
+    features: ['timeline', 'scroll'],
+    licensePolicy: 'free-commercial',
+    productKind: 'agent-tool',
+    hasVisualAnimationBuilder: true
+  });
+  assert.ok(!visualBuilder.recommendations.some(item => item.id === 'gsap'));
+  assert.ok(visualBuilder.rejected.some(item => item.id === 'gsap' && item.reason.includes('Webflow-style animation builders')));
+  assert.throws(() => recommendMotionStack({ hasVisualAnimationBuilder: 'yes' }), /must be a boolean/);
+});
+
 test('permissive-only policy excludes custom GSAP license and React Bits Commons Clause source', () => {
   const result = recommendMotionStack({
     framework: 'react',
