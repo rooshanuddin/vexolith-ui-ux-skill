@@ -147,7 +147,7 @@ function writeInstallerState(o,state){
  state.updatedAt=new Date().toISOString();
  const temporary=file+'.'+process.pid+'.'+require('node:crypto').randomUUID()+'.tmp';
  try{
-  fs.writeFileSync(temporary,JSON.stringify(state,null,2)+'\\n','utf8');
+  fs.writeFileSync(temporary,JSON.stringify(state,null,2)+'\n','utf8');
   fs.renameSync(temporary,file);
  }catch(error){
   try{fs.rmSync(temporary,{force:true});}catch{}
