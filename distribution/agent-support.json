@@ -11,7 +11,7 @@
       "SKILL.md",
       "knowledge/**"
     ],
-    "note": "The canonical portable skill. Provider-specific directories are installed as copies where documented."
+    "note": "The universal installer writes one global copy. Some providers also receive their documented native directory; adapters that discover ~/.agents/skills reuse the canonical copy to avoid duplicate skill IDs."
   },
   "agents": [
     {
@@ -29,7 +29,7 @@
       "name": "Codex CLI / IDE",
       "level": "native-skill-and-mcp",
       "skillPaths": [
-        "~/.codex/skills/vexolith"
+        "~/.agents/skills/vexolith"
       ],
       "mcp": "Codex CLI: codex mcp add vexolith -- node <server>",
       "docs": "https://developers.openai.com/codex/mcp"
@@ -39,7 +39,7 @@
       "name": "OpenCode",
       "level": "native-skill-and-mcp",
       "skillPaths": [
-        "~/.config/opencode/skills/vexolith"
+        "~/.agents/skills/vexolith"
       ],
       "mcp": "Native opencode.json mcp.servers adapter",
       "docs": "https://opencode.ai/docs/mcp-servers"
@@ -69,7 +69,7 @@
       "name": "Qwen Code",
       "level": "native-skill-and-mcp",
       "skillPaths": [
-        "~/.qwen/skills/vexolith"
+        "~/.agents/skills/vexolith"
       ],
       "mcp": "Native ~/.qwen/settings.json mcpServers adapter",
       "docs": "https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/"
@@ -79,7 +79,6 @@
       "name": "Google Antigravity",
       "level": "native-skill-and-mcp",
       "skillPaths": [
-        "~/.gemini/config/skills/vexolith",
         "~/.agents/skills/vexolith"
       ],
       "mcp": "Native ~/.gemini/config/mcp_config.json adapter",
@@ -88,8 +87,10 @@
     {
       "id": "gemini-cli",
       "name": "Gemini CLI",
-      "level": "mcp-native-skill-extension-separate",
-      "skillPaths": [],
+      "level": "agent-skills-and-mcp",
+      "skillPaths": [
+        "~/.agents/skills/vexolith"
+      ],
       "mcp": "Gemini CLI: gemini mcp add --scope user --transport stdio vexolith node <server>",
       "docs": "https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html",
       "note": "The Vexolith extension/GEMINI.md package is a separate native format; the generic Agent Skill path is not represented as native Gemini CLI skill discovery."
@@ -112,7 +113,7 @@
       "node",
       "<absolute-path>/mcp-server/index.js"
     ],
-    "note": "For additional hosts that support the Agent Skills format and/or MCP. This is not a claim of native plugin approval."
+    "note": "This is the default for Agent Skills-compatible hosts. Do not create extra copies in every native folder when the host already discovers ~/.agents/skills."
   },
   "exceptions": [
     {
