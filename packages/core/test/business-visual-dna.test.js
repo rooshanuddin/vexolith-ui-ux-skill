@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const os=require('node:os');
 const path=require('node:path');
-const {BUSINESS_VISUAL_DNA_SCHEMA_VERSION,createBusinessVisualDNA,validateBusinessVisualDNA,ProjectStore}=require('../index');
+const {BUSINESS_VISUAL_DNA_SCHEMA_VERSION,createBusinessVisualDNA,resolveBusinessTaxonomy,validateBusinessVisualDNA,ProjectStore}=require('../index');
 
 function readyDna(){
   const d=createBusinessVisualDNA({status:'ready',projectId:'northstar-cafe'});
