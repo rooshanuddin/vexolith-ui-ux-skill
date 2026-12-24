@@ -74,14 +74,14 @@ Without a global install, prefix later commands with `npm exec --yes --package=g
 | Claude Code | `~/.claude/skills/vexolith` | Claude CLI adapter |
 | Codex CLI / IDE | `~/.agents/skills/vexolith` | Codex CLI adapter |
 | OpenCode | `~/.agents/skills/vexolith` | `opencode.json` adapter |
-| Cursor | `~/.agents/skills/vexolith` | `~/.cursor/mcp.json` adapter |
-| Cline | `~/.agents/skills/vexolith` | Cline MCP settings adapter |
+| Cursor | `~/.cursor/skills/vexolith` (plus shared `.agents/skills`) | `~/.cursor/mcp.json` adapter |
+| Cline | `~/.cline/skills/vexolith` (plus shared `.agents/skills`) | Cline MCP settings adapter |
 | Qwen Code | `~/.agents/skills/vexolith` | Qwen settings adapter |
 | Google Antigravity | `~/.agents/skills/vexolith` | Antigravity MCP config adapter |
 | Gemini CLI | `~/.agents/skills/vexolith` | Gemini CLI adapter |
 | Windsurf | Generic skill path where supported | MCP adapter only |
 
-The shared skill is placed once in `~/.agents/skills/vexolith`; Claude Code also receives its own documented native skill directory. Host-specific MCP configuration remains separate because each product uses a different config file or CLI command. Cursor's local editor discovers the shared path, but Cursor Cloud Agents only sync skills placed in `~/.cursor/skills/` with its skill-sync setting enabled; this installer does not silently duplicate the skill there.
+The shared skill is placed once in `~/.agents/skills/vexolith`; Claude Code, Cursor and Cline also receive copies in their documented native skill directories. Codex, OpenCode, Qwen Code, Gemini CLI and Antigravity can use the shared Agent Skills path. Host-specific MCP configuration remains separate because each product uses a different config file or CLI command. For team-shared or remote workspaces, commit a project-scoped skill under the host's project path rather than relying on a local user's global skill.
 
 The exact adapter registry and documentation links are in `distribution/agent-support.json`.
 
