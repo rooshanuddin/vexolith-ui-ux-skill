@@ -2789,5 +2789,61 @@
       ],
       "reduced": "Use a simple ease-out."
     }
+  ],
+  "easingFunctions": [
+    {
+      "id": "linear",
+      "keyword": "linear",
+      "behavior": "Constant speed.",
+      "use": "Continuous spins, marquees, progress indicators and color flows."
+    },
+    {
+      "id": "ease",
+      "keyword": "ease",
+      "behavior": "Slow start, faster middle, slow finish.",
+      "use": "General-purpose UI transitions."
+    },
+    {
+      "id": "ease-out",
+      "keyword": "ease-out",
+      "behavior": "Fast start with smooth deceleration.",
+      "use": "Entrances, menus and dialogs."
+    },
+    {
+      "id": "ease-in",
+      "keyword": "ease-in",
+      "behavior": "Slow start followed by acceleration.",
+      "use": "Exits and dismissals."
+    },
+    {
+      "id": "ease-in-out",
+      "keyword": "ease-in-out",
+      "behavior": "Smooth acceleration and deceleration.",
+      "use": "State changes and movement between positions."
+    },
+    {
+      "id": "cubic-bezier",
+      "keyword": "cubic-bezier(x1,y1,x2,y2)",
+      "behavior": "Custom curve control.",
+      "use": "A consistent product motion signature; verify curve values."
+    },
+    {
+      "id": "spring",
+      "keyword": "spring",
+      "behavior": "Physics-based damped motion with possible overshoot.",
+      "use": "Direct manipulation, toggles and playful feedback."
+    },
+    {
+      "id": "bounce",
+      "keyword": "bounce",
+      "behavior": "Repeated rebound at the endpoint.",
+      "use": "Rare playful drop or arrival effects."
+    },
+    {
+      "id": "steps",
+      "keyword": "steps(n, jump-term)",
+      "behavior": "Discrete frame changes without interpolation.",
+      "use": "Typewriter, sprite and digital counter effects."
+    }
   ]
 }
