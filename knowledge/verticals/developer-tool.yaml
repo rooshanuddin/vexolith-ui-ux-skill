@@ -24,7 +24,7 @@ visual_direction:
   emphasis: developer_product_clarity_and_architectural_confidence
   imagery: product_ui_code_examples_tool_graphs_and_measured_workflows
   motion: purposeful_diagrams_and_explainable_system_transitions
-webgl: selective; architecture or workflow visualization only when it improves comprehension
+webgl: mandatory_business_specific_threejs_scene
 content_rules:
   - State supported platforms separately from planned integrations.
   - Distinguish built, tested, experimental, planned, and blocked capabilities.
