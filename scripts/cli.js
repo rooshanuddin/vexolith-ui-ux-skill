@@ -302,7 +302,7 @@ function listAgents(){
  say('Any MCP-compatible host can connect to ~/.vexolith/runtime/mcp-server/index.js.');
  say('ChatGPT web requires a hosted remote MCP endpoint; this local installer does not create one.');
 }
-function help(){say('Vexolith universal installer\n\n  vexolith setup [--auto | --all | --agent id,id] [--scope global|project]\n  vexolith doctor\n  vexolith update [options]\n  vexolith uninstall [--agent id]\n  vexolith list\n\n  --with-browser  Install optional Playwright and Chromium\n  --no-mcp        Install the skill only\n  --no-deps       Copy runtime without npm install\n  --dry-run       Preview changes\n  --force         Back up and replace unmarked install paths');}
+function help(){say('Vexolith universal installer\n\n  vexolith setup [--auto | --all | --agent id,id] [--scope global|project]\n  vexolith doctor\n  vexolith update [options]\n  vexolith uninstall [--agent id]\n  vexolith list\n\n  --with-browser  Install optional Playwright and Chromium\n  --no-mcp        Install the skill only\n  --no-deps       Copy runtime without npm install\n  --dry-run       Preview changes\n  --force         Preserve unmarked paths in ~/.vexolith/backups before replacement');}
 function main(){
  let o;try{o=parseArgs(process.argv.slice(2));}catch(e){process.stderr.write('ERROR: '+e.message+'\n');process.exitCode=1;return;}
  if(o.help||o.command==='help')return help();
