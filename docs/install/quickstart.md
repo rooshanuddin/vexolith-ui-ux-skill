@@ -1,0 +1,108 @@
+# Universal installation for Vexolith
+
+Vexolith ships one canonical Agent Skill, one shared local MCP runtime, and small adapters for the settings format used by each supported host. You do not need a different Vexolith implementation for every model provider.
+
+## Fast install
+
+Requirements: Node.js 20 or newer, npm, and an MCP-compatible AI coding agent.
+
+Run this in PowerShell, macOS Terminal, or Linux:
+
+```bash
+npm exec --yes --package=github:rooshanuddin/vexolith-ui-ux-skill -- vexolith setup --auto
+```
+
+The command:
+1. Detects supported agent CLIs and existing MCP configuration files.
+2. Installs the complete Vexolith skill, including its knowledge directory, into the shared Agent Skills folder and only the necessary native compatibility paths.
+3. Copies one shared MCP runtime to `~/.vexolith/runtime`.
+4. Installs the MCP server's pinned Node dependencies once.
+5. Adds the MCP server to detected hosts while preserving existing unrelated config entries.
+6. Creates backups before changing existing JSON/JSONC configuration files.
+
+Restart the agent if it does not refresh its skill list automatically.
+
+## Commands
+
+```bash
+# Detect supported agents and configure the ones found
+vexolith setup --auto
+
+# Install skill + MCP adapters for all listed hosts
+vexolith setup --all
+
+# Select one or more hosts
+vexolith setup --agent claude-code,codex,opencode
+
+# Install only the skill (no MCP runtime)
+vexolith setup --no-mcp
+
+# Include optional public-reference browser capture
+vexolith setup --with-browser
+
+# Install into the current repository instead of the user profile
+vexolith setup --scope project
+
+# Check the actual local MCP handshake and tool inventory
+vexolith doctor
+
+# Update files and runtime to the current repository version
+vexolith update --auto
+
+# Remove only paths/config entries created by the Vexolith installer
+vexolith uninstall
+
+# List native adapters and generic fallbacks
+vexolith list
+```
+
+Run `npm exec --yes --package=github:rooshanuddin/vexolith-ui-ux-skill -- vexolith <command>` to invoke the CLI without a global install.
+
+## Supported hosts
+
+| Host | Skill discovery | MCP setup |
+|---|---|---|
+| Claude Code | `~/.claude/skills/vexolith` | Claude CLI adapter |
+| Codex CLI / IDE | `~/.agents/skills/vexolith` | Codex CLI adapter |
+| OpenCode | `~/.agents/skills/vexolith` | `opencode.json` adapter |
+| Cursor | `~/.agents/skills/vexolith` | `~/.cursor/mcp.json` adapter |
+| Cline | `~/.agents/skills/vexolith` | Cline MCP settings adapter |
+| Qwen Code | `~/.agents/skills/vexolith` | Qwen settings adapter |
+| Google Antigravity | `~/.agents/skills/vexolith` | Antigravity MCP config adapter |
+| Gemini CLI | `~/.agents/skills/vexolith` | Gemini CLI adapter |
+| Windsurf | Generic skill path where supported | MCP adapter only |
+
+The shared skill is placed once in `~/.agents/skills/vexolith`; Claude Code also receives its own documented native skill directory. Host-specific MCP configuration remains separate because each product uses a different config file or CLI command.
+
+The exact adapter registry and documentation links are in `distribution/agent-support.json`.
+
+## Optional browser capture
+
+Normal setup installs only the shared MCP runtime. Vexolith's reference-capture tools need Playwright and Chromium, which are larger optional downloads:
+
+```bash
+vexolith setup --with-browser
+```
+
+Without the browser package, the main design, research planning, motion, Three.js architecture, validation and MCP workflows remain available; browser capture reports that the optional dependency is missing.
+
+## What the installer changes
+
+Global installs are stored under:
+- Skill: `~/.agents/skills/vexolith` (plus Claude Code's native path)
+- MCP runtime: `~/.vexolith/runtime`
+- Installer metadata: `~/.vexolith/.vexolith-install.json`
+
+The installer backs up existing JSON/JSONC config files before editing them. It adds or updates only the named `vexolith` MCP entry; unrelated servers are kept. If a different server already uses the name `vexolith`, setup stops instead of overwriting it. Cline's `autoApprove` remains empty.
+
+The doctor starts the installed MCP server, performs an initialize + tools/list handshake, and checks that all 36 tools—including the business catalog and Three.js recommendations—are available.
+
+Uninstall removes only directories containing a Vexolith ownership marker. It leaves unmarked files and unknown MCP entries untouched. CLI-managed host entries may display their explicit provider removal command rather than deleting an entry the installer cannot independently verify.
+
+## Scope and limitations
+
+- This local installer supports hosts that can load Agent Skills, local STDIO MCP, or both. A host without either capability needs its own plugin/extension adapter.
+- ChatGPT web's public MCP connectors require a hosted remote HTTPS MCP service. This local STDIO installer does not host, authenticate, or publish that remote service.
+- Installing a native bundle or local adapter does not mean the provider has officially approved Vexolith for its marketplace.
+- For unsupported agents, copy `SKILL.md` plus the `knowledge/` folder into that host's Agent Skills directory and add the local STDIO server using the host's MCP settings.
+- The installer requires Node.js and npm. Browser capture is optional; core MCP tools do not require Chromium.
