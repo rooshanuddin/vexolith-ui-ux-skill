@@ -85,6 +85,7 @@ jobs:
           node -c scripts/mcp-healthcheck.js
           node -c scripts/installer.test.js
           node -c scripts/run-tests.js
+          node -c distribution/templates/agent-plugin/mcp-bootstrap.js
           node -c scripts/build-plugins.js
           node -c scripts/validate-plugin-packages.js
           node -c scripts/mcp-smoke-test.js
