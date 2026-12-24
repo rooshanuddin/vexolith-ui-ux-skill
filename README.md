@@ -136,7 +136,7 @@ Design Genome tools are retained as legacy/experimental surfaces while the share
 
 ### Provider packages
 
-\`npm run build:plugins\` generates nine separate local package targets under \`.dist/plugins/\`:
+\`npm run build:plugins\` generates ten local package targets under \`.dist/plugins/\`:
 
 - Portable Agent Plugin
 - Qwen Code portable package
