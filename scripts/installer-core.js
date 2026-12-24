@@ -13,56 +13,56 @@ const AGENTS = Object.freeze([
   {
     id: 'claude-code',
     name: 'Claude Code',
-    binaries: ['claude'],
+    binaries: ['claude'], presencePaths: ['.claude'],
     skillPaths: ['.claude/skills/vexolith'],
     mcp: { kind: 'cli', command: 'claude', add: ['mcp', 'add', '--scope', 'user', '--transport', 'stdio', MANAGED_SERVER_NAME, '--', '{{node}}', '{{server}}'], remove: ['mcp', 'remove', MANAGED_SERVER_NAME], docs: 'https://code.claude.com/docs/en/mcp' }
   },
   {
     id: 'codex',
     name: 'Codex CLI and Codex IDE',
-    binaries: ['codex'],
+    binaries: ['codex'], presencePaths: ['.codex'],
     skillPaths: [],
     mcp: { kind: 'cli', command: 'codex', add: ['mcp', 'add', MANAGED_SERVER_NAME, '--', '{{node}}', '{{server}}'], remove: ['mcp', 'remove', MANAGED_SERVER_NAME], docs: 'https://developers.openai.com/codex/mcp' }
   },
   {
     id: 'opencode',
     name: 'OpenCode',
-    binaries: ['opencode'],
+    binaries: ['opencode'], presencePaths: ['.config/opencode'],
     skillPaths: [],
     mcp: { kind: 'json', file: '.config/opencode/opencode.json', shape: 'opencode', docs: 'https://opencode.ai/docs/mcp-servers' }
   },
   {
     id: 'cursor',
     name: 'Cursor',
-    binaries: ['cursor'],
+    binaries: ['cursor'], presencePaths: ['.cursor'],
     skillPaths: [],
     mcp: { kind: 'json', file: '.cursor/mcp.json', shape: 'mcpServers', docs: 'https://docs.cursor.com/context/mcp' }
   },
   {
     id: 'cline',
     name: 'Cline',
-    binaries: ['cline'],
+    binaries: ['cline'], presencePaths: ['.cline'],
     skillPaths: [],
     mcp: { kind: 'json', file: '.cline/data/settings/cline_mcp_settings.json', shape: 'mcpServers', cline: true, docs: 'https://docs.cline.bot/mcp/mcp-overview' }
   },
   {
     id: 'qwen-code',
     name: 'Qwen Code',
-    binaries: ['qwen'],
+    binaries: ['qwen'], presencePaths: ['.qwen'],
     skillPaths: [],
     mcp: { kind: 'json', file: '.qwen/settings.json', shape: 'mcpServers', docs: 'https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/' }
   },
   {
     id: 'antigravity',
     name: 'Google Antigravity',
-    binaries: ['agy', 'antigravity'],
+    binaries: ['agy', 'antigravity'], presencePaths: ['.gemini/config'],
     skillPaths: [],
     mcp: { kind: 'json', file: '.gemini/config/mcp_config.json', shape: 'mcpServers', docs: 'https://antigravity.google/docs/mcp/' }
   },
   {
     id: 'gemini-cli',
     name: 'Gemini CLI',
-    binaries: ['gemini'],
+    binaries: ['gemini'], presencePaths: ['.gemini'],
     skillPaths: [],
     mcp: { kind: 'cli', command: 'gemini', add: ['mcp', 'add', '--scope', 'user', '--transport', 'stdio', MANAGED_SERVER_NAME, '{{node}}', '{{server}}'], remove: ['mcp', 'remove', MANAGED_SERVER_NAME], docs: 'https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html' },
     note: 'MCP is configured natively. Gemini CLI skills/extensions are a separate provider format.'
@@ -70,7 +70,7 @@ const AGENTS = Object.freeze([
   {
     id: 'windsurf',
     name: 'Windsurf',
-    binaries: ['windsurf'],
+    binaries: ['windsurf'], presencePaths: ['.codeium/windsurf'],
     skillPaths: [],
     mcp: { kind: 'json', file: '.codeium/windsurf/mcp_config.json', shape: 'mcpServers', docs: 'https://docs.windsurf.com/windsurf/cascade/mcp' },
     note: 'MCP setup only. No native Skill directory is assumed.'
