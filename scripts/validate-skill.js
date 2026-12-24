@@ -234,7 +234,21 @@ if (rootPackage && mcpLock && mcpLock.version !== rootPackage.version) {
 }
 
 const agentSupport = parseJson('distribution/agent-support.json');
+const installerAdapters = require('./installer-core').AGENTS;
 if (agentSupport) {
+  const registryIds = new Set((agentSupport.agents || []).map(agent => agent.id));
+  const adapterIds = new Set(installerAdapters.map(agent => agent.id));
+  for (const id of adapterIds) if (!registryIds.has(id)) errors.push('Agent support registry is missing implementation adapter: ' + id);
+  for (const id of registryIds) if (!adapterIds.has(id)) errors.push('Agent support registry advertises an unimplemented adapter: ' + id);
+  for (const adapter of installerAdapters) {
+    const registry = (agentSupport.agents || []).find(agent => agent.id === adapter.id);
+    if (!registry) continue;
+    const registryPaths = (registry.skillPaths || []).map(value => value.replace(/^~\\//, ''));
+    const implementationPaths = adapter.skillPaths || [];
+    if (JSON.stringify(registryPaths) !== JSON.stringify(implementationPaths)) {
+      errors.push('Agent skill paths disagree between registry and installer for ' + adapter.id);
+    }
+  }
   if (rootPackage && agentSupport.version !== rootPackage.version) {
     errors.push('Agent support registry version does not match the root package version');
   }
