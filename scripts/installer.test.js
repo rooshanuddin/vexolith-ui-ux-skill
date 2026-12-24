@@ -141,7 +141,7 @@ test('Codex project MCP conflict is detected before the generic skill or runtime
   fs.mkdirSync(home,{recursive:true});fs.mkdirSync(project,{recursive:true});
   const config=path.join(project,'.codex','config.toml');
   fs.mkdirSync(path.dirname(config),{recursive:true});
-  fs.writeFileSync(config,'[mcp_servers.vexolith]\\ncommand = \\\"other-node\\\"\\nargs = [\\\"other-server.js\\\"]\\n','utf8');
+  fs.writeFileSync(config,'[mcp_servers.vexolith]\ncommand = "other-node"\nargs = ["other-server.js"]\n','utf8');
   const result=spawnSync(process.execPath,[path.join(__dirname,'cli.js'),'setup','--scope','project','--project',project,'--agent','codex','--no-deps'],{encoding:'utf8',env:{...process.env,HOME:home,USERPROFILE:home},timeout:30000});
   assert.notEqual(result.status,0);
   assert.match(result.stderr,/Codex project config already defines mcp_servers\.vexolith/);
