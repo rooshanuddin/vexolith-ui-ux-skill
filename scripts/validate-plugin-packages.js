@@ -68,6 +68,10 @@ for (const provider of providers) {
 
     exists(base + 'packages/core/design-contracts.js');
     exists(base + 'packages/core/visual-system.js');
+    exists(base + 'packages/core/motion-architecture.js');
+    exists(base + 'knowledge/motion/library-registry.json');
+    exists(base + 'knowledge/motion/system.md');
+    exists(base + 'knowledge/3d/scene-architecture.md');
     exists(base + 'knowledge/design-system/visual-catalog.json');
   }
 }
