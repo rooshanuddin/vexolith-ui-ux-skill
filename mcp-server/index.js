@@ -1002,6 +1002,42 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       inputSchema: { type: 'object', properties: {} }
     },
     {
+      name: 'vexolith.motion.system.recommend',
+      description: 'Build a task-aware motion design system: personality, semantic timing tokens, page choreography, accessibility/performance contracts, library stack and optional 3D plan.',
+      inputSchema: { type: 'object', properties: {
+        framework: { type: 'string', enum: ['auto','vanilla','react','vue','svelte'] },
+        purpose: { type: 'string' }, context: { type: 'array', items: { type: 'string' } },
+        vertical: { type: 'string' }, personality: { type: 'array', items: { type: 'string' } },
+        intensity: { type: 'string', enum: ['subtle','balanced','expressive'] },
+        features: { type: 'array', items: { type: 'string' } },
+        triggers: { type: 'array', items: { type: 'string', enum: ['load','scroll','hover','focus','click','pointer','time','state'] } },
+        motionFramework: { type: 'string', enum: ['css','web-animations','motion','framer-motion','react-spring','javascript','auto'] },
+        requires3D: { type: 'boolean' }, sceneIntent: { type: 'string' },
+        sceneComplexity: { type: 'string', enum: ['low','moderate','high'] },
+        assetType: { type: 'string', enum: ['procedural','gltf','shader','mixed'] },
+        sceneFeatures: { type: 'array', items: { type: 'string' } }, physics: { type: 'boolean' },
+        reducedMotion: { type: 'boolean' },
+        licensePolicy: { type: 'string', enum: ['permissive-only','free-commercial'] },
+        productKind: { type: 'string', enum: ['website','app','component-library','template-marketplace','agent-tool','other'] },
+        allowRestrictedComponents: { type: 'boolean' },
+        limit: { type: 'integer', minimum: 1, maximum: 20 }
+      } }
+    },
+    {
+      name: 'vexolith.3d.stack.recommend',
+      description: 'Recommend a free, framework-compatible Three.js/WebGL stack with explicit license metadata, optional add-ons, asset pipeline, fallback and performance warnings.',
+      inputSchema: { type: 'object', properties: {
+        framework: { type: 'string', enum: ['auto','vanilla','react','vue','svelte'] },
+        sceneIntent: { type: 'string' },
+        complexity: { type: 'string', enum: ['low','moderate','high'] },
+        assetType: { type: 'string', enum: ['procedural','gltf','shader','mixed'] },
+        features: { type: 'array', items: { type: 'string' } },
+        physics: { type: 'boolean' }, reducedMotion: { type: 'boolean' },
+        licensePolicy: { type: 'string', enum: ['permissive-only','free-commercial'] },
+        productKind: { type: 'string', enum: ['website','app','component-library','template-marketplace','agent-tool','other'] }
+      } }
+    },
+    {
       name: 'vexolith.design.contrast',
       description: 'Calculate a WCAG-style contrast ratio for two hex colors and the selected usage threshold.',
       inputSchema: {
