@@ -115,7 +115,32 @@ function stripJsonComments(input) {
     output += char;
   }
   if (inString || blockComment) throw new Error('Invalid JSONC: unterminated string or comment');
-  return output.replace(/,\s*([}\]])/g, '$1');
+  // Remove trailing commas with a small lexical pass; never mutate string contents.
+  let clean = '';
+  inString = false;
+  escaped = false;
+  for (let i = 0; i < output.length; i++) {
+    const char = output[i];
+    if (inString) {
+      clean += char;
+      if (escaped) escaped = false;
+      else if (char === '\\\\') escaped = true;
+      else if (char === '"') inString = false;
+      continue;
+    }
+    if (char === '"') {
+      inString = true;
+      clean += char;
+      continue;
+    }
+    if (char === ',') {
+      let next = i + 1;
+      while (next < output.length && /\\s/.test(output[next])) next++;
+      if (output[next] === '}' || output[next] === ']') continue;
+    }
+    clean += char;
+  }
+  return clean;
 }
 
 function readJsonConfig(file) {
