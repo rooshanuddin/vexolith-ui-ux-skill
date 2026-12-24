@@ -133,8 +133,8 @@ function configureCli(agent,server,o){
  const existing=run(agent.mcp.command,listArgs,{encoding:'utf8'});
  if(existing.status!==0){say('Could not safely inspect existing '+agent.name+' MCP servers; no changes made. Add the server manually after checking '+agent.mcp.docs);return false;}
  const inventory=String(existing.stdout||'')+'\\n'+String(existing.stderr||'');
- if(/\\bvexolith\\b/i.test(inventory)){
-  if(inventory.toLowerCase().includes(server.toLowerCase())){say(agent.name+' already points vexolith to this runtime.');return true;}
+ if(/\bvexolith\b/i.test(inventory)){
+ if(/\bvexolith\b/i.test(inventory)){
   throw Error(agent.name+' already has an MCP server named vexolith. Its target could not be verified; it was left untouched.');
  }
  const args=fillArgs(agent.mcp,server);
