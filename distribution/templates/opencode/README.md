@@ -56,7 +56,7 @@ Use `opencode plugin check` to verify package update status.
 
 ## Connect the Vexolith MCP server
 
-The npm plugin and MCP server are separate components. To expose the MCP tools, clone the
+The plugin targets OpenCode's documented `@opencode/plugin` server API and should be tested against the OpenCode version used for the demo. The npm plugin and MCP server are separate components. To expose the MCP tools, clone the
 repository on the machine running OpenCode, install the MCP server's dependencies, and add
 the local server entry from `opencode.jsonc` with its command path changed to the absolute
 path of that checkout:
