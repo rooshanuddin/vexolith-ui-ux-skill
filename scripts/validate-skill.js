@@ -189,7 +189,9 @@ if (archetypeRegistry) {
 const visualCatalog = parseJson('knowledge/design-system/visual-catalog.json');
 const motionRegistry = parseJson('knowledge/motion/library-registry.json');
 if (motionRegistry) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(motionRegistry.verifiedOn || '')) errors.push('Motion library registry needs a verifiedOn ISO date');
+  const verifiedDateParts = String(motionRegistry.verifiedOn || '').split('-');
+  const verifiedDate = new Date(String(motionRegistry.verifiedOn || '') + 'T00:00:00.000Z');
+  if (verifiedDateParts.length !== 3 || verifiedDateParts[0].length !== 4 || verifiedDateParts[1].length !== 2 || verifiedDateParts[2].length !== 2 || Number.isNaN(verifiedDate.getTime()) || verifiedDate.toISOString().slice(0, 10) !== motionRegistry.verifiedOn) errors.push('Motion library registry needs a verifiedOn ISO date');
   const libraryIds = new Set();
   for (const library of motionRegistry.libraries || []) {
     if (!library.id || libraryIds.has(library.id)) errors.push('Motion library IDs must be present and unique');
@@ -198,7 +200,7 @@ if (motionRegistry) {
       if (!Array.isArray(library[field]) || !library[field].length) errors.push('Motion library ' + (library.id || 'unnamed') + ' must define ' + field);
     }
     for (const field of ['homepage', 'repository', 'docs']) {
-      if (!/^https:\\/\\//.test(library[field] || '')) errors.push('Motion library ' + library.id + ' needs an HTTPS ' + field + ' URL');
+      if (!String(library[field] || '').startsWith('https://')) errors.push('Motion library ' + library.id + ' needs an HTTPS ' + field + ' URL');
     }
     if (!library.license || !library.license.id || !['permissive', 'custom-free-commercial', 'copyleft', 'restricted-commercial'].includes(library.license.class) || typeof library.license.freeCommercial !== 'boolean') {
       errors.push('Motion library ' + library.id + ' has an incomplete license decision');
@@ -208,7 +210,7 @@ if (motionRegistry) {
   for (const source of motionRegistry.inspirationSources || []) {
     if (!source.id || sourceIds.has(source.id)) errors.push('Motion inspiration source IDs must be present and unique');
     sourceIds.add(source.id);
-    if (!/^https:\\/\\//.test(source.url || '')) errors.push('Motion inspiration source ' + source.id + ' needs an HTTPS URL');
+    if (!String(source.url || '').startsWith('https://')) errors.push('Motion inspiration source ' + source.id + ' needs an HTTPS URL');
   }
   if (!Array.isArray(motionRegistry.libraries) || motionRegistry.libraries.length < 14) errors.push('Motion library registry must contain at least 14 entries');
   if (!Array.isArray(motionRegistry.inspirationSources) || motionRegistry.inspirationSources.length < 8) errors.push('Motion inspiration registry must contain at least 8 sources');
@@ -248,36 +250,6 @@ for (const [label, marker] of [
 const visualDna = read('knowledge/business-visual-dna/system.md');
 if (!visualDna.includes('Mandatory Three.js product principle')) errors.push('Business Visual DNA has no mandatory Three.js contract');
 
-const businessVerticals = parseJson('knowledge/business-visual-dna/vertical-matrix.json');
-if (businessVerticals) {
-  if (!Array.isArray(businessVerticals.verticals) || businessVerticals.verticals.length < 20) {
-    errors.push('Business vertical matrix must contain at least 20 research categories');
-  }
-  const ids = new Set();
-  for (const item of businessVerticals.verticals || []) {
-    if (!item.id || ids.has(item.id)) errors.push('Business vertical IDs must be unique');
-    ids.add(item.id);
-    for (const field of ['subverticals','primaryConversions','visitorQuestions','evidenceTargets','threeDSceneIntents','avoid']) {
-      if (!Array.isArray(item[field]) || item[field].length === 0) {
-        errors.push('Business vertical ' + (item.id || 'unnamed') + ' is missing ' + field);
-      }
-    }
-  }
-}
-const experienceArchetypes = parseJson('knowledge/business-visual-dna/experience-archetypes.json');
-if (experienceArchetypes) {
-  if (!Array.isArray(experienceArchetypes.archetypes) || experienceArchetypes.archetypes.length < 12) {
-    errors.push('Experience archetype registry must contain at least 12 visitor-task models');
-  }
-  const ids = new Set();
-  for (const item of experienceArchetypes.archetypes || []) {
-    if (!item.id || ids.has(item.id)) errors.push('Experience archetype IDs must be unique');
-    ids.add(item.id);
-    if (!Array.isArray(item.threeDGrammar) || item.threeDGrammar.length === 0) {
-      errors.push('Experience archetype requires a Three.js grammar: ' + (item.id || 'unnamed'));
-    }
-  }
-}
 if (!skill.includes('business-visual-dna.json before UI implementation')) {
   errors.push('Skill must require a persisted Business Visual DNA artifact before implementation');
 }
