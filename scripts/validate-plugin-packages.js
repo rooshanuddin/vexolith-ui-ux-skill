@@ -29,6 +29,25 @@ function json(relative) {
   }
 }
 
+function npmPackDryRun(cwd) {
+  const args = ['pack', '--dry-run', '--json'];
+  const options = {
+    cwd,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe']
+  };
+  // npm sets npm_execpath for scripts on every supported platform. Calling
+  // its JS entry through the current Node binary avoids Windows .cmd spawning.
+  if (process.env.npm_execpath && fs.existsSync(process.env.npm_execpath)) {
+    return JSON.parse(execFileSync(process.execPath, [process.env.npm_execpath, ...args], options));
+  }
+  const command = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  return JSON.parse(execFileSync(command, args, {
+    ...options,
+    shell: process.platform === 'win32'
+  }));
+}
+
 function checkVersion(manifest, relative) {
   if (manifest && manifest.version !== rootPackage.version) {
     errors.push(relative + ' version does not match root package version');
@@ -158,11 +177,7 @@ if (!fs.existsSync(path.join(outputRoot, 'opencode', 'skills', 'vexolith', 'know
 }
 
 try {
-  const packed = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], {
-    cwd: path.join(outputRoot, 'opencode'),
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe']
-  }));
+  const packed = npmPackDryRun(path.join(outputRoot, 'opencode'));
   const packedFiles = new Set((packed[0]?.files || []).map(file => file.path));
   for (const required of [
     'src/index.ts',
@@ -179,11 +194,7 @@ try {
 }
 
 try {
-  const packedRoot = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], {
-    cwd: root,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe']
-  }));
+  const packedRoot = npmPackDryRun(root);
   const rootFiles = new Set((packedRoot[0]?.files || []).map(file => file.path));
   for (const required of [
     'SKILL.md',
