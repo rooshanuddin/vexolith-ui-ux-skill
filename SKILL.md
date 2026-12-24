@@ -346,7 +346,7 @@ The shared release contract requires evidence for:
 - Reduced-motion and static fallbacks.
 - Security and data boundaries.
 - Performance.
-- A real business-specific Three.js scene and tested WebGL/static fallback for visual website/product releases (or a reasoned not-applicable status for non-visual deliverables).
+- A real business-specific Three.js scene and tested WebGL/static fallback for visual website/product releases. A non-visual deliverable may use `threeDScene: not_applicable` only when its release report sets `deliverableType: non_visual` and records a separate `nonVisualReason`.
 - Legal, licensing, privacy, and third-party asset review.
 - Documentation, support, installation, and upgrade paths.
 
