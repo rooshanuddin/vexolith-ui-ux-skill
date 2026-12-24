@@ -13,7 +13,14 @@ const HOME=os.homedir();
 const RUNTIME=path.join(HOME,'.vexolith','runtime');
 const NODE=process.execPath;
 const say=value=>process.stdout.write(String(value)+'\n');
-const run=(cmd,args,extra={})=>spawnSync(cmd,args,{encoding:'utf8',windowsHide:true,shell:process.platform==='win32',...extra});
+function run(cmd,args,extra={}){
+ if(process.platform==='win32'){
+  const quote=value=>'"'+String(value).replace(/"/g,'""')+'"';
+  const commandLine=[cmd,...args].map(quote).join(' ');
+  return spawnSync(process.env.ComSpec||'cmd.exe',['/d','/s','/c',commandLine],{encoding:'utf8',windowsHide:true,...extra});
+ }
+ return spawnSync(cmd,args,{encoding:'utf8',windowsHide:true,...extra});
+}
 const hasBinary=cmd=>spawnSync(process.platform==='win32'?'where':'which',[cmd],{encoding:'utf8',windowsHide:true}).status===0;
 function configExists(agent){return agent.mcp.kind==='json' && fs.existsSync(path.join(HOME,agent.mcp.file));}
 function parseArgs(argv){
