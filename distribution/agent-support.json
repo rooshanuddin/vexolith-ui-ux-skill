@@ -11,7 +11,7 @@
       "SKILL.md",
       "knowledge/**"
     ],
-    "note": "The installer writes one shared copy to ~/.agents/skills/vexolith (or .agents/skills/vexolith in project scope). Claude Code, Cursor and Cline also receive provider-native copies in their documented skill directories. The skillPaths arrays list only those additional copies."
+    "note": "The installer writes one shared copy to ~/.agents/skills/vexolith (or .agents/skills/vexolith in project scope). Claude Code, Cursor, Cline, VS Code Copilot and related native skill paths receive additional provider-specific copies where required."
   },
   "agents": [
     {
@@ -91,6 +91,20 @@
       "projectScope": "Uses gemini mcp add --scope project."
     },
     {
+      "id": "vscode-copilot",
+      "name": "VS Code GitHub Copilot",
+      "level": "native-agent-skills-and-mcp",
+      "skillPaths": [
+        "~/.copilot/skills/vexolith"
+      ],
+      "projectSkillPaths": [
+        ".github/skills/vexolith"
+      ],
+      "mcp": "Personal MCP: $COPILOT_HOME/mcp-config.json or ~/.copilot/mcp-config.json. Workspace MCP: .mcp.json.",
+      "docs": "https://code.visualstudio.com/docs/agents/reference/mcp-configuration",
+      "note": "Workspace-root .mcp.json is read when the Copilot workspace-root MCP configuration setting is enabled. Skills use the native ~/.copilot/skills and .github/skills directories."
+    },
+    {
       "id": "windsurf",
       "name": "Windsurf",
       "level": "mcp-adapter-only",
@@ -122,12 +136,6 @@
       "status": "manual-validation-required",
       "reason": "The installer does not modify global VS Code extension storage. Add project MCP configuration through the official Roo MCP interface.",
       "docs": "https://roocode.com/docs/features/mcp/using-mcp-in-roo/"
-    },
-    {
-      "host": "VS Code Copilot",
-      "status": "manual-validation-required",
-      "reason": "Use the shared Agent Skill path where supported and add the STDIO server through the host MCP configuration UI/project file.",
-      "docs": "https://code.visualstudio.com/docs/copilot/chat/mcp-servers"
     }
   ]
 }
