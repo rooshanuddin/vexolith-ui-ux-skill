@@ -14,6 +14,7 @@ const isObject=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const isText=x=>typeof x==='string'&&x.trim().length>0;
 const validDate=x=>x===null||x===undefined||(isText(x)&&Number.isFinite(Date.parse(x)));
 const httpUrl=x=>{if(!isText(x))return false;try{const u=new URL(x);return u.protocol==='http:'||u.protocol==='https:';}catch{return false;}};
+const hostOf=x=>{try{return new URL(x).hostname.toLowerCase().replace(/^www\\./,'');}catch{return null;}};
 const safePath=x=>isText(x)&&!x.startsWith('/')&&!/^[a-z]:/i.test(x)&&!x.includes('\\')&&x.split('/').every(p=>p&&p!=='.'&&p!=='..');
 const clone=x=>JSON.parse(JSON.stringify(x));
 const LEGACY_VERTICAL_ALIASES=Object.freeze({agency:'agency-professional-services',freelancer:'agency-professional-services',saas:'saas-software',paas:'developer-tools','developer-tool':'developer-tools',fashion:'fashion-luxury',restaurant:'food-beverage'});
@@ -111,12 +112,30 @@ function validateBusinessVisualDNA(doc){
     }
   }
 
+  const sources=research&&Array.isArray(research.sources)?research.sources:[];
+  const businessSources=sources.filter(s=>s&&s.role==='business'&&s.accessStatus==='reachable'&&Array.isArray(s.artifactPaths)&&s.artifactPaths.length>0&&Array.isArray(s.observations)&&s.observations.some(o=>o&&o.classification==='observed'&&Array.isArray(o.artifactPaths)&&o.artifactPaths.length>0));
+  if(businessSources.length<1)gap('Capture at least one reachable official business source with artifact-backed observations.');
+  if(b&&Array.isArray(b.verifiedFacts)){
+    for(const [i,f] of b.verifiedFacts.entries()){
+      if(!isObject(f)||!Array.isArray(f.sourceUrls))continue;
+      const hasBusinessSource=f.sourceUrls.some(url=>businessSources.some(source=>hostOf(source.url)===hostOf(url)||hostOf(source.finalUrl)===hostOf(url)));
+      if(!hasBusinessSource)err('businessContext.verifiedFacts['+i+'] sourceUrls must match a reachable business source captured in researchSet.');
+    }
+  }
   const c=doc.competitiveMap;
   if(obj(c,'competitiveMap')){
     for(const k of ['competitors','competitorPatterns','categorySameness','gaps'])arr(c[k],'competitiveMap.'+k);
     for(const [i,item] of (Array.isArray(c.competitors)?c.competitors:[]).entries())if(!isObject(item)||!isText(item.name)||!httpUrl(item.url))err('competitiveMap.competitors['+i+'] requires name and HTTP(S) url');
     if((c.competitors||[]).length<2&&!isText(c.competitorsUnavailableReason))gap('Review at least two direct competitors or record why none are available.');
-    req(c.opportunity,'competitiveMap.opportunity');
+    if(Array.isArray(c.competitorPatterns)&&!c.competitorPatterns.length)gap('Record the observed competitor patterns and category table stakes.');
+    if(Array.isArray(c.categorySameness)&&!c.categorySameness.length)gap('Record the category sameness that the design should avoid.');
+    if(Array.isArray(c.gaps)&&!c.gaps.length)gap('Record competitor or category experience gaps.');
+    const mappedCompetitors=(Array.isArray(c.competitors)?c.competitors:[]).filter(item=>
+      isObject(item)&&sources.some(source=>source&&source.role==='competitor'&&source.accessStatus==='reachable'&&
+        hostOf(source.url)===hostOf(item.url)&&Array.isArray(source.artifactPaths)&&source.artifactPaths.length>0&&
+        Array.isArray(source.observations)&&source.observations.some(observation=>observation&&observation.classification==='observed'&&Array.isArray(observation.artifactPaths)&&observation.artifactPaths.length>0))
+    );
+    if(mappedCompetitors.length<2)gap('Capture artifact-backed observations for at least two direct competitor sources and map them to competitiveMap.competitors.');    req(c.opportunity,'competitiveMap.opportunity');
   }
 
   const e=doc.experienceModel;
@@ -199,11 +218,10 @@ function validateBusinessVisualDNA(doc){
   if(!Array.isArray(doc.acceptanceCriteria))err('acceptanceCriteria must be an array');
   else if(doc.acceptanceCriteria.length<5)gap('Define at least five measurable acceptance criteria.');
 
-  const sources=research&&Array.isArray(research.sources)?research.sources:[];
-  const visuals=sources.filter(s=>s&&s.role==='visual-example'&&s.accessStatus==='reachable'&&Array.isArray(s.observations)&&s.observations.some(o=>o&&o.classification==='observed'));
-  const technical=sources.filter(s=>s&&s.role==='technical'&&s.accessStatus==='reachable');
+  const visuals=sources.filter(s=>s&&s.role==='visual-example'&&s.accessStatus==='reachable'&&Array.isArray(s.observations)&&s.observations.some(o=>o&&o.classification==='observed'&&Array.isArray(o.artifactPaths)&&o.artifactPaths.length>0));
+  const technical=sources.filter(s=>s&&s.role==='technical'&&s.accessStatus==='reachable'&&Array.isArray(s.artifactPaths)&&s.artifactPaths.length>0&&Array.isArray(s.observations)&&s.observations.some(o=>o&&o.classification==='observed'&&Array.isArray(o.artifactPaths)&&o.artifactPaths.length>0));
   if(visuals.length<2)gap('Inspect at least two relevant visual exemplars and record observed mechanics.');
-  if(technical.length<1)gap('Add at least one accessible first-party technical source.');
+  if(technical.length<1)gap('Add at least one accessible first-party technical source with artifact-backed observations.');
 
   const ready=errors.length===0&&readinessGaps.length===0;
   if((doc.status==='ready'||doc.status==='approved')&&!ready)err('status cannot be '+doc.status+' while readiness gaps remain');

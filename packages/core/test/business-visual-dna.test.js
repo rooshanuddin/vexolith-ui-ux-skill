@@ -177,6 +177,34 @@ test('observed reference mechanics require evidence artifacts',()=>{
   assert.ok(result.errors.some(x=>x.includes('observed evidence requires artifactPaths')));
 });
 
+test('ready status requires artifact-backed official business and competitor evidence',()=>{
+  const noBusiness=readyDna();
+  noBusiness.researchSet.sources=noBusiness.researchSet.sources.filter(source=>source.role!=='business');
+  const businessResult=validateBusinessVisualDNA(noBusiness);
+  assert.equal(businessResult.ready,false);
+  assert.ok(businessResult.readinessGaps.some(gap=>gap.includes('official business source')));
+
+  const noCompetitors=readyDna();
+  noCompetitors.researchSet.sources=noCompetitors.researchSet.sources.filter(source=>source.role!=='competitor');
+  const competitorResult=validateBusinessVisualDNA(noCompetitors);
+  assert.equal(competitorResult.ready,false);
+  assert.ok(competitorResult.readinessGaps.some(gap=>gap.includes('two direct competitor sources')));
+
+  const unsupportedFact=readyDna();
+  unsupportedFact.businessContext.verifiedFacts[0].sourceUrls=['https://unrelated.example/fact'];
+  const factResult=validateBusinessVisualDNA(unsupportedFact);
+  assert.equal(factResult.valid,false);
+  assert.ok(factResult.errors.some(error=>error.includes('must match a reachable business source')));
+});
+
+test('ready status requires an evidence-backed technical reference',()=>{
+  const dna=readyDna();
+  const technical=dna.researchSet.sources.find(source=>source.role==='technical');
+  technical.observations=[];
+  const result=validateBusinessVisualDNA(dna);
+  assert.equal(result.ready,false);
+  assert.ok(result.readinessGaps.some(gap=>gap.includes('first-party technical source with artifact-backed observations')));
+});
 test('ready status is blocked until research and production contracts are complete',()=>{
   const result=validateBusinessVisualDNA(createBusinessVisualDNA({status:'ready'}));
   assert.equal(result.valid,false);
