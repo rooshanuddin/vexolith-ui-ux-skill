@@ -9,7 +9,7 @@ license: MIT
 compatibility: Node.js 20+ for the reference engine and MCP tools.
 metadata:
   author: rooshanuddin
-  version: 2.3.0-alpha.1
+  version: 2.4.0-alpha.1
 ---
 
 # Vexolith — Design Engineering System
