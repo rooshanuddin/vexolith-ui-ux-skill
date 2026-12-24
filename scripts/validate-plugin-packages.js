@@ -2,6 +2,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const outputRoot = path.join(root, '.dist', 'plugins');
@@ -154,6 +155,27 @@ if (!read('opencode/skills/vexolith/SKILL.md').includes('Business Visual DNA')) 
 }
 if (!fs.existsSync(path.join(outputRoot, 'opencode', 'skills', 'vexolith', 'knowledge', 'business-visual-dna', 'system.md'))) {
   errors.push('OpenCode package is missing Business Visual DNA knowledge files');
+}
+
+try {
+  const packed = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], {
+    cwd: path.join(outputRoot, 'opencode'),
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe']
+  }));
+  const packedFiles = new Set((packed[0]?.files || []).map(file => file.path));
+  for (const required of [
+    'src/index.ts',
+    'skills/vexolith/SKILL.md',
+    'skills/vexolith/knowledge/business-visual-dna/system.md',
+    'skills/vexolith/knowledge/business-visual-dna/vertical-matrix.json',
+    'skills/vexolith/knowledge/3d/scene-architecture.md',
+    'LICENSE'
+  ]) {
+    if (!packedFiles.has(required)) errors.push('OpenCode npm package archive is missing: ' + required);
+  }
+} catch (error) {
+  errors.push('OpenCode npm pack --dry-run validation failed: ' + error.message);
 }
 
 const clineGuide = read('cline/llms-install.md');
