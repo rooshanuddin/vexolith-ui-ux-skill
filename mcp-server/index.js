@@ -581,7 +581,7 @@ const CallToolsRequestSchema = z.object({
 const server = new Server(
   {
     name: 'vexolith-ui-ux-skill',
-    version: '1.0.0'
+    version: require('./package.json').version
   },
   {
     capabilities: {
@@ -994,7 +994,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         vertical: { type: 'string' }, tags: { type: 'array', items: { type: 'string' } },
         triggers: { type: 'array', items: { type: 'string', enum: ['load','scroll','hover','focus','click','pointer','time','state'] } },
         intensity: { type: 'string', enum: ['subtle','balanced','expressive'] },
-        framework: { type: 'string', enum: ['css','web-animations','motion','framer-motion','react-spring','javascript','threejs','canvas','view-transitions','css-scroll-timeline','css-sticky','auto'] },
+        framework: { type: 'string', enum: ['css','web-animations','motion','javascript','threejs','canvas','view-transitions','css-scroll-timeline','css-sticky','auto'] },
         reducedMotion: { type: 'string', enum: ['static','simplified'] }, limit: { type: 'integer', minimum: 1, maximum: 20 }
       } }
     },
@@ -1005,7 +1005,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.motion.system.recommend',
-      description: 'Build a task-aware motion design system with personality, semantic timing, page choreography, accessibility/performance contracts, license-aware library shortlist and a mandatory business-specific Three.js scene. Set hasVisualAnimationBuilder=true when users can visually create, edit or manage animations; this excludes GSAP under its Standard No Charge License restriction.'
+      description: 'Build a task-aware motion design system with personality, semantic timing, page choreography, accessibility/performance contracts, license-aware library shortlist and a mandatory business-specific Three.js scene. Set hasVisualAnimationBuilder=true when users can visually create, edit or manage animations; this excludes GSAP under its Standard No Charge License restriction.',
       inputSchema: { type: 'object', properties: {
         framework: { type: 'string', enum: ['auto','vanilla','react','vue','svelte'] },
         purpose: { type: 'string' }, context: { type: 'array', items: { type: 'string' } },
