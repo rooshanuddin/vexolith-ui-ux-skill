@@ -68,6 +68,15 @@ const AGENTS = Object.freeze([
     note: 'MCP is configured natively. Gemini CLI skills/extensions are a separate provider format.'
   },
   {
+    id: 'vscode-copilot',
+    name: 'VS Code GitHub Copilot',
+    binaries: ['code'], presencePaths: ['.copilot'], presenceFiles: ['.copilot/mcp-config.json'],
+    skillPaths: ['.copilot/skills/vexolith'],
+    projectSkillPaths: ['.github/skills/vexolith'],
+    mcp: { kind: 'json', file: '.copilot/mcp-config.json', shape: 'mcpServers', docs: 'https://code.visualstudio.com/docs/agents/reference/mcp-configuration' },
+    note: 'The project MCP file is .mcp.json and requires the workspace-root MCP configuration setting to be enabled in Copilot.'
+  },
+  {
     id: 'windsurf',
     name: 'Windsurf',
     binaries: ['windsurf'], presencePaths: ['.codeium/windsurf'],
