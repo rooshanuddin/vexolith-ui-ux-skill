@@ -214,6 +214,16 @@ const rootPackage = parseJson('package.json');
 if (rootPackage && rootPackage.version !== '2.4.0-alpha.1') {
   errors.push('Root package version does not match the skill version');
 }
+
+for (const manifestPath of ['.claude-plugin/plugin.json', '.claude-plugin/marketplace.json']) {
+  const manifest = parseJson(manifestPath);
+  if (rootPackage && manifest && manifest.version !== rootPackage.version) {
+    errors.push(manifestPath + ' version does not match the root package version');
+  }
+  if (manifest && !Array.isArray(manifest.mcp?.tools)) {
+    errors.push(manifestPath + ' must list its MCP tools');
+  }
+}
 const mcpSource = read('mcp-server/index.js');
 const toolCount = mcpSource.split("name: 'vexolith.").length - 1;
 if (toolCount !== 36) errors.push('Expected 36 MCP tools, found ' + toolCount);
@@ -227,4 +237,4 @@ if (errors.length) {
   process.exit(1);
 }
 warnings.forEach(warning => console.warn('WARNING: ' + warning));
-console.log('Vexolith skill, 36-tool MCP inventory, visual intelligence catalogs, developer-tool profile, and marketplace registry validated.');
+console.log('Vexolith skill, Business Visual DNA, 20 verticals, 12 archetypes, 36-tool MCP inventory, versioned plugin manifests, and marketplace registry validated.');
