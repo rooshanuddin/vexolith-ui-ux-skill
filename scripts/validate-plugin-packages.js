@@ -178,6 +178,30 @@ try {
   errors.push('OpenCode npm pack --dry-run validation failed: ' + error.message);
 }
 
+try {
+  const packedRoot = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], {
+    cwd: root,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe']
+  }));
+  const rootFiles = new Set((packedRoot[0]?.files || []).map(file => file.path));
+  for (const required of [
+    'SKILL.md',
+    'knowledge/business-visual-dna/system.md',
+    'distribution/agent-support.json',
+    'scripts/cli.js',
+    'scripts/installer-core.js',
+    'scripts/mcp-healthcheck.js',
+    'mcp-server/index.js',
+    'mcp-server/package-lock.json',
+    'packages/core/motion-architecture.js'
+  ]) {
+    if (!rootFiles.has(required)) errors.push('Universal installer package archive is missing: ' + required);
+  }
+} catch (error) {
+  errors.push('Universal installer npm pack --dry-run failed: ' + error.message);
+}
+
 const clineGuide = read('cline/llms-install.md');
 if (!clineGuide.includes('VEXOLITH_PROJECT_ROOT') || !clineGuide.includes('"autoApprove": []')) {
   errors.push('Cline install guide must document project scope and no auto-approved MCP tools');
