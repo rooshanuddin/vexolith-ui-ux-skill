@@ -1003,7 +1003,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.motion.system.recommend',
-      description: 'Build a task-aware motion design system: personality, semantic timing tokens, page choreography, accessibility/performance contracts, library stack and optional 3D plan.',
+      description: 'Build a task-aware motion design system with personality, semantic timing, page choreography, accessibility/performance contracts, library stack and a mandatory business-specific Three.js scene.',
       inputSchema: { type: 'object', properties: {
         framework: { type: 'string', enum: ['auto','vanilla','react','vue','svelte'] },
         purpose: { type: 'string' }, context: { type: 'array', items: { type: 'string' } },
@@ -1025,7 +1025,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.3d.stack.recommend',
-      description: 'Recommend a free, framework-compatible Three.js/WebGL stack with explicit license metadata, optional add-ons, asset pipeline, fallback and performance warnings.',
+      description: 'Recommend the mandatory framework-compatible Three.js/WebGL stack for a business-specific scene, with license metadata, optional add-ons, asset pipeline, fallback and performance warnings.',
       inputSchema: { type: 'object', properties: {
         framework: { type: 'string', enum: ['auto','vanilla','react','vue','svelte'] },
         sceneIntent: { type: 'string' },
