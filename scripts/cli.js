@@ -56,7 +56,7 @@ function backupExisting(target){
 }
 function copySkill(target,o){
  if(o.dryRun){say('[dry-run] Skill + complete knowledge -> '+target);return;}
- if(fs.existsSync(target)&&!isManaged(target)){
+ if(fs.existsSync(target)&&!isManaged(target,'skill')){
   if(!o.force)throw Error('Skill folder exists without a Vexolith ownership marker: '+target+'. Inspect it or use --force to preserve it as a backup before replacing.');
   backupExisting(target);
  }
@@ -67,7 +67,7 @@ function copySkill(target,o){
 }
 function ensureRuntime(o){
  if(o.dryRun){say('[dry-run] MCP runtime -> '+RUNTIME);return;}
- if(fs.existsSync(RUNTIME)&&!isManaged(RUNTIME)){
+ if(fs.existsSync(RUNTIME)&&!isManaged(RUNTIME,'runtime')){
   if(!o.force)throw Error('Runtime folder exists without a Vexolith marker: '+RUNTIME+'. Inspect it or use --force to preserve it as a backup before replacing.');
   backupExisting(RUNTIME);
  }
@@ -165,12 +165,12 @@ function setup(o){
  if(o.dryRun)say('Dry run complete; nothing was written.');
  else say('Setup complete. Run vexolith doctor.');
 }
-function removeManaged(target,o){if(!isManaged(target))return;if(o.dryRun){say('[dry-run] remove '+target);return;}fs.rmSync(target,{recursive:true,force:true});say('Removed '+target);}
+function removeManaged(target,o,kind){if(!isManaged(target,kind))return;if(o.dryRun){say('[dry-run] remove '+target);return;}fs.rmSync(target,{recursive:true,force:true});say('Removed '+target);}
 function uninstall(o){
  const ids=o.all?AGENTS.map(a=>a.id):o.agents.length?o.agents:AGENTS.filter(a=>a.binaries.some(hasBinary)||configExists(a)||(a.presencePaths||[]).some(p=>fs.existsSync(path.join(HOME,p)))).map(a=>a.id);
  say('Removing only Vexolith-marked files and matching MCP entries.');
- removeManaged(o.scope==='project'?path.join(o.projectRoot,'.agents','skills','vexolith'):path.join(HOME,'.agents','skills','vexolith'),o);
- if(o.scope==='global')for(const id of ids){const a=AGENTS.find(x=>x.id===id);for(const p of a.skillPaths)removeManaged(path.join(HOME,p),o);}
+ removeManaged(o.scope==='project'?path.join(o.projectRoot,'.agents','skills','vexolith'):path.join(HOME,'.agents','skills','vexolith'),o,'skill');
+ if(o.scope==='global')for(const id of ids){const a=AGENTS.find(x=>x.id===id);for(const p of a.skillPaths)removeManaged(path.join(HOME,p),o,'skill');}
  for(const id of ids){
   const a=AGENTS.find(x=>x.id===id);if(!a)continue;
   if(o.scope==='project'&&a.id==='codex'){removeCodexProjectEntry(codexProjectConfig(o.projectRoot),o);continue;}
@@ -188,7 +188,7 @@ function uninstall(o){
   }
  }
  if(o.scope==='global'){
-  removeManaged(RUNTIME,o);
+  removeManaged(RUNTIME,o,'runtime');
   if(!o.dryRun){
    const homeMarker=path.join(HOME,'.vexolith',MARKER);
    if(fs.existsSync(homeMarker))fs.rmSync(homeMarker,{force:true});
@@ -204,7 +204,7 @@ function doctor(o){
   ['Business Visual DNA knowledge',fs.existsSync(path.join(skill,'knowledge','business-visual-dna','system.md'))],
   ['Shared MCP runtime',fs.existsSync(path.join(RUNTIME,'mcp-server','index.js'))],
   ['MCP SDK dependency',fs.existsSync(path.join(RUNTIME,'mcp-server','node_modules','@modelcontextprotocol','sdk'))],
-  ['Runtime ownership marker',isManaged(RUNTIME)]
+  ['Runtime ownership marker',isManaged(RUNTIME,'runtime')]
  ];
  for(const [label,ok] of checks)say((ok?'PASS ':'FAIL ')+label);
  let handshake=false;
