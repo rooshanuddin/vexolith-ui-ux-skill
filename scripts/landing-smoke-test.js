@@ -63,8 +63,13 @@ async function main() {
     const heading = await page.locator('h1').innerText();
     assert.match(heading, /Design engineering for the/);
     assert.match(heading, /agents/);
-    assert.equal(await page.locator('.tool-list code').count(), 31);
+    assert.equal(await page.locator('.tool-list code').count(), 40);
     assert.equal(await page.locator('#ecosystem .ecosystem-card').count(), 10);
+    assert.equal(await page.locator('.cap-card h3').filter({ hasText: 'Business Visual DNA' }).count(), 1);
+    assert.equal(await page.locator('.tool-group h3').filter({ hasText: 'Business Visual DNA' }).count(), 1);
+    for (const tool of ['vexolith.business-dna.create', 'vexolith.business-dna.validate', 'vexolith.business-dna.save', 'vexolith.business-dna.get']) {
+      assert.equal(await page.locator('.tool-list code').filter({ hasText: tool }).count(), 1, 'Missing Business Visual DNA tool: ' + tool);
+    }
     assert.ok(await page.locator('a[href="SKILL.md"]').count());
     assert.ok(await page.locator('a[href="distribution/submission-plan.md"]').count());
 
@@ -137,7 +142,7 @@ async function main() {
     for (const artifact of audit.artifacts) await fs.access(path.join(auditRoot, artifact));
 
     assert.deepEqual(errors, [], 'Landing page emitted runtime or console errors');
-    console.log('Vexolith landing test passed: 31-tool catalog, SVG assets, interactions, responsive layout, reduced motion and four-viewport visual evidence.');
+    console.log('Vexolith landing test passed: 40-tool catalog, Business Visual DNA capability, SVG assets, interactions, responsive layout, reduced motion and four-viewport visual evidence.');
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
