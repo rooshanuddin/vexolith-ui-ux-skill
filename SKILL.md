@@ -41,9 +41,11 @@ contracts, deterministic validation, and the host's available tools.
    WebGL, canvas, animation, hover, or a pointer.
 7. **Make motion purposeful.** Motion should reveal, explain, connect, orient, guide, or
    provide feedback. Preserve native scrolling and respect reduced-motion preferences.
-8. **Make 3D earn its cost.** Use WebGL only when spatial explanation or interaction materially
-   improves understanding. Require a performance budget, lazy loading, a static fallback,
-   and reduced-motion behavior.
+8. **Make Three.js a default deliverable, not a user-requested feature.** Every new visual
+   website or product experience must include a meaningful business-specific Three.js scene.
+   Infer the scene from the business, visitor task and selected experience archetype. Never
+   substitute a generic orb or unrelated particle field. Keep essential information and controls
+   in semantic DOM; scale scene complexity to the device and provide a tested static fallback.
 9. **Never invent proof.** Do not fabricate customer logos, testimonials, user counts,
    stars, awards, performance metrics, token savings, compatibility, marketplace badges,
    benchmarks, uptime, or product capabilities.
@@ -101,6 +103,18 @@ project root and project ID stable.
 
 ### 2. Reference research
 
+Before selecting visual references, read:
+- knowledge/business-visual-dna/system.md for the category-aware Business Visual DNA workflow.
+- knowledge/business-visual-dna/vertical-matrix.json for business categories and subcategories.
+- knowledge/business-visual-dna/experience-archetypes.json for visitor-task archetypes.
+- knowledge/business-visual-dna/research-protocol.md for evidence capture and video decomposition.
+
+Classify both the business vertical/subvertical and the visitor's experience archetype. An
+industry name is not a visual template. A restaurant may need a dish transformation, flavor
+configurator, booking flow, delivery funnel or chef/process story; a property business may need
+a map-led discovery, floor-plan explorer, room walkthrough or stay booking. Infer this from the
+offer, audience, market and conversion goal—not the category label alone.
+
 Default reference priority:
 
 1. **OpenRouter Universe** — primary study for campaign-like storytelling, transforming
@@ -131,6 +145,9 @@ inference as an observed interaction.
 
 ### 3. Product strategy and positioning
 
+Resolve the category, subcategory, business model and primary experience archetype using
+Business Visual DNA. Treat registry data as research priors, then verify the actual business.
+
 Define:
 - The product promise in one sentence.
 - The problem it removes and the outcome it enables.
@@ -158,9 +175,9 @@ Create structured design tokens. Use \`vexolith.design.contrast\` for direct col
 and \`vexolith.design.tokens.validate\` for the full token contract. A computed contrast ratio
 is not a complete WCAG audit; inspect actual rendered states and semantic content too.
 
-Load only the relevant profile from \`knowledge/verticals/<vertical>.yaml\`. For Vexolith itself,
-use \`developer-tool.yaml\`; for a custom product, derive the strategy from the brief instead of
-forcing an unrelated profile.
+Load the nearest profile from knowledge/verticals/<vertical>.yaml and the category matrix
+from knowledge/business-visual-dna/vertical-matrix.json. For unlisted businesses, use the
+closest parent category and derive a new subvertical; never force an unrelated profile.
 
 #### Visual craft acceptance
 
@@ -175,10 +192,10 @@ release requirement, not optional inspiration.
   and loads. Never invent asset paths or use a text/emoji substitute for a real brand mark.
 - Define section-level hierarchy and visual variety; do not turn every section into the same
   card grid.
-- Specify at least one purposeful interaction and one coherent motion sequence when the page
-  benefits from them. Include keyboard, touch, and reduced-motion behavior.
-- Keep essential content in the DOM. A canvas or WebGL scene is supporting media, never the
-  only way to understand the product.
+- Specify a business-specific Three.js scene and coherent motion sequence for every new visual
+  website/product experience. Include keyboard, touch, reduced-motion and fallback behavior.
+- Keep essential content in the DOM. A canvas or WebGL scene supports the experience but is
+  never the only way to understand the business, use the product or complete the conversion.
 - Use only free/open-source dependencies and assets with compatible licenses unless the owner
   explicitly approves a cost.
 
@@ -223,9 +240,11 @@ Research 2–4 relevant examples from Awwwards, Landing Love and official Motion
 - Use MotionSites.ai's 3D & interactive and scroll collections as inspiration for camera paths, product flythroughs, object reveals and spatial interactions. Do not copy source, identity, copy, paid prompts, templates or unlicensed assets.
 - Treat \`motionsites.dev\` as a separate domain, not the official MotionSites product. Do not use paid membership content or assume its assets are free.
 
-For each selected reference, record URL, viewport, date, evidence path, trigger, initial/final state, animated property, visible timing/easing, scroll relationship, touch/mobile behavior, reduced-motion alternative, observed facts, inferences and unknowns. Keep observations separate from inferred implementation.
+For each selected reference, record URL, viewport, date, evidence path, trigger, initial/final state, animated property, visible timing/easing, scroll relationship, touch/mobile behavior, reduced-motion alternative, observed facts, inferences and unknowns. Keep observations separate from inferred implementation. When a directly accessible video exists, segment it at scene changes into short review chunks, extract representative frames and annotate camera, model, layer, trigger and state. If only a poster or text description is available, mark exact sequence timing and implementation unknown.
 
-Call \`vexolith.motion.system.recommend\` to create the motion-system blueprint. Supply framework, product purpose, vertical, personality (2–3 attributes), intensity, triggers, reduced-motion requirement, license policy and whether 3D is actually needed. The result should define:
+Produce business-visual-dna.json before UI implementation. Include category/subcategory, business model, market, audience, conversion journey, competitive map, selected archetypes, original visual thesis, design tokens, content architecture, asset rights, Three.js storyboard, motion score, DOM contract, responsive contract and measurable acceptance criteria. Persist observed facts separately from inference and assumptions.
+
+Call \`vexolith.motion.system.recommend\` to create the motion-system blueprint. Supply framework, product purpose, vertical, personality (2–3 attributes), intensity, triggers, reduced-motion requirement, license policy and the business-specific Three.js scene intent. Three.js is mandatory for every new visual website/product task; never ask the user to request it. The result should define:
 - Motion personality and exclusions.
 - Duration, easing, distance, scale, stagger and spring tokens.
 - Page-level choreography and component state transitions.
@@ -238,14 +257,22 @@ Use \`vexolith.motion.recommend\` for narrower interaction-specific shortlists a
 
 ### 7. 3D and scene architecture
 
-Use Three.js only when depth, camera, geometry, material, spatial relationships or 3D manipulation materially improve the user's understanding or product experience. Otherwise prefer DOM, CSS perspective, SVG or a static image.
+A meaningful Three.js scene is mandatory for every new visual website or product experience. The
+user should not need to mention 3D, WebGL, Three.js, animation or scroll effects. Select the scene
+from the business vertical, subvertical, experience archetype and visitor task. Use the complete
+decision process in knowledge/business-visual-dna/system.md.
+
+Mandatory does not mean making the whole UI a canvas. The scene must explain, reveal, configure,
+map, tour or otherwise express something specific about the business. Keep navigation, headlines,
+menus, forms, prices, inventory, booking and checkout in semantic DOM. When device capability is
+constrained, reduce complexity and render cost; do not omit the scene.
 
 Before implementation:
 1. Read \`knowledge/3d/scene-architecture.md\` and the library registry.
 2. Call \`vexolith.3d.stack.recommend\` with framework, scene intent, complexity, asset type and only the features the scene needs.
 3. Review the license, peer compatibility, model/texture/HDRI rights and bundle impact. Do not install every optional package.
 4. Keep primary content, forms, navigation, labels and essential controls in semantic DOM; use the canvas only for the spatial scene.
-5. Define camera/object keyframes and normalized scroll progress without capturing wheel, touch or keyboard scrolling.
+5. Define a business-specific scene graph, camera/object keyframes and normalized scroll progress without capturing wheel, touch or keyboard scrolling.
 6. Include a poster/static fallback, WebGL-unavailable and context-loss behavior, reduced motion, touch controls, bounded device-pixel ratio, lazy loading, offscreen pause and GPU-resource cleanup.
 
 Framework guidance: Three.js directly for framework-neutral applications; React Three Fiber with Three.js for React; Threlte for Svelte. Drei, postprocessing, physics, UI-kit, gltfjsx and Theatre Core are optional and must be justified. Theatre Studio is a separate AGPL development tool and must not be bundled into production. React Bits is MIT + Commons Clause: it may be used in client projects under its restrictions, but never package its component source into Vexolith or another competing component/agent design-system product. GSAP is free for commercial use under its custom Standard License, not an MIT/Apache license; verify the current license before use. Prefer permissive MIT/Apache packages when they satisfy the brief.
@@ -290,7 +317,7 @@ exercise project-specific workflows before accepting the design.
 - Desktop, tablet, and narrow-mobile screenshots.
 - Primary actions, forms, navigation, installation, and upgrade workflows.
 - Keyboard navigation, focus visibility, semantic structure, and contrast.
-- Reduced-motion, touch, low-power, and WebGL fallback behavior.
+- Reduced-motion, touch, low-power, WebGL fallback and successful Three.js scene rendering.
 - Security, dependency/license checks, and file/network boundary tests.
 - Performance measurements from a real browser run when tools are available.
 
