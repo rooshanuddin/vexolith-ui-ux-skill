@@ -93,7 +93,7 @@
     {
       "id": "vscode-copilot",
       "name": "VS Code GitHub Copilot",
-      "level": "native-agent-skills-and-mcp",
+      "level": "native-agent-plugin-skill-and-mcp",
       "skillPaths": [
         "~/.copilot/skills/vexolith"
       ],
@@ -102,7 +102,8 @@
       ],
       "mcp": "Personal MCP: $COPILOT_HOME/mcp-config.json or ~/.copilot/mcp-config.json. Workspace MCP: .mcp.json.",
       "docs": "https://code.visualstudio.com/docs/agents/reference/mcp-configuration",
-      "note": "Workspace-root .mcp.json is read when the Copilot workspace-root MCP configuration setting is enabled. Skills use the native ~/.copilot/skills and .github/skills directories."
+      "note": "Workspace-root .mcp.json is read when the Copilot workspace-root MCP configuration setting is enabled. Skills use the native ~/.copilot/skills and .github/skills directories.",
+      "plugin": "Generated VS Code Copilot Agent Plugin 1.0 bundle: .dist/plugins/vscode-copilot (portable plugin.json, skills/, mcp.json). Local validation only; marketplace publication is separate."
     },
     {
       "id": "windsurf",
