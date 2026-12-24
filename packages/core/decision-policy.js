@@ -15,6 +15,8 @@ const VERTICAL_POLICY = Object.freeze({
   custom: { motion: 'brief-led', webgl: 'mandatory-business-specific-threejs-scene', primaryConversion: 'brief-led' }
 });
 
+const LEGACY_VERTICAL_CANONICAL=Object.freeze({agency:'agency-professional-services',freelancer:'agency-professional-services',saas:'saas-software',paas:'developer-tools','developer-tool':'developer-tools',fashion:'fashion-luxury',restaurant:'food-beverage'});
+
 const REFERENCE_PRIORITY = Object.freeze([
   { id: 'openrouter-universe', priority: 1, url: 'https://openrouter.ai/openrouter-universe' },
   { id: 'awwwards', priority: 2, url: 'https://www.awwwards.com/' },
@@ -23,25 +25,23 @@ const REFERENCE_PRIORITY = Object.freeze([
 
 function getVerticalPolicy(vertical) {
   if (!VERTICALS.includes(vertical)) throw new TypeError('unsupported vertical: ' + vertical);
-  if (VERTICAL_POLICY[vertical]) {
-    return { vertical, ...VERTICAL_POLICY[vertical], threeDRequired: true };
-  }
-  const category = BUSINESS_VERTICAL_MATRIX.verticals.find(item => item.id === vertical);
-  if (!category) throw new TypeError('unsupported vertical policy: ' + vertical);
+  const canonicalVertical = LEGACY_VERTICAL_CANONICAL[vertical] || vertical;
+  const category = BUSINESS_VERTICAL_MATRIX.verticals.find(item => item.id === canonicalVertical);
+  const legacy = VERTICAL_POLICY[vertical];
+  if (!legacy && !category) throw new TypeError('unsupported vertical policy: ' + vertical);
   return {
     vertical,
-    motion: 'business-led',
-    webgl: 'mandatory-business-specific-threejs-scene',
+    canonicalVertical,
+    ...(legacy || { motion: 'business-led', webgl: 'mandatory-business-specific-threejs-scene', primaryConversion: category.primaryConversions[0] || 'derive-from-brief' }),
     threeDRequired: true,
-    primaryConversion: category.primaryConversions[0] || 'derive-from-brief',
-    businessVisualDNA: {
+    ...(category ? { businessVisualDNA: {
       label: category.label,
       subverticals: category.subverticals,
       visitorQuestions: category.visitorQuestions,
       evidenceTargets: category.evidenceTargets,
       threeDSceneIntents: category.threeDSceneIntents,
       avoid: category.avoid
-    }
+    } } : {})
   };
 }
 
