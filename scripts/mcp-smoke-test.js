@@ -196,6 +196,8 @@ async function main() {
     assert.ok(visualCatalog.catalog.paletteCount >= 10);
     assert.ok(visualCatalog.catalog.motionPatternCount >= 80);
     assert.ok(visualCatalog.catalog.easingFunctions.length >= 8);
+    assert.ok(visualCatalog.catalog.businessVisualDNA.verticals.length >= 20);
+    assert.ok(visualCatalog.catalog.businessVisualDNA.experienceArchetypes.length >= 12);
 
     const motionSystem = await callTool(33, 'vexolith.motion.system.recommend', {
       framework: 'react', vertical: 'developer-tool',
@@ -206,6 +208,8 @@ async function main() {
     });
     assert.equal(motionSystem.status, 'motion-system-blueprint-requires-design-review');
     assert.ok(motionSystem.tokens.durationMs.normal === 280);
+    assert.equal(motionSystem.threeDRequirement.required, true);
+    assert.ok(motionSystem.threeDStack.recommendations.some(item => item.id === 'three'));
     assert.ok(motionSystem.accessibility.some(item => item.includes('prefers-reduced-motion')));
     assert.ok(!motionSystem.libraryStack.recommendations.some(item => item.id === 'react-bits'));
 

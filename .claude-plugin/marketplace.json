@@ -1,7 +1,7 @@
 {
   "name": "vexolith-ui-ux-skill",
-  "version": "2.3.0-alpha.1",
-  "description": "Evidence-driven design engineering with contextual color palette intelligence, motion-system and Three.js stack recommendations, browser evidence and production release gates.",
+  "version": "2.4.0-alpha.1",
+  "description": "Business-aware design engineering with category research, Business Visual DNA, mandatory Three.js experiences, motion systems, browser evidence and production gates.",
   "author": "Rooshan Uddin Shaikh",
   "license": "MIT",
   "homepage": "https://github.com/rooshanuddin/vexolith-ui-ux-skill",
@@ -10,7 +10,7 @@
     {
       "id": "vexolith",
       "name": "vexolith",
-      "description": "Inspect, research, design, implement, verify and release original websites and developer products using evidence-backed contracts.",
+      "description": "Infer business verticals and visitor experience archetypes, research references, create Business Visual DNA and implement original business-specific Three.js websites and products.",
       "file": "SKILL.md",
       "triggers": [
         "website design",

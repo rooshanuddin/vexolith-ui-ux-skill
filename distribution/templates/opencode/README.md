@@ -1,15 +1,87 @@
 # Vexolith OpenCode plugin
 
-This is a native OpenCode server plugin. It adds the /vexolith command, which injects the
-canonical evidence-led workflow into the current session. MCP tools are connected using the
-documented opencode.json(c) local-server configuration.
+The native OpenCode plugin installs the Vexolith skill and its knowledge corpus, then exposes
+the `/vexolith` command. The command injects the installed skill into the current session.
+The shared Vexolith MCP server is a separate local process and must be configured separately
+when you want the 36 MCP tools.
 
-## Local development
+## Build the publishable package
 
-Install the package dependencies with npm ci after the final lockfile is generated. Add this
-plugin to your opencode.json(c) plugins array. Copy opencode.jsonc and replace the MCP server
-path with the absolute path to the checked-out Vexolith repository.
+Run these commands from a fresh clone of the Vexolith repository:
 
-The npm package and MCP server are separate components. Publishing the package to npm makes
-it installable by OpenCode; it does not mean the package has been accepted into a curated
-marketplace.
+```bash
+npm run build:plugins
+cd .dist/plugins/opencode
+npm pack --dry-run
+```
+
+Before publishing, verify that the package preview contains:
+- `src/index.ts`
+- `skills/vexolith/SKILL.md`
+- `skills/vexolith/knowledge/business-visual-dna/`
+- `skills/vexolith/knowledge/motion/`
+- `skills/vexolith/knowledge/3d/`
+- `LICENSE`
+
+The package manifest's `files` allowlist includes the generated `skills/` directory.
+The plugin resolves SKILL.md relative to its own installed package path, not the user's
+working directory. Do not publish if the dry-run listing omits the skill or knowledge files.
+
+## Publish (maintainer action)
+
+The npm scope must be owned or granted to the publisher account first. Check package ownership,
+version availability and npm authentication before publishing. The repository root is an
+internal/private workspace package; publish only the generated OpenCode package from this
+directory, never the root project.
+
+```bash
+npm publish --access public --tag alpha
+```
+
+Publishing requires the maintainer's npm credentials. A successful local build or Git commit
+does not publish the package and does not mean OpenCode has installed or tested it.
+
+## Install in OpenCode after npm publication
+
+Once the package is visible in the npm registry:
+
+```bash
+opencode plugin add @vexolith/opencode-plugin@alpha
+opencode plugin list
+```
+
+Then restart OpenCode and run `/vexolith`. Confirm that the command loads the full Business
+Visual DNA, category matrix, experience archetypes, motion system and Three.js scene policy.
+Use `opencode plugin check` to verify package update status.
+
+## Connect the Vexolith MCP server
+
+The plugin targets OpenCode's documented `@opencode/plugin` server API and should be tested against the OpenCode version used for the demo. The npm plugin and MCP server are separate components. To expose the MCP tools, clone the
+repository on the machine running OpenCode, install the MCP server's dependencies, and add
+the local server entry from `opencode.jsonc` with its command path changed to the absolute
+path of that checkout:
+
+```bash
+git clone https://github.com/rooshanuddin/vexolith-ui-ux-skill.git
+cd vexolith-ui-ux-skill
+npm ci --prefix mcp-server
+```
+
+Example project/global OpenCode config:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "vexolith": {
+      "type": "local",
+      "command": ["node", "/ABSOLUTE/PATH/vexolith-ui-ux-skill/mcp-server/index.js"],
+      "enabled": true
+    }
+  }
+}
+```
+
+Do not claim the MCP tools are connected until OpenCode reports the server ready and can call
+a harmless read-only Vexolith tool. Local MCP access is not a public remote connector or
+marketplace listing.

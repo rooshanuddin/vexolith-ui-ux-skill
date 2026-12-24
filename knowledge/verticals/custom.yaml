@@ -2,3 +2,4 @@ vertical: custom
 primary_conversion: derive_from_user_brief
 secondary_conversions: derive_from_user_brief
 rule: Do not force a predefined vertical. Derive structure and visual treatment from audience, product, context, and primary task.
+webgl: mandatory_business_specific_threejs_scene

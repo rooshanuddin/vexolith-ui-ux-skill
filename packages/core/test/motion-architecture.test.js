@@ -101,6 +101,23 @@ test('motion system produces a coherent token and choreography contract', () => 
   assert.ok(result.motionShortlist.recommendations.some(item => item.selectedImplementation === 'motion'));
 });
 
+test('motion system always returns a business-specific Three.js scene even when requires3D is false', () => {
+  const result = recommendMotionSystem({
+    framework: 'react',
+    vertical: 'restaurant',
+    purpose: 'restaurant story and reservation',
+    requires3D: false,
+    sceneIntent: 'signature-dish-transformation',
+    sceneComplexity: 'low',
+    assetType: 'procedural'
+  });
+  assert.equal(result.threeDRequirement.required, true);
+  assert.ok(result.threeDStack.recommendations.some(item => item.id === 'three'));
+  assert.ok(result.threeDStack.recommendations.some(item => item.id === 'react-three-fiber'));
+  assert.ok(result.policyWarnings.some(item => item.includes('overridden')));
+  assert.ok(result.choreography.find(item => item.id === 'signature-scene').sequence.includes('business-specific Three.js'));
+});
+
 test('library registry exposes a substantial verified inventory and inspiration sources', () => {
   const result = listMotionLibraries();
   assert.ok(result.libraryCount >= 14);

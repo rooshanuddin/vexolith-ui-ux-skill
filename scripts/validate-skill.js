@@ -74,6 +74,12 @@ const requiredPaths = [
   'knowledge/verticals/fashion.yaml',
   'knowledge/verticals/restaurant.yaml',
   'knowledge/verticals/custom.yaml',
+  'knowledge/verticals/real-estate.yaml',
+  'knowledge/business-visual-dna/system.md',
+  'knowledge/business-visual-dna/vertical-matrix.json',
+  'knowledge/business-visual-dna/experience-archetypes.json',
+  'knowledge/business-visual-dna/research-protocol.md',
+  'knowledge/business-visual-dna/reference-cases/motionsites-food-and-property.md',
   'knowledge/motion/patterns.yaml',
   'knowledge/motion/catalog.md',
   'knowledge/motion/implementation-recipes.md',
@@ -159,9 +165,64 @@ if (visualCatalog) {
   if (!Array.isArray(visualCatalog.easingFunctions) || visualCatalog.easingFunctions.length < 8) errors.push('Visual catalog must define easing functions');
 }
 
+for (const [label, marker] of [
+  ['Business Visual DNA mandatory Three.js policy', 'Three.js is mandatory for every new visual website'],
+  ['business category inference', 'vertical-matrix.json'],
+  ['experience archetype selection', 'experience-archetypes.json'],
+  ['video decomposition protocol', 'video decomposition']
+]) {
+  if (!skill.includes(marker)) errors.push('SKILL.md missing ' + label);
+}
+const visualDna = read('knowledge/business-visual-dna/system.md');
+if (!visualDna.includes('Mandatory Three.js product principle')) errors.push('Business Visual DNA has no mandatory Three.js contract');
+
+const businessVerticals = parseJson('knowledge/business-visual-dna/vertical-matrix.json');
+if (businessVerticals) {
+  if (!Array.isArray(businessVerticals.verticals) || businessVerticals.verticals.length < 20) {
+    errors.push('Business vertical matrix must contain at least 20 research categories');
+  }
+  const ids = new Set();
+  for (const item of businessVerticals.verticals || []) {
+    if (!item.id || ids.has(item.id)) errors.push('Business vertical IDs must be unique');
+    ids.add(item.id);
+    for (const field of ['subverticals','primaryConversions','visitorQuestions','evidenceTargets','threeDSceneIntents','avoid']) {
+      if (!Array.isArray(item[field]) || item[field].length === 0) {
+        errors.push('Business vertical ' + (item.id || 'unnamed') + ' is missing ' + field);
+      }
+    }
+  }
+}
+const experienceArchetypes = parseJson('knowledge/business-visual-dna/experience-archetypes.json');
+if (experienceArchetypes) {
+  if (!Array.isArray(experienceArchetypes.archetypes) || experienceArchetypes.archetypes.length < 12) {
+    errors.push('Experience archetype registry must contain at least 12 visitor-task models');
+  }
+  const ids = new Set();
+  for (const item of experienceArchetypes.archetypes || []) {
+    if (!item.id || ids.has(item.id)) errors.push('Experience archetype IDs must be unique');
+    ids.add(item.id);
+    if (!Array.isArray(item.threeDGrammar) || item.threeDGrammar.length === 0) {
+      errors.push('Experience archetype requires a Three.js grammar: ' + (item.id || 'unnamed'));
+    }
+  }
+}
+if (!skill.includes('business-visual-dna.json before UI implementation')) {
+  errors.push('Skill must require a persisted Business Visual DNA artifact before implementation');
+}
+
 const rootPackage = parseJson('package.json');
-if (rootPackage && rootPackage.version !== '2.3.0-alpha.1') {
+if (rootPackage && rootPackage.version !== '2.4.0-alpha.1') {
   errors.push('Root package version does not match the skill version');
+}
+
+for (const manifestPath of ['.claude-plugin/plugin.json', '.claude-plugin/marketplace.json']) {
+  const manifest = parseJson(manifestPath);
+  if (rootPackage && manifest && manifest.version !== rootPackage.version) {
+    errors.push(manifestPath + ' version does not match the root package version');
+  }
+  if (manifest && !Array.isArray(manifest.mcp?.tools)) {
+    errors.push(manifestPath + ' must list its MCP tools');
+  }
 }
 const mcpSource = read('mcp-server/index.js');
 const toolCount = mcpSource.split("name: 'vexolith.").length - 1;
@@ -176,4 +237,4 @@ if (errors.length) {
   process.exit(1);
 }
 warnings.forEach(warning => console.warn('WARNING: ' + warning));
-console.log('Vexolith skill, 36-tool MCP inventory, visual intelligence catalogs, developer-tool profile, and marketplace registry validated.');
+console.log('Vexolith skill, Business Visual DNA, 20 verticals, 12 archetypes, 36-tool MCP inventory, versioned plugin manifests, and marketplace registry validated.');

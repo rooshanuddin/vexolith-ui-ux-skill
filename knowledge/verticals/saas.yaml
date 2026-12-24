@@ -18,7 +18,7 @@ visual_direction:
   emphasis: product_interface_as_the_main_visual_asset
   imagery: real_or_truthfully_labelled_product_screens
   motion: animate_product_state_changes_to_explain_benefits
-webgl: optional; interface choreography usually communicates more clearly
+webgl: mandatory_business_specific_threejs_scene
 avoid:
   - fabricated_testimonials
   - fake_dashboard_data_presented_as_customer_evidence

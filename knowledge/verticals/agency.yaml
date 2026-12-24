@@ -18,7 +18,7 @@ visual_direction:
   emphasis: distinctive_brand_system_and_product_proof
   imagery: real_work_product_interfaces_and_custom_art_direction
   motion: one_signature_story_sequence_then_supporting_microinteractions
-webgl: selective; use only for a meaningful system, product, or capability metaphor
+webgl: mandatory_business_specific_threejs_scene
 avoid:
   - generic_neon_gradient_agency_template
   - invented_metrics_or_client_logos

@@ -19,6 +19,8 @@ const { captureReference } = require('../reference-engine/capture');
 const { auditLocalPage } = require('../reference-engine/local-audit');
 const { recommendPalettes, recommendMotion, listVisualCatalog } = require('../packages/core/visual-system');
 const { recommendMotionStack, recommend3DStack, recommendMotionSystem, listMotionLibraries } = require('../packages/core/motion-architecture');
+const businessVerticalMatrix = require('../knowledge/business-visual-dna/vertical-matrix.json');
+const experienceArchetypes = require('../knowledge/business-visual-dna/experience-archetypes.json');
 
 // ============================================================================
 // Brand Kit Registry — every harness gets its own brand kit
@@ -932,7 +934,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.vertical.get',
-      description: 'Retrieve category-specific conversion and motion defaults for a supported business vertical.',
+      description: 'Retrieve category-specific conversion defaults and mandatory business-specific Three.js scene guidance for any supported business vertical.',
       inputSchema: {
         type: 'object',
         properties: { vertical: { type: 'string', enum: VERTICALS } },
@@ -998,12 +1000,12 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.design.catalog',
-      description: 'List available palette directions and motion families/patterns in the bundled visual design catalog.',
+      description: 'List palette directions, motion patterns, license-aware libraries, all business vertical research priors and experience archetypes.',
       inputSchema: { type: 'object', properties: {} }
     },
     {
       name: 'vexolith.motion.system.recommend',
-      description: 'Build a task-aware motion design system: personality, semantic timing tokens, page choreography, accessibility/performance contracts, library stack and optional 3D plan.',
+      description: 'Build a task-aware motion design system with personality, semantic timing, page choreography, accessibility/performance contracts, library stack and a mandatory business-specific Three.js scene.',
       inputSchema: { type: 'object', properties: {
         framework: { type: 'string', enum: ['auto','vanilla','react','vue','svelte'] },
         purpose: { type: 'string' }, context: { type: 'array', items: { type: 'string' } },
@@ -1025,7 +1027,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.3d.stack.recommend',
-      description: 'Recommend a free, framework-compatible Three.js/WebGL stack with explicit license metadata, optional add-ons, asset pipeline, fallback and performance warnings.',
+      description: 'Recommend the mandatory framework-compatible Three.js/WebGL stack for a business-specific scene, with license metadata, optional add-ons, asset pipeline, fallback and performance warnings.',
       inputSchema: { type: 'object', properties: {
         framework: { type: 'string', enum: ['auto','vanilla','react','vue','svelte'] },
         sceneIntent: { type: 'string' },
@@ -1177,7 +1179,7 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
     case 'vexolith.project.list': return vexolithProjectList(args);
     case 'vexolith.design.palette.recommend': return vexolithCoreResult({ ok: true, ...recommendPalettes(args) });
     case 'vexolith.motion.recommend': return vexolithCoreResult({ ok: true, ...recommendMotion(args) });
-    case 'vexolith.design.catalog': return vexolithCoreResult({ ok: true, catalog: { ...listVisualCatalog(), libraries: listMotionLibraries() } });
+    case 'vexolith.design.catalog': return vexolithCoreResult({ ok: true, catalog: { ...listVisualCatalog(), libraries: listMotionLibraries(), businessVisualDNA: { verticals: businessVerticalMatrix.verticals, experienceArchetypes: experienceArchetypes.archetypes } } });
     case 'vexolith.motion.system.recommend': return vexolithCoreResult({ ok: true, ...recommendMotionSystem(args) });
     case 'vexolith.3d.stack.recommend': return vexolithCoreResult({ ok: true, ...recommend3DStack(args) });
     case 'vexolith.design.contrast': return vexolithContrastCheck(args);
