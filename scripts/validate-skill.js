@@ -77,12 +77,18 @@ const requiredPaths = [
   'knowledge/motion/patterns.yaml',
   'knowledge/motion/catalog.md',
   'knowledge/motion/implementation-recipes.md',
+  'knowledge/motion/system.md',
+  'knowledge/motion/research-and-inspiration.md',
+  'knowledge/motion/library-registry.json',
+  'knowledge/3d/scene-architecture.md',
   'knowledge/design-system/color-intelligence.md',
   'knowledge/design-system/visual-catalog.json',
   'knowledge/visual-craft/acceptance.md',
   'knowledge/marketplace/targets.json',
   'packages/core/design-contracts.js',
   'packages/core/visual-system.js',
+  'packages/core/motion-architecture.js',
+  'packages/core/test/motion-architecture.test.js',
   'packages/core/test/visual-system.test.js',
   'packages/core/distribution-policy.js',
   'packages/core/test/design-contracts.test.js',
@@ -137,6 +143,16 @@ if (assetManifest) {
 }
 
 const visualCatalog = parseJson('knowledge/design-system/visual-catalog.json');
+const motionRegistry = parseJson('knowledge/motion/library-registry.json');
+if (motionRegistry) {
+  if (!Array.isArray(motionRegistry.libraries) || motionRegistry.libraries.length < 14) errors.push('Motion library registry must contain at least 14 entries');
+  if (!Array.isArray(motionRegistry.inspirationSources) || motionRegistry.inspirationSources.length < 8) errors.push('Motion inspiration registry must contain at least 8 sources');
+  const reactBits = motionRegistry.libraries.find(item => item.id === 'react-bits');
+  if (!reactBits || reactBits.license?.class !== 'restricted-commercial') errors.push('React Bits Commons Clause restriction must be recorded');
+  const gsap = motionRegistry.libraries.find(item => item.id === 'gsap');
+  if (!gsap || gsap.license?.class !== 'custom-free-commercial') errors.push('GSAP custom license classification is missing');
+}
+
 if (visualCatalog) {
   if (!Array.isArray(visualCatalog.palettes) || visualCatalog.palettes.length < 10) errors.push('Visual catalog must contain at least 10 palette directions');
   if (!Array.isArray(visualCatalog.motion) || visualCatalog.motion.length < 80) errors.push('Visual catalog must contain at least 80 motion patterns');
