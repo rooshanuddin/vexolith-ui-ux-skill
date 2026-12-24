@@ -155,6 +155,7 @@ function validateTokenSystem(tokens) {
     if (motion.staticFallback !== true) {
       errors.push('motion.staticFallback must be true');
     }
+    if (!Object.keys(motion.durations || {}).length) errors.push('motion.durations must define at least one timing token');
     for (const [name, duration] of Object.entries(motion.durations || {})) {
       const value = Number(duration);
       if (!Number.isFinite(value) || value < 0 || value > 2000) {
@@ -236,7 +237,8 @@ function validatePageArchitecture(architecture) {
       }
     }
     if (scene.businessSpecific !== true) errors.push('threeDScene.businessSpecific must be true');
-    if (!['three.js', 'react-three-fiber', 'threlte'].includes(scene.renderer)) {
+    const renderer = String(scene.renderer || '').toLowerCase();
+    if (!['three.js', 'react-three-fiber', 'threlte'].includes(renderer)) {
       errors.push('threeDScene.renderer must be three.js, react-three-fiber, or threlte');
     }
     if (!['static', 'simplified'].includes(scene.reducedMotion)) {
@@ -265,6 +267,7 @@ function validateMotionPlan(plan) {
   if (!Array.isArray(plan.sequences)) {
     return { valid: false, errors: ['sequences must be an array'], warnings };
   }
+  if (plan.sequences.length === 0) errors.push('motion plan must define at least one purposeful interaction or state sequence');
 
   const ids = new Set();
   for (const [index, sequence] of plan.sequences.entries()) {
