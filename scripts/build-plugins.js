@@ -97,6 +97,7 @@ async function buildProvider(provider) {
     const portableTemplate = path.join(TEMPLATE_ROOT, 'agent-plugin');
     await fs.copyFile(path.join(portableTemplate, 'plugin.json'), path.join(output, 'plugin.json'));
     await fs.copyFile(path.join(portableTemplate, 'mcp.json'), path.join(output, 'mcp.json'));
+    await fs.copyFile(path.join(portableTemplate, 'mcp-bootstrap.js'), path.join(output, 'mcp-bootstrap.js'));
   }
 
   if (provider.runtime) {
