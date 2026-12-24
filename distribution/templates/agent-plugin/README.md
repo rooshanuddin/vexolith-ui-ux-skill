@@ -9,7 +9,7 @@ standard and local stdio MCP servers.
 - Shared project, design, release and distribution contracts.
 - First-run MCP bootstrap that installs pinned server dependencies in the plugin's writable data directory; no manual install inside the plugin folder is required.
 - Local public-reference capture engine.
-- 36 MCP tools exposed through the bundled stdio server, including Business Visual DNA, design validation, and business-specific Three.js recommendations.
+- 40 MCP tools exposed through the bundled stdio server, including Business Visual DNA, design validation, and business-specific Three.js recommendations.
 - 20 business vertical families, 12 experience archetypes, 85 motion patterns, library/license metadata, and Three.js scene architecture.
 
 ## Install prerequisites

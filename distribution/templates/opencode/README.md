@@ -2,7 +2,7 @@
 
 The native OpenCode plugin bundles and registers Vexolith as a native OpenCode Skill through `ctx.skill.transform`, and also exposes the `/vexolith` command. Its native Skill ID is `vexolith-opencode`, distinct from the canonical `vexolith` Skill installed into `.agents/skills` by the universal installer, so both routes can coexist without a duplicate-ID collision. The registered Skill is automatically discoverable by OpenCode; the command remains available for explicit workflow activation.
 The shared Vexolith MCP server is a separate local process and must be configured separately
-when you want the 36 MCP tools.
+when you want the 40 MCP tools.
 
 ## Build the publishable package
 
