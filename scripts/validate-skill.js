@@ -247,6 +247,18 @@ for (const [label, marker] of [
 ]) {
   if (!skill.includes(marker)) errors.push('SKILL.md missing ' + label);
 }
+const visualCraft = read('knowledge/visual-craft/acceptance.md');
+const motionSystem = read('knowledge/motion/system.md');
+const visualSystemCode = read('packages/core/visual-system.js');
+if (/Three\.js\/WebGL only when spatial depth materially improves/i.test(visualCraft)) {
+  errors.push('Visual craft acceptance contradicts the mandatory Three.js policy');
+}
+if (!visualSystemCode.includes('Every new visual website or product experience must include')) {
+  errors.push('Motion recommender guidance must preserve the mandatory Three.js policy');
+}
+if (!motionSystem.includes('the required business-specific 3D scene')) {
+  errors.push('Motion system must describe the required business-specific Three.js scene');
+}
 const visualDna = read('knowledge/business-visual-dna/system.md');
 if (!visualDna.includes('Mandatory Three.js product principle')) errors.push('Business Visual DNA has no mandatory Three.js contract');
 
