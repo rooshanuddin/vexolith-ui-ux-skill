@@ -313,13 +313,16 @@ async function savePresentedCreativeDirectionSet(projectRoot, document, options 
   return { document: presented, path: relativePath.split(path.sep).join('/'), sha256: sha256(contents), bytes: Buffer.byteLength(contents) };
 }
 
-async function loadPresentedCreativeDirectionSet(projectRoot, projectId, version) {
+async function loadPresentedCreativeDirectionSet(projectRoot, projectId, version, expectedSha256) {
   const { directory } = await ensureCreativeDirectory(projectRoot, safeSlug(projectId, 'projectId'));
   const relativePath = directionArtifactPath(projectId, version, 'proposal');
   const destination = path.join(directory, path.basename(relativePath));
   const stat = await fs.lstat(destination);
   if (stat.isSymbolicLink() || !stat.isFile()) throw new Error('creative direction proposal must be a regular file, not a symlink');
-  const document = JSON.parse(await fs.readFile(destination, 'utf8'));
+  const raw = await fs.readFile(destination, 'utf8');
+  if (!/^[a-f0-9]{64}$/.test(expectedSha256 || '')) throw new TypeError('the exact presented proposal SHA-256 is required for approval');
+  if (sha256(raw) !== expectedSha256) throw new Error('creative direction proposal changed after presentation; request owner review of a new proposal version');
+  const document = JSON.parse(raw);
   const validation = validateCreativeDirectionSet(document);
   if (!validation.valid || validation.readinessGaps.length || document.status !== 'presented') {
     throw new Error('stored creative direction proposal is invalid: ' + [...validation.errors, ...validation.readinessGaps].join('; '));
