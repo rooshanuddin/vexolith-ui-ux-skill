@@ -18,6 +18,7 @@ const REQUIRED_MANUAL_CHECKS = Object.freeze([
   'motion-quality',
   'accessibility',
   'performance',
+  'webgl-fallback',
   'visual-medium'
 ]);
 
