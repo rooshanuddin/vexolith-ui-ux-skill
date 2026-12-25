@@ -31,7 +31,7 @@ function sampleDirections() {
       mobileAdaptation: 'One-column story; dish reveal becomes a short, static-friendly sequence.',
       exclusions: ['No floating decorative food', 'No repeated card grids'],
       paletteRoles: { canvas: '#f7f0e7', text: '#241c18', accent: '#9a3929' },
-      renderingApproach: { mode: 'pre-rendered-webgl', rationale: 'Prepared food imagery makes the transformation controllable and art-directed.', fallback: 'Static dish image and DOM story.' }
+      renderingApproach: { mode: 'threejs-with-pre-rendered-assets', rationale: 'Prepared food imagery makes the transformation controllable and art-directed.', fallback: 'Static dish image and DOM story.' }
     },
     {
       id: 'night-market',
@@ -48,7 +48,7 @@ function sampleDirections() {
       mobileAdaptation: 'Stacked full-width imagery with tap-first dish selection.',
       exclusions: ['No pale luxury palette', 'No cinematic camera travel'],
       paletteRoles: { canvas: '#211915', text: '#fff3e7', accent: '#e6a044' },
-      renderingApproach: { mode: 'threejs', rationale: 'A spatial counter scene expresses the evening service atmosphere.', fallback: 'Static counter poster and DOM content.' }
+      renderingApproach: { mode: 'live-threejs', rationale: 'A spatial counter scene expresses the evening service atmosphere.', fallback: 'Static counter poster and DOM content.' }
     }
   ];
 }
