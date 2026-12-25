@@ -125,7 +125,7 @@ async function validateDesignConformance(report, options = {}) {
     if (!pass) failures.push('Rendered token does not match approved value: ' + token);
   }
   for (const font of (Array.isArray(design.requiredFonts) ? design.requiredFonts : [])) {
-    const pass = Array.isArray(facts.loadedFonts) && facts.computedFontFamilies.some(actual => normalize(actual) === normalize(font));
+    const pass = Array.isArray(facts.loadedFonts) && facts.loadedFonts.some(actual => normalize(actual) === normalize(font)) && Array.isArray(facts.computedFontFamilies) && facts.computedFontFamilies.some(actual => normalize(actual) === normalize(font));
     checks.push({ id: 'font:' + font, status: pass ? 'pass' : 'fail' });
     if (!pass) failures.push('Required font family is not used by the rendered composition: ' + font);
   }
