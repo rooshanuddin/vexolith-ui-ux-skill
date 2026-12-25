@@ -6,7 +6,8 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
-const { RELEASE_GATES, createBusinessVisualDNA } = require('../packages/core');
+const crypto = require('node:crypto');
+const { RELEASE_GATES, createBusinessVisualDNA, createCreativeDirectionSet } = require('../packages/core');
 
 const root = path.resolve(__dirname, '..');
 const serverPath = path.join(root, 'mcp-server', 'index.js');
@@ -229,7 +230,7 @@ async function main() {
     const listed = await request(2, 'tools/list', {});
     const tools = listed.result && listed.result.tools;
     assert.ok(Array.isArray(tools), 'MCP tools/list returned no tools');
-    assert.equal(tools.length, 46, 'Expected 46 MCP tools');
+    assert.equal(tools.length, 47, 'Expected 47 MCP tools');
     for (const name of [
       'vexolith.reference.capture',
       'vexolith.visual.audit',
@@ -259,6 +260,7 @@ async function main() {
       'vexolith.business-dna.get',
       'vexolith.webgl.evaluate',
       'vexolith.creative-direction.validate',
+      'vexolith.creative-direction.present',
       'vexolith.creative-direction.approve',
       'vexolith.design-conformance.evaluate',
       'vexolith.benchmark.run.create',
@@ -583,13 +585,97 @@ async function main() {
     assert.equal(directionValidation.ok, true);
     assert.equal(directionValidation.validation.valid, false);
 
-    const conformance = await callTool(51, 'vexolith.design-conformance.evaluate', {
-      report: {},
-      expectedContract: { id: 'smoke', version: 1, sha256: 'a'.repeat(64) }
+    const directions = [
+      {
+        id: 'editorial-bakery',
+        title: 'Editorial bakery',
+        concept: 'An editorial portrait of the bakery craft and its signature pastry.',
+        visualThesis: 'The craft behind each pastry is the central visual story.',
+        differentiation: 'Asymmetric editorial composition, detailed product imagery and restrained motion.',
+        audienceFit: 'Guests who value handmade pastries and a calm neighborhood atmosphere.',
+        heroComposition: 'Oversized serif heading on the left; product scene on the right.',
+        typography: 'Expressive serif display paired with readable neutral sans-serif.',
+        composition: 'Asymmetric magazine grid with intentional whitespace.',
+        sectionNarrative: ['Bakery identity', 'Signature pastry', 'Menu', 'Visit and booking'],
+        signatureInteraction: 'A controlled scroll reveal of pastry layers.',
+        mobileAdaptation: 'Single-column layout with a static pastry cutaway.',
+        exclusions: ['No floating decorative food', 'No repeated generic card grid'],
+        previewPath: 'design/directions/editorial.html',
+        previewType: 'html',
+        previewSha256: '0'.repeat(64),
+        paletteRoles: { canvas: '#f6efe5', ink: '#231c18', accent: '#9a442c' },
+        designTokens: { '--color-canvas': '#f6efe5', '--font-display': 'Editorial Serif' },
+        requiredFonts: ['Editorial Serif'],
+        requiredSectionIds: ['hero', 'menu', 'booking'],
+        requiredAssetPaths: ['assets/signature-pastry.webp'],
+        requiredInteractionIds: ['reserve'],
+        requiredMotionSequenceIds: ['pastry-reveal'],
+        renderingApproach: { mode: 'threejs-with-pre-rendered-assets', rationale: 'The pastry layers are clearer as prepared assets within a Three.js composition.', fallback: 'Static cutaway image with DOM labels.' }
+      },
+      {
+        id: 'night-counter',
+        title: 'Night counter',
+        concept: 'A lively bakery counter during evening service.',
+        visualThesis: 'The social energy of the evening counter becomes the visitor journey.',
+        differentiation: 'Bold condensed typography, cinematic counter photography and compact menu discovery.',
+        audienceFit: 'Guests seeking a lively and informal evening bakery experience.',
+        heroComposition: 'Strong vertical typography against a full-width counter visual.',
+        typography: 'Condensed display paired with high-legibility sans-serif.',
+        composition: 'Dense editorial bands alternating with full-bleed imagery.',
+        sectionNarrative: ['Evening atmosphere', 'Popular pastries', 'Menu', 'Find and visit'],
+        signatureInteraction: 'A tap-first featured pastry selector updates the menu story.',
+        mobileAdaptation: 'Stacked photography with accessible tap selection.',
+        exclusions: ['No muted luxury editorial palette', 'No forced cinematic scroll pinning'],
+        previewPath: 'design/directions/night.html',
+        previewType: 'html',
+        previewSha256: '0'.repeat(64),
+        paletteRoles: { canvas: '#211a16', ink: '#fff3e7', accent: '#e4a14b' },
+        designTokens: { '--color-canvas': '#211a16', '--font-display': 'Condensed Display' },
+        requiredFonts: ['Condensed Display'],
+        requiredSectionIds: ['hero', 'featured', 'menu', 'visit'],
+        requiredAssetPaths: ['assets/evening-counter.webp'],
+        requiredInteractionIds: ['pastry-selector'],
+        requiredMotionSequenceIds: ['counter-reveal'],
+        renderingApproach: { mode: 'live-threejs', rationale: 'A modest counter scene communicates the layout and service setting.', fallback: 'Static counter poster with DOM content.' }
+      }
+    ];
+    for (const direction of directions) {
+      const destination = path.join(projectRoot, ...direction.previewPath.split('/'));
+      await fs.mkdir(path.dirname(destination), { recursive: true });
+      const preview = '<!doctype html><title>' + direction.title + '</title>';
+      await fs.writeFile(destination, preview, 'utf8');
+      direction.previewSha256 = crypto.createHash('sha256').update(preview).digest('hex');
+    }
+    const directionDocument = createCreativeDirectionSet({
+      id: 'mcp-smoke-bakery-directions',
+      projectId: 'mcp-smoke-bakery',
+      basedOnBusinessVisualDNA: 'docs/vexolith/mcp-smoke-bakery/business-visual-dna.json',
+      directions
+    });
+    const proposal = await callTool(58, 'vexolith.creative-direction.present', { document: directionDocument });
+    assert.equal(proposal.ok, true);
+    assert.equal(proposal.document.status, 'presented');
+    const approved = await callTool(59, 'vexolith.creative-direction.approve', {
+      projectId: 'mcp-smoke-bakery',
+      version: 1,
+      directionId: 'editorial-bakery',
+      approvedBy: 'smoke-test-owner',
+      approvalText: 'I APPROVE VEXOLITH DIRECTION editorial-bakery VERSION 1',
+      userMessageReference: 'mcp-smoke-user-approval'
+    });
+    assert.equal(approved.ok, true);
+    assert.equal(approved.document.status, 'approved');
+    assert.equal(approved.document.selectedDirectionId, 'editorial-bakery');
+
+    const conformance = await callTool(60, 'vexolith.design-conformance.evaluate', {
+      projectId: 'mcp-smoke-bakery',
+      version: 1,
+      report: {}
     });
     assert.equal(conformance.ok, true);
+    assert.equal(conformance.contract.sha256, approved.document.frozenHash);
     assert.equal(conformance.conformance.passed, false);
-    assert.ok(conformance.conformance.blocked.length > 0);
+    assert.ok(conformance.conformance.errors.length > 0);
 
     const runManifest = {
       benchmarkId: 'mcp-smoke',
@@ -624,7 +710,7 @@ async function main() {
     assert.equal(runVerified.valid, true);
     assert.equal(runVerified.status, 'sealed');
 
-    console.log('Vexolith MCP smoke test passed: 46 tools, Business Visual DNA lifecycle, creative-direction validation/approval, rendered-design conformance, immutable benchmark runs, design and release gates, and provider readiness.');
+    console.log('Vexolith MCP smoke test passed: 47 tools, persisted creative direction proposal/approval, Business Visual DNA lifecycle, creative-direction validation/approval, rendered-design conformance, immutable benchmark runs, design and release gates, and provider readiness.');
   } finally {
     child.kill('SIGTERM');
     await new Promise(resolve => {
