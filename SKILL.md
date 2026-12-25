@@ -185,6 +185,35 @@ Choose one coherent concept. Specify:
 - Content hierarchy and section progression.
 - What is deliberately excluded and why.
 
+#### Creative direction approval gate — mandatory before implementation
+
+A single attractive direction invented by the implementation agent is not an approved design.
+Before writing page markup or application components:
+
+1. Read the owner's project preferences (what they like, dislike, and why). Keep preferences
+   project-scoped unless the owner explicitly asks to save reusable taste.
+2. Produce at least two materially different directions. Do not create superficial color swaps.
+   Each direction must define concept, visual thesis, audience fit, hero composition, typography,
+   palette roles, composition/grid, section narrative, signature interaction, mobile adaptation,
+   exclusions, asset needs, and rendering approach.
+3. Present a side-by-side preview or faithful direction board. Label assumptions and show how
+   each direction serves the real business and primary conversion.
+4. Ask the owner to select a direction. Do not interpret silence, a generic "looks good", or the
+   agent's own preference as approval. Use the exact confirmation form required by
+   `vexolith.creative-direction.approve` only after the owner explicitly selects a named direction.
+5. Persist the approved direction as a versioned, SHA-256-frozen artifact. Treat it as the
+   implementation authority. A material change requires a new version and renewed approval;
+   never edit an approved snapshot in place.
+
+Use `vexolith.creative-direction.validate` to reject incomplete or near-duplicate directions.
+Use `vexolith.creative-direction.approve` to persist the owner's selection. This tool records
+the supplied approval statement but cannot authenticate the human speaker; the host transcript
+and agent discipline remain part of the trust boundary.
+
+Do not proceed to full implementation while the direction set is draft, unpresented, or unapproved.
+A small throwaway feasibility spike is allowed only when it is isolated from the production
+project, clearly labelled as a prototype, and does not establish or silently change the design.
+
 Create structured design tokens. Use \`vexolith.design.contrast\` for direct color-pair checks
 and \`vexolith.design.tokens.validate\` for the full token contract. A computed contrast ratio
 is not a complete WCAG audit; inspect actual rendered states and semantic content too.
@@ -300,6 +329,16 @@ Do not add paid APIs, metered services, premium templates, paid prompts, premium
 
 ### 7. Implementation and engineering
 
+Before coding, load the approved versioned creative-direction artifact. Use its selected
+direction, visual tokens, section narrative, asset plan, approved scene/rendering approach and
+interaction contract as the source of truth. Do not invent a parallel design system in OpenCode.
+Treat the implementation agent as executor, not an independent art director.
+
+A requested design change is a contract change: explain the conflict, produce a revised direction
+version, obtain explicit approval, and preserve the superseded snapshot. Never silently replace
+approved typography, palette, composition, component choices, motion language, visual medium or
+scene purpose.
+
 - Keep the existing application stack unless there is a specific, demonstrated reason to change it.
 - Reuse the shared core; do not duplicate business logic across skill, MCP, CLI, or plugins.
 - Keep provider-specific differences inside thin, independently tested adapters.
@@ -321,6 +360,15 @@ isolated per user/workspace, monitored, rate-limited, and tested.
 ### 8. Verification and correction
 
 For visual products, follow the full browser proof workflow in knowledge/visual-craft/acceptance.md; a selector-only smoke test must be labelled functional, not visual QA.
+
+After implementation, run an independent rendered-design conformance review. The reviewer must
+not be the implementation agent. Compare measured browser facts with the frozen direction:
+computed design tokens, loaded fonts, visible required sections, loaded assets, required
+interactions and motion sequences, scene/DOM boundaries, and required viewport evidence.
+Capture desktop, tablet, mobile and reduced-motion states; also retain keyboard, interaction and
+manual visual-review evidence. Invoke `vexolith.design-conformance.evaluate` with the exact
+approved contract identity/hash. A missing screenshot, unverified assertion, missing source file,
+same-agent self-review or design deviation must fail or block conformance—not silently pass.
 
 Run existing checks first, then add task-specific tests:
 
@@ -426,6 +474,25 @@ Update the project state and advance one valid phase at a time. On resume, read 
 and next-action summary before researching again.
 
 ## Quality gates
+
+### Benchmark isolation and evidence
+
+A benchmark run is a new experiment, not a continuation of the previous generated website.
+Create every run beneath `benchmarks/runs/<benchmarkId>/<runId>/` with a fresh `project/`
+directory. Never copy the previous run's project source into the next run. Preserve failed and
+successful runs, prompts, discovery transcripts, research, approved design versions, agent
+tool traces, source code, screenshots, scroll recordings, browser reports and evaluation.
+Record missing artifacts explicitly; do not reconstruct an unknown prompt or claim an unrecorded
+tool call.
+
+Use `vexolith.benchmark.run.create` before starting a run, append lifecycle/evidence events with
+`vexolith.benchmark.run.append`, and verify the hash chain with
+`vexolith.benchmark.run.verify`. Seal an evaluated run. A sealed run is read-only; corrections
+or new model attempts receive a new run ID. Compare models only with the same brief, discovery
+fixture, Vexolith revision, agent integrations, viewport matrix and verification procedure.
+Record provider/model/version, host/version, Skill/MCP/plugin versions and runtime conditions.
+See `docs/design-workflow/benchmark-and-approval.md` for the full protocol.
+
 
 For Vexolith itself, apply the self-demonstration rule in knowledge/visual-craft/acceptance.md. The product landing page is a flagship test of the skill and must not be approved below the standard expected for a client project.
 
