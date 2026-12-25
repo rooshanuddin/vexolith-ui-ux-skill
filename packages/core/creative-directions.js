@@ -178,6 +178,10 @@ function validateCreativeDirectionSet(document) {
   if (document.status === 'presented' || document.status === 'approved') {
     if (!Array.isArray(document.directions) || document.directions.length < 2) errors.push('presented/approved status requires at least two directions');
   }
+  if ((document.status === 'presented' || document.status === 'approved') &&
+      !/^[a-f0-9]{64}$/.test(document.basedOnBusinessVisualDNAHash || '')) {
+    errors.push('presented/approved directions require a SHA-256 digest of the ready Business Visual DNA artifact');
+  }
   if (document.status === 'approved') {
     if (!isObject(document.approval)) errors.push('approved status requires an approval record');
     else {
