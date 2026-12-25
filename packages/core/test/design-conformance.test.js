@@ -59,12 +59,14 @@ test('conformance passes only when actual rendered facts match the approved desi
     renderedFacts: {
       resolvedTokens: { '--color-canvas': '#f7f0e7', '--font-display': 'Editorial Serif' },
       loadedFonts: ['Editorial Serif'],
+      computedFontFamilies: ['Editorial Serif'],
       visibleSectionIds: ['hero', 'menu', 'booking'],
       loadedAssetPaths: ['assets/signature-dish.webp'],
       testedInteractions: [{ id: 'reserve', status: 'pass', evidencePath: artifacts.interaction.path, sha256: artifacts.interaction.sha256 }],
       testedMotionSequences: [{ id: 'hero-reveal', status: 'pass', evidencePath: artifacts.motion.path, sha256: artifacts.motion.sha256 }],
       essentialContentAvailableWithoutCanvas: true
     },
+    browserAudit: { consoleErrors: [], failedRequests: [], blockedExternalRequests: [], viewports: { desktop: { horizontalOverflow: false, failedImages: 0, duplicateIds: 0, linksWithoutAccessibleName: 0, buttonsWithoutAccessibleName: 0 } } },
     manualChecks: artifacts.manualChecks
   };
   const result = await validateDesignConformance(report, { expectedContract, projectRoot: root });
@@ -89,7 +91,7 @@ test('conformance rejects implementer self-review, token drift and missing evide
     viewportEvidence: artifacts.viewportEvidence,
     renderedFacts: {
       resolvedTokens: { '--color-canvas': '#fff' },
-      loadedFonts: [], visibleSectionIds: [], loadedAssetPaths: [],
+      loadedFonts: [], computedFontFamilies: [], visibleSectionIds: [], loadedAssetPaths: [],
       testedInteractions: [], testedMotionSequences: [], essentialContentAvailableWithoutCanvas: false
     },
     manualChecks: artifacts.manualChecks
@@ -99,6 +101,40 @@ test('conformance rejects implementer self-review, token drift and missing evide
   assert.ok(result.errors.some(item => item.includes('must not be the implementation agent')));
   assert.ok(result.failures.some(item => item.includes('token')));
   assert.ok(result.failures.some(item => item.includes('without canvas')));
+});
+
+test('browser audit failures block design conformance even when design tokens match', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-conformance-browser-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const artifacts = await fixture(root);
+  const expectedContract = {
+    id: 'restaurant-direction', version: 1, sha256: 'd'.repeat(64),
+    requiredTokens: { '--color-canvas': '#f7f0e7' },
+    requiredFonts: [], requiredSectionIds: [], requiredAssetPaths: [],
+    requiredInteractionIds: [], requiredMotionSequenceIds: []
+  };
+  const report = {
+    schemaVersion: 1,
+    contract: { id: expectedContract.id, version: 1, sha256: expectedContract.sha256 },
+    implementationAgentId: 'builder',
+    reviewer: { id: 'reviewer', reviewedAt: '2026-12-25T12:00:00.000Z', decision: 'pass', summary: 'Reviewed' },
+    viewportEvidence: artifacts.viewportEvidence,
+    renderedFacts: {
+      resolvedTokens: { '--color-canvas': '#f7f0e7' }, loadedFonts: [], computedFontFamilies: [],
+      visibleSectionIds: [], loadedAssetPaths: [], testedInteractions: [], testedMotionSequences: [],
+      essentialContentAvailableWithoutCanvas: true
+    },
+    browserAudit: {
+      consoleErrors: ['Uncaught TypeError'], failedRequests: [], blockedExternalRequests: [],
+      viewports: { mobile: { horizontalOverflow: true, failedImages: 1, duplicateIds: 0, linksWithoutAccessibleName: 0, buttonsWithoutAccessibleName: 0 } }
+    },
+    manualChecks: artifacts.manualChecks
+  };
+  const result = await validateDesignConformance(report, { expectedContract, projectRoot: root });
+  assert.equal(result.passed, false);
+  assert.ok(result.failures.some(item => item.includes('console')));
+  assert.ok(result.failures.some(item => item.includes('horizontal overflow')));
+  assert.ok(result.failures.some(item => item.includes('failed images')));
 });
 
 test('malformed expected design contract is rejected instead of silently weakening checks', async () => {
