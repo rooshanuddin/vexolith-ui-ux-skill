@@ -66,7 +66,7 @@ test('conformance passes only when actual rendered facts match the approved desi
       testedMotionSequences: [{ id: 'hero-reveal', status: 'pass', evidencePath: artifacts.motion.path, sha256: artifacts.motion.sha256 }],
       essentialContentAvailableWithoutCanvas: true
     },
-    browserAudit: { consoleErrors: [], failedRequests: [], blockedExternalRequests: [], viewports: { desktop: { horizontalOverflow: false, failedImages: 0, duplicateIds: 0, linksWithoutAccessibleName: 0, buttonsWithoutAccessibleName: 0 } } },
+    browserAudit: { consoleErrors: [], failedRequests: [], blockedExternalRequests: [], viewports: { desktop: { horizontalOverflow: false, failedImages: 0, duplicateIds: 0, linksWithoutAccessibleName: 0, buttonsWithoutAccessibleName: 0 }, tablet: { horizontalOverflow: false, failedImages: 0, duplicateIds: 0, linksWithoutAccessibleName: 0, buttonsWithoutAccessibleName: 0 }, mobile: { horizontalOverflow: false, failedImages: 0, duplicateIds: 0, linksWithoutAccessibleName: 0, buttonsWithoutAccessibleName: 0 }, reducedMotion: { horizontalOverflow: false, failedImages: 0, duplicateIds: 0, linksWithoutAccessibleName: 0, buttonsWithoutAccessibleName: 0 } } },
     manualChecks: artifacts.manualChecks
   };
   const result = await validateDesignConformance(report, { expectedContract, projectRoot: root });
@@ -126,7 +126,12 @@ test('browser audit failures block design conformance even when design tokens ma
     },
     browserAudit: {
       consoleErrors: ['Uncaught TypeError'], failedRequests: [], blockedExternalRequests: [],
-      viewports: { mobile: { horizontalOverflow: true, failedImages: 1, duplicateIds: 0, linksWithoutAccessibleName: 0, buttonsWithoutAccessibleName: 0 } }
+      viewports: {
+        desktop: { horizontalOverflow: false, failedImages: 0, duplicateIds: 0, linksWithoutAccessibleName: 0, buttonsWithoutAccessibleName: 0 },
+        tablet: { horizontalOverflow: false, failedImages: 0, duplicateIds: 0, linksWithoutAccessibleName: 0, buttonsWithoutAccessibleName: 0 },
+        mobile: { horizontalOverflow: true, failedImages: 1, duplicateIds: 0, linksWithoutAccessibleName: 0, buttonsWithoutAccessibleName: 0 },
+        reducedMotion: { horizontalOverflow: false, failedImages: 0, duplicateIds: 0, linksWithoutAccessibleName: 0, buttonsWithoutAccessibleName: 0 }
+      }
     },
     manualChecks: artifacts.manualChecks
   };
