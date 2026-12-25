@@ -267,9 +267,11 @@ class BenchmarkRunStore {
     }
     const manifestPath = path.join(directory, 'manifest.json');
     const eventsPath = path.join(directory, 'events.jsonl');
+    const manifestContents = JSON.stringify(manifest, null, 2) + '\n';
+    const manifestSha256 = sha256(manifestContents);
     const manifestHandle = await fs.open(manifestPath, 'wx');
     try {
-      await manifestHandle.writeFile(JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+      await manifestHandle.writeFile(manifestContents, 'utf8');
     } finally {
       await manifestHandle.close();
     }
@@ -278,7 +280,7 @@ class BenchmarkRunStore {
       timestamp: manifest.createdAt,
       actor: 'vexolith-benchmark-store',
       type: 'run.created',
-      payload: { benchmarkId: manifest.benchmarkId, runId: manifest.runId },
+      payload: { benchmarkId: manifest.benchmarkId, runId: manifest.runId, manifestSha256 },
       previousHash: null
     };
     first.hash = eventHash(first);
@@ -333,13 +335,15 @@ class BenchmarkRunStore {
 
   async verify(benchmarkId, runId) {
     const directory = this.runDirectory(benchmarkId, runId);
-    const manifest = JSON.parse(await fs.readFile(path.join(directory, 'manifest.json'), 'utf8'));
+    const manifestRaw = await fs.readFile(path.join(directory, 'manifest.json'), 'utf8');
+    const manifest = JSON.parse(manifestRaw);
     const validation = validateBenchmarkRunManifest(manifest);
     const raw = await fs.readFile(path.join(directory, 'events.jsonl'), 'utf8');
     const events = raw.split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
     const chain = verifyEventChain(events);
     const errors = [...validation.errors, ...chain.errors];
     if (!events.length || events[0].type !== 'run.created') errors.push('event log must start with run.created');
+    else if (events[0].payload?.manifestSha256 !== sha256(manifestRaw)) errors.push('benchmark manifest SHA-256 does not match the run.created event');
     return {
       valid: errors.length === 0,
       errors,
