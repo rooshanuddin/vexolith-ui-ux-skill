@@ -20,6 +20,7 @@ Before publishing, verify that the package preview contains:
 - `skills/vexolith-opencode/knowledge/business-visual-dna/`
 - `skills/vexolith-opencode/knowledge/motion/`
 - `skills/vexolith-opencode/knowledge/3d/`
+- `skills/vexolith-opencode/knowledge/design-workflow/`
 - `LICENSE`
 
 The package manifest's `files` allowlist includes the generated `skills/` directory.
@@ -51,8 +52,10 @@ npm install --no-audit --no-fund
 cd ../../..
 ```
 
-3. Create a new empty demo project and install the canonical Agent Skill plus shared MCP runtime
-   into that project. Run the installer from the project directory so it uses project scope:
+3. Create a new empty demo project and install the canonical Agent Skill plus a project-scoped
+   OpenCode MCP entry. The shared MCP runtime and dependencies are installed once under the user's
+   `~/.vexolith/runtime` directory. Run the installer from the demo project so the Skill/MCP host
+   entry use project scope:
 
 ```bash
 mkdir ../opencode-restaurant-acceptance
@@ -61,8 +64,8 @@ node ../vexolith/scripts/cli.js setup --agent opencode --scope project
 node ../vexolith/scripts/cli.js doctor --scope project
 ```
 
-The doctor must confirm the canonical Skill, shared runtime, MCP SDK dependency and OpenCode MCP
-attachment. A passing doctor is necessary but does not prove the native plugin loaded.
+The doctor must confirm the canonical Skill, shared user runtime, MCP SDK dependency and
+project-scoped OpenCode MCP attachment. A passing doctor is necessary but does not prove the native plugin loaded.
 
 4. Merge the following top-level `plugins` entry into the project's generated `opencode.json`,
    keeping the existing `mcp.servers.vexolith` entry. Use the absolute path to the generated
@@ -92,7 +95,7 @@ https://opencode.ai/docs/plugins for current path and reload behavior.
 
 - Canonical Skill: `.agents/skills/vexolith/SKILL.md` exists and its knowledge tree is present.
 - Shared MCP: OpenCode reports the `vexolith` MCP server connected; call a harmless read-only tool
-  such as `vexolith.design.catalog` and confirm the response includes 47 tools' related registries.
+  such as `vexolith.design.catalog`; also confirm OpenCode's MCP tool list exposes all 47 Vexolith tools.
 - Native plugin: OpenCode loads the local plugin package, registers the native Skill and exposes
   the `/vexolith` command. Inspect OpenCode startup logs if it does not appear.
 
