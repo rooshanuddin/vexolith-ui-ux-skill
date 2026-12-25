@@ -18,7 +18,7 @@ product:
     - page architecture and motion-plan validation
     - evidence-backed production release gates
     - provider-specific plugin package generation
-    - 31 local MCP tools
+    - 47 local MCP tools
   current_limits:
     - no hosted multi-tenant MCP endpoint
     - no cross-device project federation
