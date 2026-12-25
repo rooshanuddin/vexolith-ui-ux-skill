@@ -199,6 +199,33 @@ test('approval refuses a proposal JSON that changed after presentation', async t
   );
 });
 
+test('a changed Business Visual DNA artifact invalidates a previously presented direction', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-direction-dna-tamper-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await writeReadyBusinessVisualDNA(root, 'foodies-spot');
+  const directions = sampleDirections();
+  for (const direction of directions) {
+    const destination = path.join(root, direction.previewPath);
+    await fs.mkdir(path.dirname(destination), { recursive: true });
+    const preview = '<!doctype html><title>' + direction.title + '</title>';
+    await fs.writeFile(destination, preview, 'utf8');
+    direction.previewSha256 = crypto.createHash('sha256').update(preview).digest('hex');
+  }
+  const proposal = await savePresentedCreativeDirectionSet(root, createCreativeDirectionSet({
+    projectId: 'foodies-spot',
+    basedOnBusinessVisualDNA: 'docs/vexolith/foodies-spot/business-visual-dna.json',
+    directions
+  }));
+  const dnaPath = path.join(root, 'docs', 'vexolith', 'foodies-spot', 'business-visual-dna.json');
+  const dna = JSON.parse(await fs.readFile(dnaPath, 'utf8'));
+  dna.updatedAt = '2026-12-25T13:00:00.000Z';
+  await fs.writeFile(dnaPath, JSON.stringify(dna, null, 2) + '\n', 'utf8');
+  await assert.rejects(
+    loadPresentedCreativeDirectionSet(root, 'foodies-spot', 1, proposal.sha256),
+    /Business Visual DNA changed after creative direction presentation/
+  );
+});
+
 test('presentation refuses preview files whose contents no longer match their recorded digest', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-preview-tamper-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
