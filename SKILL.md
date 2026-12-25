@@ -104,8 +104,8 @@ project root and project ID stable.
 ### 2. Reference research
 
 Before selecting visual references, read:
-- docs/design-workflow/reference-research.md for evidence-graded findings on the inspiration sources and implementation case studies.
-- docs/design-workflow/benchmark-and-approval.md for the creative approval, frozen contract, independent review and isolated benchmark protocol.
+- knowledge/design-workflow/reference-research.md for evidence-graded findings on the inspiration sources and implementation case studies.
+- knowledge/design-workflow/benchmark-and-approval.md for the creative approval, frozen contract, independent review and isolated benchmark protocol.
 - knowledge/business-visual-dna/system.md for the category-aware Business Visual DNA workflow.
 - knowledge/business-visual-dna/vertical-matrix.json for business categories and subcategories.
 - knowledge/business-visual-dna/experience-archetypes.json for visitor-task archetypes.
@@ -493,7 +493,7 @@ Use `vexolith.benchmark.run.create` before starting a run, append lifecycle/evid
 or new model attempts receive a new run ID. Compare models only with the same brief, discovery
 fixture, Vexolith revision, agent integrations, viewport matrix and verification procedure.
 Record provider/model/version, host/version, Skill/MCP/plugin versions and runtime conditions.
-See `docs/design-workflow/benchmark-and-approval.md` for the full protocol.
+See `knowledge/design-workflow/benchmark-and-approval.md` for the full protocol.
 
 
 For Vexolith itself, apply the self-demonstration rule in knowledge/visual-craft/acceptance.md. The product landing page is a flagship test of the skill and must not be approved below the standard expected for a client project.
