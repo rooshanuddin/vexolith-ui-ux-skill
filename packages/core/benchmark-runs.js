@@ -51,7 +51,8 @@ function canonical(value) {
 }
 
 function sha256(value) {
-  return crypto.createHash('sha256').update(typeof value === 'string' ? value : canonical(value)).digest('hex');
+  const input = typeof value === 'string' || Buffer.isBuffer(value) || value instanceof Uint8Array ? value : canonical(value);
+  return crypto.createHash('sha256').update(input).digest('hex');
 }
 
 function clone(value) {
@@ -338,8 +339,7 @@ class BenchmarkRunStore {
       if (!isText(input.actor)) throw new TypeError('event actor is required');
       if (!isObject(input.payload || {})) throw new TypeError('event payload must be an object');
       if (input.payload.evidence !== undefined && !Array.isArray(input.payload.evidence)) throw new TypeError('event payload evidence must be an array');
-      const verifiedEvidence = [];
-      for (const item of input.payload.evidence || []) verifiedEvidence.push(await verifyRunEvidenceFile(directory, item));
+      for (const item of input.payload.evidence || []) await verifyRunEvidenceFile(directory, item);
       const event = {
         sequence: events.length,
         timestamp: input.timestamp || new Date().toISOString(),
