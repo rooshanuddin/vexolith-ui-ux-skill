@@ -2,7 +2,7 @@
 
 The native OpenCode plugin bundles and registers Vexolith as a native OpenCode Skill through `ctx.skill.transform`, and also exposes the `/vexolith` command. Its native Skill ID is `vexolith-opencode`, distinct from the canonical `vexolith` Skill installed into `.agents/skills` by the universal installer, so both routes can coexist without a duplicate-ID collision. The registered Skill is automatically discoverable by OpenCode; the command remains available for explicit workflow activation.
 The shared Vexolith MCP server is a separate local process and must be configured separately
-when you want the 40 MCP tools.
+when you want the 47 MCP tools.
 
 ## Build the publishable package
 
@@ -25,6 +25,84 @@ Before publishing, verify that the package preview contains:
 The package manifest's `files` allowlist includes the generated `skills/` directory.
 The plugin resolves SKILL.md relative to its own installed package path, not the user's
 working directory. Do not publish if the dry-run listing omits the skill or knowledge files.
+
+## Test locally before npm publication
+
+Use this route for the restaurant acceptance test while the plugin is not yet published. It keeps
+the test host project separate from the Vexolith checkout and does not modify the maintainer's
+global OpenCode configuration.
+
+1. Clone the exact review branch containing the installer and native plugin:
+
+```bash
+git clone --branch feat/design-workflow-governance --single-branch https://github.com/rooshanuddin/vexolith-ui-ux-skill.git vexolith
+cd vexolith
+npm ci
+npm ci --prefix mcp-server
+npm run build:plugins
+```
+
+2. Install the generated local plugin's dependencies. OpenCode does not install dependencies
+   for a configured local plugin directory, so this step is required:
+
+```bash
+cd .dist/plugins/opencode
+npm install --no-audit --no-fund
+cd ../../..
+```
+
+3. Create a new empty demo project and install the canonical Agent Skill plus shared MCP runtime
+   into that project. Run the installer from the project directory so it uses project scope:
+
+```bash
+mkdir ../opencode-restaurant-acceptance
+cd ../opencode-restaurant-acceptance
+node ../vexolith/scripts/cli.js setup --agent opencode --scope project
+node ../vexolith/scripts/cli.js doctor --scope project
+```
+
+The doctor must confirm the canonical Skill, shared runtime, MCP SDK dependency and OpenCode MCP
+attachment. A passing doctor is necessary but does not prove the native plugin loaded.
+
+4. Merge the following top-level `plugins` entry into the project's generated `opencode.json`,
+   keeping the existing `mcp.servers.vexolith` entry. Use the absolute path to the generated
+   plugin directory, with forward slashes:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["/ABSOLUTE/PATH/TO/vexolith/.dist/plugins/opencode"],
+  "mcp": {
+    "servers": {
+      "vexolith": {
+        "type": "local",
+        "command": ["node", "/ABSOLUTE/PATH/TO/opencode-restaurant-acceptance/.vexolith/runtime/mcp-server/index.js"]
+      }
+    }
+  }
+}
+```
+
+The sample illustrates the merged shape only. Preserve the actual MCP command written by the
+installer; do not replace it with the illustrative path above. OpenCode accepts configured local
+plugin directories in the top-level `plugins` array. See
+https://opencode.ai/docs/plugins for current path and reload behavior.
+
+5. Fully restart OpenCode in the demo project. Verify all three components separately:
+
+- Canonical Skill: `.agents/skills/vexolith/SKILL.md` exists and its knowledge tree is present.
+- Shared MCP: OpenCode reports the `vexolith` MCP server connected; call a harmless read-only tool
+  such as `vexolith.design.catalog` and confirm the response includes 47 tools' related registries.
+- Native plugin: OpenCode loads the local plugin package, registers the native Skill and exposes
+  the `/vexolith` command. Inspect OpenCode startup logs if it does not appear.
+
+Start a **new OpenCode session** after all three checks pass. Do not test the build in the session
+that performed installation. The project-scoped installer files and isolated demo project should
+be discarded and recreated for every independent model run.
+
+This pre-publication path tests the source branch and generated local package. It is not proof that
+the published npm package or any marketplace listing works. The release-level test below must be
+run again against the exact published package version.
 
 ## Publish (maintainer action)
 
