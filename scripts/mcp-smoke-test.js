@@ -721,6 +721,19 @@ async function main() {
       benchmarkId: 'mcp-smoke', runId: 'run-001',
       event: { type: 'run.started', actor: 'smoke-test', payload: { freshProjectCreated: true } }
     });
+
+    const benchmarkEvidencePath = 'evidence/browser-audits/mcp-smoke.txt';
+    const benchmarkEvidenceAbsolute = path.join(projectRoot, 'benchmarks/runs/mcp-smoke/run-001', ...benchmarkEvidencePath.split('/'));
+    await fs.mkdir(path.dirname(benchmarkEvidenceAbsolute), { recursive: true });
+    const benchmarkEvidenceBytes = Buffer.from('MCP smoke test browser evidence placeholder');
+    await fs.writeFile(benchmarkEvidenceAbsolute, benchmarkEvidenceBytes);
+    const benchmarkEvidenceSha256 = crypto.createHash('sha256').update(benchmarkEvidenceBytes).digest('hex');
+    await callTool(61, 'vexolith.benchmark.run.append', {
+      benchmarkId: 'mcp-smoke', runId: 'run-001',
+      event: { type: 'evidence.recorded', actor: 'smoke-test', payload: {
+        evidence: [{ path: benchmarkEvidencePath, sha256: benchmarkEvidenceSha256 }]
+      } }
+    });
     await callTool(55, 'vexolith.benchmark.run.append', {
       benchmarkId: 'mcp-smoke', runId: 'run-001',
       event: { type: 'run.evaluated', actor: 'smoke-test', payload: { reportPath: 'evaluation/report.json' } }
