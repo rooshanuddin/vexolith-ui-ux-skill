@@ -57,6 +57,61 @@ async function collectBrowserFacts(page) {
     const resources = performance.getEntriesByType('resource');
     const viewportWidth = window.innerWidth;
     const documentWidth = Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0);
+    const rootStyle = getComputedStyle(document.documentElement);
+    const resolvedTokens = {};
+    for (let index = 0; index < rootStyle.length; index += 1) {
+      const property = rootStyle[index];
+      if (property.startsWith('--')) {
+        const value = rootStyle.getPropertyValue(property).trim();
+        if (value) resolvedTokens[property] = value;
+      }
+    }
+    const loadedFonts = new Set();
+    if (document.fonts) {
+      document.fonts.forEach(font => {
+        if (font.status === 'loaded' && font.family) loadedFonts.add(font.family.replace(/^['"]|['"]$/g, ''));
+      });
+    }
+    for (const selector of ['body', 'h1', 'h2']) {
+      const node = document.querySelector(selector);
+      if (node) {
+        const family = getComputedStyle(node).fontFamily.split(',')[0].trim().replace(/^['"]|['"]$/g, '');
+        if (family) loadedFonts.add(family);
+      }
+    }
+    const visibleSectionIds = [...document.querySelectorAll('section[id]')]
+      .filter(section => {
+        const rect = section.getBoundingClientRect();
+        const style = getComputedStyle(section);
+        return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden';
+      })
+      .map(section => section.id);
+    const assetPaths = new Set();
+    const addLocalAsset = value => {
+      try {
+        const parsed = new URL(value, window.location.href);
+        if (parsed.origin === window.location.origin) assetPaths.add(parsed.pathname.replace(/^\/+/, ''));
+      } catch {}
+    };
+    for (const image of images) {
+      if (image.loaded) addLocalAsset(image.src);
+    }
+    for (const entry of resources) {
+      if (entry.initiatorType === 'font' || entry.initiatorType === 'img') addLocalAsset(entry.name);
+    }
+    const canvases = [...document.querySelectorAll('canvas')];
+    const savedCanvasStyles = canvases.map(canvas => canvas.getAttribute('style'));
+    for (const canvas of canvases) canvas.style.setProperty('display', 'none', 'important');
+    const main = document.querySelector('main');
+    const mainText = clean(main?.innerText || '');
+    const mainHasHeading = !!main?.querySelector('h1,h2');
+    const mainHasAction = !!main?.querySelector('a[href],button,[role="button"],form,input[type="submit"]');
+    const essentialContentAvailableWithoutCanvas = !!main && mainText.length >= 20 && mainHasHeading && mainHasAction;
+    canvases.forEach((canvas, index) => {
+      if (savedCanvasStyles[index] === null) canvas.removeAttribute('style');
+      else canvas.setAttribute('style', savedCanvasStyles[index]);
+    });
+
     return {
       title: document.title,
       viewport: { width: viewportWidth, height: window.innerHeight },
@@ -76,6 +131,11 @@ async function collectBrowserFacts(page) {
       },
       headings,
       images,
+      resolvedTokens,
+      loadedFonts: [...loadedFonts].sort(),
+      visibleSectionIds,
+      loadedAssetPaths: [...assetPaths].sort(),
+      essentialContentAvailableWithoutCanvas,
       linksWithoutAccessibleName: links.filter(link => !link.name),
       buttonsWithoutAccessibleName: buttons.filter(button => !button.name),
       duplicateIds: [...new Set(duplicateIds)],
@@ -167,10 +227,11 @@ async function auditLocalPage(input, options = {}) {
   const failedRequests = [];
   const blockedExternalRequests = [];
   const viewports = [
-    { id: 'desktop', width: 1440, height: 960, reducedMotion: 'no-preference' },
+    { id: 'desktop', width: 1440, height: 900, reducedMotion: 'no-preference' },
     { id: 'tablet', width: 768, height: 1024, reducedMotion: 'no-preference' },
-    { id: 'mobile', width: 390, height: 844, reducedMotion: 'reduce' },
-    { id: 'small-mobile', width: 360, height: 780, reducedMotion: 'reduce' }
+    { id: 'mobile', width: 390, height: 844, reducedMotion: 'no-preference' },
+    { id: 'small-mobile', width: 360, height: 780, reducedMotion: 'reduce' },
+    { id: 'reducedMotion', width: 1440, height: 900, reducedMotion: 'reduce' }
   ];
   const reports = {};
 
@@ -226,7 +287,7 @@ async function auditLocalPage(input, options = {}) {
     let fullPagePreparation = null;
     if (fullPageHeight <= 16000) {
       const fullPath = path.join(outputDir, 'full-page.png');
-      await page.setViewportSize({ width: 1440, height: 960 });
+      await page.setViewportSize({ width: 1440, height: 900 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       fullPagePreparation = await walkPageForCapture(page, {
         settleMs: 55,
@@ -240,8 +301,8 @@ async function auditLocalPage(input, options = {}) {
     await context.close();
 
     const videoContext = await browser.newContext({
-      viewport: { width: 1440, height: 960 },
-      recordVideo: { dir: outputDir, size: { width: 1440, height: 960 } }
+      viewport: { width: 1440, height: 900 },
+      recordVideo: { dir: outputDir, size: { width: 1440, height: 900 } }
     });
     const videoPage = await videoContext.newPage();
     videoPage.on('console', message => {
