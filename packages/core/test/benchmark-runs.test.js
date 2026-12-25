@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const { BenchmarkRunStore, createBenchmarkRunManifest, validateBenchmarkRunManifest } = require('../benchmark-runs');
 
 function input(runId = 'run-001') {
@@ -46,7 +47,13 @@ test('run store creates fresh isolated directories and a hash-chained append-onl
   await assert.rejects(store.create(input()), { code: 'EEXIST' });
   await store.append('restaurant-website', 'run-001', { type: 'run.prepared', actor: 'operator', payload: { packageCheck: 'passed' } });
   await store.append('restaurant-website', 'run-001', { type: 'run.started', actor: 'opencode', payload: { projectPath: 'project/' } });
-  await store.append('restaurant-website', 'run-001', { type: 'evidence.recorded', actor: 'opencode', payload: { evidence: [{ path: 'evidence/screenshots/desktop.png' }] } });
+  const evidencePath = 'evidence/screenshots/desktop.txt';
+  const evidenceAbsolute = path.join(root, 'benchmarks/runs/restaurant-website/run-001', evidencePath);
+  await fs.mkdir(path.dirname(evidenceAbsolute), { recursive: true });
+  const evidenceBytes = Buffer.from('synthetic screenshot evidence');
+  await fs.writeFile(evidenceAbsolute, evidenceBytes);
+  const evidenceSha256 = crypto.createHash('sha256').update(evidenceBytes).digest('hex');
+  await store.append('restaurant-website', 'run-001', { type: 'evidence.recorded', actor: 'opencode', payload: { evidence: [{ path: evidencePath, sha256: evidenceSha256 }] } });
   const verified = await store.verify('restaurant-website', 'run-001');
   assert.equal(verified.valid, true);
   assert.equal(verified.status, 'running');
@@ -94,6 +101,45 @@ test('evidence must be an array of safe run-relative paths', async t => {
   await assert.rejects(store.append('restaurant-website', 'run-001', {
     type: 'evidence.recorded', actor: 'agent', payload: { evidence: 'not-an-array' }
   }), /evidence must be an array/);
+});
+
+test('run evidence must exist, be regular, match its digest and remain unchanged', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-run-evidence-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const store = new BenchmarkRunStore(root);
+  await store.create(input());
+  await store.append('restaurant-website', 'run-001', { type: 'run.prepared', actor: 'operator', payload: {} });
+  await store.append('restaurant-website', 'run-001', { type: 'run.started', actor: 'agent', payload: {} });
+  const relativePath = 'evidence/interactions/reserve.json';
+  const absolutePath = path.join(root, 'benchmarks/runs/restaurant-website/run-001', relativePath);
+  await fs.mkdir(path.dirname(absolutePath), { recursive: true });
+  const bytes = Buffer.from('{"status":"pass"}');
+  await fs.writeFile(absolutePath, bytes);
+  const digest = crypto.createHash('sha256').update(bytes).digest('hex');
+  await store.append('restaurant-website', 'run-001', {
+    type: 'evidence.recorded', actor: 'agent', payload: { evidence: [{ path: relativePath, sha256: digest }] }
+  });
+  assert.equal((await store.verify('restaurant-website', 'run-001')).valid, true);
+  await fs.writeFile(absolutePath, '{"status":"tampered"}', 'utf8');
+  const verified = await store.verify('restaurant-website', 'run-001');
+  assert.equal(verified.valid, false);
+  assert.ok(verified.errors.some(item => item.includes('SHA-256 mismatch')));
+});
+
+test('run evidence cannot reference an absent file or omit its digest', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-run-evidence-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const store = new BenchmarkRunStore(root);
+  await store.create(input());
+  await store.append('restaurant-website', 'run-001', { type: 'run.prepared', actor: 'operator', payload: {} });
+  await assert.rejects(store.append('restaurant-website', 'run-001', {
+    type: 'evidence.recorded', actor: 'agent',
+    payload: { evidence: [{ path: 'evidence/screenshots/missing.png', sha256: 'a'.repeat(64) }] }
+  }), /ENOENT/);
+  await assert.rejects(store.append('restaurant-website', 'run-001', {
+    type: 'evidence.recorded', actor: 'agent',
+    payload: { evidence: [{ path: 'evidence/screenshots/missing.png' }] }
+  }), /SHA-256 digest/);
 });
 
 test('run verification detects event tampering', async t => {
