@@ -225,6 +225,29 @@ async function ensureSafeDirectory(root, relativeDirectory) {
   return current;
 }
 
+async function verifyRunEvidenceFile(runDirectory, item) {
+  if (!isObject(item) || !safeRelativePath(item.path)) throw new TypeError('evidence entries require safe run-relative paths');
+  if (!/^[a-f0-9]{64}$/.test(item.sha256 || '')) throw new TypeError('evidence entries require a SHA-256 digest');
+  const root = await fs.realpath(runDirectory);
+  let current = root;
+  for (const segment of item.path.split('/')) {
+    current = path.join(current, segment);
+    const stat = await fs.lstat(current);
+    if (stat.isSymbolicLink()) throw new Error('benchmark evidence must not resolve through a symbolic link: ' + item.path);
+  }
+  const stat = await fs.stat(current);
+  if (!stat.isFile()) throw new Error('benchmark evidence must be a regular file: ' + item.path);
+  const real = await fs.realpath(current);
+  const relative = path.relative(root, real);
+  if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) {
+    throw new Error('benchmark evidence escaped its run directory: ' + item.path);
+  }
+  const bytes = await fs.readFile(real);
+  const actualHash = sha256(bytes);
+  if (actualHash !== item.sha256) throw new Error('benchmark evidence SHA-256 mismatch: ' + item.path);
+  return { path: item.path, sha256: actualHash, bytes: bytes.length };
+}
+
 async function withLock(key, operation) {
   const previous = locks.get(key) || Promise.resolve();
   const current = previous.catch(() => undefined).then(operation);
@@ -315,9 +338,8 @@ class BenchmarkRunStore {
       if (!isText(input.actor)) throw new TypeError('event actor is required');
       if (!isObject(input.payload || {})) throw new TypeError('event payload must be an object');
       if (input.payload.evidence !== undefined && !Array.isArray(input.payload.evidence)) throw new TypeError('event payload evidence must be an array');
-      for (const item of input.payload.evidence || []) {
-        if (!isObject(item) || !safeRelativePath(item.path)) throw new TypeError('evidence entries require safe run-relative paths');
-      }
+      const verifiedEvidence = [];
+      for (const item of input.payload.evidence || []) verifiedEvidence.push(await verifyRunEvidenceFile(directory, item));
       const event = {
         sequence: events.length,
         timestamp: input.timestamp || new Date().toISOString(),
@@ -346,6 +368,12 @@ class BenchmarkRunStore {
     const events = raw.split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
     const chain = verifyEventChain(events);
     const errors = [...validation.errors, ...chain.errors];
+    for (const event of events) {
+      for (const item of event.payload?.evidence || []) {
+        try { await verifyRunEvidenceFile(directory, item); }
+        catch (error) { errors.push(error.message); }
+      }
+    }
     if (!events.length || events[0].type !== 'run.created') errors.push('event log must start with run.created');
     else if (events[0].payload?.manifestSha256 !== sha256(manifestRaw)) errors.push('benchmark manifest SHA-256 does not match the run.created event');
     return {
@@ -364,6 +392,7 @@ module.exports = {
   createBenchmarkRunManifest,
   validateBenchmarkRunManifest,
   verifyEventChain,
+  verifyRunEvidenceFile,
   deriveRunStatus,
   BenchmarkRunStore
 };
