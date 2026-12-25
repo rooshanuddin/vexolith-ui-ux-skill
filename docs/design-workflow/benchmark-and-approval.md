@@ -192,7 +192,10 @@ approaches only.
 A successful build, passing tests, complete Business Visual DNA or screenshot capture is not
 design conformance.
 
-The conformance report must bind to the exact approved contract ID, version and SHA-256. It records:
+The conformance MCP tool loads the stored approved direction by project ID/version, then derives the
+expected contract ID, version, SHA-256, design tokens, fonts, sections, assets, interactions and
+motion sequences from that selected direction. The implementation agent does not supply its own
+expected contract. The conformance report must bind to that exact approved contract ID, version and SHA-256. It records:
 
 - Implementation agent identity and a different reviewer identity.
 - Browser-measured computed design tokens and loaded font families.
