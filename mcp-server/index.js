@@ -13,7 +13,7 @@ const { Server } = require('@modelcontextprotocol/sdk/server');
 const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');
 const { createGene, createGenome, mutateGenome, breedGenomes, scoreFitness } = require('../design-genome/engine/genome');
 const z = require('zod');
-const { ProjectStore, transitionProject, addReference, recordSubmission, addDecision, createBusinessVisualDNA, resolveBusinessTaxonomy, validateBusinessVisualDNA, getVerticalPolicy, evaluateWebGLNeed, evaluateContrast, validateTokenSystem, validatePageArchitecture, validateMotionPlan, evaluateReleaseReadiness, getDistributionTargets, evaluateDistributionReadiness, PHASES, VERTICALS } = require('../packages/core');
+const { ProjectStore, transitionProject, addReference, recordSubmission, addDecision, createBusinessVisualDNA, resolveBusinessTaxonomy, validateBusinessVisualDNA, getVerticalPolicy, evaluateWebGLNeed, evaluateContrast, validateTokenSystem, validatePageArchitecture, validateMotionPlan, evaluateReleaseReadiness, getDistributionTargets, evaluateDistributionReadiness, verifyEvidenceFile, PHASES, VERTICALS } = require('../packages/core');
 const projectStore = new ProjectStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
 const { captureReference } = require('../reference-engine/capture');
 const { auditLocalPage } = require('../reference-engine/local-audit');
@@ -561,6 +561,12 @@ async function vexolithVisualAudit(args) {
       linksWithoutAccessibleName: report.linksWithoutAccessibleName.length,
       buttonsWithoutAccessibleName: report.buttonsWithoutAccessibleName.length,
       duplicateIds: report.duplicateIds.length,
+      resolvedTokens: report.resolvedTokens,
+      loadedFonts: report.loadedFonts,
+      computedFontFamilies: report.computedFontFamilies,
+      visibleSectionIds: report.visibleSectionIds,
+      loadedAssetPaths: report.loadedAssetPaths,
+      essentialContentAvailableWithoutCanvas: report.essentialContentAvailableWithoutCanvas,
       screenshot: report.screenshot
     }])
   );
@@ -664,6 +670,7 @@ async function vexolithCreativeDirectionApprove(args) {
 async function vexolithDesignConformanceEvaluate(args) {
   const approved = await loadApprovedCreativeDirectionSet(projectStore.projectRoot, args.projectId, args.version);
   const selected = approved.directions.find(direction => direction.id === approved.selectedDirectionId);
+  if (!selected) throw new Error('The approved creative direction does not contain its selected direction.');
   const expectedContract = {
     id: approved.id,
     version: approved.version,
@@ -675,11 +682,90 @@ async function vexolithDesignConformanceEvaluate(args) {
     requiredInteractionIds: selected.requiredInteractionIds,
     requiredMotionSequenceIds: selected.requiredMotionSequenceIds
   };
-  const evaluation = await validateDesignConformance(args.report, {
+
+  // The MCP server, not the implementation agent, captures the running local page and derives
+  // rendered facts from Playwright. Interactions/motion and manual review still require
+  // evidence supplied by the host/reviewer because this generic audit does not click every
+  // project-specific control or authenticate the reviewer.
+  const audited = await auditLocalPage({
+    url: args.url,
+    slug: args.slug || 'conformance-' + args.projectId + '-v' + args.version
+  }, {
+    projectRoot: projectStore.projectRoot
+  });
+  const captured = audited.report;
+  const screenshotAliases = {
+    desktop: 'desktop',
+    tablet: 'tablet',
+    mobile: 'mobile',
+    reducedMotion: 'reducedMotion'
+  };
+  const viewportEvidence = [];
+  for (const [id, sourceId] of Object.entries(screenshotAliases)) {
+    const item = captured.viewports[sourceId];
+    if (!item || !item.screenshot) {
+      viewportEvidence.push({ id, width: item?.viewport?.width, height: item?.viewport?.height });
+      continue;
+    }
+    const integrity = await verifyEvidenceFile(projectStore.projectRoot, item.screenshot);
+    viewportEvidence.push({
+      id,
+      width: item.viewport.width,
+      height: item.viewport.height,
+      path: item.screenshot,
+      sha256: integrity.valid ? integrity.actualHash : null
+    });
+  }
+  const desktop = captured.viewports.desktop;
+  const renderedFacts = {
+    resolvedTokens: desktop?.resolvedTokens || {},
+    loadedFonts: desktop?.loadedFonts || [],
+    computedFontFamilies: desktop?.computedFontFamilies || [],
+    visibleSectionIds: desktop?.visibleSectionIds || [],
+    loadedAssetPaths: desktop?.loadedAssetPaths || [],
+    testedInteractions: Array.isArray(args.testedInteractions) ? args.testedInteractions : [],
+    testedMotionSequences: Array.isArray(args.testedMotionSequences) ? args.testedMotionSequences : [],
+    essentialContentAvailableWithoutCanvas: desktop?.essentialContentAvailableWithoutCanvas === true
+  };
+  const browserAudit = {
+    consoleErrors: captured.consoleErrors || [],
+    failedRequests: captured.failedRequests || [],
+    blockedExternalRequests: captured.blockedExternalRequests || [],
+    viewports: Object.fromEntries(Object.entries(captured.viewports || {}).map(([id, item]) => [id, {
+      horizontalOverflow: item.document?.horizontalOverflow === true,
+      failedImages: item.failedImages?.length || 0,
+      duplicateIds: item.duplicateIds?.length || 0,
+      linksWithoutAccessibleName: item.linksWithoutAccessibleName?.length || 0,
+      buttonsWithoutAccessibleName: item.buttonsWithoutAccessibleName?.length || 0
+    }]))
+  };
+  const report = {
+    schemaVersion: 1,
+    contract: { id: approved.id, version: approved.version, sha256: approved.frozenHash },
+    implementationAgentId: args.implementationAgentId,
+    reviewer: args.reviewer,
+    viewportEvidence,
+    renderedFacts,
+    browserAudit,
+    manualChecks: Array.isArray(args.manualChecks) ? args.manualChecks : []
+  };
+  const evaluation = await validateDesignConformance(report, {
     expectedContract,
     projectRoot: projectStore.projectRoot
   });
-  return vexolithCoreResult({ ok: true, contract: { id: approved.id, version: approved.version, sha256: approved.frozenHash }, conformance: evaluation });
+  return vexolithCoreResult({
+    ok: true,
+    contract: { id: approved.id, version: approved.version, sha256: approved.frozenHash },
+    browserAudit: {
+      capturedAt: captured.capturedAt,
+      viewports: browserAudit.viewports,
+      consoleErrors: browserAudit.consoleErrors,
+      failedRequests: browserAudit.failedRequests,
+      blockedExternalRequests: browserAudit.blockedExternalRequests,
+      artifacts: audited.artifacts
+    },
+    conformance: evaluation
+  });
 }
 
 async function vexolithBenchmarkRunCreate(args) {
@@ -1354,11 +1440,21 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.design-conformance.evaluate',
-      description: 'Independently compare measured rendered facts, loaded assets/fonts, required sections/interactions, viewport captures and manual review evidence against an approved design contract. Missing evidence blocks the result.',
+      description: 'Load the persisted approved design contract, run the local Playwright audit, derive rendered tokens/fonts/sections/assets and browser failures, then compare the result with independent reviewer notes and interaction/motion evidence. The reviewer identity is an asserted host value, not cryptographic authentication.',
       inputSchema: {
         type: 'object',
-        properties: { projectId: { type: 'string' }, version: { type: 'integer', minimum: 1 }, report: { type: 'object' } },
-        required: ['projectId', 'version', 'report']
+        properties: {
+          projectId: { type: 'string' },
+          version: { type: 'integer', minimum: 1 },
+          url: { type: 'string' },
+          slug: { type: 'string' },
+          implementationAgentId: { type: 'string' },
+          reviewer: { type: 'object' },
+          testedInteractions: { type: 'array', items: { type: 'object' } },
+          testedMotionSequences: { type: 'array', items: { type: 'object' } },
+          manualChecks: { type: 'array', items: { type: 'object' } }
+        },
+        required: ['projectId', 'version', 'url', 'implementationAgentId', 'reviewer', 'manualChecks']
       }
     },
     {
