@@ -208,8 +208,8 @@ Before writing page markup or application components:
    never edit an approved snapshot in place.
 
 Use `vexolith.creative-direction.validate` to reject incomplete or near-duplicate directions.
-Use `vexolith.creative-direction.present` to persist the exact previewed proposal and verify preview-file hashes.
-Use `vexolith.creative-direction.approve` to load that saved proposal, record the owner's selection and persist its frozen snapshot.
+Use `vexolith.creative-direction.present` to persist the exact previewed proposal and verify preview-file hashes. Preserve the returned proposal SHA-256.
+Use `vexolith.creative-direction.approve` with that exact SHA-256 to reload the proposal, prove it has not changed since presentation, record the owner's selection and persist its frozen snapshot.
 The owner must explicitly send `I APPROVE VEXOLITH DIRECTION <directionId> VERSION <version>`; preserve the source message reference when invoking approval. This tool records
 the supplied approval statement but cannot authenticate the human speaker; the host transcript
 and agent discipline remain part of the trust boundary.
