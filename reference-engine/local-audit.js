@@ -98,7 +98,10 @@ async function collectBrowserFacts(page) {
       if (image.loaded) addLocalAsset(image.src);
     }
     for (const entry of resources) {
-      if (entry.initiatorType === 'font' || entry.initiatorType === 'img') addLocalAsset(entry.name);
+      // Preserve same-origin resource evidence for fonts, CSS backgrounds, video, GLB/GLTF,
+      // textures and fetch-loaded scene assets. This is a resource inventory, not proof that
+      // each resource is semantically part of the approved design.
+      addLocalAsset(entry.name);
     }
     const canvases = [...document.querySelectorAll('canvas')];
     const savedCanvasStyles = canvases.map(canvas => canvas.getAttribute('style'));
