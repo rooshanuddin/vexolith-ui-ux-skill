@@ -216,7 +216,8 @@ test('approved creative direction artifacts are persisted versioned and never ov
   const approved = approveCreativeDirectionSet(presented, {
     directionId: 'editorial-kitchen',
     approvedBy: 'owner',
-    approvalText: 'I APPROVE VEXOLITH DIRECTION editorial-kitchen VERSION 1'
+    approvalText: 'I APPROVE VEXOLITH DIRECTION editorial-kitchen VERSION 1',
+    userMessageReference: 'test-owner-approval-4'
   });
   const saved = await saveApprovedCreativeDirectionSet(root, approved);
   assert.equal(saved.path, 'docs/vexolith/foodies-spot/creative-directions-v1.json');
