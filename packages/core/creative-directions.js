@@ -196,7 +196,9 @@ function approveCreativeDirectionSet(document, input = {}, options = {}) {
     source: 'explicit-user-message',
     userMessageReference: input.userMessageReference || null
   };
-  base.frozenHash = sha256(base);
+  const frozenSnapshot = clone(base);
+  delete frozenSnapshot.frozenHash;
+  base.frozenHash = sha256(frozenSnapshot);
   const validation = validateCreativeDirectionSet(base);
   if (!validation.approved) throw new Error('creative direction approval failed validation: ' + [...validation.errors, ...validation.readinessGaps].join('; '));
   return base;
