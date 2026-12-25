@@ -66,6 +66,7 @@ test('run store rejects illegal state transitions and path traversal', async t =
   const store = new BenchmarkRunStore(root);
   await store.create(input());
   await assert.rejects(store.append('restaurant-website', 'run-001', { type: 'run.sealed', actor: 'reviewer', payload: {} }), /invalid benchmark run transition/);
+  await store.append('restaurant-website', 'run-001', { type: 'run.prepared', actor: 'operator', payload: {} });
   await assert.rejects(store.append('restaurant-website', 'run-001', {
     type: 'evidence.recorded', actor: 'agent', payload: { evidence: [{ path: '../outside.txt' }] }
   }), /safe run-relative paths/);
@@ -82,7 +83,7 @@ test('sealed runs reject further event writes and manifest tampering blocks appe
   await store.append('restaurant-website', 'run-001', { type: 'run.sealed', actor: 'reviewer', payload: {} });
   await assert.rejects(store.append('restaurant-website', 'run-001', {
     type: 'evidence.recorded', actor: 'agent', payload: { evidence: [] }
-  }), /invalid benchmark run transition/);
+  }), /evidence events cannot be appended while run status is sealed/);
 
   const manifestPath = path.join(root, 'benchmarks/runs/restaurant-website/run-001/manifest.json');
   const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
@@ -98,6 +99,7 @@ test('evidence must be an array of safe run-relative paths', async t => {
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const store = new BenchmarkRunStore(root);
   await store.create(input());
+  await store.append('restaurant-website', 'run-001', { type: 'run.prepared', actor: 'operator', payload: {} });
   await assert.rejects(store.append('restaurant-website', 'run-001', {
     type: 'evidence.recorded', actor: 'agent', payload: { evidence: 'not-an-array' }
   }), /evidence must be an array/);
