@@ -12,7 +12,10 @@ const {
   presentCreativeDirectionSet,
   approveCreativeDirectionSet,
   createRevisedCreativeDirectionSet,
-  saveApprovedCreativeDirectionSet
+  saveApprovedCreativeDirectionSet,
+  savePresentedCreativeDirectionSet,
+  loadPresentedCreativeDirectionSet,
+  loadApprovedCreativeDirectionSet
 } = require('../creative-directions');
 
 function sampleDirections() {
@@ -22,6 +25,12 @@ function sampleDirections() {
       previewPath: 'design/directions/editorial-kitchen.html',
       previewType: 'html',
       previewSha256: 'a'.repeat(64),
+      designTokens: { '--color-canvas': '#f7f0e7', '--font-display': 'Editorial Serif' },
+      requiredFonts: ['Editorial Serif'],
+      requiredSectionIds: ['hero', 'menu', 'booking'],
+      requiredAssetPaths: ['assets/signature-dish.webp'],
+      requiredInteractionIds: ['reserve'],
+      requiredMotionSequenceIds: ['hero-reveal'],
       title: 'Editorial kitchen',
       concept: 'A documentary portrait of the kitchen and its signature dish.',
       visualThesis: 'The craft behind every plate is the central visual story.',
@@ -42,6 +51,12 @@ function sampleDirections() {
       previewPath: 'design/directions/night-market.html',
       previewType: 'html',
       previewSha256: 'b'.repeat(64),
+      designTokens: { '--color-canvas': '#211915', '--font-display': 'Condensed Display' },
+      requiredFonts: ['Condensed Display'],
+      requiredSectionIds: ['hero', 'menu', 'order'],
+      requiredAssetPaths: ['assets/night-market.webp'],
+      requiredInteractionIds: ['dish-selector'],
+      requiredMotionSequenceIds: ['product-reveal'],
       title: 'Night market',
       concept: 'A lively neighborhood food stall after dark.',
       visualThesis: 'The energy of a busy evening street becomes the restaurant world.',
@@ -129,6 +144,36 @@ test('approved direction revisions create a new version and preserve the prior h
   assert.equal(revised.status, 'draft');
   assert.deepEqual(revised.supersedes, { version: 1, frozenHash: approved.frozenHash });
   assert.equal(approved.status, 'approved');
+});
+
+test('presentation must be persisted before approval and approved direction can be reloaded by version', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-proposal-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const directions = sampleDirections();
+  for (const direction of directions) {
+    const destination = path.join(root, direction.previewPath);
+    await fs.mkdir(path.dirname(destination), { recursive: true });
+    const preview = '<!doctype html><title>' + direction.title + '</title>';
+    await fs.writeFile(destination, preview, 'utf8');
+    direction.previewSha256 = crypto.createHash('sha256').update(preview).digest('hex');
+  }
+  const proposal = await savePresentedCreativeDirectionSet(root, createCreativeDirectionSet({
+    id: 'restaurant-directions',
+    projectId: 'foodies-spot',
+    basedOnBusinessVisualDNA: 'docs/vexolith/foodies-spot/business-visual-dna.json',
+    directions
+  }));
+  assert.equal(proposal.document.status, 'presented');
+  const loadedProposal = await loadPresentedCreativeDirectionSet(root, 'foodies-spot', 1);
+  const approved = approveCreativeDirectionSet(loadedProposal, {
+    directionId: 'editorial-kitchen',
+    approvedBy: 'owner',
+    approvalText: 'I APPROVE VEXOLITH DIRECTION editorial-kitchen VERSION 1'
+  });
+  await saveApprovedCreativeDirectionSet(root, approved);
+  const reloaded = await loadApprovedCreativeDirectionSet(root, 'foodies-spot', 1);
+  assert.equal(reloaded.frozenHash, approved.frozenHash);
+  assert.equal(reloaded.selectedDirectionId, 'editorial-kitchen');
 });
 
 test('approved creative direction artifacts are persisted versioned and never overwritten', async t => {
