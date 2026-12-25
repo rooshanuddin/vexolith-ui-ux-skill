@@ -104,6 +104,8 @@ project root and project ID stable.
 ### 2. Reference research
 
 Before selecting visual references, read:
+- docs/design-workflow/reference-research.md for evidence-graded findings on the inspiration sources and implementation case studies.
+- docs/design-workflow/benchmark-and-approval.md for the creative approval, frozen contract, independent review and isolated benchmark protocol.
 - knowledge/business-visual-dna/system.md for the category-aware Business Visual DNA workflow.
 - knowledge/business-visual-dna/vertical-matrix.json for business categories and subcategories.
 - knowledge/business-visual-dna/experience-archetypes.json for visitor-task archetypes.
@@ -206,7 +208,8 @@ Before writing page markup or application components:
    never edit an approved snapshot in place.
 
 Use `vexolith.creative-direction.validate` to reject incomplete or near-duplicate directions.
-Use `vexolith.creative-direction.approve` to persist the owner's selection. This tool records
+Use `vexolith.creative-direction.present` to persist the exact previewed proposal and verify preview-file hashes.
+Use `vexolith.creative-direction.approve` to load that saved proposal, record the owner's selection and persist its frozen snapshot. This tool records
 the supplied approval statement but cannot authenticate the human speaker; the host transcript
 and agent discipline remain part of the trust boundary.
 
@@ -366,8 +369,7 @@ not be the implementation agent. Compare measured browser facts with the frozen 
 computed design tokens, loaded fonts, visible required sections, loaded assets, required
 interactions and motion sequences, scene/DOM boundaries, and required viewport evidence.
 Capture desktop, tablet, mobile and reduced-motion states; also retain keyboard, interaction and
-manual visual-review evidence. Invoke `vexolith.design-conformance.evaluate` with the exact
-approved contract identity/hash. A missing screenshot, unverified assertion, missing source file,
+manual visual-review evidence. Invoke `vexolith.design-conformance.evaluate` with the project ID and direction version. The MCP server must load the exact persisted approved artifact and derive expected tokens, fonts, sections, assets, interactions and motion sequences from its selected direction; do not pass a self-authored expected contract from the implementation agent. A missing screenshot, unverified assertion, missing source file,
 same-agent self-review or design deviation must fail or block conformance—not silently pass.
 
 Run existing checks first, then add task-specific tests:
