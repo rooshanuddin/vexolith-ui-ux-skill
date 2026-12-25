@@ -1,0 +1,78 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+const { BenchmarkRunStore, createBenchmarkRunManifest, validateBenchmarkRunManifest } = require('../benchmark-runs');
+
+function input(runId = 'run-001') {
+  return {
+    benchmarkId: 'restaurant-website',
+    runId,
+    testDefinition: { briefId: 'restaurant-plain-language', userPrompt: 'Build a restaurant website.', fixedInputs: { locale: 'en-PK' } },
+    model: { provider: 'GLM provider', name: 'GLM 5.3' },
+    agent: { host: 'OpenCode', version: 'recorded-version' },
+    toolchain: { vexolithRef: 'abc123', skillVersion: '2.5.0-alpha.1', mcpVersion: '2.5.0-alpha.1', pluginVersion: '2.5.0-alpha.1' },
+    repository: { runnerEnvironment: 'Windows desktop; exact hardware not recorded' },
+    isolation: { freshProject: true, basedOnRunId: null, copiedFromBaseline: false }
+  };
+}
+
+test('run manifest requires reproducible model, toolchain, prompt and fresh isolation evidence', () => {
+  const manifest = createBenchmarkRunManifest(input());
+  assert.equal(validateBenchmarkRunManifest(manifest).valid, true);
+  const tampered = structuredClone(manifest);
+  tampered.testDefinition.userPrompt = 'A different prompt';
+  assert.ok(validateBenchmarkRunManifest(tampered).errors.some(item => item.includes('promptSha256')));
+  tampered.isolation.projectPath = 'benchmarks/runs/restaurant-website/other-run/project';
+  assert.ok(validateBenchmarkRunManifest(tampered).errors.some(item => item.includes('canonical run-scoped')));
+});
+
+test('missing prompt is explicitly represented instead of invented', () => {
+  const value = input();
+  value.testDefinition.userPrompt = undefined;
+  const manifest = createBenchmarkRunManifest(value);
+  assert.equal(manifest.testDefinition.promptStatus, 'not-preserved');
+  assert.equal(validateBenchmarkRunManifest(manifest).valid, true);
+});
+
+test('run store creates fresh isolated directories and a hash-chained append-only log', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-runs-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const store = new BenchmarkRunStore(root);
+  await store.create(input());
+  await assert.rejects(store.create(input()), { code: 'EEXIST' });
+  await store.append('restaurant-website', 'run-001', { type: 'run.prepared', actor: 'operator', payload: { packageCheck: 'passed' } });
+  await store.append('restaurant-website', 'run-001', { type: 'run.started', actor: 'opencode', payload: { projectPath: 'project/' } });
+  await store.append('restaurant-website', 'run-001', { type: 'evidence.recorded', actor: 'opencode', payload: { evidence: [{ path: 'evidence/screenshots/desktop.png' }] } });
+  const verified = await store.verify('restaurant-website', 'run-001');
+  assert.equal(verified.valid, true);
+  assert.equal(verified.status, 'running');
+  assert.equal(verified.eventCount, 4);
+});
+
+test('run store rejects illegal state transitions and path traversal', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-runs-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const store = new BenchmarkRunStore(root);
+  await store.create(input());
+  await assert.rejects(store.append('restaurant-website', 'run-001', { type: 'run.sealed', actor: 'reviewer', payload: {} }), /invalid benchmark run transition/);
+  await assert.rejects(store.append('restaurant-website', 'run-001', {
+    type: 'evidence.recorded', actor: 'agent', payload: { evidence: [{ path: '../outside.txt' }] }
+  }), /safe run-relative paths/);
+});
+
+test('run verification detects event tampering', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-runs-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const store = new BenchmarkRunStore(root);
+  await store.create(input());
+  const log = path.join(root, 'benchmarks/runs/restaurant-website/run-001/events.jsonl');
+  const events = (await fs.readFile(log, 'utf8')).replace('run.created', 'run.deleted');
+  await fs.writeFile(log, events, 'utf8');
+  const verified = await store.verify('restaurant-website', 'run-001');
+  assert.equal(verified.valid, false);
+  assert.ok(verified.errors.some(item => item.includes('hash mismatch')));
+});
