@@ -64,6 +64,13 @@ jobs:
         run: |
           node -c packages/core/contracts.js
           node -c packages/core/business-visual-dna.js
+          node -c packages/core/creative-directions.js
+          node -c packages/core/benchmark-runs.js
+          node -c packages/core/design-conformance.js
+          node -c packages/core/test/creative-directions.test.js
+          node -c packages/core/test/benchmark-runs.test.js
+          node -c packages/core/test/design-conformance.test.js
+
           node -c packages/core/test/business-visual-dna.test.js
           node -c packages/core/project-store.js
           node -c packages/core/decision-policy.js
@@ -114,8 +121,8 @@ jobs:
           const fs = require('node:fs');
           const source = fs.readFileSync('mcp-server/index.js', 'utf8');
           const count = source.split("name: 'vexolith.").length - 1;
-          if (count !== 40) throw new Error('Expected 40 declared MCP tools, found ' + count);
-          if (!source.includes('40 tools')) throw new Error('MCP startup tool-count message is stale');
+          if (count !== 47) throw new Error('Expected 47 declared MCP tools, found ' + count);
+          if (!source.includes('47 tools')) throw new Error('MCP startup tool-count message is stale');
           NODE
       - name: Upload browser evidence artifacts
         if: always()
