@@ -615,7 +615,7 @@ async function main() {
         previewSha256: '0'.repeat(64),
         paletteRoles: { canvas: '#f6efe5', ink: '#231c18', accent: '#9a442c' },
         designTokens: { '--color-canvas': '#f6efe5', '--font-display': 'Georgia' },
-        requiredFonts: ['Georgia'],
+        requiredFonts: [],
         requiredSectionIds: ['hero', 'menu', 'booking'],
         requiredAssetPaths: [],
         requiredInteractionIds: [],
