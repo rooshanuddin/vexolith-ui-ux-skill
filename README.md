@@ -202,6 +202,7 @@ token consumption without measurements.
 - \`mcp-server/\` — local stdio MCP server.
 - \`reference-engine/\` — local Playwright reference capture.
 - \`knowledge/verticals/\` — business and developer-tool profiles.
+- \`knowledge/design-workflow/\` — packaged reference research, creative approval, conformance and run governance.
 - \`knowledge/motion/\` — motion system, 85 patterns, inspiration research, implementation recipes and license-aware library registry.
 - \`knowledge/3d/\` — renderer selection, scene architecture, DOM/canvas boundaries and WebGL fallback contracts.
 - \`knowledge/marketplace/\` — official distribution routes and prerequisites.
