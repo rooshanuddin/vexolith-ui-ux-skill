@@ -1,6 +1,7 @@
 # Vexolith MCP server
 
-The MCP server exposes 31 tools: the original SPATIAL and experimental Design Genome tools, plus the shared project, evidence, design validation, release and distribution contracts.
+The server exposes **46 tools**: 7 legacy SPATIAL tools, 5 Design Genome tools, 1 legacy
+federation-status tool, and 33 shared-core tools.
 
 ## Install
 
@@ -17,36 +18,68 @@ node index.js
 
 ## Current tool inventory
 
-The server declares 31 tools:
 - 7 SPATIAL tools: strategy, reference, architecture, tokens, scene, audit, role-map.
-- 5 experimental genome tools: create, mutate, breed, fitness, list.
+- 5 experimental Design Genome tools: create, mutate, breed, fitness, list.
 - 1 legacy federation-status tool (in-memory only).
-- 18 shared-core tools: project.create, project.get, project.list, project.advance, decision.add, reference.capture, visual.audit, reference.add, vertical.get, webgl.evaluate, design.contrast, design.tokens.validate, architecture.validate, motion.validate, release.evaluate, distribution.targets, distribution.readiness, distribution.record.
+- 33 shared-core tools:
+  - Project and decisions: project.create, project.get, project.list, project.advance,
+    decision.add, vertical.get.
+  - Research and evidence: reference.capture, visual.audit, reference.add, webgl.evaluate.
+  - Business Visual DNA: business-dna.create, business-dna.validate, business-dna.save,
+    business-dna.get.
+  - Creative governance: creative-direction.validate, creative-direction.approve,
+    design-conformance.evaluate.
+  - Benchmark evidence: benchmark.run.create, benchmark.run.append, benchmark.run.verify.
+  - Design and motion: design.palette.recommend, motion.recommend, design.catalog,
+    motion.system.recommend, 3d.stack.recommend, design.contrast, design.tokens.validate,
+    architecture.validate, motion.validate.
+  - Release and distribution: release.evaluate, distribution.targets,
+    distribution.readiness, distribution.record.
 
-Project files are persisted locally under .vexolith/projects/ in the configured project
-root. Set VEXOLITH_PROJECT_ROOT when the MCP server's working directory is not the project
-root. Genome and legacy federation registries remain in-memory only.
+Project files are persisted locally under .vexolith/projects/ in the configured project root.
+Set VEXOLITH_PROJECT_ROOT when the MCP server's working directory is not the project root.
+Genome and legacy federation registries remain in-memory only.
+
+## Creative direction and review
+
+Creative directions must be compared and explicitly approved before full implementation.
+The approval tool persists a versioned SHA-256-frozen artifact, but it cannot authenticate the
+human speaker; the host/Skill must invoke it only after explicit owner approval.
+
+The design-conformance evaluator compares measured rendered facts and evidence with the exact
+approved contract. It requires a reviewer identity different from the implementation agent,
+desktop/tablet/mobile/reduced-motion captures and evidence-backed manual checks. It is not a
+substitute for a human visual review, accessibility certification or browser instrumentation.
+
+## Benchmark runs
+
+benchmark.run.create creates a new disposable project directory and immutable run manifest.
+benchmark.run.append adds a SHA-256 chained event. benchmark.run.verify validates the manifest
+digest and event chain. Sealed and aborted runs reject further writes. Hash chaining is
+tamper-evident, not WORM storage; preserve repository history or a trusted artifact archive.
 
 ## Public reference capture and local visual audit
 
-Install the local browser dependencies with `npm ci --prefix reference-engine` and
-`reference-engine/node_modules/.bin/playwright install chromium`. The reference.capture
-tool records one public URL at a time under `.vexolith/references/`. It checks robots.txt,
-blocks private-network targets, does not authenticate or crawl links, and records captures
-as unverified until the agent reviews the evidence.
+Install browser dependencies with npm ci --prefix reference-engine and
+reference-engine/node_modules/.bin/playwright install chromium. The reference.capture tool
+records one public URL at a time under .vexolith/references/. It checks robots.txt, blocks
+private-network targets, does not authenticate or crawl links, and records captures as unverified
+until the agent reviews the evidence.
 
-The visual.audit tool is restricted to the exact localhost origin. It captures desktop, tablet, mobile and reduced-motion screenshots plus a paced desktop scroll video, checks overflow, asset loading, unnamed controls, duplicate IDs and runtime errors, and writes artifacts under .vexolith/audits/. Its output requires manual visual review and is not a WCAG certification or automatic design score.
+The visual.audit tool is restricted to the exact localhost origin. It captures desktop, tablet,
+mobile and reduced-motion screenshots plus a paced desktop scroll video, checks overflow, asset
+loading, unnamed controls, duplicate IDs and runtime errors, and writes artifacts under
+.vexolith/audits/. Its output requires manual visual review and is not a WCAG certification or
+automatic design score.
 
-## Project and design tools
+## Project and release tools
 
 Create, list, resume and advance projects. decision.add keeps design decisions auditable.
 Use reference.capture for public pages, then review the screenshot/report before attaching
-observations. The design validators check contrast, tokens, architecture and motion. The
-release.evaluate tool requires evidence for every passing gate. distribution.readiness
-checks provider-specific prerequisites; distribution.record tracks a confirmed status locally
-and does not submit forms or contact a provider.
-
-## Connect
+observations. The design validators check contrast, tokens, architecture and motion.
+release.evaluate requires evidence for every passing gate. distribution.readiness checks
+provider-specific prerequisites; distribution.record tracks a confirmed status locally and
+does not submit forms or contact a provider.
 
 Configure the host with the absolute path to mcp-server/index.js, using the MCP format
 documented by the respective coding agent.
