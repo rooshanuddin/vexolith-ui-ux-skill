@@ -1,7 +1,7 @@
 # Vexolith MCP server
 
-The server exposes **46 tools**: 7 legacy SPATIAL tools, 5 Design Genome tools, 1 legacy
-federation-status tool, and 33 shared-core tools.
+The server exposes **47 tools**: 7 legacy SPATIAL tools, 5 Design Genome tools, 1 legacy
+federation-status tool, and 34 shared-core tools.
 
 ## Install
 
@@ -27,8 +27,8 @@ node index.js
   - Research and evidence: reference.capture, visual.audit, reference.add, webgl.evaluate.
   - Business Visual DNA: business-dna.create, business-dna.validate, business-dna.save,
     business-dna.get.
-  - Creative governance: creative-direction.validate, creative-direction.approve,
-    design-conformance.evaluate.
+  - Creative governance: creative-direction.validate, creative-direction.present,
+    creative-direction.approve, design-conformance.evaluate.
   - Benchmark evidence: benchmark.run.create, benchmark.run.append, benchmark.run.verify.
   - Design and motion: design.palette.recommend, motion.recommend, design.catalog,
     motion.system.recommend, 3d.stack.recommend, design.contrast, design.tokens.validate,
@@ -43,8 +43,9 @@ Genome and legacy federation registries remain in-memory only.
 ## Creative direction and review
 
 Creative directions must be compared and explicitly approved before full implementation.
-The approval tool persists a versioned SHA-256-frozen artifact, but it cannot authenticate the
-human speaker; the host/Skill must invoke it only after explicit owner approval.
+The present tool persists a versioned direction proposal after verifying preview files and digests.
+The approve tool loads that exact proposal, then persists a SHA-256-frozen artifact. Approval text
+cannot authenticate the human speaker; the host/Skill must invoke it only after explicit owner approval.
 
 The design-conformance evaluator compares measured rendered facts and evidence with the exact
 approved contract. It requires a reviewer identity different from the implementation agent,
