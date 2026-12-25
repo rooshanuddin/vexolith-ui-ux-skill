@@ -64,6 +64,28 @@ test('run store rejects illegal state transitions and path traversal', async t =
   }), /safe run-relative paths/);
 });
 
+test('sealed runs reject further event writes and manifest tampering blocks appends', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-runs-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const store = new BenchmarkRunStore(root);
+  await store.create(input());
+  await store.append('restaurant-website', 'run-001', { type: 'run.prepared', actor: 'operator', payload: {} });
+  await store.append('restaurant-website', 'run-001', { type: 'run.started', actor: 'agent', payload: {} });
+  await store.append('restaurant-website', 'run-001', { type: 'run.evaluated', actor: 'reviewer', payload: { reportPath: 'evaluation/report.json' } });
+  await store.append('restaurant-website', 'run-001', { type: 'run.sealed', actor: 'reviewer', payload: {} });
+  await assert.rejects(store.append('restaurant-website', 'run-001', {
+    type: 'evidence.recorded', actor: 'agent', payload: { evidence: [] }
+  }), /invalid benchmark run transition/);
+
+  const manifestPath = path.join(root, 'benchmarks/runs/restaurant-website/run-001/manifest.json');
+  const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
+  manifest.metadata = { tampered: true };
+  await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+  await assert.rejects(store.append('restaurant-website', 'run-001', {
+    type: 'evidence.recorded', actor: 'agent', payload: { evidence: [] }
+  }), /manifest SHA-256/);
+});
+
 test('run verification detects event tampering', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-runs-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
