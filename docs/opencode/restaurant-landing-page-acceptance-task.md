@@ -97,7 +97,7 @@ OpenCode must:
 13. Implement a useful static poster/scene fallback. Simulate WebGL unavailable/context failure and confirm that all business content and conversion actions still work.
 14. Run the existing project checks and browser QA. Fix console errors, layout overflow, inaccessible controls and failed interactions before reporting.
 15. Run the Vexolith Playwright conformance check using the **persisted approved direction version**. The MCP server must load the frozen artifact itself, capture desktop/tablet/mobile/reduced-motion evidence, derive rendered tokens/fonts/sections/assets and browser failures, and compare them with the approved contract. Do not submit self-reported expected design tokens or viewport screenshots.
-16. Obtain independent manual review evidence for composition, brand alignment, content hierarchy, interaction quality, motion quality, accessibility, performance, WebGL-unavailable fallback and visual-medium quality. The reviewer must not be the implementation agent. Record its actual evidence and limitations; an agent name string alone is not identity verification.
+16. Obtain independent manual review evidence for composition, brand alignment, content hierarchy, interaction quality, motion quality, accessibility, performance, the business-specific Three.js scene, WebGL-unavailable fallback and visual-medium quality. The reviewer must not be the implementation agent. Record its actual evidence and limitations; an agent name string alone is not identity verification.
 
 ## 4. Restaurant content and trust rules
 
