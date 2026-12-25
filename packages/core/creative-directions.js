@@ -1,0 +1,263 @@
+'use strict';
+
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const crypto = require('node:crypto');
+
+const STATUSES = Object.freeze(['draft', 'presented', 'approved', 'superseded']);
+const RENDERING_MODES = Object.freeze([
+  'threejs',
+  'raw-webgl',
+  'pre-rendered-webgl',
+  'video-sequence',
+  'svg-css-dom',
+  'static-media'
+]);
+
+function isObject(value) {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isText(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function safeSlug(value, label) {
+  if (!isText(value) || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(value)) {
+    throw new TypeError(label + ' must be a lowercase alphanumeric slug');
+  }
+  return value;
+}
+
+function canonical(value) {
+  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
+  if (isObject(value)) {
+    return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical(value[key])).join(',') + '}';
+  }
+  return JSON.stringify(value);
+}
+
+function sha256(value) {
+  return crypto.createHash('sha256').update(typeof value === 'string' ? value : canonical(value)).digest('hex');
+}
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function createCreativeDirectionSet(input = {}, options = {}) {
+  if (!isObject(input)) throw new TypeError('creative direction input must be an object');
+  const now = (options.now || (() => new Date().toISOString()))();
+  return {
+    schemaVersion: 1,
+    id: input.id || 'creative-directions',
+    projectId: input.projectId || null,
+    version: input.version || 1,
+    status: input.status || 'draft',
+    createdAt: input.createdAt || now,
+    updatedAt: now,
+    basedOnBusinessVisualDNA: input.basedOnBusinessVisualDNA || null,
+    preferenceProfile: input.preferenceProfile || { liked: [], disliked: [], rationale: [] },
+    directions: Array.isArray(input.directions) ? clone(input.directions) : [],
+    selectedDirectionId: input.selectedDirectionId || null,
+    approval: input.approval || null,
+    supersedes: input.supersedes || null,
+    frozenHash: input.frozenHash || null
+  };
+}
+
+function validateCreativeDirectionSet(document) {
+  const errors = [];
+  const readinessGaps = [];
+  if (!isObject(document)) {
+    return { valid: false, readyForApproval: false, approved: false, errors: ['creative direction set must be an object'], readinessGaps };
+  }
+  if (document.schemaVersion !== 1) errors.push('schemaVersion must be 1');
+  if (!isText(document.id)) errors.push('id is required');
+  if (!isText(document.projectId) || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(document.projectId)) errors.push('projectId must be a safe project slug');
+  if (!Number.isInteger(document.version) || document.version < 1) errors.push('version must be a positive integer');
+  if (!STATUSES.includes(document.status)) errors.push('status is invalid');
+  for (const field of ['createdAt', 'updatedAt']) {
+    if (!isText(document[field]) || !Number.isFinite(Date.parse(document[field]))) errors.push(field + ' must be a valid timestamp');
+  }
+  if (!isObject(document.preferenceProfile)) errors.push('preferenceProfile must be an object');
+  else for (const field of ['liked', 'disliked', 'rationale']) {
+    if (!Array.isArray(document.preferenceProfile[field])) errors.push('preferenceProfile.' + field + ' must be an array');
+  }
+  if (!Array.isArray(document.directions)) {
+    errors.push('directions must be an array');
+  } else {
+    if (document.directions.length < 2) readinessGaps.push('At least two materially different creative directions are required before presentation.');
+    const ids = new Set();
+    const thesis = new Set();
+    const signatureMoments = new Set();
+    for (const [index, direction] of document.directions.entries()) {
+      const prefix = 'directions[' + index + ']';
+      if (!isObject(direction)) {
+        errors.push(prefix + ' must be an object');
+        continue;
+      }
+      if (!isText(direction.id) || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(direction.id)) errors.push(prefix + '.id must be a safe slug');
+      else if (ids.has(direction.id)) errors.push(prefix + '.id must be unique');
+      else ids.add(direction.id);
+      for (const field of [
+        'title', 'concept', 'visualThesis', 'differentiation', 'audienceFit',
+        'heroComposition', 'typography', 'composition', 'sectionNarrative',
+        'signatureInteraction', 'mobileAdaptation', 'exclusions'
+      ]) {
+        const value = direction[field];
+        if (field === 'sectionNarrative' || field === 'exclusions') {
+          if (!Array.isArray(value) || !value.length || !value.every(isText)) errors.push(prefix + '.' + field + ' must be a non-empty string array');
+        } else if (!isText(value)) {
+          errors.push(prefix + '.' + field + ' is required');
+        }
+      }
+      if (!isObject(direction.paletteRoles) || Object.keys(direction.paletteRoles).length < 3 ||
+          !Object.values(direction.paletteRoles).every(isText)) {
+        errors.push(prefix + '.paletteRoles must define at least three named color roles');
+      }
+      if (!isObject(direction.renderingApproach)) {
+        errors.push(prefix + '.renderingApproach must be an object');
+      } else {
+        if (!RENDERING_MODES.includes(direction.renderingApproach.mode)) {
+          errors.push(prefix + '.renderingApproach.mode is not supported');
+        }
+        if (!isText(direction.renderingApproach.rationale)) errors.push(prefix + '.renderingApproach.rationale is required');
+        if (!isText(direction.renderingApproach.fallback)) errors.push(prefix + '.renderingApproach.fallback is required');
+      }
+      const thesisKey = String(direction.visualThesis || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      const signatureKey = String(direction.signatureInteraction || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      if (thesisKey && thesis.has(thesisKey)) readinessGaps.push('Creative directions must have materially different visual theses.');
+      thesis.add(thesisKey);
+      if (signatureKey && signatureMoments.has(signatureKey)) readinessGaps.push('Creative directions must not reuse the same signature interaction.');
+      signatureMoments.add(signatureKey);
+    }
+  }
+  if (!isText(document.basedOnBusinessVisualDNA)) readinessGaps.push('Link the directions to the approved or current Business Visual DNA artifact/version.');
+  if (document.status === 'presented' || document.status === 'approved') {
+    if (!Array.isArray(document.directions) || document.directions.length < 2) errors.push('presented/approved status requires at least two directions');
+  }
+  if (document.status === 'approved') {
+    if (!isObject(document.approval)) errors.push('approved status requires an approval record');
+    else {
+      if (!isText(document.approval.approvedBy)) errors.push('approval.approvedBy is required');
+      if (!isText(document.approval.approvedAt) || !Number.isFinite(Date.parse(document.approval.approvedAt))) errors.push('approval.approvedAt must be a valid timestamp');
+      if (!isText(document.approval.approvalText)) errors.push('approval.approvalText is required');
+      if (document.approval.source !== 'explicit-user-message') errors.push('approval.source must be explicit-user-message');
+      if (!isText(document.selectedDirectionId) || !ids.has(document.selectedDirectionId)) errors.push('selectedDirectionId must reference one of the proposed directions');
+      if (!/^[a-f0-9]{64}$/.test(document.frozenHash || '')) errors.push('approved direction set requires a SHA-256 frozenHash');
+      else {
+        const snapshot = clone(document);
+        delete snapshot.frozenHash;
+        if (sha256(snapshot) !== document.frozenHash) errors.push('frozenHash does not match the approved creative direction snapshot');
+      }
+    }
+  } else if (document.approval || document.frozenHash) {
+    errors.push('unapproved direction sets must not contain an approval record or frozenHash');
+  }
+  return {
+    valid: errors.length === 0,
+    readyForApproval: errors.length === 0 && readinessGaps.length === 0 && document.status !== 'approved',
+    approved: errors.length === 0 && readinessGaps.length === 0 && document.status === 'approved',
+    errors,
+    readinessGaps,
+    counts: { directions: Array.isArray(document.directions) ? document.directions.length : 0 }
+  };
+}
+
+function presentCreativeDirectionSet(document, options = {}) {
+  const next = clone(document);
+  next.status = 'presented';
+  next.updatedAt = (options.now || (() => new Date().toISOString()))();
+  const validation = validateCreativeDirectionSet(next);
+  if (validation.errors.length || validation.readinessGaps.length) {
+    throw new Error('creative directions cannot be presented: ' + [...validation.errors, ...validation.readinessGaps].join('; '));
+  }
+  return next;
+}
+
+function approveCreativeDirectionSet(document, input = {}, options = {}) {
+  if (!isObject(input)) throw new TypeError('approval input must be an object');
+  const base = clone(document);
+  if (base.status !== 'presented') throw new Error('only a presented creative direction set can be approved');
+  const selectedDirectionId = input.directionId;
+  const direction = base.directions.find(item => item && item.id === selectedDirectionId);
+  if (!direction) throw new Error('directionId must select one of the presented directions');
+  const expectedText = 'I APPROVE VEXOLITH DIRECTION ' + selectedDirectionId + ' VERSION ' + base.version;
+  if (input.approvalText !== expectedText) throw new Error('explicit approval text does not match the selected direction and version');
+  if (!isText(input.approvedBy)) throw new TypeError('approvedBy is required');
+  base.status = 'approved';
+  base.selectedDirectionId = selectedDirectionId;
+  base.updatedAt = (options.now || (() => new Date().toISOString()))();
+  base.approval = {
+    approvedBy: input.approvedBy.trim(),
+    approvedAt: input.approvedAt || base.updatedAt,
+    approvalText: input.approvalText,
+    source: 'explicit-user-message',
+    userMessageReference: input.userMessageReference || null
+  };
+  base.frozenHash = sha256(base);
+  const validation = validateCreativeDirectionSet(base);
+  if (!validation.approved) throw new Error('creative direction approval failed validation: ' + [...validation.errors, ...validation.readinessGaps].join('; '));
+  return base;
+}
+
+function createRevisedCreativeDirectionSet(approvedDocument, input = {}, options = {}) {
+  const priorValidation = validateCreativeDirectionSet(approvedDocument);
+  if (!priorValidation.approved) throw new Error('only a valid approved direction set can be revised');
+  const now = (options.now || (() => new Date().toISOString()))();
+  return createCreativeDirectionSet({
+    ...input,
+    id: approvedDocument.id,
+    projectId: approvedDocument.projectId,
+    version: approvedDocument.version + 1,
+    status: 'draft',
+    createdAt: now,
+    basedOnBusinessVisualDNA: input.basedOnBusinessVisualDNA || approvedDocument.basedOnBusinessVisualDNA,
+    supersedes: { version: approvedDocument.version, frozenHash: approvedDocument.frozenHash }
+  }, { now: () => now });
+}
+
+async function saveApprovedCreativeDirectionSet(projectRoot, document) {
+  const validation = validateCreativeDirectionSet(document);
+  if (!validation.approved) throw new Error('only a valid approved direction set can be persisted');
+  const root = path.resolve(projectRoot);
+  const relativePath = path.join('docs', 'vexolith', document.projectId, 'creative-directions-v' + document.version + '.json');
+  const destination = path.resolve(root, relativePath);
+  if (!destination.startsWith(root + path.sep)) throw new Error('creative direction path escaped the project root');
+  let current = root;
+  for (const segment of path.dirname(relativePath).split(path.sep)) {
+    current = path.join(current, segment);
+    try {
+      const stat = await fs.lstat(current);
+      if (stat.isSymbolicLink() || !stat.isDirectory()) throw new Error('creative direction path contains a symlink or non-directory');
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      await fs.mkdir(current);
+    }
+  }
+  const contents = JSON.stringify(document, null, 2) + '\n';
+  const handle = await fs.open(destination, 'wx');
+  try {
+    await handle.writeFile(contents, 'utf8');
+  } finally {
+    await handle.close();
+  }
+  return {
+    path: relativePath.split(path.sep).join('/'),
+    sha256: sha256(contents),
+    bytes: Buffer.byteLength(contents)
+  };
+}
+
+module.exports = {
+  STATUSES,
+  RENDERING_MODES,
+  createCreativeDirectionSet,
+  validateCreativeDirectionSet,
+  presentCreativeDirectionSet,
+  approveCreativeDirectionSet,
+  createRevisedCreativeDirectionSet,
+  saveApprovedCreativeDirectionSet,
+  canonicalCreativeDirectionHash: sha256
+};
