@@ -1,0 +1,143 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+const {
+  createCreativeDirectionSet,
+  validateCreativeDirectionSet,
+  presentCreativeDirectionSet,
+  approveCreativeDirectionSet,
+  createRevisedCreativeDirectionSet,
+  saveApprovedCreativeDirectionSet
+} = require('../creative-directions');
+
+function sampleDirections() {
+  return [
+    {
+      id: 'editorial-kitchen',
+      title: 'Editorial kitchen',
+      concept: 'A documentary portrait of the kitchen and its signature dish.',
+      visualThesis: 'The craft behind every plate is the central visual story.',
+      differentiation: 'Editorial photography, asymmetric composition and restrained motion.',
+      audienceFit: 'Guests who value craft, provenance and a relaxed dining experience.',
+      heroComposition: 'Oversized editorial type left; signature dish imagery right.',
+      typography: 'Expressive serif display paired with highly legible sans-serif body text.',
+      composition: 'Asymmetric magazine grid with intentional negative space.',
+      sectionNarrative: ['Restaurant identity', 'Signature dish and process', 'Menu', 'Visit and booking'],
+      signatureInteraction: 'A scroll-linked ingredient-to-plated-dish reveal.',
+      mobileAdaptation: 'One-column story; dish reveal becomes a short, static-friendly sequence.',
+      exclusions: ['No floating decorative food', 'No repeated card grids'],
+      paletteRoles: { canvas: '#f7f0e7', text: '#241c18', accent: '#9a3929' },
+      renderingApproach: { mode: 'pre-rendered-webgl', rationale: 'Prepared food imagery makes the transformation controllable and art-directed.', fallback: 'Static dish image and DOM story.' }
+    },
+    {
+      id: 'night-market',
+      title: 'Night market',
+      concept: 'A lively neighborhood food stall after dark.',
+      visualThesis: 'The energy of a busy evening street becomes the restaurant world.',
+      differentiation: 'High contrast photography, bold display type and a compact menu-led layout.',
+      audienceFit: 'Guests looking for a sociable, lively casual meal.',
+      heroComposition: 'Bold vertical headline with a full-bleed atmospheric food photograph.',
+      typography: 'Condensed display type with a neutral sans-serif for menu information.',
+      composition: 'Dense editorial bands with deliberate shifts in scale.',
+      sectionNarrative: ['Atmosphere', 'Popular dishes', 'Full menu', 'Order and directions'],
+      signatureInteraction: 'A user-controlled dish selector that updates the menu feature.',
+      mobileAdaptation: 'Stacked full-width imagery with tap-first dish selection.',
+      exclusions: ['No pale luxury palette', 'No cinematic camera travel'],
+      paletteRoles: { canvas: '#211915', text: '#fff3e7', accent: '#e6a044' },
+      renderingApproach: { mode: 'threejs', rationale: 'A spatial counter scene expresses the evening service atmosphere.', fallback: 'Static counter poster and DOM content.' }
+    }
+  ];
+}
+
+test('creative directions require multiple materially different concepts before presentation', () => {
+  const doc = createCreativeDirectionSet({
+    id: 'restaurant-directions',
+    projectId: 'foodies-spot',
+    basedOnBusinessVisualDNA: 'docs/vexolith/foodies-spot/business-visual-dna.json',
+    directions: sampleDirections()
+  });
+  const presented = presentCreativeDirectionSet(doc, { now: () => '2026-12-25T12:00:00.000Z' });
+  assert.equal(presented.status, 'presented');
+  assert.equal(validateCreativeDirectionSet(presented).readyForApproval, true);
+});
+
+test('duplicate visual theses fail the materially-different direction gate', () => {
+  const directions = sampleDirections();
+  directions[1].visualThesis = directions[0].visualThesis;
+  const doc = createCreativeDirectionSet({
+    projectId: 'foodies-spot',
+    basedOnBusinessVisualDNA: 'business-visual-dna.json',
+    directions
+  });
+  const result = validateCreativeDirectionSet(doc);
+  assert.equal(result.readyForApproval, false);
+  assert.ok(result.readinessGaps.some(item => item.includes('materially different')));
+});
+
+test('approval requires exact direction/version confirmation and freezes the approved snapshot', () => {
+  const doc = presentCreativeDirectionSet(createCreativeDirectionSet({
+    id: 'restaurant-directions',
+    projectId: 'foodies-spot',
+    basedOnBusinessVisualDNA: 'business-visual-dna.json',
+    directions: sampleDirections()
+  }));
+  assert.throws(() => approveCreativeDirectionSet(doc, {
+    directionId: 'editorial-kitchen',
+    approvedBy: 'owner',
+    approvalText: 'yes'
+  }), /explicit approval text/);
+  const approved = approveCreativeDirectionSet(doc, {
+    directionId: 'editorial-kitchen',
+    approvedBy: 'owner',
+    approvalText: 'I APPROVE VEXOLITH DIRECTION editorial-kitchen VERSION 1',
+    userMessageReference: 'session-message-17'
+  }, { now: () => '2026-12-25T12:05:00.000Z' });
+  assert.equal(validateCreativeDirectionSet(approved).approved, true);
+  const tampered = structuredClone(approved);
+  tampered.directions[0].paletteRoles.accent = '#000000';
+  assert.ok(validateCreativeDirectionSet(tampered).errors.some(item => item.includes('frozenHash')));
+});
+
+test('approved direction revisions create a new version and preserve the prior hash', () => {
+  const presented = presentCreativeDirectionSet(createCreativeDirectionSet({
+    id: 'restaurant-directions',
+    projectId: 'foodies-spot',
+    basedOnBusinessVisualDNA: 'business-visual-dna.json',
+    directions: sampleDirections()
+  }));
+  const approved = approveCreativeDirectionSet(presented, {
+    directionId: 'night-market',
+    approvedBy: 'owner',
+    approvalText: 'I APPROVE VEXOLITH DIRECTION night-market VERSION 1'
+  });
+  const revised = createRevisedCreativeDirectionSet(approved, {
+    directions: sampleDirections(),
+    basedOnBusinessVisualDNA: 'business-visual-dna.json'
+  });
+  assert.equal(revised.version, 2);
+  assert.equal(revised.status, 'draft');
+  assert.deepEqual(revised.supersedes, { version: 1, frozenHash: approved.frozenHash });
+  assert.equal(approved.status, 'approved');
+});
+
+test('approved creative direction artifacts are persisted versioned and never overwritten', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-direction-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const presented = presentCreativeDirectionSet(createCreativeDirectionSet({
+    projectId: 'foodies-spot',
+    basedOnBusinessVisualDNA: 'business-visual-dna.json',
+    directions: sampleDirections()
+  }));
+  const approved = approveCreativeDirectionSet(presented, {
+    directionId: 'editorial-kitchen',
+    approvedBy: 'owner',
+    approvalText: 'I APPROVE VEXOLITH DIRECTION editorial-kitchen VERSION 1'
+  });
+  const saved = await saveApprovedCreativeDirectionSet(root, approved);
+  assert.equal(saved.path, 'docs/vexolith/foodies-spot/creative-directions-v1.json');
+  await assert.rejects(saveApprovedCreativeDirectionSet(root, approved), { code: 'EEXIST' });
+});
