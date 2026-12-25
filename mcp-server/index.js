@@ -636,11 +636,24 @@ async function vexolithReferenceCapture(args) {
 // Creative direction is a versioned approval boundary. The host must call approve only
 // after the owner explicitly sends the exact confirmation text; the MCP server cannot
 // independently authenticate the speaker behind an agent tool call.
+async function requireReadyBusinessVisualDNA(projectId, expectedPath) {
+  const document = await projectStore.getBusinessVisualDNA(projectId);
+  if (!document) throw new Error('Persist Business Visual DNA before presenting or approving creative directions.');
+  const validation = validateBusinessVisualDNA(document, { projectRoot: projectStore.projectRoot });
+  if (!validation.valid || !validation.ready) {
+    throw new Error('Creative direction workflow requires ready Business Visual DNA: ' + [...validation.errors, ...validation.readinessGaps].join('; '));
+  }
+  const artifactPath = 'docs/vexolith/' + projectId + '/business-visual-dna.json';
+  if (expectedPath !== artifactPath) throw new Error('Creative directions must link to the canonical project Business Visual DNA artifact.');
+  return { document, validation, artifactPath };
+}
+
 function vexolithCreativeDirectionValidate(args) {
   return vexolithCoreResult({ ok: true, validation: validateCreativeDirectionSet(args.document) });
 }
 
 async function vexolithCreativeDirectionPresent(args) {
+  await requireReadyBusinessVisualDNA(args.document.projectId, args.document.basedOnBusinessVisualDNA);
   const result = await savePresentedCreativeDirectionSet(projectStore.projectRoot, args.document);
   return vexolithCoreResult({
     ok: true,
@@ -652,6 +665,7 @@ async function vexolithCreativeDirectionPresent(args) {
 
 async function vexolithCreativeDirectionApprove(args) {
   const proposal = await loadPresentedCreativeDirectionSet(projectStore.projectRoot, args.projectId, args.version, args.proposalSha256);
+  await requireReadyBusinessVisualDNA(args.projectId, proposal.basedOnBusinessVisualDNA);
   const approved = approveCreativeDirectionSet(proposal, {
     directionId: args.directionId,
     proposalSha256: args.proposalSha256,
@@ -670,6 +684,7 @@ async function vexolithCreativeDirectionApprove(args) {
 
 async function vexolithDesignConformanceEvaluate(args) {
   const approved = await loadApprovedCreativeDirectionSet(projectStore.projectRoot, args.projectId, args.version);
+  await requireReadyBusinessVisualDNA(args.projectId, approved.basedOnBusinessVisualDNA);
   const selected = approved.directions.find(direction => direction.id === approved.selectedDirectionId);
   if (!selected) throw new Error('The approved creative direction does not contain its selected direction.');
   const expectedContract = {
