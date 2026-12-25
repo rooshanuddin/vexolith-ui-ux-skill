@@ -224,6 +224,8 @@ try {
     'skills/vexolith-opencode/SKILL.md',
     'skills/vexolith-opencode/knowledge/business-visual-dna/system.md',
     'skills/vexolith-opencode/knowledge/business-visual-dna/vertical-matrix.json',
+    'skills/vexolith-opencode/knowledge/design-workflow/benchmark-and-approval.md',
+    'skills/vexolith-opencode/knowledge/design-workflow/reference-research.md',
     'skills/vexolith-opencode/knowledge/3d/scene-architecture.md',
     'LICENSE'
   ]) {
@@ -239,6 +241,8 @@ try {
   for (const required of [
     'SKILL.md',
     'knowledge/business-visual-dna/system.md',
+    'knowledge/design-workflow/benchmark-and-approval.md',
+    'knowledge/design-workflow/reference-research.md',
     'distribution/agent-support.json',
     'scripts/cli.js',
     'scripts/installer-core.js',
