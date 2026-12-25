@@ -62,7 +62,7 @@ node scripts/landing-smoke-test.js
 
 Browser-capture dependencies are optional during setup. For local browser research, install them with npm ci in reference-engine and then install Chromium through Playwright.
 
-The build generates ten provider bundles, including a VS Code Copilot Agent Plugin 1.0 package with its native Skill and MCP configuration. The shared MCP tool count is 46. The shared MCP server exposes 46 tools, including Business Visual DNA, versioned creative-direction approval, rendered-design conformance and isolated benchmark evidence lifecycle tools. The motion-system recommender always includes a business-specific Three.js scene plan. Project data defaults to the current working directory's .vexolith/projects/ folder; set VEXOLITH_PROJECT_ROOT only when the host runs from a different working directory.
+The build generates ten provider bundles, including a VS Code Copilot Agent Plugin 1.0 package with its native Skill and MCP configuration. The shared MCP tool count is 47. The shared MCP server exposes 46 tools, including Business Visual DNA, versioned creative-direction approval, rendered-design conformance and isolated benchmark evidence lifecycle tools. The motion-system recommender always includes a business-specific Three.js scene plan. Project data defaults to the current working directory's .vexolith/projects/ folder; set VEXOLITH_PROJECT_ROOT only when the host runs from a different working directory.
 ## What's in this alpha
 
 ### Canonical skill
@@ -132,9 +132,9 @@ Captures remain \`captured_unverified\` until the agent reviews the artifacts.
 | Original SPATIAL tools | strategy, reference, architecture, tokens, scene, audit, role-map | 7 |
 | Experimental Design Genome / legacy federation | genome.create, genome.mutate, genome.breed, genome.fitness, genome.list, federation.status | 6 |
 | Business Visual DNA | business-dna.create, business-dna.validate, business-dna.save, business-dna.get | 4 |
-| Creative governance | creative-direction.validate, creative-direction.approve, design-conformance.evaluate | 3 |
+| Creative governance | creative-direction.validate, creative-direction.present, creative-direction.approve, design-conformance.evaluate | 4 |
 | Benchmark evidence | benchmark.run.create, benchmark.run.append, benchmark.run.verify | 3 |
-| **Total** | | **46** |
+| **Total** | | **47** |
 
 The Design Genome fitness value is a token heuristic. It is not a browser performance
 measurement, WCAG certification or objective measure of visual quality. The SPATIAL and
