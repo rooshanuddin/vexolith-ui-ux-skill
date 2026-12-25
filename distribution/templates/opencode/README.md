@@ -79,15 +79,16 @@ project-scoped OpenCode MCP attachment. A passing doctor is necessary but does n
     "servers": {
       "vexolith": {
         "type": "local",
-        "command": ["node", "/ABSOLUTE/PATH/TO/opencode-restaurant-acceptance/.vexolith/runtime/mcp-server/index.js"]
+        "command": ["node", "/ABSOLUTE/PATH/TO/USER_HOME/.vexolith/runtime/mcp-server/index.js"]
       }
     }
   }
 }
 ```
 
-The sample illustrates the merged shape only. Preserve the actual MCP command written by the
-installer; do not replace it with the illustrative path above. OpenCode accepts configured local
+The sample illustrates the merged shape only. `USER_HOME` is the operating-system user's home
+directory containing the globally shared `.vexolith/runtime` installation. Preserve the actual MCP
+command written by the installer; do not replace it with the illustrative path above. OpenCode accepts configured local
 plugin directories in the top-level `plugins` array. See
 https://opencode.ai/docs/plugins for current path and reload behavior.
 
