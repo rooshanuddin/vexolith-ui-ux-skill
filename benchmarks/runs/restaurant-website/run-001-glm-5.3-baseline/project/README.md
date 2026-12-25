@@ -1,0 +1,1 @@
+No source project was supplied with the original baseline screenshots. This directory is intentionally empty. The next benchmark must create a new project from scratch; do not reconstruct or copy the missing baseline implementation.
