@@ -128,6 +128,9 @@ for (const [label, marker] of [
   ['Landing Love research', 'Landing Love'],
   ['evidence-backed production gate', 'vexolith.release.evaluate'],
   ['post-production marketplace route', 'vexolith.distribution.readiness'],
+  ['owner discovery checkpoint', 'conduct a short owner-discovery checkpoint'],
+  ['explicit creative-direction approval', 'I APPROVE VEXOLITH DIRECTION'],
+  ['isolated benchmark protocol', 'A benchmark run is a new experiment'],
   ['no fabricated official marketplace status', 'Never mark a submission as submitted, approved, or published']
 ]) {
   if (!skill.includes(marker)) errors.push('SKILL.md missing ' + label);
