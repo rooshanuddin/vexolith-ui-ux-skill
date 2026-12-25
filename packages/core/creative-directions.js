@@ -28,7 +28,7 @@ function safeSlug(value, label) {
 }
 
 function safePath(value) {
-  return isText(value) && !path.isAbsolute(value) && !value.includes('\\\\') &&
+  return isText(value) && !path.isAbsolute(value) && !value.includes('\\') &&
     value.split('/').every(part => part && part !== '.' && part !== '..');
 }
 
@@ -118,6 +118,11 @@ function validateCreativeDirectionSet(document) {
       if (!safePath(direction.previewPath)) errors.push(prefix + '.previewPath must be a safe project-relative preview artifact path');
       if (!['image', 'html'].includes(direction.previewType)) errors.push(prefix + '.previewType must be image or html');
       if (!/^[a-f0-9]{64}$/.test(direction.previewSha256 || '')) errors.push(prefix + '.previewSha256 must be a SHA-256 digest');
+      if (!isObject(direction.designTokens) || !Object.keys(direction.designTokens).length ||
+          !Object.values(direction.designTokens).every(isText)) errors.push(prefix + '.designTokens must be a non-empty object of exact rendered token values');
+      for (const field of ['requiredFonts', 'requiredSectionIds', 'requiredAssetPaths', 'requiredInteractionIds', 'requiredMotionSequenceIds']) {
+        if (!Array.isArray(direction[field]) || !direction[field].every(isText)) errors.push(prefix + '.' + field + ' must be an array of strings');
+      }
       if (!isObject(direction.paletteRoles) || Object.keys(direction.paletteRoles).length < 3 ||
           !Object.values(direction.paletteRoles).every(isText)) {
         errors.push(prefix + '.paletteRoles must define at least three named color roles');
@@ -245,12 +250,81 @@ async function verifyPreviewArtifact(projectRoot, direction) {
   if (digest !== direction.previewSha256) throw new Error('creative direction preview SHA-256 mismatch: ' + relativePath);
 }
 
+function directionArtifactPath(projectId, version, suffix) {
+  safeSlug(projectId, 'projectId');
+  if (!Number.isInteger(version) || version < 1) throw new TypeError('version must be a positive integer');
+  const file = suffix === 'proposal'
+    ? 'creative-directions-v' + version + '-proposed.json'
+    : 'creative-directions-v' + version + '.json';
+  return path.join('docs', 'vexolith', projectId, file);
+}
+
+async function ensureCreativeDirectory(projectRoot, projectId) {
+  const root = path.resolve(projectRoot);
+  await fs.mkdir(root, { recursive: true });
+  const rootStat = await fs.lstat(root);
+  if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) throw new Error('project root must be a real directory');
+  let current = root;
+  for (const segment of ['docs', 'vexolith', projectId]) {
+    current = path.join(current, segment);
+    try {
+      const stat = await fs.lstat(current);
+      if (stat.isSymbolicLink() || !stat.isDirectory()) throw new Error('creative direction path contains a symlink or non-directory: ' + current);
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      await fs.mkdir(current);
+    }
+  }
+  return { root, directory: current };
+}
+
+async function savePresentedCreativeDirectionSet(projectRoot, document, options = {}) {
+  const presented = presentCreativeDirectionSet(document, options);
+  const { directory } = await ensureCreativeDirectory(projectRoot, presented.projectId);
+  for (const direction of presented.directions) await verifyPreviewArtifact(projectRoot, direction);
+  const relativePath = directionArtifactPath(presented.projectId, presented.version, 'proposal');
+  const destination = path.join(directory, path.basename(relativePath));
+  const contents = JSON.stringify(presented, null, 2) + '\n';
+  const handle = await fs.open(destination, 'wx');
+  try { await handle.writeFile(contents, 'utf8'); }
+  finally { await handle.close(); }
+  return { document: presented, path: relativePath.split(path.sep).join('/'), sha256: sha256(contents), bytes: Buffer.byteLength(contents) };
+}
+
+async function loadPresentedCreativeDirectionSet(projectRoot, projectId, version) {
+  const { directory } = await ensureCreativeDirectory(projectRoot, safeSlug(projectId, 'projectId'));
+  const relativePath = directionArtifactPath(projectId, version, 'proposal');
+  const destination = path.join(directory, path.basename(relativePath));
+  const stat = await fs.lstat(destination);
+  if (stat.isSymbolicLink() || !stat.isFile()) throw new Error('creative direction proposal must be a regular file, not a symlink');
+  const document = JSON.parse(await fs.readFile(destination, 'utf8'));
+  const validation = validateCreativeDirectionSet(document);
+  if (!validation.valid || validation.readinessGaps.length || document.status !== 'presented') {
+    throw new Error('stored creative direction proposal is invalid: ' + [...validation.errors, ...validation.readinessGaps].join('; '));
+  }
+  for (const direction of document.directions) await verifyPreviewArtifact(projectRoot, direction);
+  return document;
+}
+
+async function loadApprovedCreativeDirectionSet(projectRoot, projectId, version) {
+  const { directory } = await ensureCreativeDirectory(projectRoot, safeSlug(projectId, 'projectId'));
+  const relativePath = directionArtifactPath(projectId, version, 'approved');
+  const destination = path.join(directory, path.basename(relativePath));
+  const stat = await fs.lstat(destination);
+  if (stat.isSymbolicLink() || !stat.isFile()) throw new Error('approved creative direction must be a regular file, not a symlink');
+  const document = JSON.parse(await fs.readFile(destination, 'utf8'));
+  const validation = validateCreativeDirectionSet(document);
+  if (!validation.approved) throw new Error('stored approved creative direction is invalid: ' + [...validation.errors, ...validation.readinessGaps].join('; '));
+  for (const direction of document.directions) await verifyPreviewArtifact(projectRoot, direction);
+  return document;
+}
+
 async function saveApprovedCreativeDirectionSet(projectRoot, document) {
   const validation = validateCreativeDirectionSet(document);
   if (!validation.approved) throw new Error('only a valid approved direction set can be persisted');
   const root = path.resolve(projectRoot);
   for (const direction of document.directions) await verifyPreviewArtifact(root, direction);
-  const relativePath = path.join('docs', 'vexolith', document.projectId, 'creative-directions-v' + document.version + '.json');
+  const relativePath = directionArtifactPath(document.projectId, document.version, 'approved');
   const destination = path.resolve(root, relativePath);
   if (!destination.startsWith(root + path.sep)) throw new Error('creative direction path escaped the project root');
   let current = root;
@@ -287,6 +361,9 @@ module.exports = {
   approveCreativeDirectionSet,
   createRevisedCreativeDirectionSet,
   saveApprovedCreativeDirectionSet,
+  savePresentedCreativeDirectionSet,
+  loadPresentedCreativeDirectionSet,
+  loadApprovedCreativeDirectionSet,
   verifyPreviewArtifact,
   canonicalCreativeDirectionHash: sha256
 };
