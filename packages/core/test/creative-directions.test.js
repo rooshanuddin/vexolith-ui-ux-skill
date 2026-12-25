@@ -200,6 +200,38 @@ test('approval refuses a proposal JSON that changed after presentation', async t
   );
 });
 
+test('approval persistence refuses a modified in-memory direction even when the proposal hash is valid', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-direction-substitution-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await writeReadyBusinessVisualDNA(root, 'foodies-spot');
+  const directions = sampleDirections();
+  for (const direction of directions) {
+    const destination = path.join(root, direction.previewPath);
+    await fs.mkdir(path.dirname(destination), { recursive: true });
+    const preview = '<!doctype html><title>' + direction.title + '</title>';
+    await fs.writeFile(destination, preview, 'utf8');
+    direction.previewSha256 = crypto.createHash('sha256').update(preview).digest('hex');
+  }
+  const proposal = await savePresentedCreativeDirectionSet(root, createCreativeDirectionSet({
+    projectId: 'foodies-spot',
+    basedOnBusinessVisualDNA: 'docs/vexolith/foodies-spot/business-visual-dna.json',
+    directions
+  }));
+  const substituted = structuredClone(proposal.document);
+  substituted.directions[0].designTokens['--color-canvas'] = '#000000';
+  const approved = approveCreativeDirectionSet(substituted, {
+    directionId: 'editorial-kitchen',
+    approvedBy: 'owner',
+    approvalText: 'I APPROVE VEXOLITH DIRECTION editorial-kitchen VERSION 1',
+    proposalSha256: proposal.sha256,
+    userMessageReference: 'test-owner-approval-substitution'
+  });
+  await assert.rejects(
+    saveApprovedCreativeDirectionSet(root, approved),
+    /differs from the exact proposal that was presented/
+  );
+});
+
 test('a changed Business Visual DNA artifact invalidates a previously presented direction', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-direction-dna-tamper-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
