@@ -595,6 +595,16 @@ async function main() {
     assert.equal(directionValidation.ok, true);
     assert.equal(directionValidation.validation.valid, false);
 
+    await assert.rejects(
+      callTool(62, 'vexolith.creative-direction.present', {
+        document: {
+          projectId: 'mcp-smoke-bakery',
+          basedOnBusinessVisualDNA: 'docs/vexolith/mcp-smoke-bakery/business-visual-dna.json'
+        }
+      }),
+      /returned isError/
+    );
+
     const directions = [
       {
         id: 'editorial-bakery',
