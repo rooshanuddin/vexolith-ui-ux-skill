@@ -28,11 +28,14 @@ function readyDna(){
     verifiedFacts:[{fact:'Weekend opening hours are published.',sourceUrls:['https://northstar.example/hours']}],
     assumptions:[{statement:'Customers value pre-order pickup.',confidence:'low'}]
   });
-  const source=(url,role,interaction)=>({
-    url,role,accessStatus:'reachable',evidenceConfidence:'high',capturedAt:'2026-12-24T12:00:00.000Z',viewport:{width:1440,height:900,device:'desktop'},
-    artifactPaths:['research/'+role+'.png'],testedInteractions:interaction?[interaction]:[],
-    observations:[{statement:'A concrete visible behavior was inspected.',classification:'observed',artifactPaths:['research/'+role+'.png']}]
-  });
+  const source=(url,role,interaction)=>{
+    const artifactPath='research/'+new URL(url).hostname+'.png';
+    return {
+      url,role,accessStatus:'reachable',evidenceConfidence:'high',capturedAt:'2026-12-24T12:00:00.000Z',viewport:{width:1440,height:900,device:'desktop'},
+      artifactPaths:[artifactPath],testedInteractions:interaction?[interaction]:[],
+      observations:[{statement:'A concrete visible behavior was inspected.',classification:'observed',artifactPaths:[artifactPath]}]
+    };
+  };
   d.researchSet.sources=[
     source('https://northstar.example','business'),
     source('https://competitor-one.example','competitor'),
