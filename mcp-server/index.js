@@ -22,7 +22,7 @@ const { recommendMotionStack, recommend3DStack, recommendMotionSystem, listMotio
 const businessVerticalMatrix = require('../knowledge/business-visual-dna/vertical-matrix.json');
 const experienceArchetypes = require('../knowledge/business-visual-dna/experience-archetypes.json');
 const { BenchmarkRunStore } = require('../packages/core/benchmark-runs');
-const { validateCreativeDirectionSet, approveCreativeDirectionSet, saveApprovedCreativeDirectionSet } = require('../packages/core/creative-directions');
+const { validateCreativeDirectionSet, presentCreativeDirectionSet, approveCreativeDirectionSet, savePresentedCreativeDirectionSet, loadPresentedCreativeDirectionSet, loadApprovedCreativeDirectionSet, saveApprovedCreativeDirectionSet } = require('../packages/core/creative-directions');
 const { validateDesignConformance } = require('../packages/core/design-conformance');
 const benchmarkRunStore = new BenchmarkRunStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
 
@@ -634,8 +634,19 @@ function vexolithCreativeDirectionValidate(args) {
   return vexolithCoreResult({ ok: true, validation: validateCreativeDirectionSet(args.document) });
 }
 
+async function vexolithCreativeDirectionPresent(args) {
+  const result = await savePresentedCreativeDirectionSet(projectStore.projectRoot, args.document);
+  return vexolithCoreResult({
+    ok: true,
+    document: result.document,
+    artifact: { path: result.path, sha256: result.sha256, bytes: result.bytes },
+    status: 'presented'
+  });
+}
+
 async function vexolithCreativeDirectionApprove(args) {
-  const approved = approveCreativeDirectionSet(args.document, {
+  const proposal = await loadPresentedCreativeDirectionSet(projectStore.projectRoot, args.projectId, args.version);
+  const approved = approveCreativeDirectionSet(proposal, {
     directionId: args.directionId,
     approvedBy: args.approvedBy,
     approvalText: args.approvalText,
@@ -651,11 +662,24 @@ async function vexolithCreativeDirectionApprove(args) {
 }
 
 async function vexolithDesignConformanceEvaluate(args) {
+  const approved = await loadApprovedCreativeDirectionSet(projectStore.projectRoot, args.projectId, args.version);
+  const selected = approved.directions.find(direction => direction.id === approved.selectedDirectionId);
+  const expectedContract = {
+    id: approved.id,
+    version: approved.version,
+    sha256: approved.frozenHash,
+    requiredTokens: selected.designTokens,
+    requiredFonts: selected.requiredFonts,
+    requiredSectionIds: selected.requiredSectionIds,
+    requiredAssetPaths: selected.requiredAssetPaths,
+    requiredInteractionIds: selected.requiredInteractionIds,
+    requiredMotionSequenceIds: selected.requiredMotionSequenceIds
+  };
   const evaluation = await validateDesignConformance(args.report, {
-    expectedContract: args.expectedContract,
+    expectedContract,
     projectRoot: projectStore.projectRoot
   });
-  return vexolithCoreResult({ ok: true, conformance: evaluation });
+  return vexolithCoreResult({ ok: true, contract: { id: approved.id, version: approved.version, sha256: approved.frozenHash }, conformance: evaluation });
 }
 
 async function vexolithBenchmarkRunCreate(args) {
@@ -1308,18 +1332,24 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       inputSchema: { type: 'object', properties: { document: { type: 'object' } }, required: ['document'] }
     },
     {
+      name: 'vexolith.creative-direction.present',
+      description: 'Persist a versioned creative-direction proposal and verify its preview files and SHA-256 digests before it can be approved.',
+      inputSchema: { type: 'object', properties: { document: { type: 'object' } }, required: ['document'] }
+    },
+    {
       name: 'vexolith.creative-direction.approve',
       description: 'Record an explicit owner selection, freeze the approved creative direction snapshot by SHA-256 and persist a versioned artifact. Invoke only after receiving the exact owner confirmation; this tool cannot authenticate the speaker.',
       inputSchema: {
         type: 'object',
         properties: {
-          document: { type: 'object' },
+          projectId: { type: 'string' },
+          version: { type: 'integer', minimum: 1 },
           directionId: { type: 'string' },
           approvedBy: { type: 'string' },
           approvalText: { type: 'string' },
           userMessageReference: { type: 'string' }
         },
-        required: ['document', 'directionId', 'approvedBy', 'approvalText']
+        required: ['projectId', 'version', 'directionId', 'approvedBy', 'approvalText']
       }
     },
     {
@@ -1327,8 +1357,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       description: 'Independently compare measured rendered facts, loaded assets/fonts, required sections/interactions, viewport captures and manual review evidence against an approved design contract. Missing evidence blocks the result.',
       inputSchema: {
         type: 'object',
-        properties: { report: { type: 'object' }, expectedContract: { type: 'object' } },
-        required: ['report', 'expectedContract']
+        properties: { projectId: { type: 'string' }, version: { type: 'integer', minimum: 1 }, report: { type: 'object' } },
+        required: ['projectId', 'version', 'report']
       }
     },
     {
@@ -1387,6 +1417,7 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
     case 'vexolith.business-dna.get': return vexolithBusinessDnaGet(args);
     case 'vexolith.webgl.evaluate': return vexolithWebGLEvaluate(args);
     case 'vexolith.creative-direction.validate': return vexolithCreativeDirectionValidate(args);
+    case 'vexolith.creative-direction.present': return vexolithCreativeDirectionPresent(args);
     case 'vexolith.creative-direction.approve': return vexolithCreativeDirectionApprove(args);
     case 'vexolith.design-conformance.evaluate': return vexolithDesignConformanceEvaluate(args);
     case 'vexolith.benchmark.run.create': return vexolithBenchmarkRunCreate(args);
@@ -1414,6 +1445,6 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
 
 const transport = new StdioServerTransport();
 server.connect(transport);
-console.error('Vexolith MCP server running on stdio (46 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 33 shared-core)');
+console.error('Vexolith MCP server running on stdio (47 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 34 shared-core)');
 
 // MCP schemas defined at top of file
