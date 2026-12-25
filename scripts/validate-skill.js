@@ -416,7 +416,7 @@ if (motionRecommendSchema.includes('framer-motion') || motionRecommendSchema.inc
   errors.push('Motion pattern MCP input must not advertise removed React motion engine identifiers');
 }
 
-const toolCount = [...mcpSource.matchAll(/^\\s*name: '(vexolith\\.[^']+)'/gm)].length;
+const toolCount = [...mcpSource.matchAll(/^\s*name: '(vexolith\.[^']+)'/gm)].length;
 if (toolCount !== 47) errors.push('Expected 47 MCP tools, found ' + toolCount);
 if (!mcpSource.includes('47 tools')) errors.push('MCP startup tool inventory message is stale');
 
