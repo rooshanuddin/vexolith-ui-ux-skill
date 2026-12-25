@@ -26,7 +26,7 @@ Canonical layout:
       evaluation/                   # independent review, scores and final report
 
 The core BenchmarkRunStore creates this structure and an immutable manifest. It uses an
-append-only event log with sequence numbers, previous-event hashes and SHA-256 hashes. The
+append-only event log with sequence numbers, previous-event hashes and SHA-256 hashes. Every evidence entry must reference an existing regular file inside the run directory and include the file's SHA-256 digest; verify re-hashes these files to detect later modification. The
 manifest digest is included in the initial run.created event. verify() checks the manifest
 digest and event chain. This is tamper-evident evidence, not WORM storage: a filesystem owner can
 still rewrite files, but the integrity check detects uncoordinated edits. Preserve the Git
@@ -143,11 +143,15 @@ brand metaphor, composition, content hierarchy, media treatment and interaction 
 
 ### Approval
 
-The owner selects one named direction after seeing a preview. The approval string is:
+The owner selects one named direction after seeing a preview. The host must preserve the exact source-message reference. The approval string is:
 
     I APPROVE VEXOLITH DIRECTION <directionId> VERSION <version>
 
-Before approval is persisted, every direction preview must exist inside the project root, be a regular file (not a symlink), and match its recorded SHA-256. The approved object contains its selected ID, approver label, timestamp, approval statement and SHA-256 frozen snapshot hash. It is written once to:
+Before approval is persisted, every direction preview must exist inside the project root, be a regular file (not a symlink), and match its recorded SHA-256. The proposal is first written once to:
+
+    docs/vexolith/<projectId>/creative-directions-v<version>-proposed.json
+
+The approval tool loads that stored proposal by project ID/version, re-verifies the previews, and requires the source-message reference. The approved object contains its selected ID, approver label, timestamp, approval statement and SHA-256 frozen snapshot hash. It is written once to:
 
     docs/vexolith/<projectId>/creative-directions-v<version>.json
 
@@ -212,9 +216,7 @@ A check without evidence is blocked; a measured deviation is a failure. Conforma
 single aesthetic score, WCAG certification or automated proof of originality. Expert visual
 judgment remains necessary.
 
-The core validator compares supplied measured facts with the frozen contract. The browser adapter
-must obtain those facts from the running page rather than asking the implementation agent to
-self-report them. Preserve the screenshots and measurements used by the independent reviewer.
+The MCP conformance tool itself captures the running local page through the Playwright local audit, then passes the measured facts and screenshot hashes to the core validator. Preserve its screenshots, scroll recording and measurements alongside the independent review. The reviewer identity is supplied by the host and is not authenticated by the MCP server.
 
 ## 7. Public website and owner dashboard are separate deliverables
 
