@@ -158,7 +158,7 @@ async function main() {
   const projectRoot = await projectRootPromise;
   const conformanceWebServer = http.createServer((request, response) => {
     response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    response.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Vexolith conformance fixture</title><style>:root{--color-canvas:#f6efe5;--font-display:Editorial Serif}body{margin:0;background:var(--color-canvas);font-family:Arial,sans-serif;color:#241c18}h1,h2{font-family:var(--font-display),Georgia,serif}main{max-width:900px;margin:auto;padding:48px}section{min-height:220px;padding:24px}a{display:inline-block;padding:12px;background:#315c4e;color:white}</style></head><body><main><section id="hero"><h1>Northstar Bakery</h1><p>Handmade pastries for the neighborhood.</p><a href="#booking">Book a table</a></section><section id="menu"><h2>Our menu</h2><p>Fresh bread and seasonal pastries.</p></section><section id="booking"><h2>Visit us</h2><p>Choose a time and reserve a table.</p></section></main></body></html>`);
+    response.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Vexolith conformance fixture</title><style>:root{--color-canvas:#f6efe5;--font-display:Georgia}body{margin:0;background:var(--color-canvas);font-family:Arial,sans-serif;color:#241c18}h1,h2{font-family:var(--font-display),serif}main{max-width:900px;margin:auto;padding:48px}section{min-height:220px;padding:24px}a{display:inline-block;padding:12px;background:#315c4e;color:white}</style></head><body><main><section id="hero"><h1>Northstar Bakery</h1><p>Handmade pastries for the neighborhood.</p><a href="#booking">Book a table</a></section><section id="menu"><h2>Our menu</h2><p>Fresh bread and seasonal pastries.</p></section><section id="booking"><h2>Visit us</h2><p>Choose a time and reserve a table.</p></section></main></body></html>`);
   });
   await new Promise((resolve, reject) => {
     conformanceWebServer.once('error', reject);
@@ -614,8 +614,8 @@ async function main() {
         previewType: 'html',
         previewSha256: '0'.repeat(64),
         paletteRoles: { canvas: '#f6efe5', ink: '#231c18', accent: '#9a442c' },
-        designTokens: { '--color-canvas': '#f6efe5', '--font-display': 'Editorial Serif' },
-        requiredFonts: ['Editorial Serif'],
+        designTokens: { '--color-canvas': '#f6efe5', '--font-display': 'Georgia' },
+        requiredFonts: ['Georgia'],
         requiredSectionIds: ['hero', 'menu', 'booking'],
         requiredAssetPaths: [],
         requiredInteractionIds: [],
