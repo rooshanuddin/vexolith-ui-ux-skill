@@ -21,6 +21,10 @@ const { recommendPalettes, recommendMotion, listVisualCatalog } = require('../pa
 const { recommendMotionStack, recommend3DStack, recommendMotionSystem, listMotionLibraries } = require('../packages/core/motion-architecture');
 const businessVerticalMatrix = require('../knowledge/business-visual-dna/vertical-matrix.json');
 const experienceArchetypes = require('../knowledge/business-visual-dna/experience-archetypes.json');
+const { BenchmarkRunStore } = require('../packages/core/benchmark-runs');
+const { validateCreativeDirectionSet, approveCreativeDirectionSet, saveApprovedCreativeDirectionSet } = require('../packages/core/creative-directions');
+const { validateDesignConformance } = require('../packages/core/design-conformance');
+const benchmarkRunStore = new BenchmarkRunStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
 
 // ============================================================================
 // Brand Kit Registry — every harness gets its own brand kit
@@ -619,6 +623,54 @@ async function vexolithReferenceCapture(args) {
     project: project ? { id: project.id, referenceCount: project.references.length } : null,
     note: 'Capture status remains unverified until the agent reviews the screenshot and report. Resource URL hints are not proof of implementation details. Do not copy protected assets.'
   });
+}
+
+
+
+// Creative direction is a versioned approval boundary. The host must call approve only
+// after the owner explicitly sends the exact confirmation text; the MCP server cannot
+// independently authenticate the speaker behind an agent tool call.
+function vexolithCreativeDirectionValidate(args) {
+  return vexolithCoreResult({ ok: true, validation: validateCreativeDirectionSet(args.document) });
+}
+
+async function vexolithCreativeDirectionApprove(args) {
+  const approved = approveCreativeDirectionSet(args.document, {
+    directionId: args.directionId,
+    approvedBy: args.approvedBy,
+    approvalText: args.approvalText,
+    userMessageReference: args.userMessageReference
+  });
+  const artifact = await saveApprovedCreativeDirectionSet(projectStore.projectRoot, approved);
+  return vexolithCoreResult({
+    ok: true,
+    document: approved,
+    artifact,
+    note: 'Approval text was recorded. The agent must only invoke this tool immediately after explicit owner approval; this tool does not authenticate the human speaker.'
+  });
+}
+
+async function vexolithDesignConformanceEvaluate(args) {
+  const evaluation = await validateDesignConformance(args.report, {
+    expectedContract: args.expectedContract,
+    projectRoot: projectStore.projectRoot
+  });
+  return vexolithCoreResult({ ok: true, conformance: evaluation });
+}
+
+async function vexolithBenchmarkRunCreate(args) {
+  const created = await benchmarkRunStore.create(args.manifest);
+  return vexolithCoreResult({ ok: true, ...created });
+}
+
+async function vexolithBenchmarkRunAppend(args) {
+  const result = await benchmarkRunStore.append(args.benchmarkId, args.runId, args.event);
+  return vexolithCoreResult({ ok: true, ...result });
+}
+
+async function vexolithBenchmarkRunVerify(args) {
+  const result = await benchmarkRunStore.verify(args.benchmarkId, args.runId);
+  return vexolithCoreResult({ ok: true, ...result });
 }
 
 // MCP Server Setup
@@ -1249,6 +1301,58 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         },
         required: ['performanceBudgetAvailable', 'fallbackAvailable']
       }
+    },
+    {
+      name: 'vexolith.creative-direction.validate',
+      description: 'Validate at least two materially different creative directions against the Business Visual DNA and direction-set contract before presenting them to the owner.',
+      inputSchema: { type: 'object', properties: { document: { type: 'object' } }, required: ['document'] }
+    },
+    {
+      name: 'vexolith.creative-direction.approve',
+      description: 'Record an explicit owner selection, freeze the approved creative direction snapshot by SHA-256 and persist a versioned artifact. Invoke only after receiving the exact owner confirmation; this tool cannot authenticate the speaker.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          document: { type: 'object' },
+          directionId: { type: 'string' },
+          approvedBy: { type: 'string' },
+          approvalText: { type: 'string' },
+          userMessageReference: { type: 'string' }
+        },
+        required: ['document', 'directionId', 'approvedBy', 'approvalText']
+      }
+    },
+    {
+      name: 'vexolith.design-conformance.evaluate',
+      description: 'Independently compare measured rendered facts, loaded assets/fonts, required sections/interactions, viewport captures and manual review evidence against an approved design contract. Missing evidence blocks the result.',
+      inputSchema: {
+        type: 'object',
+        properties: { report: { type: 'object' }, expectedContract: { type: 'object' } },
+        required: ['report', 'expectedContract']
+      }
+    },
+    {
+      name: 'vexolith.benchmark.run.create',
+      description: 'Create a fresh disposable benchmark project directory and immutable run manifest with model, host, Vexolith versions, exact prompt hash and an isolated append-only event log.',
+      inputSchema: { type: 'object', properties: { manifest: { type: 'object' } }, required: ['manifest'] }
+    },
+    {
+      name: 'vexolith.benchmark.run.append',
+      description: 'Append a hash-chained benchmark event. Events are append-only; sealed or aborted runs cannot be changed.',
+      inputSchema: {
+        type: 'object',
+        properties: { benchmarkId: { type: 'string' }, runId: { type: 'string' }, event: { type: 'object' } },
+        required: ['benchmarkId', 'runId', 'event']
+      }
+    },
+    {
+      name: 'vexolith.benchmark.run.verify',
+      description: 'Verify benchmark manifest validity, fresh-project isolation and the hash chain of all recorded run events.',
+      inputSchema: {
+        type: 'object',
+        properties: { benchmarkId: { type: 'string' }, runId: { type: 'string' } },
+        required: ['benchmarkId', 'runId']
+      }
     }
   ]
 }));
@@ -1282,6 +1386,12 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
     case 'vexolith.business-dna.save': return vexolithBusinessDnaSave(args);
     case 'vexolith.business-dna.get': return vexolithBusinessDnaGet(args);
     case 'vexolith.webgl.evaluate': return vexolithWebGLEvaluate(args);
+    case 'vexolith.creative-direction.validate': return vexolithCreativeDirectionValidate(args);
+    case 'vexolith.creative-direction.approve': return vexolithCreativeDirectionApprove(args);
+    case 'vexolith.design-conformance.evaluate': return vexolithDesignConformanceEvaluate(args);
+    case 'vexolith.benchmark.run.create': return vexolithBenchmarkRunCreate(args);
+    case 'vexolith.benchmark.run.append': return vexolithBenchmarkRunAppend(args);
+    case 'vexolith.benchmark.run.verify': return vexolithBenchmarkRunVerify(args);
     case 'vexolith.decision.add': return vexolithDecisionAdd(args);
     case 'vexolith.project.list': return vexolithProjectList(args);
     case 'vexolith.design.palette.recommend': return vexolithCoreResult({ ok: true, ...recommendPalettes(args) });
@@ -1304,6 +1414,6 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
 
 const transport = new StdioServerTransport();
 server.connect(transport);
-console.error('Vexolith MCP server running on stdio (40 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 27 shared-core)');
+console.error('Vexolith MCP server running on stdio (46 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 33 shared-core)');
 
 // MCP schemas defined at top of file
