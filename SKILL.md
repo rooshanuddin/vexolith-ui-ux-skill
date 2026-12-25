@@ -94,8 +94,27 @@ Resolve:
 - Constraints: budget, licenses, privacy, security, performance, platform support, and timeline.
 - Unknowns that materially block a design or implementation decision.
 
+Before choosing a concept or generating design previews, conduct a short owner-discovery checkpoint.
+Ask only questions whose answers would materially change the business positioning, customer
+journey, content, conversion or visual direction. Prefer a small number of conversational
+questions over a long questionnaire. Start with the business identity, location/market, actual
+offer, target guests, distinctive product or service, and the action customers should complete.
+Ask follow-ups only when a material ambiguity remains. Do not ask the owner to make technical
+choices the agent can research or decide inside Vexolith's approved policies.
+
+Record each answer as one of: owner-confirmed fact, owner preference, assumption, research task, or
+unresolved question. Repeat back the essential business summary and assumptions for confirmation
+before creative direction. An unanswered question must never be silently converted into a fact.
+When the owner cannot or does not want to answer, use a clearly labeled demo assumption, preserve
+it in Business Visual DNA, and keep claims and conversion behavior truthful.
+
 For an existing repository, inspect files, package manifests, CI, existing routes, and runtime
 before proposing changes. Prefer focused changes over rewrites.
+
+A project must not advance into creative-direction presentation until the discovery
+summary, verified facts, preferences, assumptions and material unresolved questions have been
+recorded in the project-scoped Business Visual DNA. Preserve the exact discovery transcript or
+answer fixture for benchmark runs.
 
 Create or resume a project using \`vexolith.project.create\`, \`vexolith.project.get\`, or
 \`vexolith.project.list\` when the shared-core MCP server is available. Keep the current
