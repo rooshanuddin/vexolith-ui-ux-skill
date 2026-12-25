@@ -198,7 +198,7 @@ motion sequences from that selected direction. The implementation agent does not
 expected contract. The conformance report must bind to that exact approved contract ID, version and SHA-256. It records:
 
 - Implementation agent identity and a different reviewer identity.
-- Browser-measured computed design tokens and loaded font families.
+- Browser-measured computed design tokens, computed font families and loaded font faces.
 - Visible required section IDs and loaded asset paths.
 - Tested required interactions and motion-sequence evidence.
 - Proof essential content and conversion actions work without canvas/WebGL.
@@ -207,7 +207,7 @@ expected contract. The conformance report must bind to that exact approved contr
   quality, motion quality, accessibility, performance and visual-medium quality.
 - Exact evidence paths and SHA-256 digests where available.
 
-The reviewer must not be the implementation agent. Manual checks must contain notes and evidence.
+The reviewer must not be the implementation agent. The reviewer ID is still a host-supplied assertion, not cryptographic authentication; a human review process or trusted second agent/host is required. Manual checks must contain notes and evidence.
 A check without evidence is blocked; a measured deviation is a failure. Conformance is not a
 single aesthetic score, WCAG certification or automated proof of originality. Expert visual
 judgment remains necessary.
