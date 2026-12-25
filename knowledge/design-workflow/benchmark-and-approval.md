@@ -211,7 +211,7 @@ expected contract. The conformance report must bind to that exact approved contr
 - Proof essential content and conversion actions work without canvas/WebGL.
 - Desktop (1440×900), tablet (768×1024), mobile (390×844) and reduced-motion screenshots.
 - Independent manual checks for composition, brand alignment, content hierarchy, interaction
-  quality, motion quality, accessibility, performance and visual-medium quality.
+  quality, motion quality, accessibility, performance, WebGL-unavailable fallback and visual-medium quality.
 - Exact evidence paths and SHA-256 digests where available.
 
 The reviewer must not be the implementation agent. The reviewer ID is still a host-supplied assertion, not cryptographic authentication; a human review process or trusted second agent/host is required. Manual checks must contain notes and evidence.
