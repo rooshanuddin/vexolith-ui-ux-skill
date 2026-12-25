@@ -175,6 +175,7 @@ test('approval refuses a proposal JSON that changed after presentation', async t
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-proposal-integrity-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   await writeReadyBusinessVisualDNA(root, 'foodies-spot');
+  await writeReadyBusinessVisualDNA(root, 'foodies-spot');
   const directions = sampleDirections();
   for (const direction of directions) {
     const destination = path.join(root, direction.previewPath);
@@ -201,6 +202,7 @@ test('approval refuses a proposal JSON that changed after presentation', async t
 test('presentation refuses preview files whose contents no longer match their recorded digest', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-preview-tamper-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await writeReadyBusinessVisualDNA(root, 'foodies-spot');
   const directions = sampleDirections();
   for (const direction of directions) {
     const destination = path.join(root, direction.previewPath);
@@ -252,6 +254,7 @@ test('presentation must be persisted before approval and approved direction can 
 test('approved creative direction artifacts are persisted versioned and never overwritten', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-direction-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await writeReadyBusinessVisualDNA(root, 'foodies-spot');
   const directions = sampleDirections();
   for (const direction of directions) {
     const destination = path.join(root, direction.previewPath);
