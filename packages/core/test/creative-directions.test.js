@@ -100,6 +100,17 @@ test('duplicate visual theses fail the materially-different direction gate', () 
   assert.ok(result.readinessGaps.some(item => item.includes('materially different')));
 });
 
+test('malformed direction entries are reported without throwing during differentiation checks', () => {
+  const doc = createCreativeDirectionSet({
+    projectId: 'foodies-spot',
+    basedOnBusinessVisualDNA: 'business-visual-dna.json',
+    directions: [null, sampleDirections()[0]]
+  });
+  const result = validateCreativeDirectionSet(doc);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(item => item.includes('directions[0] must be an object')));
+});
+
 test('approval requires exact direction/version confirmation and freezes the approved snapshot', () => {
   const doc = presentCreativeDirectionSet(createCreativeDirectionSet({
     id: 'restaurant-directions',
