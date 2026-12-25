@@ -22,7 +22,7 @@ const { recommendMotionStack, recommend3DStack, recommendMotionSystem, listMotio
 const businessVerticalMatrix = require('../knowledge/business-visual-dna/vertical-matrix.json');
 const experienceArchetypes = require('../knowledge/business-visual-dna/experience-archetypes.json');
 const { BenchmarkRunStore } = require('../packages/core/benchmark-runs');
-const { validateCreativeDirectionSet, presentCreativeDirectionSet, approveCreativeDirectionSet, savePresentedCreativeDirectionSet, loadPresentedCreativeDirectionSet, loadApprovedCreativeDirectionSet, saveApprovedCreativeDirectionSet } = require('../packages/core/creative-directions');
+const { validateCreativeDirectionSet, approveCreativeDirectionSet, savePresentedCreativeDirectionSet, loadPresentedCreativeDirectionSet, loadApprovedCreativeDirectionSet, saveApprovedCreativeDirectionSet } = require('../packages/core/creative-directions');
 const { validateDesignConformance } = require('../packages/core/design-conformance');
 const benchmarkRunStore = new BenchmarkRunStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
 
