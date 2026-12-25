@@ -218,6 +218,7 @@ function approveCreativeDirectionSet(document, input = {}, options = {}) {
   const expectedText = 'I APPROVE VEXOLITH DIRECTION ' + selectedDirectionId + ' VERSION ' + base.version;
   if (input.approvalText !== expectedText) throw new Error('explicit approval text does not match the selected direction and version');
   if (!isText(input.approvedBy)) throw new TypeError('approvedBy is required');
+  if (!isText(input.userMessageReference)) throw new TypeError('userMessageReference is required to trace the owner's explicit approval message');
   base.status = 'approved';
   base.selectedDirectionId = selectedDirectionId;
   base.updatedAt = (options.now || (() => new Date().toISOString()))();
