@@ -572,7 +572,7 @@ async function main() {
     const readyDocument = createReadyBusinessVisualDNA('mcp-smoke-ready-dna');
     await writeBusinessVisualDNAEvidence(projectRoot, readyDocument);
     const readyValidation = await callTool(46, 'vexolith.business-dna.validate', { document: readyDocument });
-    assert.equal(readyValidation.validation.valid, true);
+    assert.equal(readyValidation.validation.valid, true, JSON.stringify(readyValidation.validation));
     assert.equal(readyValidation.validation.ready, true);
     assert.deepEqual(readyValidation.validation.readinessGaps, []);
 
