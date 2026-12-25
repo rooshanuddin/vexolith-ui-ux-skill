@@ -26,7 +26,7 @@ function createReadyBusinessVisualDNA(projectId) {
     assumptions: [{ statement: 'Customers value pre-order pickup.', confidence: 'low' }]
   });
   const source = (url, role, interaction) => {
-    const artifact = 'evidence/' + projectId + '/' + role + '.png';
+    const artifact = 'evidence/' + projectId + '/' + new URL(url).hostname + '.png';
     return {
       url, role, accessStatus: 'reachable', evidenceConfidence: 'high',
       capturedAt: '2026-12-24T12:00:00.000Z',
