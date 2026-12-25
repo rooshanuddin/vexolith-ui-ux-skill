@@ -143,8 +143,10 @@ async function main() {
       assert.equal(audit.report.viewports[viewport].document.horizontalOverflow, false, 'Local visual audit found horizontal overflow at ' + viewport);
       assert.deepEqual(audit.report.viewports[viewport].failedImages, [], 'Local visual audit found a broken image at ' + viewport);
     }
-    assert.equal(audit.report.viewports.mobile.reducedMotion, 'reduce');
+    assert.equal(audit.report.viewports.mobile.reducedMotion, 'no-preference');
     assert.equal(audit.report.viewports['small-mobile'].reducedMotion, 'reduce');
+    assert.equal(audit.report.viewports.reducedMotion.reducedMotion, 'reduce');
+    assert.equal(audit.report.viewports.reducedMotion.viewport.width, 1440);
     assert.equal(audit.report.consoleErrors.length, 0, 'Local visual audit captured console errors');
     console.log('Vexolith desktop unnamed-control details:', JSON.stringify(audit.report.viewports.desktop.buttonsWithoutAccessibleName));
     assert.equal(audit.report.viewports.desktop.buttonsWithoutAccessibleName.length, 0, 'Desktop page contains an unnamed button');
@@ -152,7 +154,7 @@ async function main() {
     for (const artifact of audit.artifacts) await fs.access(path.join(auditRoot, artifact));
 
     assert.deepEqual(errors, [], 'Landing page emitted runtime or console errors');
-    console.log('Vexolith landing test passed: 40-tool catalog, Business Visual DNA capability, SVG assets, interactions, responsive layout, reduced motion and four-viewport visual evidence.');
+    console.log('Vexolith landing test passed: 47-tool catalog, Business Visual DNA capability, SVG assets, interactions, responsive layout, reduced motion and five-viewport visual evidence.');
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
