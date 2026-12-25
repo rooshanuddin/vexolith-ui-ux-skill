@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "benchmarkId": "restaurant-website",
+  "runId": "run-001-glm-5.3-baseline",
+  "status": "baseline-unverified",
+  "recordType": "evidence-only-baseline",
+  "createdAt": "2026-12-25",
+  "model": {
+    "name": "GLM 5.3",
+    "provider": "not-recorded",
+    "version": "not-recorded",
+    "selectionContext": "Owner reports switching from Mimo Flash to GLM 5.3 for this run."
+  },
+  "agent": {
+    "host": "OpenCode",
+    "version": "not-recorded"
+  },
+  "toolchain": {
+    "vexolithRef": "not-recorded",
+    "skillVersion": "not-recorded",
+    "mcpVersion": "not-recorded",
+    "pluginVersion": "not-recorded",
+    "installationVerified": false
+  },
+  "request": {
+    "summary": "Build a restaurant website",
+    "exactPrompt": "not-preserved",
+    "promptStatus": "not-preserved"
+  },
+  "discovery": {
+    "status": "owner-reported",
+    "observation": "The agent asked questions about the restaurant before designing.",
+    "transcriptPath": null,
+    "answersPath": null
+  },
+  "project": {
+    "sourcePath": null,
+    "sourceFilesAvailable": false,
+    "isolatedProjectPath": null,
+    "projectNotSupplied": true
+  },
+  "evidence": {
+    "indexPath": "evidence/evidence-index.json",
+    "screenshots": [
+      {
+        "id": "owner-admin",
+        "fileName": "image(3).webp",
+        "dimensions": {
+          "width": 1920,
+          "height": 1816
+        },
+        "sha256": "946c30a84b86447db85978e8ad4703619f3dbf6413e65abe3702fede44837882",
+        "binaryIncludedInRepository": false,
+        "origin": "original conversation attachment"
+      },
+      {
+        "id": "public-website",
+        "fileName": "image(4).webp",
+        "dimensions": {
+          "width": 707,
+          "height": 2047
+        },
+        "sha256": "fcf640ae79da67e4e6c72e257557589d3421f6ce883bb4d2edd3f18cf4798823",
+        "binaryIncludedInRepository": false,
+        "origin": "original conversation attachment"
+      }
+    ],
+    "sessionTraceAvailable": false,
+    "mcpToolTraceAvailable": false,
+    "browserReportAvailable": false,
+    "sourceCodeAvailable": false
+  },
+  "evaluation": {
+    "disposition": "failed",
+    "basis": "Screenshot-visible defects and owner-provided context; not a controlled model evaluation.",
+    "positiveBehavior": [
+      "The agent asked restaurant-specific discovery questions before designing."
+    ],
+    "criticalFindings": [
+      "Public hero composition overlaps or competes with supporting text and primary actions.",
+      "The hero visual reads as decorative food imagery rather than a clearly art-directed business story.",
+      "Menu imagery appears placeholder-like and does not establish a distinctive visual system.",
+      "Page sections follow a conventional template sequence with limited narrative progression.",
+      "Visible location/contact placeholders and a coming-soon map remain in the deliverable.",
+      "The admin menu editor is dense and difficult to scan.",
+      "Opening hours are described as requiring direct data.json edits.",
+      "Bookings and orders are presented as raw message-like blocks rather than structured operational workflows."
+    ],
+    "modelCausality": "not-established"
+  },
+  "limitations": [
+    "The original project source and assets were not supplied in this conversation.",
+    "The exact prompt used for the failed run was not preserved.",
+    "The OpenCode session transcript and MCP/plugin invocation trace were not supplied.",
+    "Model provider, exact build/version, Vexolith package versions and runtime conditions are unverified.",
+    "The two binary screenshots remain conversation attachments; only their original filenames, dimensions and SHA-256 digests are recorded here."
+  ],
+  "nextRunRule": "Create a fresh disposable project directory. Do not repair, copy or continue the baseline project."
+}
