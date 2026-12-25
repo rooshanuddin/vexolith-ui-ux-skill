@@ -130,7 +130,7 @@ or entire frontend source stack.
 
 Sources:
 - https://www.awwwards.com/sites/banzai-izakaya-experience
-- https://www.armandotesta.it/project/banzai-izaikaia-experience/
+- https://www.armandotesta.it/project/banzai-izakaya-experience/
 
 ### Eatrenalin
 
