@@ -658,15 +658,15 @@ async function main() {
     }
     const directionDocument = createCreativeDirectionSet({
       id: 'mcp-smoke-bakery-directions',
-      projectId: 'mcp-smoke-bakery',
-      basedOnBusinessVisualDNA: 'docs/vexolith/mcp-smoke-bakery/business-visual-dna.json',
+      projectId: 'mcp-smoke-ready-dna',
+      basedOnBusinessVisualDNA: 'docs/vexolith/mcp-smoke-ready-dna/business-visual-dna.json',
       directions
     });
     const proposal = await callTool(58, 'vexolith.creative-direction.present', { document: directionDocument });
     assert.equal(proposal.ok, true);
     assert.equal(proposal.document.status, 'presented');
     const approved = await callTool(59, 'vexolith.creative-direction.approve', {
-      projectId: 'mcp-smoke-bakery',
+      projectId: 'mcp-smoke-ready-dna',
       version: 1,
       proposalSha256: proposal.artifact.sha256,
       directionId: 'editorial-bakery',
@@ -679,7 +679,7 @@ async function main() {
     assert.equal(approved.document.selectedDirectionId, 'editorial-bakery');
 
     const conformance = await callTool(60, 'vexolith.design-conformance.evaluate', {
-      projectId: 'mcp-smoke-bakery',
+      projectId: 'mcp-smoke-ready-dna',
       version: 1,
       url: conformanceUrl,
       implementationAgentId: 'opencode-implementation',
