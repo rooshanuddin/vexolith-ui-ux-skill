@@ -221,7 +221,7 @@ test('ready status requires artifact-backed official business and competitor evi
   noCompetitors.researchSet.sources=noCompetitors.researchSet.sources.filter(source=>source.role!=='competitor');
   const competitorResult=validateBusinessVisualDNA(noCompetitors);
   assert.equal(competitorResult.ready,false);
-  assert.ok(competitorResult.readinessGaps.some(gap=>gap.includes('two direct competitor sources')));
+  assert.ok(competitorResult.readinessGaps.some(gap=>gap.includes('artifact-backed observations for at least two distinct direct competitor domains')));
 
   const unsupportedFact=readyDna();
   unsupportedFact.businessContext.verifiedFacts[0].sourceUrls=['https://unrelated.example/fact'];
@@ -279,7 +279,9 @@ test('ready status refuses evidence files reached through a symlink',async t=>{
   t.after(async()=>{await fs.rm(root,{recursive:true,force:true});await fs.rm(outside,{recursive:true,force:true});});
   const dna=readyDna();
   await writeEvidenceFiles(root,dna);
-  const target=path.join(root,'research','business.png');
+  const businessSource=dna.researchSet.sources.find(source=>source.role==='business');
+  assert.ok(businessSource && businessSource.artifactPaths.length>0,'Business source fixture must provide an evidence artifact.');
+  const target=path.join(root,...businessSource.artifactPaths[0].split('/'));
   const external=path.join(outside,'evidence.png');
   await fs.writeFile(external,'outside evidence','utf8');
   await fs.rm(target);
