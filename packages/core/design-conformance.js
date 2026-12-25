@@ -219,6 +219,11 @@ async function validateDesignConformance(report, options = {}) {
     if (Array.isArray(browserAudit.blockedExternalRequests) && browserAudit.blockedExternalRequests.length) {
       failures.push('local audit blocked ' + browserAudit.blockedExternalRequests.length + ' external request(s); keep benchmark assets available on the audited origin');
     }
+    for (const viewportId of Object.keys(REQUIRED_VIEWPORTS)) {
+      if (!Object.prototype.hasOwnProperty.call(browserAudit.viewports || {}, viewportId)) {
+        blocked.push('browser audit is missing ' + viewportId + ' viewport metrics');
+      }
+    }
     for (const [viewportId, facts] of Object.entries(browserAudit.viewports || {})) {
       if (!isObject(facts)) {
         errors.push('browserAudit.viewports.' + viewportId + ' must be an object');
