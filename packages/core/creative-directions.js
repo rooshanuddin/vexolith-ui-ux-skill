@@ -407,6 +407,16 @@ async function loadApprovedCreativeDirectionSet(projectRoot, projectId, version)
   return document;
 }
 
+function comparableProposalSnapshot(document) {
+  const snapshot = clone(document);
+  delete snapshot.status;
+  delete snapshot.updatedAt;
+  delete snapshot.selectedDirectionId;
+  delete snapshot.approval;
+  delete snapshot.frozenHash;
+  return snapshot;
+}
+
 async function saveApprovedCreativeDirectionSet(projectRoot, document) {
   const validation = validateCreativeDirectionSet(document);
   if (!validation.approved) throw new Error('only a valid approved direction set can be persisted');
@@ -415,8 +425,16 @@ async function saveApprovedCreativeDirectionSet(projectRoot, document) {
   const proposalPath = path.join(directory, path.basename(proposalRelativePath));
   const proposalStat = await fs.lstat(proposalPath);
   if (proposalStat.isSymbolicLink() || !proposalStat.isFile()) throw new Error('approved direction requires its persisted proposal file');
-  const proposalDigest = sha256(await fs.readFile(proposalPath, 'utf8'));
+  const proposalContents = await fs.readFile(proposalPath, 'utf8');
+  const proposalDigest = sha256(proposalContents);
   if (proposalDigest !== document.approval.proposalSha256) throw new Error('approved direction does not match the exact persisted proposal digest');
+  let presentedProposal;
+  try { presentedProposal = JSON.parse(proposalContents); }
+  catch (error) { throw new Error('persisted creative direction proposal is corrupt: ' + error.message); }
+  if (!isObject(presentedProposal) || presentedProposal.status !== 'presented' ||
+      canonical(comparableProposalSnapshot(presentedProposal)) !== canonical(comparableProposalSnapshot(document))) {
+    throw new Error('approved direction content differs from the exact proposal that was presented to the owner');
+  }
   await verifyBusinessVisualDNAArtifact(root, document);
   for (const direction of document.directions) await verifyPreviewArtifact(root, direction);
   const relativePath = directionArtifactPath(document.projectId, document.version, 'approved');
