@@ -668,6 +668,7 @@ async function main() {
     const approved = await callTool(59, 'vexolith.creative-direction.approve', {
       projectId: 'mcp-smoke-bakery',
       version: 1,
+      proposalSha256: proposal.artifact.sha256,
       directionId: 'editorial-bakery',
       approvedBy: 'smoke-test-owner',
       approvalText: 'I APPROVE VEXOLITH DIRECTION editorial-bakery VERSION 1',
