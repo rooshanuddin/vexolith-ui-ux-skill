@@ -175,6 +175,7 @@ function validateCreativeDirectionSet(document) {
       if (!isText(document.approval.approvedBy)) errors.push('approval.approvedBy is required');
       if (!isText(document.approval.approvedAt) || !Number.isFinite(Date.parse(document.approval.approvedAt))) errors.push('approval.approvedAt must be a valid timestamp');
       if (!isText(document.approval.approvalText)) errors.push('approval.approvalText is required');
+      if (!/^[a-f0-9]{64}$/.test(document.approval.proposalSha256 || '')) errors.push('approval.proposalSha256 must bind the approved direction to its persisted presentation');
       if (document.approval.source !== 'explicit-user-message') errors.push('approval.source must be explicit-user-message');
       if (!isText(document.selectedDirectionId) || !ids.has(document.selectedDirectionId)) errors.push('selectedDirectionId must reference one of the proposed directions');
       if (!/^[a-f0-9]{64}$/.test(document.frozenHash || '')) errors.push('approved direction set requires a SHA-256 frozenHash');
@@ -219,6 +220,7 @@ function approveCreativeDirectionSet(document, input = {}, options = {}) {
   if (input.approvalText !== expectedText) throw new Error('explicit approval text does not match the selected direction and version');
   if (!isText(input.approvedBy)) throw new TypeError('approvedBy is required');
   if (!isText(input.userMessageReference)) throw new TypeError('userMessageReference is required to trace the owner's explicit approval message');
+  if (!/^[a-f0-9]{64}$/.test(input.proposalSha256 || '')) throw new TypeError('proposalSha256 is required to bind approval to the exact persisted presentation');
   base.status = 'approved';
   base.selectedDirectionId = selectedDirectionId;
   base.updatedAt = (options.now || (() => new Date().toISOString()))();
@@ -226,6 +228,7 @@ function approveCreativeDirectionSet(document, input = {}, options = {}) {
     approvedBy: input.approvedBy.trim(),
     approvedAt: input.approvedAt || base.updatedAt,
     approvalText: input.approvalText,
+    proposalSha256: input.proposalSha256,
     source: 'explicit-user-message',
     userMessageReference: input.userMessageReference || null
   };
@@ -348,6 +351,12 @@ async function saveApprovedCreativeDirectionSet(projectRoot, document) {
   const validation = validateCreativeDirectionSet(document);
   if (!validation.approved) throw new Error('only a valid approved direction set can be persisted');
   const root = path.resolve(projectRoot);
+  const proposalRelativePath = directionArtifactPath(document.projectId, document.version, 'proposal');
+  const proposalPath = path.resolve(root, proposalRelativePath);
+  const proposalStat = await fs.lstat(proposalPath);
+  if (proposalStat.isSymbolicLink() || !proposalStat.isFile()) throw new Error('approved direction requires its persisted proposal file');
+  const proposalDigest = sha256(await fs.readFile(proposalPath, 'utf8'));
+  if (proposalDigest !== document.approval.proposalSha256) throw new Error('approved direction does not match the exact persisted proposal digest');
   for (const direction of document.directions) await verifyPreviewArtifact(root, direction);
   const relativePath = directionArtifactPath(document.projectId, document.version, 'approved');
   const destination = path.resolve(root, relativePath);
