@@ -134,7 +134,8 @@ test('approved direction revisions create a new version and preserve the prior h
   const approved = approveCreativeDirectionSet(presented, {
     directionId: 'night-market',
     approvedBy: 'owner',
-    approvalText: 'I APPROVE VEXOLITH DIRECTION night-market VERSION 1'
+    approvalText: 'I APPROVE VEXOLITH DIRECTION night-market VERSION 1',
+    userMessageReference: 'test-owner-approval-2'
   });
   const revised = createRevisedCreativeDirectionSet(approved, {
     directions: sampleDirections(),
@@ -187,7 +188,8 @@ test('presentation must be persisted before approval and approved direction can 
   const approved = approveCreativeDirectionSet(loadedProposal, {
     directionId: 'editorial-kitchen',
     approvedBy: 'owner',
-    approvalText: 'I APPROVE VEXOLITH DIRECTION editorial-kitchen VERSION 1'
+    approvalText: 'I APPROVE VEXOLITH DIRECTION editorial-kitchen VERSION 1',
+    userMessageReference: 'test-owner-approval-1'
   });
   await saveApprovedCreativeDirectionSet(root, approved);
   const reloaded = await loadApprovedCreativeDirectionSet(root, 'foodies-spot', 1);
