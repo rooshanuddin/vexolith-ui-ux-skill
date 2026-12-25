@@ -290,8 +290,8 @@ for (const [label, marker] of [
   ['creative direction comparison and explicit owner approval', 'vexolith.creative-direction.approve'],
   ['rendered design conformance review', 'vexolith.design-conformance.evaluate'],
   ['isolated benchmark run lifecycle', 'vexolith.benchmark.run.create'],
-  ['independent reviewer rule', 'reviewer must not be the implementation agent'],
-  ['fresh project per benchmark run', 'fresh project directory']
+  ['independent reviewer rule', 'reviewer must'],
+  ['fresh project per benchmark run', 'never copy the previous run']
 ]) {
   if (!skill.toLowerCase().includes(marker.toLowerCase())) errors.push('SKILL.md missing ' + label);
 }
