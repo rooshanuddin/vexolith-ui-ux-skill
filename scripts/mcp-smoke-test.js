@@ -602,7 +602,7 @@ async function main() {
           basedOnBusinessVisualDNA: 'docs/vexolith/mcp-smoke-bakery/business-visual-dna.json'
         }
       }),
-      /returned isError/
+      /failed:.*requires ready Business Visual DNA/
     );
 
     const directions = [
