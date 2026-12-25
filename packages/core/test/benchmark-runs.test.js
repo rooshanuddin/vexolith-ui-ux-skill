@@ -86,6 +86,16 @@ test('sealed runs reject further event writes and manifest tampering blocks appe
   }), /manifest SHA-256/);
 });
 
+test('evidence must be an array of safe run-relative paths', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-runs-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const store = new BenchmarkRunStore(root);
+  await store.create(input());
+  await assert.rejects(store.append('restaurant-website', 'run-001', {
+    type: 'evidence.recorded', actor: 'agent', payload: { evidence: 'not-an-array' }
+  }), /evidence must be an array/);
+});
+
 test('run verification detects event tampering', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-runs-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
