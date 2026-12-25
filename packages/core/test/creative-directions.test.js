@@ -151,7 +151,8 @@ test('approved direction revisions create a new version and preserve the prior h
   const presented = presentCreativeDirectionSet(createCreativeDirectionSet({
     id: 'restaurant-directions',
     projectId: 'foodies-spot',
-    basedOnBusinessVisualDNA: 'business-visual-dna.json',
+    basedOnBusinessVisualDNA: 'docs/vexolith/foodies-spot/business-visual-dna.json',
+    basedOnBusinessVisualDNAHash: 'b'.repeat(64),
     directions: sampleDirections()
   }));
   const approved = approveCreativeDirectionSet(presented, {
@@ -292,7 +293,7 @@ test('approved creative direction artifacts are persisted versioned and never ov
   }
   const proposal = await savePresentedCreativeDirectionSet(root, createCreativeDirectionSet({
     projectId: 'foodies-spot',
-    basedOnBusinessVisualDNA: 'business-visual-dna.json',
+    basedOnBusinessVisualDNA: 'docs/vexolith/foodies-spot/business-visual-dna.json',
     directions
   }));
   const approved = approveCreativeDirectionSet(proposal.document, {
