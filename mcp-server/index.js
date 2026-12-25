@@ -1435,7 +1435,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
           approvalText: { type: 'string' },
           userMessageReference: { type: 'string' }
         },
-        required: ['projectId', 'version', 'directionId', 'approvedBy', 'approvalText']
+        required: ['projectId', 'version', 'directionId', 'approvedBy', 'approvalText', 'userMessageReference']
       }
     },
     {
