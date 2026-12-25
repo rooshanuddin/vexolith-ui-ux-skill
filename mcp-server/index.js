@@ -654,6 +654,7 @@ async function vexolithCreativeDirectionApprove(args) {
   const proposal = await loadPresentedCreativeDirectionSet(projectStore.projectRoot, args.projectId, args.version);
   const approved = approveCreativeDirectionSet(proposal, {
     directionId: args.directionId,
+    proposalSha256: args.proposalSha256,
     approvedBy: args.approvedBy,
     approvalText: args.approvalText,
     userMessageReference: args.userMessageReference
@@ -1431,11 +1432,12 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
           projectId: { type: 'string' },
           version: { type: 'integer', minimum: 1 },
           directionId: { type: 'string' },
+          proposalSha256: { type: 'string' },
           approvedBy: { type: 'string' },
           approvalText: { type: 'string' },
           userMessageReference: { type: 'string' }
         },
-        required: ['projectId', 'version', 'directionId', 'approvedBy', 'approvalText', 'userMessageReference']
+        required: ['projectId', 'version', 'directionId', 'proposalSha256', 'approvedBy', 'approvalText', 'userMessageReference']
       }
     },
     {
