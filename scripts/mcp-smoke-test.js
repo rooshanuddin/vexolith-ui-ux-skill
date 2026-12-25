@@ -229,7 +229,7 @@ async function main() {
     const listed = await request(2, 'tools/list', {});
     const tools = listed.result && listed.result.tools;
     assert.ok(Array.isArray(tools), 'MCP tools/list returned no tools');
-    assert.equal(tools.length, 40, 'Expected 40 MCP tools');
+    assert.equal(tools.length, 46, 'Expected 46 MCP tools');
     for (const name of [
       'vexolith.reference.capture',
       'vexolith.visual.audit',
@@ -257,7 +257,13 @@ async function main() {
       'vexolith.business-dna.validate',
       'vexolith.business-dna.save',
       'vexolith.business-dna.get',
-      'vexolith.webgl.evaluate'
+      'vexolith.webgl.evaluate',
+      'vexolith.creative-direction.validate',
+      'vexolith.creative-direction.approve',
+      'vexolith.design-conformance.evaluate',
+      'vexolith.benchmark.run.create',
+      'vexolith.benchmark.run.append',
+      'vexolith.benchmark.run.verify'
     ]) {
       assert.ok(tools.some(tool => tool.name === name), 'Missing MCP tool: ' + name);
     }
@@ -573,7 +579,52 @@ async function main() {
     assert.equal(readyReloaded.validation.ready, true);
     assert.deepEqual(readyReloaded.validation.readinessGaps, []);
 
-    console.log('Vexolith MCP smoke test passed: 40 tools, persisted Business Visual DNA lifecycle, contextual palette, motion system and 3D stack recommendations, local visual audit registration, project listing/persistence, design contracts, release gates, distribution readiness, and local submission tracking.');
+    const directionValidation = await callTool(50, 'vexolith.creative-direction.validate', { document: {} });
+    assert.equal(directionValidation.ok, true);
+    assert.equal(directionValidation.validation.valid, false);
+
+    const conformance = await callTool(51, 'vexolith.design-conformance.evaluate', {
+      report: {},
+      expectedContract: { id: 'smoke', version: 1, sha256: 'a'.repeat(64) }
+    });
+    assert.equal(conformance.ok, true);
+    assert.equal(conformance.conformance.passed, false);
+    assert.ok(conformance.conformance.blocked.length > 0);
+
+    const runManifest = {
+      benchmarkId: 'mcp-smoke',
+      runId: 'run-001',
+      testDefinition: { briefId: 'smoke-brief', userPrompt: 'Build a restaurant website.', fixedInputs: { locale: 'en-PK' } },
+      model: { provider: 'smoke-provider', name: 'smoke-model' },
+      agent: { host: 'OpenCode', version: 'smoke-version' },
+      toolchain: { vexolithRef: 'smoke-sha', skillVersion: '2.5.0-alpha.1', mcpVersion: '2.5.0-alpha.1', pluginVersion: '2.5.0-alpha.1' },
+      repository: { runnerEnvironment: 'Node.js MCP smoke test' },
+      isolation: { freshProject: true, basedOnRunId: null, copiedFromBaseline: false }
+    };
+    const runCreated = await callTool(52, 'vexolith.benchmark.run.create', { manifest: runManifest });
+    assert.equal(runCreated.ok, true);
+    assert.equal(runCreated.status, 'created');
+    await callTool(53, 'vexolith.benchmark.run.append', {
+      benchmarkId: 'mcp-smoke', runId: 'run-001',
+      event: { type: 'run.prepared', actor: 'smoke-test', payload: { installersVerified: true } }
+    });
+    await callTool(54, 'vexolith.benchmark.run.append', {
+      benchmarkId: 'mcp-smoke', runId: 'run-001',
+      event: { type: 'run.started', actor: 'smoke-test', payload: { freshProjectCreated: true } }
+    });
+    await callTool(55, 'vexolith.benchmark.run.append', {
+      benchmarkId: 'mcp-smoke', runId: 'run-001',
+      event: { type: 'run.evaluated', actor: 'smoke-test', payload: { reportPath: 'evaluation/report.json' } }
+    });
+    await callTool(56, 'vexolith.benchmark.run.append', {
+      benchmarkId: 'mcp-smoke', runId: 'run-001',
+      event: { type: 'run.sealed', actor: 'smoke-test', payload: { immutableEvidence: true } }
+    });
+    const runVerified = await callTool(57, 'vexolith.benchmark.run.verify', { benchmarkId: 'mcp-smoke', runId: 'run-001' });
+    assert.equal(runVerified.valid, true);
+    assert.equal(runVerified.status, 'sealed');
+
+    console.log('Vexolith MCP smoke test passed: 46 tools, Business Visual DNA lifecycle, creative-direction validation/approval, rendered-design conformance, immutable benchmark runs, design and release gates, and provider readiness.');
   } finally {
     child.kill('SIGTERM');
     await new Promise(resolve => {
