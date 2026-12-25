@@ -64,6 +64,7 @@ function createCreativeDirectionSet(input = {}, options = {}) {
     createdAt: input.createdAt || now,
     updatedAt: now,
     basedOnBusinessVisualDNA: input.basedOnBusinessVisualDNA || null,
+    basedOnBusinessVisualDNAHash: input.basedOnBusinessVisualDNAHash || null,
     preferenceProfile: input.preferenceProfile || { liked: [], disliked: [], rationale: [] },
     directions: Array.isArray(input.directions) ? clone(input.directions) : [],
     selectedDirectionId: input.selectedDirectionId || null,
@@ -166,7 +167,14 @@ function validateCreativeDirectionSet(document) {
       }
     }
   }
-  if (!isText(document.basedOnBusinessVisualDNA)) readinessGaps.push('Link the directions to the approved or current Business Visual DNA artifact/version.');
+  const expectedDNAPath = 'docs/vexolith/' + document.projectId + '/business-visual-dna.json';
+  if (!safePath(document.basedOnBusinessVisualDNA) || document.basedOnBusinessVisualDNA !== expectedDNAPath) {
+    readinessGaps.push('Link the directions to the canonical, project-scoped Business Visual DNA artifact: ' + expectedDNAPath);
+  }
+  if ((document.status === 'presented' || document.status === 'approved') &&
+      !/^[a-f0-9]{64}$/.test(document.basedOnBusinessVisualDNAHash || '')) {
+    errors.push('presented/approved directions require a SHA-256 digest of the ready Business Visual DNA artifact');
+  }
   if (document.status === 'presented' || document.status === 'approved') {
     if (!Array.isArray(document.directions) || document.directions.length < 2) errors.push('presented/approved status requires at least two directions');
   }
@@ -257,6 +265,45 @@ function createRevisedCreativeDirectionSet(approvedDocument, input = {}, options
   }, { now: () => now });
 }
 
+async function readReadyBusinessVisualDNAArtifact(projectRoot, projectId) {
+  safeSlug(projectId, 'projectId');
+  const relativePath = path.join('docs', 'vexolith', projectId, 'business-visual-dna.json');
+  if (!safePath(relativePath.split(path.sep).join('/'))) throw new Error('Business Visual DNA path is unsafe');
+  const rootAbsolute = path.resolve(projectRoot);
+  const rootStat = await fs.lstat(rootAbsolute);
+  if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) throw new Error('project root must be a real directory');
+  let current = rootAbsolute;
+  for (const segment of relativePath.split(path.sep)) {
+    current = path.join(current, segment);
+    const stat = await fs.lstat(current);
+    if (stat.isSymbolicLink()) throw new Error('Business Visual DNA artifact must not resolve through a symbolic link');
+  }
+  const stat = await fs.stat(current);
+  if (!stat.isFile()) throw new Error('Business Visual DNA artifact must be a regular file');
+  const raw = await fs.readFile(current, 'utf8');
+  let dna;
+  try { dna = JSON.parse(raw); }
+  catch (error) { throw new Error('Business Visual DNA artifact is corrupt: ' + error.message); }
+  if (!isObject(dna) || dna.projectId !== projectId) throw new Error('Business Visual DNA artifact belongs to a different project');
+  if (dna.status !== 'ready') throw new Error('Business Visual DNA must be saved with ready status before creative directions can be presented');
+  return {
+    path: relativePath.split(path.sep).join('/'),
+    sha256: sha256(raw),
+    document: dna
+  };
+}
+
+async function verifyBusinessVisualDNAArtifact(projectRoot, document) {
+  const artifact = await readReadyBusinessVisualDNAArtifact(projectRoot, document.projectId);
+  if (document.basedOnBusinessVisualDNA !== artifact.path) {
+    throw new Error('creative directions must reference the canonical project Business Visual DNA artifact');
+  }
+  if (document.basedOnBusinessVisualDNAHash !== artifact.sha256) {
+    throw new Error('Business Visual DNA changed after creative direction presentation; create and present a new direction version');
+  }
+  return artifact;
+}
+
 async function verifyPreviewArtifact(projectRoot, direction) {
   const root = await fs.realpath(path.resolve(projectRoot));
   const relativePath = direction.previewPath;
@@ -305,7 +352,13 @@ async function ensureCreativeDirectory(projectRoot, projectId) {
 }
 
 async function savePresentedCreativeDirectionSet(projectRoot, document, options = {}) {
-  const presented = presentCreativeDirectionSet(document, options);
+  const base = clone(document);
+  const businessVisualDNA = await readReadyBusinessVisualDNAArtifact(projectRoot, base.projectId);
+  if (base.basedOnBusinessVisualDNA !== businessVisualDNA.path) {
+    throw new Error('creative directions must link to the canonical saved Business Visual DNA artifact');
+  }
+  base.basedOnBusinessVisualDNAHash = businessVisualDNA.sha256;
+  const presented = presentCreativeDirectionSet(base, options);
   const { directory } = await ensureCreativeDirectory(projectRoot, presented.projectId);
   for (const direction of presented.directions) await verifyPreviewArtifact(projectRoot, direction);
   const relativePath = directionArtifactPath(presented.projectId, presented.version, 'proposal');
@@ -327,6 +380,7 @@ async function loadPresentedCreativeDirectionSet(projectRoot, projectId, version
   if (!/^[a-f0-9]{64}$/.test(expectedSha256 || '')) throw new TypeError('the exact presented proposal SHA-256 is required for approval');
   if (sha256(raw) !== expectedSha256) throw new Error('creative direction proposal changed after presentation; request owner review of a new proposal version');
   const document = JSON.parse(raw);
+  await verifyBusinessVisualDNAArtifact(projectRoot, document);
   const validation = validateCreativeDirectionSet(document);
   if (!validation.valid || validation.readinessGaps.length || document.status !== 'presented') {
     throw new Error('stored creative direction proposal is invalid: ' + [...validation.errors, ...validation.readinessGaps].join('; '));
@@ -342,6 +396,7 @@ async function loadApprovedCreativeDirectionSet(projectRoot, projectId, version)
   const stat = await fs.lstat(destination);
   if (stat.isSymbolicLink() || !stat.isFile()) throw new Error('approved creative direction must be a regular file, not a symlink');
   const document = JSON.parse(await fs.readFile(destination, 'utf8'));
+  await verifyBusinessVisualDNAArtifact(projectRoot, document);
   const validation = validateCreativeDirectionSet(document);
   if (!validation.approved) throw new Error('stored approved creative direction is invalid: ' + [...validation.errors, ...validation.readinessGaps].join('; '));
   for (const direction of document.directions) await verifyPreviewArtifact(projectRoot, direction);
@@ -358,6 +413,7 @@ async function saveApprovedCreativeDirectionSet(projectRoot, document) {
   if (proposalStat.isSymbolicLink() || !proposalStat.isFile()) throw new Error('approved direction requires its persisted proposal file');
   const proposalDigest = sha256(await fs.readFile(proposalPath, 'utf8'));
   if (proposalDigest !== document.approval.proposalSha256) throw new Error('approved direction does not match the exact persisted proposal digest');
+  await verifyBusinessVisualDNAArtifact(root, document);
   for (const direction of document.directions) await verifyPreviewArtifact(root, direction);
   const relativePath = directionArtifactPath(document.projectId, document.version, 'approved');
   const destination = path.resolve(root, relativePath);
@@ -400,5 +456,7 @@ module.exports = {
   loadPresentedCreativeDirectionSet,
   loadApprovedCreativeDirectionSet,
   verifyPreviewArtifact,
+  readReadyBusinessVisualDNAArtifact,
+  verifyBusinessVisualDNAArtifact,
   canonicalCreativeDirectionHash: sha256
 };
