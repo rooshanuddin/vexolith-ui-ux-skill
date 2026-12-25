@@ -167,8 +167,11 @@ visual quality; use the independent 25-point quality assessment as well.
 ## 8. Final report required from OpenCode
 
 Return:
-- installed Vexolith package version and proof the package is installed, not locally substituted;
-- MCP tools that were successfully called;
+- exact Vexolith commit and Skill/MCP/plugin versions; identify whether the native plugin is the locally generated pre-publication package or the published npm package, and prove the canonical Skill and native plugin were loaded from their installed paths;
+- MCP tools that were successfully called, with the initial MCP `tools/list` count and the three-component bootstrap result;
+- benchmark ID/run ID, exact prompt hash, fresh project path and final event-chain/evidence verification status;
+- creative direction IDs, preview paths/hashes, selected direction ID/version, frozen approval hash and owner approval message reference;
+- conformance report path, browser-captured screenshots/hashes, independent reviewer evidence, all blocked/failing checks and the final 25-point score;
 - inferred vertical, original subvertical wording, canonical taxonomy resolution result, business model and selected archetypes;
 - Business Visual DNA validation status, readiness gaps, capture dates/viewports, and proof every ready-state evidence path resolves to an existing regular file inside the project root;
 - one-paragraph explanation of the visual thesis;
