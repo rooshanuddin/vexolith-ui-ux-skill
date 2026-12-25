@@ -306,11 +306,15 @@ class BenchmarkRunStore {
       const events = raw.split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
       const chain = verifyEventChain(events);
       if (!chain.valid) throw new Error('benchmark event log integrity failure: ' + chain.errors.join('; '));
+      if (!events.length || events[0].payload?.manifestSha256 !== sha256(await fs.readFile(manifestPath, 'utf8'))) {
+        throw new Error('benchmark manifest SHA-256 does not match the run.created event');
+      }
       const status = deriveRunStatus(events);
       if (!isObject(input) || !EVENT_TYPES.includes(input.type) || input.type === 'run.created') throw new TypeError('unsupported benchmark event type');
       validateEventTransition(status, input.type);
       if (!isText(input.actor)) throw new TypeError('event actor is required');
       if (!isObject(input.payload || {})) throw new TypeError('event payload must be an object');
+      if (input.payload.evidence !== undefined && !Array.isArray(input.payload.evidence)) throw new TypeError('event payload evidence must be an array');
       for (const item of input.payload.evidence || []) {
         if (!isObject(item) || !safeRelativePath(item.path)) throw new TypeError('evidence entries require safe run-relative paths');
       }
