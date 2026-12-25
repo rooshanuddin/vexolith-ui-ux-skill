@@ -32,6 +32,10 @@ function safePath(value) {
     value.split('/').every(part => part && part !== '.' && part !== '..');
 }
 
+function normalizeDirection(value) {
+  return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\\s+/g, ' ');
+}
+
 function canonical(value) {
   if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
   if (isObject(value)) {
@@ -142,6 +146,23 @@ function validateCreativeDirectionSet(document) {
       thesis.add(thesisKey);
       if (signatureKey && signatureMoments.has(signatureKey)) readinessGaps.push('Creative directions must not reuse the same signature interaction.');
       signatureMoments.add(signatureKey);
+    }
+    for (let left = 0; left < document.directions.length; left += 1) {
+      for (let right = left + 1; right < document.directions.length; right += 1) {
+        const a = document.directions[left];
+        const b = document.directions[right];
+        const axes = [
+          normalizeDirection(a.visualThesis) !== normalizeDirection(b.visualThesis),
+          normalizeDirection(a.heroComposition) !== normalizeDirection(b.heroComposition),
+          normalizeDirection(a.typography) !== normalizeDirection(b.typography),
+          normalizeDirection(a.composition) !== normalizeDirection(b.composition),
+          normalizeDirection(a.signatureInteraction) !== normalizeDirection(b.signatureInteraction),
+          canonical(a.paletteRoles) !== canonical(b.paletteRoles)
+        ];
+        if (axes.filter(Boolean).length < 3) {
+          readinessGaps.push('Directions ' + a.id + ' and ' + b.id + ' differ in fewer than three core art-direction axes; provide materially different visual concepts, not minor variations.');
+        }
+      }
     }
   }
   if (!isText(document.basedOnBusinessVisualDNA)) readinessGaps.push('Link the directions to the approved or current Business Visual DNA artifact/version.');
