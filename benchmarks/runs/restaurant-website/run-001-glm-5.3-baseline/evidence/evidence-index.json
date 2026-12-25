@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "note": "Evidence index for the baseline screenshots. Binary files are not duplicated in this repository snapshot; attach the exact originals when exporting a self-contained benchmark archive.",
+  "note": "The original user-supplied screenshots remain in the originating conversation attachments and are not duplicated in this public repository. Their original attachment names, pixel dimensions, formats and SHA-256 digests are recorded here and were verified against the mounted originals. For a self-contained benchmark export, include the exact originals in a private evidence archive; do not publish operational screenshots to a public repository without explicit authorization.",
   "artifacts": [
     {
       "id": "owner-admin",
