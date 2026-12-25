@@ -209,7 +209,8 @@ Before writing page markup or application components:
 
 Use `vexolith.creative-direction.validate` to reject incomplete or near-duplicate directions.
 Use `vexolith.creative-direction.present` to persist the exact previewed proposal and verify preview-file hashes.
-Use `vexolith.creative-direction.approve` to load that saved proposal, record the owner's selection and persist its frozen snapshot. This tool records
+Use `vexolith.creative-direction.approve` to load that saved proposal, record the owner's selection and persist its frozen snapshot.
+The owner must explicitly send `I APPROVE VEXOLITH DIRECTION <directionId> VERSION <version>`; preserve the source message reference when invoking approval. This tool records
 the supplied approval statement but cannot authenticate the human speaker; the host transcript
 and agent discipline remain part of the trust boundary.
 
@@ -365,12 +366,20 @@ isolated per user/workspace, monitored, rate-limited, and tested.
 For visual products, follow the full browser proof workflow in knowledge/visual-craft/acceptance.md; a selector-only smoke test must be labelled functional, not visual QA.
 
 After implementation, run an independent rendered-design conformance review. The reviewer must
-not be the implementation agent. Compare measured browser facts with the frozen direction:
-computed design tokens, loaded fonts, visible required sections, loaded assets, required
-interactions and motion sequences, scene/DOM boundaries, and required viewport evidence.
-Capture desktop, tablet, mobile and reduced-motion states; also retain keyboard, interaction and
-manual visual-review evidence. Invoke `vexolith.design-conformance.evaluate` with the project ID and direction version. The MCP server must load the exact persisted approved artifact and derive expected tokens, fonts, sections, assets, interactions and motion sequences from its selected direction; do not pass a self-authored expected contract from the implementation agent. A missing screenshot, unverified assertion, missing source file,
-same-agent self-review or design deviation must fail or block conformance—not silently pass.
+not be the implementation agent. Call `vexolith.design-conformance.evaluate` with the project ID,
+approved direction version, exact local development URL, implementation-agent ID, a distinct
+reviewer record, tested interaction/motion evidence and eight evidence-backed manual checks.
+The MCP server loads the frozen approved direction and performs the Playwright capture itself.
+It derives computed design tokens, computed font families, loaded font faces, visible sections,
+local loaded assets, DOM/canvas availability, desktop/tablet/mobile/reduced-motion screenshots,
+console errors, failed requests, blocked external requests, overflow, failed images and basic
+accessible-name signals. Do not submit self-reported rendered tokens, fonts, sections, assets or
+viewport screenshots. A missing screenshot, failed browser request, unverified assertion,
+missing source file, same-agent self-review or design deviation must fail or block conformance.
+
+The reviewer identity is supplied by the host and is not cryptographically authenticated by the
+MCP server. Preserve a trustworthy external review trail or require a genuine human/independent
+reviewer; do not treat two different strings as proof of two different people.
 
 Run existing checks first, then add task-specific tests:
 
