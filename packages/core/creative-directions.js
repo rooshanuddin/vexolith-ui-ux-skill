@@ -101,7 +101,7 @@ function validateCreativeDirectionSet(document) {
       for (const field of [
         'title', 'concept', 'visualThesis', 'differentiation', 'audienceFit',
         'heroComposition', 'typography', 'composition', 'sectionNarrative',
-        'signatureInteraction', 'mobileAdaptation', 'exclusions'
+        'signatureInteraction', 'mobileAdaptation', 'exclusions', 'previewPath'
       ]) {
         const value = direction[field];
         if (field === 'sectionNarrative' || field === 'exclusions') {
@@ -110,6 +110,9 @@ function validateCreativeDirectionSet(document) {
           errors.push(prefix + '.' + field + ' is required');
         }
       }
+      if (!safePath(direction.previewPath)) errors.push(prefix + '.previewPath must be a safe project-relative preview artifact path');
+      if (!['image', 'html'].includes(direction.previewType)) errors.push(prefix + '.previewType must be image or html');
+      if (!/^[a-f0-9]{64}$/.test(direction.previewSha256 || '')) errors.push(prefix + '.previewSha256 must be a SHA-256 digest');
       if (!isObject(direction.paletteRoles) || Object.keys(direction.paletteRoles).length < 3 ||
           !Object.values(direction.paletteRoles).every(isText)) {
         errors.push(prefix + '.paletteRoles must define at least three named color roles');
@@ -218,10 +221,30 @@ function createRevisedCreativeDirectionSet(approvedDocument, input = {}, options
   }, { now: () => now });
 }
 
+async function verifyPreviewArtifact(projectRoot, direction) {
+  const root = await fs.realpath(path.resolve(projectRoot));
+  const relativePath = direction.previewPath;
+  if (!safePath(relativePath)) throw new Error('creative direction preview path is unsafe');
+  let current = root;
+  for (const segment of relativePath.split('/')) {
+    current = path.join(current, segment);
+    const stat = await fs.lstat(current);
+    if (stat.isSymbolicLink()) throw new Error('creative direction preview must not resolve through a symlink: ' + relativePath);
+  }
+  const stat = await fs.stat(current);
+  if (!stat.isFile()) throw new Error('creative direction preview must be a regular file: ' + relativePath);
+  const real = await fs.realpath(current);
+  const escaped = path.relative(root, real);
+  if (!escaped || escaped === '..' || escaped.startsWith('..' + path.sep) || path.isAbsolute(escaped)) throw new Error('creative direction preview escaped project root');
+  const digest = crypto.createHash('sha256').update(await fs.readFile(real)).digest('hex');
+  if (digest !== direction.previewSha256) throw new Error('creative direction preview SHA-256 mismatch: ' + relativePath);
+}
+
 async function saveApprovedCreativeDirectionSet(projectRoot, document) {
   const validation = validateCreativeDirectionSet(document);
   if (!validation.approved) throw new Error('only a valid approved direction set can be persisted');
   const root = path.resolve(projectRoot);
+  for (const direction of document.directions) await verifyPreviewArtifact(root, direction);
   const relativePath = path.join('docs', 'vexolith', document.projectId, 'creative-directions-v' + document.version + '.json');
   const destination = path.resolve(root, relativePath);
   if (!destination.startsWith(root + path.sep)) throw new Error('creative direction path escaped the project root');
@@ -259,5 +282,6 @@ module.exports = {
   approveCreativeDirectionSet,
   createRevisedCreativeDirectionSet,
   saveApprovedCreativeDirectionSet,
+  verifyPreviewArtifact,
   canonicalCreativeDirectionHash: sha256
 };
