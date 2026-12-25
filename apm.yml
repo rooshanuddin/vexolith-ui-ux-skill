@@ -110,6 +110,20 @@ mcp:
       name: vexolith.distribution.record
     - id: vexolith.webgl.evaluate
       name: vexolith.webgl.evaluate
+    - id: vexolith.creative-direction.validate
+      name: vexolith.creative-direction.validate
+    - id: vexolith.creative-direction.present
+      name: vexolith.creative-direction.present
+    - id: vexolith.creative-direction.approve
+      name: vexolith.creative-direction.approve
+    - id: vexolith.design-conformance.evaluate
+      name: vexolith.design-conformance.evaluate
+    - id: vexolith.benchmark.run.create
+      name: vexolith.benchmark.run.create
+    - id: vexolith.benchmark.run.append
+      name: vexolith.benchmark.run.append
+    - id: vexolith.benchmark.run.verify
+      name: vexolith.benchmark.run.verify
 
 harnesses:
   claude-code:
