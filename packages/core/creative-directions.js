@@ -27,6 +27,11 @@ function safeSlug(value, label) {
   return value;
 }
 
+function safePath(value) {
+  return isText(value) && !path.isAbsolute(value) && !value.includes('\\\\') &&
+    value.split('/').every(part => part && part !== '.' && part !== '..');
+}
+
 function canonical(value) {
   if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
   if (isObject(value)) {
