@@ -147,6 +147,32 @@ test('approved direction revisions create a new version and preserve the prior h
   assert.equal(approved.status, 'approved');
 });
 
+test('approval refuses a proposal JSON that changed after presentation', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-proposal-integrity-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const directions = sampleDirections();
+  for (const direction of directions) {
+    const destination = path.join(root, direction.previewPath);
+    await fs.mkdir(path.dirname(destination), { recursive: true });
+    const preview = '<!doctype html><title>' + direction.title + '</title>';
+    await fs.writeFile(destination, preview, 'utf8');
+    direction.previewSha256 = crypto.createHash('sha256').update(preview).digest('hex');
+  }
+  const proposal = await savePresentedCreativeDirectionSet(root, createCreativeDirectionSet({
+    projectId: 'foodies-spot',
+    basedOnBusinessVisualDNA: 'docs/vexolith/foodies-spot/business-visual-dna.json',
+    directions
+  }));
+  const proposalPath = path.join(root, proposal.path);
+  const edited = structuredClone(proposal.document);
+  edited.directions[0].visualThesis = 'A different design was substituted after presentation.';
+  await fs.writeFile(proposalPath, JSON.stringify(edited, null, 2) + '\n', 'utf8');
+  await assert.rejects(
+    loadPresentedCreativeDirectionSet(root, 'foodies-spot', 1, proposal.sha256),
+    /changed after presentation/
+  );
+});
+
 test('presentation refuses preview files whose contents no longer match their recorded digest', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-preview-tamper-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
@@ -184,7 +210,7 @@ test('presentation must be persisted before approval and approved direction can 
     directions
   }));
   assert.equal(proposal.document.status, 'presented');
-  const loadedProposal = await loadPresentedCreativeDirectionSet(root, 'foodies-spot', 1);
+  const loadedProposal = await loadPresentedCreativeDirectionSet(root, 'foodies-spot', 1, proposal.sha256);
   const approved = approveCreativeDirectionSet(loadedProposal, {
     directionId: 'editorial-kitchen',
     approvedBy: 'owner',
