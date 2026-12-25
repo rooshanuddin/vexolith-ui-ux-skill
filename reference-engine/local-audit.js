@@ -84,7 +84,8 @@ async function collectBrowserFacts(page) {
       .filter(section => {
         const rect = section.getBoundingClientRect();
         const style = getComputedStyle(section);
-        return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden';
+        return rect.width > 0 && rect.height > 0 && style.display !== 'none' &&
+          style.visibility !== 'hidden' && Number.parseFloat(style.opacity || '1') > 0.01;
       })
       .map(section => section.id);
     const assetPaths = new Set();
@@ -276,12 +277,19 @@ async function auditLocalPage(input, options = {}) {
     for (const viewport of viewports) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.emulateMedia({ reducedMotion: viewport.reducedMotion });
+      const capturePreparation = await walkPageForCapture(page, {
+        settleMs: 45,
+        stepRatio: 0.68,
+        maxSteps: 160
+      });
+      await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'auto' }));
       await page.waitForTimeout(120);
       const facts = await collectBrowserFacts(page);
       const screenshot = path.join(outputDir, viewport.id + '.png');
       await page.screenshot({ path: screenshot, fullPage: false, animations: 'disabled' });
       reports[viewport.id] = {
         ...facts,
+        capturePreparation,
         reducedMotion: viewport.reducedMotion,
         screenshot: path.relative(projectRoot, screenshot).replace(/\\/g, '/')
       };
