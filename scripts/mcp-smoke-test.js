@@ -3,6 +3,7 @@
 
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
+const http = require('node:http');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
@@ -155,6 +156,15 @@ async function writeBusinessVisualDNAEvidence(root, dna) {
 
 async function main() {
   const projectRoot = await projectRootPromise;
+  const conformanceWebServer = http.createServer((request, response) => {
+    response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    response.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Vexolith conformance fixture</title><style>:root{--color-canvas:#f6efe5;--font-display:Editorial Serif}body{margin:0;background:var(--color-canvas);font-family:Arial,sans-serif;color:#241c18}h1,h2{font-family:var(--font-display),Georgia,serif}main{max-width:900px;margin:auto;padding:48px}section{min-height:220px;padding:24px}a{display:inline-block;padding:12px;background:#315c4e;color:white}</style></head><body><main><section id="hero"><h1>Northstar Bakery</h1><p>Handmade pastries for the neighborhood.</p><a href="#booking">Book a table</a></section><section id="menu"><h2>Our menu</h2><p>Fresh bread and seasonal pastries.</p></section><section id="booking"><h2>Visit us</h2><p>Choose a time and reserve a table.</p></section></main></body></html>`);
+  });
+  await new Promise((resolve, reject) => {
+    conformanceWebServer.once('error', reject);
+    conformanceWebServer.listen(0, '127.0.0.1', resolve);
+  });
+  const conformanceUrl = 'http://127.0.0.1:' + conformanceWebServer.address().port + '/';
   const child = spawn(process.execPath, [serverPath], {
     cwd: root,
     env: { ...process.env, VEXOLITH_PROJECT_ROOT: projectRoot },
@@ -607,9 +617,9 @@ async function main() {
         designTokens: { '--color-canvas': '#f6efe5', '--font-display': 'Editorial Serif' },
         requiredFonts: ['Editorial Serif'],
         requiredSectionIds: ['hero', 'menu', 'booking'],
-        requiredAssetPaths: ['assets/signature-pastry.webp'],
-        requiredInteractionIds: ['reserve'],
-        requiredMotionSequenceIds: ['pastry-reveal'],
+        requiredAssetPaths: [],
+        requiredInteractionIds: [],
+        requiredMotionSequenceIds: [],
         renderingApproach: { mode: 'threejs-with-pre-rendered-assets', rationale: 'The pastry layers are clearer as prepared assets within a Three.js composition.', fallback: 'Static cutaway image with DOM labels.' }
       },
       {
@@ -670,12 +680,25 @@ async function main() {
     const conformance = await callTool(60, 'vexolith.design-conformance.evaluate', {
       projectId: 'mcp-smoke-bakery',
       version: 1,
-      report: {}
+      url: conformanceUrl,
+      implementationAgentId: 'opencode-implementation',
+      reviewer: {
+        id: 'independent-reviewer',
+        reviewedAt: '2026-12-25T12:00:00.000Z',
+        decision: 'pass',
+        summary: 'Browser smoke fixture reviewed; manual review evidence intentionally omitted in this protocol test.'
+      },
+      testedInteractions: [],
+      testedMotionSequences: [],
+      manualChecks: []
     });
     assert.equal(conformance.ok, true);
     assert.equal(conformance.contract.sha256, approved.document.frozenHash);
     assert.equal(conformance.conformance.passed, false);
-    assert.ok(conformance.conformance.errors.length > 0);
+    assert.equal(conformance.conformance.status, 'blocked');
+    assert.ok(conformance.browserAudit.artifacts.some(item => item.includes('desktop.png')));
+    assert.ok(conformance.browserAudit.artifacts.some(item => item.includes('scroll.webm')));
+    assert.ok(conformance.conformance.blocked.some(item => item.includes('manual review')));
 
     const runManifest = {
       benchmarkId: 'mcp-smoke',
@@ -712,6 +735,7 @@ async function main() {
 
     console.log('Vexolith MCP smoke test passed: 47 tools, persisted creative direction proposal/approval, Business Visual DNA lifecycle, creative-direction validation/approval, rendered-design conformance, immutable benchmark runs, design and release gates, and provider readiness.');
   } finally {
+    await new Promise(resolve => conformanceWebServer.close(() => resolve()));
     child.kill('SIGTERM');
     await new Promise(resolve => {
       if (child.exitCode !== null || child.signalCode !== null) return resolve();
