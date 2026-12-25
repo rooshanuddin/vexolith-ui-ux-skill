@@ -62,7 +62,7 @@ node scripts/landing-smoke-test.js
 
 Browser-capture dependencies are optional during setup. For local browser research, install them with npm ci in reference-engine and then install Chromium through Playwright.
 
-The build generates ten provider bundles, including a VS Code Copilot Agent Plugin 1.0 package with its native Skill and MCP configuration. The shared MCP server exposes 40 tools, including a persisted Business Visual DNA create, validate, save and reload lifecycle. The motion-system recommender always includes a business-specific Three.js scene plan. Project data defaults to the current working directory's .vexolith/projects/ folder; set VEXOLITH_PROJECT_ROOT only when the host runs from a different working directory.
+The build generates ten provider bundles, including a VS Code Copilot Agent Plugin 1.0 package with its native Skill and MCP configuration. The shared MCP tool count is 46. The shared MCP server exposes 46 tools, including Business Visual DNA, versioned creative-direction approval, rendered-design conformance and isolated benchmark evidence lifecycle tools. The motion-system recommender always includes a business-specific Three.js scene plan. Project data defaults to the current working directory's .vexolith/projects/ folder; set VEXOLITH_PROJECT_ROOT only when the host runs from a different working directory.
 ## What's in this alpha
 
 ### Canonical skill
@@ -98,6 +98,9 @@ own landing page; no NestJS visual identity, wording, code or artwork is reused.
 - A license-aware motion/3D library registry covering Motion, GSAP, Three.js, React Three Fiber, Drei, Threlte, Theatre.js, Lottie, React Bits and optional scene helpers.
 - Framework-aware Three.js/WebGL scene recommendations with DOM boundaries, GLTF asset pipeline, fallback, reduced-motion, GPU and cleanup requirements.
 - Page-architecture and motion-plan validators.
+- Versioned creative-direction comparison, explicit owner approval and frozen design snapshots.
+- Rendered design-conformance checks bound to the approved contract, independent reviewer and browser evidence.
+- Isolated benchmark runs with fresh projects, append-only SHA-256 event logs and run verification.
 - Mandatory business-specific Three.js scene for every new visual website/product experience, with framework adapters, lower-complexity procedural scenes, semantic DOM and tested fallback.
 - Evidence-backed production release gates.
 - Provider-specific distribution readiness and local submission tracking.
@@ -129,7 +132,9 @@ Captures remain \`captured_unverified\` until the agent reviews the artifacts.
 | Original SPATIAL tools | strategy, reference, architecture, tokens, scene, audit, role-map | 7 |
 | Experimental Design Genome / legacy federation | genome.create, genome.mutate, genome.breed, genome.fitness, genome.list, federation.status | 6 |
 | Business Visual DNA | business-dna.create, business-dna.validate, business-dna.save, business-dna.get | 4 |
-| **Total** | | **40** |
+| Creative governance | creative-direction.validate, creative-direction.approve, design-conformance.evaluate | 3 |
+| Benchmark evidence | benchmark.run.create, benchmark.run.append, benchmark.run.verify | 3 |
+| **Total** | | **46** |
 
 The Design Genome fitness value is a token heuristic. It is not a browser performance
 measurement, WCAG certification or objective measure of visual quality. The SPATIAL and
