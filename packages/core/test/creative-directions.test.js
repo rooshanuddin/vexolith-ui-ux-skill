@@ -250,6 +250,7 @@ test('presentation refuses preview files whose contents no longer match their re
 test('presentation must be persisted before approval and approved direction can be reloaded by version', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-proposal-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await writeReadyBusinessVisualDNA(root, 'foodies-spot');
   const directions = sampleDirections();
   for (const direction of directions) {
     const destination = path.join(root, direction.previewPath);
