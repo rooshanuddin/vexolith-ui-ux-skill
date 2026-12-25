@@ -136,7 +136,7 @@ The creative-direction contract has these states:
 Before implementation, present at least two materially different directions. A direction must
 define concept, visual thesis, differentiator, audience fit, hero composition, typography, named
 palette roles, composition, section narrative, signature interaction, mobile adaptation, exclusions,
-and a Three.js scene approach consistent with the current repository policy.
+a Three.js scene approach consistent with the current repository policy, and a real preview artifact path, type and SHA-256 digest.
 
 Superficial color swaps are not materially different directions. Compare the visitor's experience,
 brand metaphor, composition, content hierarchy, media treatment and interaction thesis.
@@ -147,8 +147,7 @@ The owner selects one named direction after seeing a preview. The approval strin
 
     I APPROVE VEXOLITH DIRECTION <directionId> VERSION <version>
 
-The approved object contains its selected ID, approver label, timestamp, approval statement and
-SHA-256 frozen snapshot hash. It is written once to:
+Before approval is persisted, every direction preview must exist inside the project root, be a regular file (not a symlink), and match its recorded SHA-256. The approved object contains its selected ID, approver label, timestamp, approval statement and SHA-256 frozen snapshot hash. It is written once to:
 
     docs/vexolith/<projectId>/creative-directions-v<version>.json
 
