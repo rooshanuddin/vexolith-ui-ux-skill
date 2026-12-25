@@ -103,6 +103,8 @@ async function validateDesignConformance(report, options = {}) {
   }
   if (!isObject(facts.resolvedTokens)) errors.push('renderedFacts.resolvedTokens must contain measured computed token values');
   if (!Array.isArray(facts.loadedFonts)) errors.push('renderedFacts.loadedFonts must be an array');
+  if (!Array.isArray(facts.computedFontFamilies)) errors.push('renderedFacts.computedFontFamilies must be an array');
+  if (!isObject(report.browserAudit)) errors.push('browserAudit must contain facts captured by the local Playwright audit');
   if (!Array.isArray(facts.visibleSectionIds)) errors.push('renderedFacts.visibleSectionIds must be an array');
   if (!Array.isArray(facts.loadedAssetPaths)) errors.push('renderedFacts.loadedAssetPaths must be an array');
   if (!Array.isArray(facts.testedInteractions)) errors.push('renderedFacts.testedInteractions must be an array');
@@ -123,9 +125,9 @@ async function validateDesignConformance(report, options = {}) {
     if (!pass) failures.push('Rendered token does not match approved value: ' + token);
   }
   for (const font of (Array.isArray(design.requiredFonts) ? design.requiredFonts : [])) {
-    const pass = Array.isArray(facts.loadedFonts) && facts.loadedFonts.some(actual => normalize(actual) === normalize(font));
+    const pass = Array.isArray(facts.loadedFonts) && facts.computedFontFamilies.some(actual => normalize(actual) === normalize(font));
     checks.push({ id: 'font:' + font, status: pass ? 'pass' : 'fail' });
-    if (!pass) failures.push('Required font is not reported as loaded: ' + font);
+    if (!pass) failures.push('Required font family is not used by the rendered composition: ' + font);
   }
   for (const sectionId of (Array.isArray(design.requiredSectionIds) ? design.requiredSectionIds : [])) {
     const pass = Array.isArray(facts.visibleSectionIds) && facts.visibleSectionIds.includes(sectionId);
@@ -201,6 +203,34 @@ async function validateDesignConformance(report, options = {}) {
     }
   }
 
+  const browserAudit = report.browserAudit;
+  if (isObject(browserAudit)) {
+    for (const field of ['consoleErrors', 'failedRequests', 'blockedExternalRequests', 'viewports']) {
+      if (field === 'viewports' ? !isObject(browserAudit[field]) : !Array.isArray(browserAudit[field])) {
+        errors.push('browserAudit.' + field + ' has an invalid shape');
+      }
+    }
+    if (Array.isArray(browserAudit.consoleErrors) && browserAudit.consoleErrors.length) {
+      failures.push('browser console reported ' + browserAudit.consoleErrors.length + ' error(s)');
+    }
+    if (Array.isArray(browserAudit.failedRequests) && browserAudit.failedRequests.length) {
+      failures.push('browser reported ' + browserAudit.failedRequests.length + ' failed request(s)');
+    }
+    if (Array.isArray(browserAudit.blockedExternalRequests) && browserAudit.blockedExternalRequests.length) {
+      failures.push('local audit blocked ' + browserAudit.blockedExternalRequests.length + ' external request(s); keep benchmark assets available on the audited origin');
+    }
+    for (const [viewportId, facts] of Object.entries(browserAudit.viewports || {})) {
+      if (!isObject(facts)) {
+        errors.push('browserAudit.viewports.' + viewportId + ' must be an object');
+        continue;
+      }
+      if (facts.horizontalOverflow === true) failures.push(viewportId + ' viewport has horizontal overflow');
+      if (Number(facts.failedImages) > 0) failures.push(viewportId + ' viewport has failed images');
+      if (Number(facts.duplicateIds) > 0) failures.push(viewportId + ' viewport has duplicate element IDs');
+      if (Number(facts.linksWithoutAccessibleName) > 0) failures.push(viewportId + ' viewport has links without accessible names');
+      if (Number(facts.buttonsWithoutAccessibleName) > 0) failures.push(viewportId + ' viewport has buttons without accessible names');
+    }
+  }
   if (reviewer?.decision === 'fail') failures.push('independent reviewer rejected the rendered result');
   const valid = errors.length === 0;
   const passed = valid && blocked.length === 0 && failures.length === 0;
