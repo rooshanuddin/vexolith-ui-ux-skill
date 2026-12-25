@@ -146,6 +146,25 @@ test('approved direction revisions create a new version and preserve the prior h
   assert.equal(approved.status, 'approved');
 });
 
+test('presentation refuses preview files whose contents no longer match their recorded digest', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-preview-tamper-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const directions = sampleDirections();
+  for (const direction of directions) {
+    const destination = path.join(root, direction.previewPath);
+    await fs.mkdir(path.dirname(destination), { recursive: true });
+    const preview = '<!doctype html><title>' + direction.title + '</title>';
+    await fs.writeFile(destination, preview, 'utf8');
+  }
+  await fs.writeFile(path.join(root, directions[0].previewPath), '<!doctype html><title>altered</title>', 'utf8');
+  const document = createCreativeDirectionSet({
+    projectId: 'foodies-spot',
+    basedOnBusinessVisualDNA: 'docs/vexolith/foodies-spot/business-visual-dna.json',
+    directions
+  });
+  await assert.rejects(savePresentedCreativeDirectionSet(root, document), /SHA-256 mismatch/);
+});
+
 test('presentation must be persisted before approval and approved direction can be reloaded by version', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-proposal-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
