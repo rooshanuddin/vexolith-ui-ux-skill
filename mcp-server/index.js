@@ -651,7 +651,7 @@ async function vexolithCreativeDirectionPresent(args) {
 }
 
 async function vexolithCreativeDirectionApprove(args) {
-  const proposal = await loadPresentedCreativeDirectionSet(projectStore.projectRoot, args.projectId, args.version);
+  const proposal = await loadPresentedCreativeDirectionSet(projectStore.projectRoot, args.projectId, args.version, args.proposalSha256);
   const approved = approveCreativeDirectionSet(proposal, {
     directionId: args.directionId,
     proposalSha256: args.proposalSha256,
