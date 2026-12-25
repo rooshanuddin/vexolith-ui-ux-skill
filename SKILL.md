@@ -387,7 +387,7 @@ For visual products, follow the full browser proof workflow in knowledge/visual-
 After implementation, run an independent rendered-design conformance review. The reviewer must
 not be the implementation agent. Call `vexolith.design-conformance.evaluate` with the project ID,
 approved direction version, exact local development URL, implementation-agent ID, a distinct
-reviewer record, tested interaction/motion evidence and eight evidence-backed manual checks.
+reviewer record, tested interaction/motion evidence and nine evidence-backed manual checks.
 The MCP server loads the frozen approved direction and performs the Playwright capture itself.
 It derives computed design tokens, computed font families, loaded font faces, visible sections,
 local loaded assets, DOM/canvas availability, desktop/tablet/mobile/reduced-motion screenshots,
