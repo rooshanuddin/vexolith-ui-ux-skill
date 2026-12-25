@@ -125,7 +125,8 @@ test('approval requires exact direction/version confirmation and freezes the app
   const doc = presentCreativeDirectionSet(createCreativeDirectionSet({
     id: 'restaurant-directions',
     projectId: 'foodies-spot',
-    basedOnBusinessVisualDNA: 'business-visual-dna.json',
+    basedOnBusinessVisualDNA: 'docs/vexolith/foodies-spot/business-visual-dna.json',
+    basedOnBusinessVisualDNAHash: 'a'.repeat(64),
     directions: sampleDirections()
   }));
   assert.throws(() => approveCreativeDirectionSet(doc, {
@@ -162,7 +163,7 @@ test('approved direction revisions create a new version and preserve the prior h
   });
   const revised = createRevisedCreativeDirectionSet(approved, {
     directions: sampleDirections(),
-    basedOnBusinessVisualDNA: 'business-visual-dna.json'
+    basedOnBusinessVisualDNA: 'docs/vexolith/foodies-spot/business-visual-dna.json'
   });
   assert.equal(revised.version, 2);
   assert.equal(revised.status, 'draft');
