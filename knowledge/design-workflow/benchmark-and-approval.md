@@ -42,7 +42,7 @@ history or a trusted artifact archive for stronger retention.
 - prepared: the brief, model, Vexolith versions, host integration and fresh project are verified.
 - running: implementation begins in this run's project/ directory.
 - evaluated: browser evidence and independent review have been recorded.
-- sealed: no more events may be appended. Any correction or repeat is a new run.
+- sealed: no more events may be appended. The store requires at least one evidence-record event and re-hashes every attached evidence file before accepting the seal. Any correction or repeat is a new run.
 - aborted: run was stopped before sealing; retain it and its failure evidence.
 
 Only the lifecycle events above change run state. Discovery, research, direction, implementation,
