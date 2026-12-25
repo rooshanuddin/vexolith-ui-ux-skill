@@ -116,6 +116,7 @@ test('approval requires exact direction/version confirmation and freezes the app
     directionId: 'editorial-kitchen',
     approvedBy: 'owner',
     approvalText: 'I APPROVE VEXOLITH DIRECTION editorial-kitchen VERSION 1',
+    proposalSha256: 'a'.repeat(64),
     userMessageReference: 'session-message-17'
   }, { now: () => '2026-12-25T12:05:00.000Z' });
   assert.equal(validateCreativeDirectionSet(approved).approved, true);
@@ -135,6 +136,7 @@ test('approved direction revisions create a new version and preserve the prior h
     directionId: 'night-market',
     approvedBy: 'owner',
     approvalText: 'I APPROVE VEXOLITH DIRECTION night-market VERSION 1',
+    proposalSha256: 'b'.repeat(64),
     userMessageReference: 'test-owner-approval-2'
   });
   const revised = createRevisedCreativeDirectionSet(approved, {
@@ -215,6 +217,7 @@ test('presentation must be persisted before approval and approved direction can 
     directionId: 'editorial-kitchen',
     approvedBy: 'owner',
     approvalText: 'I APPROVE VEXOLITH DIRECTION editorial-kitchen VERSION 1',
+    proposalSha256: proposal.sha256,
     userMessageReference: 'test-owner-approval-1'
   });
   await saveApprovedCreativeDirectionSet(root, approved);
@@ -234,15 +237,16 @@ test('approved creative direction artifacts are persisted versioned and never ov
     await fs.writeFile(destination, preview, 'utf8');
     direction.previewSha256 = crypto.createHash('sha256').update(preview).digest('hex');
   }
-  const presented = presentCreativeDirectionSet(createCreativeDirectionSet({
+  const proposal = await savePresentedCreativeDirectionSet(root, createCreativeDirectionSet({
     projectId: 'foodies-spot',
     basedOnBusinessVisualDNA: 'business-visual-dna.json',
     directions
   }));
-  const approved = approveCreativeDirectionSet(presented, {
+  const approved = approveCreativeDirectionSet(proposal.document, {
     directionId: 'editorial-kitchen',
     approvedBy: 'owner',
     approvalText: 'I APPROVE VEXOLITH DIRECTION editorial-kitchen VERSION 1',
+    proposalSha256: proposal.sha256,
     userMessageReference: 'test-owner-approval-4'
   });
   const saved = await saveApprovedCreativeDirectionSet(root, approved);
