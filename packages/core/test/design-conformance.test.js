@@ -103,6 +103,40 @@ test('conformance rejects implementer self-review, token drift and missing evide
   assert.ok(result.failures.some(item => item.includes('without canvas')));
 });
 
+test('a declared font family must be both computed and actually loaded', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-conformance-font-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const artifacts = await fixture(root);
+  const expectedContract = {
+    id: 'restaurant-direction', version: 1, sha256: 'e'.repeat(64),
+    requiredTokens: {}, requiredFonts: ['Editorial Serif'], requiredSectionIds: [],
+    requiredAssetPaths: [], requiredInteractionIds: [], requiredMotionSequenceIds: []
+  };
+  const report = {
+    schemaVersion: 1,
+    contract: { id: expectedContract.id, version: 1, sha256: expectedContract.sha256 },
+    implementationAgentId: 'builder',
+    reviewer: { id: 'reviewer', reviewedAt: '2026-12-25T12:00:00.000Z', decision: 'pass', summary: 'Reviewed' },
+    viewportEvidence: artifacts.viewportEvidence,
+    renderedFacts: {
+      resolvedTokens: {}, loadedFonts: [], computedFontFamilies: ['Editorial Serif'],
+      visibleSectionIds: [], loadedAssetPaths: [], testedInteractions: [], testedMotionSequences: [],
+      essentialContentAvailableWithoutCanvas: true
+    },
+    browserAudit: {
+      consoleErrors: [], failedRequests: [], blockedExternalRequests: [],
+      viewports: Object.fromEntries(Object.keys(REQUIRED_VIEWPORTS).map(id => [id, {
+        horizontalOverflow: false, failedImages: 0, duplicateIds: 0,
+        linksWithoutAccessibleName: 0, buttonsWithoutAccessibleName: 0
+      }]))
+    },
+    manualChecks: artifacts.manualChecks
+  };
+  const result = await validateDesignConformance(report, { expectedContract, projectRoot: root });
+  assert.equal(result.passed, false);
+  assert.ok(result.failures.some(item => item.includes('not used by the rendered composition')));
+});
+
 test('browser audit failures block design conformance even when design tokens match', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-conformance-browser-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
