@@ -72,11 +72,12 @@ async function collectBrowserFacts(page) {
         if (font.status === 'loaded' && font.family) loadedFonts.add(font.family.replace(/^['"]|['"]$/g, ''));
       });
     }
+    const computedFontFamilies = new Set();
     for (const selector of ['body', 'h1', 'h2']) {
       const node = document.querySelector(selector);
       if (node) {
         const family = getComputedStyle(node).fontFamily.split(',')[0].trim().replace(/^['"]|['"]$/g, '');
-        if (family) loadedFonts.add(family);
+        if (family) computedFontFamilies.add(family);
       }
     }
     const visibleSectionIds = [...document.querySelectorAll('section[id]')]
@@ -133,6 +134,7 @@ async function collectBrowserFacts(page) {
       images,
       resolvedTokens,
       loadedFonts: [...loadedFonts].sort(),
+      computedFontFamilies: [...computedFontFamilies].sort(),
       visibleSectionIds,
       loadedAssetPaths: [...assetPaths].sort(),
       essentialContentAvailableWithoutCanvas,
