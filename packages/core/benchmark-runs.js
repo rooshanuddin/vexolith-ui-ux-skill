@@ -336,6 +336,15 @@ class BenchmarkRunStore {
       const status = deriveRunStatus(events);
       if (!isObject(input) || !EVENT_TYPES.includes(input.type) || input.type === 'run.created') throw new TypeError('unsupported benchmark event type');
       validateEventTransition(status, input.type);
+      if (input.type === 'run.sealed') {
+        const evidenceEvents = events.filter(event =>
+          event.type === 'evidence.recorded' && Array.isArray(event.payload?.evidence) && event.payload.evidence.length > 0
+        );
+        if (!evidenceEvents.length) throw new Error('a benchmark run cannot be sealed without at least one verified evidence artifact');
+        for (const event of events) {
+          for (const item of event.payload?.evidence || []) await verifyRunEvidenceFile(directory, item);
+        }
+      }
       if (!isText(input.actor)) throw new TypeError('event actor is required');
       if (!isObject(input.payload || {})) throw new TypeError('event payload must be an object');
       if (input.payload.evidence !== undefined && !Array.isArray(input.payload.evidence)) throw new TypeError('event payload evidence must be an array');
