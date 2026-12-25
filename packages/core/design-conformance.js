@@ -116,28 +116,28 @@ async function validateDesignConformance(report, options = {}) {
     checks.push({ id: 'token:' + token, status: pass ? 'pass' : 'fail', expected: expectedValue, actual: actualValue ?? null });
     if (!pass) failures.push('Rendered token does not match approved value: ' + token);
   }
-  for (const font of design.requiredFonts || []) {
+  for (const font of (Array.isArray(design.requiredFonts) ? design.requiredFonts : [])) {
     const pass = Array.isArray(facts.loadedFonts) && facts.loadedFonts.some(actual => normalize(actual) === normalize(font));
     checks.push({ id: 'font:' + font, status: pass ? 'pass' : 'fail' });
     if (!pass) failures.push('Required font is not reported as loaded: ' + font);
   }
-  for (const sectionId of design.requiredSectionIds || []) {
+  for (const sectionId of (Array.isArray(design.requiredSectionIds) ? design.requiredSectionIds : [])) {
     const pass = Array.isArray(facts.visibleSectionIds) && facts.visibleSectionIds.includes(sectionId);
     checks.push({ id: 'section:' + sectionId, status: pass ? 'pass' : 'fail' });
     if (!pass) failures.push('Required section is not present in the rendered page: ' + sectionId);
   }
-  for (const assetPath of design.requiredAssetPaths || []) {
+  for (const assetPath of (Array.isArray(design.requiredAssetPaths) ? design.requiredAssetPaths : [])) {
     const pass = Array.isArray(facts.loadedAssetPaths) && facts.loadedAssetPaths.includes(assetPath);
     checks.push({ id: 'asset:' + assetPath, status: pass ? 'pass' : 'fail' });
     if (!pass) failures.push('Required design asset is missing or not loaded: ' + assetPath);
   }
-  for (const interactionId of design.requiredInteractionIds || []) {
+  for (const interactionId of (Array.isArray(design.requiredInteractionIds) ? design.requiredInteractionIds : [])) {
     const interaction = Array.isArray(facts.testedInteractions) && facts.testedInteractions.find(item => item && item.id === interactionId);
     const pass = !!interaction && interaction.status === 'pass' && isText(interaction.evidencePath);
     checks.push({ id: 'interaction:' + interactionId, status: pass ? 'pass' : 'fail' });
     if (!pass) failures.push('Required interaction lacks a passing browser test and evidence: ' + interactionId);
   }
-  for (const sequenceId of design.requiredMotionSequenceIds || []) {
+  for (const sequenceId of (Array.isArray(design.requiredMotionSequenceIds) ? design.requiredMotionSequenceIds : [])) {
     const sequence = Array.isArray(facts.testedMotionSequences) && facts.testedMotionSequences.find(item => item && item.id === sequenceId);
     const pass = !!sequence && sequence.status === 'pass' && isText(sequence.evidencePath);
     checks.push({ id: 'motion:' + sequenceId, status: pass ? 'pass' : 'fail' });
@@ -146,6 +146,7 @@ async function validateDesignConformance(report, options = {}) {
   if (facts.essentialContentAvailableWithoutCanvas !== true) failures.push('Essential content and conversion actions are not proven usable without canvas/WebGL.');
 
   const viewportEvidence = Array.isArray(report.viewportEvidence) ? report.viewportEvidence : [];
+  const manualChecks = Array.isArray(report.manualChecks) ? report.manualChecks : [];
   for (const [id, dimensions] of Object.entries(REQUIRED_VIEWPORTS)) {
     const item = viewportEvidence.find(viewport => viewport && viewport.id === id);
     if (!item) {
@@ -176,13 +177,13 @@ async function validateDesignConformance(report, options = {}) {
   for (const viewport of viewportEvidence) {
     if (viewport && isText(viewport.path)) paths.set(viewport.path, viewport.sha256);
   }
-  for (const interaction of facts.testedInteractions || []) {
+  for (const interaction of (Array.isArray(facts.testedInteractions) ? facts.testedInteractions : [])) {
     if (interaction && isText(interaction.evidencePath)) paths.set(interaction.evidencePath, interaction.sha256 || null);
   }
-  for (const sequence of facts.testedMotionSequences || []) {
+  for (const sequence of (Array.isArray(facts.testedMotionSequences) ? facts.testedMotionSequences : [])) {
     if (sequence && isText(sequence.evidencePath)) paths.set(sequence.evidencePath, sequence.sha256 || null);
   }
-  for (const item of report.manualChecks || []) {
+  for (const item of manualChecks) {
     for (const evidencePath of item?.evidencePaths || []) paths.set(evidencePath, null);
   }
   if (!isText(options.projectRoot)) {
