@@ -77,6 +77,9 @@ async function main() {
     assert.equal(result.report.viewports['small-mobile'].viewport.width, 360);
     assert.equal(result.report.viewports.reducedMotion.reducedMotion, 'reduce');
     assert.equal(result.report.viewports.reducedMotion.viewport.width, 1440);
+    for (const viewport of Object.values(result.report.viewports)) {
+      assert.equal(viewport.capturePreparation.reachedBottom, true, 'Viewport capture must first reveal the full page.');
+    }
     assert.equal(result.report.viewports.mobile.document.horizontalOverflow, false);
     assert.deepEqual(result.report.viewports.desktop.failedImages, []);
     assert.equal(result.report.fullPagePreparation?.reachedBottom, true, 'Full-page capture must walk to the document bottom');
