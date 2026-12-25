@@ -18,6 +18,14 @@ const {
   loadApprovedCreativeDirectionSet
 } = require('../creative-directions');
 
+async function writeReadyBusinessVisualDNA(root, projectId) {
+  const destination = path.join(root, 'docs', 'vexolith', projectId, 'business-visual-dna.json');
+  await fs.mkdir(path.dirname(destination), { recursive: true });
+  const document = { schemaVersion: 1, projectId, status: 'ready', fixtureOnly: true };
+  await fs.writeFile(destination, JSON.stringify(document, null, 2) + '\n', 'utf8');
+  return destination;
+}
+
 function sampleDirections() {
   return [
     {
@@ -80,6 +88,7 @@ test('creative directions require multiple materially different concepts before 
     id: 'restaurant-directions',
     projectId: 'foodies-spot',
     basedOnBusinessVisualDNA: 'docs/vexolith/foodies-spot/business-visual-dna.json',
+    basedOnBusinessVisualDNAHash: 'a'.repeat(64),
     directions: sampleDirections()
   });
   const presented = presentCreativeDirectionSet(doc, { now: () => '2026-12-25T12:00:00.000Z' });
@@ -92,7 +101,8 @@ test('duplicate visual theses fail the materially-different direction gate', () 
   directions[1].visualThesis = directions[0].visualThesis;
   const doc = createCreativeDirectionSet({
     projectId: 'foodies-spot',
-    basedOnBusinessVisualDNA: 'business-visual-dna.json',
+    basedOnBusinessVisualDNA: 'docs/vexolith/foodies-spot/business-visual-dna.json',
+    basedOnBusinessVisualDNAHash: 'a'.repeat(64),
     directions
   });
   const result = validateCreativeDirectionSet(doc);
@@ -163,6 +173,7 @@ test('approved direction revisions create a new version and preserve the prior h
 test('approval refuses a proposal JSON that changed after presentation', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-proposal-integrity-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await writeReadyBusinessVisualDNA(root, 'foodies-spot');
   const directions = sampleDirections();
   for (const direction of directions) {
     const destination = path.join(root, direction.previewPath);
