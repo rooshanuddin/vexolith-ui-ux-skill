@@ -261,7 +261,7 @@ class BenchmarkRunStore {
       'evidence/screenshots', 'evidence/scroll-recordings',
       'evidence/interactions', 'evidence/browser-audits', 'evaluation'
     ]) {
-      await fs.mkdir(path.join(directory, relative), { recursive: false }).catch(error => {
+      await fs.mkdir(path.join(directory, relative), { recursive: true }).catch(error => {
         if (error.code !== 'EEXIST') throw error;
       });
     }
