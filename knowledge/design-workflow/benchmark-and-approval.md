@@ -133,7 +133,10 @@ The creative-direction contract has these states:
       \                       |
        +---- revised version <-+
 
-Before implementation, present at least two materially different directions. A direction must
+Before implementation, the project must have a saved, valid and ready Business Visual DNA artifact at
+`docs/vexolith/<projectId>/business-visual-dna.json`. The direction proposal records the artifact's
+SHA-256 digest; changing research or the approved brief after presentation invalidates the proposal
+and requires a new direction version. Before implementation, present at least two materially different directions. A direction must
 define concept, visual thesis, differentiator, audience fit, hero composition, typography, named
 palette roles, composition, section narrative, signature interaction, mobile adaptation, exclusions,
 a Three.js scene approach consistent with the current repository policy, and a real preview artifact path, type and SHA-256 digest.
