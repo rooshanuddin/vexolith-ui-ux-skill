@@ -91,11 +91,11 @@ function validateCreativeDirectionSet(document) {
   else for (const field of ['liked', 'disliked', 'rationale']) {
     if (!Array.isArray(document.preferenceProfile[field])) errors.push('preferenceProfile.' + field + ' must be an array');
   }
+  const directionIds = new Set();
   if (!Array.isArray(document.directions)) {
     errors.push('directions must be an array');
   } else {
     if (document.directions.length < 2) readinessGaps.push('At least two materially different creative directions are required before presentation.');
-    const ids = new Set();
     const thesis = new Set();
     const signatureMoments = new Set();
     for (const [index, direction] of document.directions.entries()) {
@@ -105,8 +105,8 @@ function validateCreativeDirectionSet(document) {
         continue;
       }
       if (!isText(direction.id) || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(direction.id)) errors.push(prefix + '.id must be a safe slug');
-      else if (ids.has(direction.id)) errors.push(prefix + '.id must be unique');
-      else ids.add(direction.id);
+      else if (directionIds.has(direction.id)) errors.push(prefix + '.id must be unique');
+      else directionIds.add(direction.id);
       for (const field of [
         'title', 'concept', 'visualThesis', 'differentiation', 'audienceFit',
         'heroComposition', 'typography', 'composition', 'sectionNarrative',
@@ -178,7 +178,7 @@ function validateCreativeDirectionSet(document) {
       if (!isText(document.approval.approvalText)) errors.push('approval.approvalText is required');
       if (!/^[a-f0-9]{64}$/.test(document.approval.proposalSha256 || '')) errors.push('approval.proposalSha256 must bind the approved direction to its persisted presentation');
       if (document.approval.source !== 'explicit-user-message') errors.push('approval.source must be explicit-user-message');
-      if (!isText(document.selectedDirectionId) || !ids.has(document.selectedDirectionId)) errors.push('selectedDirectionId must reference one of the proposed directions');
+      if (!isText(document.selectedDirectionId) || !directionIds.has(document.selectedDirectionId)) errors.push('selectedDirectionId must reference one of the proposed directions');
       if (!/^[a-f0-9]{64}$/.test(document.frozenHash || '')) errors.push('approved direction set requires a SHA-256 frozenHash');
       else {
         const snapshot = clone(document);
