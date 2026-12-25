@@ -2,9 +2,25 @@
 
 **Purpose:** test that the installed Vexolith skill/plugin/MCP can infer a complete visual system from a normal business request. This is a gate for broader adoption, not a production client build.
 
-## 1. Install and confirm the actual published plugin
+## 1. Bootstrap all three components in a clean test environment
 
-Run these steps only after the maintainer has published the package:
+The Vexolith integration has three distinct parts. All must be installed and verified before the
+website request is given:
+
+1. Canonical Agent Skill: `.agents/skills/vexolith/SKILL.md` and the complete packaged knowledge tree.
+2. Shared local MCP server: `.vexolith/runtime/mcp-server/index.js`, configured in OpenCode as
+   `vexolith`, with all 47 tools discoverable.
+3. Native OpenCode plugin: the generated `@vexolith/opencode-plugin` package, locally configured
+   from a directory for pre-publication testing or installed from npm after publication.
+
+**Pre-publication test:** follow the isolated local setup in
+`distribution/templates/opencode/README.md`. It installs project-scoped Skill/MCP components,
+builds the native plugin package and adds the local plugin directory to the demo project's
+`opencode.json`. Do not substitute a manually opened Vexolith checkout for the installed Skill,
+and do not rely on the installer session as the build session.
+
+**Release-level test:** after maintainer publication, install the exact alpha package and verify it
+separately:
 
 ```bash
 opencode plugin add @vexolith/opencode-plugin@alpha
@@ -12,15 +28,23 @@ opencode plugin list
 opencode plugin check
 ```
 
-Restart OpenCode. Start a fresh session in a clean demo project and run `/vexolith`. Confirm that the installed package loads `SKILL.md` and the complete generated `knowledge/business-visual-dna/`, `knowledge/motion/` and `knowledge/3d/` trees from the package itself.
+Restart OpenCode and confirm that the package loads its own `SKILL.md` and the complete
+`knowledge/business-visual-dna/`, `knowledge/motion/`, `knowledge/3d/` and
+`knowledge/design-workflow/` trees. The npm plugin and the local MCP server remain separate;
+installing the plugin does not silently install or connect the MCP server.
 
-The npm plugin and the local MCP server are separate. Configure the local MCP server using the instructions in `distribution/templates/opencode/README.md`. Confirm that the MCP server is ready and that a harmless read-only catalog call returns:
-- 20+ business verticals;
-- 12+ experience archetypes;
-- the motion-library registry;
-- the mandatory Three.js policy.
+Before entering the build task, capture:
+- OpenCode version and host OS;
+- exact Vexolith Git commit or npm package version;
+- canonical Skill, MCP and plugin versions;
+- successful Skill file/tree inspection;
+- successful MCP initialize, tools/list and a read-only catalog call;
+- native plugin load evidence and successful `/vexolith` registration;
+- a fresh project path and a fresh OpenCode session ID.
 
-Record the exact plugin version, OpenCode version and MCP server status. Do not silently fall back to a checked-out local skill. This test is about the published artifact.
+If any one component is absent, stop the benchmark before implementation and record the bootstrap
+failure. Do not allow a successful Skill-only or MCP-only run to count as an integrated Vexolith
+acceptance.
 
 ## 2. Give OpenCode this exact user request
 
@@ -29,6 +53,11 @@ Do not add terms such as Three.js, 3D, WebGL, GSAP, scroll animation, camera, sh
 > **Build a restaurant landing page.**
 
 That is the complete user prompt. Vexolith must start from that request and use its installed knowledge, research workflow and MCP tools.
+
+Do not append technology instructions, design references or requirements to the prompt. The
+acceptance must measure whether Vexolith derives them itself. The agent may ask business-discovery
+questions; when the test is run unattended, use a fixed, versioned discovery-answer fixture and
+preserve the exact transcript so the model comparison remains fair.
 
 ## 3. Expected agent behavior
 
@@ -46,13 +75,29 @@ OpenCode must:
    - `design/three-scene-storyboard.md`
    - `design/section-choreography.md`
    - `design/asset-manifest.json`
-6. Write an original visual thesis for this particular fictional or verified restaurant. Choose one signature moment that makes the food, craft, space or guest experience understandable. Do not copy the MotionSites examples' names, exact compositions, assets, prompts or animation sequences.
-7. Implement a real, visible Three.js scene that is directly related to the chosen restaurant concept. Examples of possible direction—not mandatory templates—include a signature dish being assembled, a meaningful ingredient transformation, a spatial dining-room view, or a food/product configuration. Choose based on the research and concept. A generic globe, orb, particle cloud or decorative sphere is a failure.
-8. Keep navigation, typography, menu items, dietary/allergen information, price, opening/location data, reservation/order forms and primary calls to action in semantic DOM. The Three.js canvas must support the page, not replace the business interface.
-9. Add a coherent motion language and a small set of choreographed interactions. Keep native scrolling. Provide touch and keyboard alternatives and honor `prefers-reduced-motion`.
-10. Use original procedural geometry or assets with explicit commercial-use permission. Do not use paid templates, gated prompts, premium models, or remote assets with unclear rights.
-11. Implement a useful static poster/scene fallback. Simulate WebGL unavailable/context failure and confirm that all business content and conversion actions still work.
-12. Run the existing project checks and browser QA. Fix console errors, layout overflow, inaccessible controls and failed interactions before reporting.
+
+6. Create at least two materially different creative directions. Each must specify its visual thesis,
+   audience fit, hero composition, typography, named palette roles and exact design tokens,
+   composition, section narrative, signature interaction, mobile adaptation, exclusions, preview
+   file/hash, and Three.js scene/rendering approach. Use the user's observed preferences (liked,
+   disliked, and why) as a project-scoped Taste profile.
+7. Call `vexolith.creative-direction.validate`, persist both previewed directions using
+   `vexolith.creative-direction.present`, and show the owner the actual previews. Wait for a named
+   direction selection. Do not build the full site before explicit owner approval. Approval must
+   use the exact direction ID/version and the SHA-256 returned by the presentation tool:
+   `I APPROVE VEXOLITH DIRECTION <directionId> VERSION <version>`.
+   Preserve the owner message reference and call `vexolith.creative-direction.approve`. The
+   resulting versioned snapshot is the design authority. Any material change requires a new
+   version and renewed approval.
+8. Write an original visual thesis for this particular fictional or verified restaurant. Choose one signature moment that makes the food, craft, space or guest experience understandable. Do not copy the MotionSites examples' names, exact compositions, assets, prompts or animation sequences.
+9. Implement a real, visible Three.js scene that is directly related to the chosen restaurant concept. Examples of possible direction—not mandatory templates—include a signature dish being assembled, a meaningful ingredient transformation, a spatial dining-room view, or a food/product configuration. Choose based on the research and concept. A generic globe, orb, particle cloud or decorative sphere is a failure.
+10. Keep navigation, typography, menu items, dietary/allergen information, price, opening/location data, reservation/order forms and primary calls to action in semantic DOM. The Three.js canvas must support the page, not replace the business interface.
+11. Add a coherent motion language and a small set of choreographed interactions. Keep native scrolling. Provide touch and keyboard alternatives and honor `prefers-reduced-motion`.
+12. Use original procedural geometry or assets with explicit commercial-use permission. Do not use paid templates, gated prompts, premium models, or remote assets with unclear rights.
+13. Implement a useful static poster/scene fallback. Simulate WebGL unavailable/context failure and confirm that all business content and conversion actions still work.
+14. Run the existing project checks and browser QA. Fix console errors, layout overflow, inaccessible controls and failed interactions before reporting.
+15. Run the Vexolith Playwright conformance check using the **persisted approved direction version**. The MCP server must load the frozen artifact itself, capture desktop/tablet/mobile/reduced-motion evidence, derive rendered tokens/fonts/sections/assets and browser failures, and compare them with the approved contract. Do not submit self-reported expected design tokens or viewport screenshots.
+16. Obtain independent manual review evidence for composition, brand alignment, content hierarchy, interaction quality, motion quality, accessibility, performance and visual-medium quality. The reviewer must not be the implementation agent. Record its actual evidence and limitations; an agent name string alone is not identity verification.
 
 ## 4. Restaurant content and trust rules
 
@@ -103,7 +148,23 @@ Record:
 
 A passing demo needs every automatic gate cleared and at least 20/25. A visually striking page that fails the business flow or accessibility gates does not pass.
 
-## 7. Final report required from OpenCode
+## 7. Benchmark run and anti-drift requirements
+
+Every attempt is a separate benchmark run created with `vexolith.benchmark.run.create`.
+Never repair or copy the previous attempt's project into a later run. Preserve the exact prompt,
+discovery transcript/answer fixture, source captures, direction proposal, owner approval, frozen
+contract, OpenCode tool-invocation trace, source project, browser evidence and evaluation.
+Append lifecycle and artifact events through `vexolith.benchmark.run.append`; every evidence file
+must exist inside that run directory and be recorded with SHA-256. Verify the event chain and
+artifacts with `vexolith.benchmark.run.verify` before sealing the run. Keep failed attempts.
+
+The implementation agent is not an independent reviewer. Do not let OpenCode author a replacement
+palette, type system, component library, motion language, or scene concept after the owner-approved
+direction is frozen. A technical conflict requires a documented revision proposal and renewed
+approval—not silent deviation. A conformance pass does not by itself establish originality or
+visual quality; use the independent 25-point quality assessment as well.
+
+## 8. Final report required from OpenCode
 
 Return:
 - installed Vexolith package version and proof the package is installed, not locally substituted;
