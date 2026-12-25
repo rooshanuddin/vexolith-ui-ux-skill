@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const {
   createCreativeDirectionSet,
   validateCreativeDirectionSet,
@@ -18,6 +19,9 @@ function sampleDirections() {
   return [
     {
       id: 'editorial-kitchen',
+      previewPath: 'design/directions/editorial-kitchen.html',
+      previewType: 'html',
+      previewSha256: 'a'.repeat(64),
       title: 'Editorial kitchen',
       concept: 'A documentary portrait of the kitchen and its signature dish.',
       visualThesis: 'The craft behind every plate is the central visual story.',
@@ -35,6 +39,9 @@ function sampleDirections() {
     },
     {
       id: 'night-market',
+      previewPath: 'design/directions/night-market.html',
+      previewType: 'html',
+      previewSha256: 'b'.repeat(64),
       title: 'Night market',
       concept: 'A lively neighborhood food stall after dark.',
       visualThesis: 'The energy of a busy evening street becomes the restaurant world.',
@@ -127,10 +134,18 @@ test('approved direction revisions create a new version and preserve the prior h
 test('approved creative direction artifacts are persisted versioned and never overwritten', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-direction-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const directions = sampleDirections();
+  for (const direction of directions) {
+    const destination = path.join(root, direction.previewPath);
+    await fs.mkdir(path.dirname(destination), { recursive: true });
+    const preview = '<!doctype html><title>' + direction.title + '</title>';
+    await fs.writeFile(destination, preview, 'utf8');
+    direction.previewSha256 = crypto.createHash('sha256').update(preview).digest('hex');
+  }
   const presented = presentCreativeDirectionSet(createCreativeDirectionSet({
     projectId: 'foodies-spot',
     basedOnBusinessVisualDNA: 'business-visual-dna.json',
-    directions: sampleDirections()
+    directions
   }));
   const approved = approveCreativeDirectionSet(presented, {
     directionId: 'editorial-kitchen',
