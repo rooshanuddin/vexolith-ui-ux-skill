@@ -71,7 +71,12 @@ async function main() {
 
     assert.equal(result.report.status, 'browser_evidence_captured_review_required');
     assert.equal(result.report.viewports.desktop.counts.headings, 5, 'Fixture includes the two original headings and three scroll-reveal headings');
-    assert.equal(result.report.viewports.mobile.reducedMotion, 'reduce');
+    assert.equal(result.report.viewports.mobile.reducedMotion, 'no-preference');
+    assert.equal(result.report.viewports.mobile.viewport.width, 390);
+    assert.equal(result.report.viewports['small-mobile'].reducedMotion, 'reduce');
+    assert.equal(result.report.viewports['small-mobile'].viewport.width, 360);
+    assert.equal(result.report.viewports.reducedMotion.reducedMotion, 'reduce');
+    assert.equal(result.report.viewports.reducedMotion.viewport.width, 1440);
     assert.equal(result.report.viewports.mobile.document.horizontalOverflow, false);
     assert.deepEqual(result.report.viewports.desktop.failedImages, []);
     assert.equal(result.report.fullPagePreparation?.reachedBottom, true, 'Full-page capture must walk to the document bottom');
@@ -84,7 +89,7 @@ async function main() {
     for (const artifact of result.artifacts) {
       await fs.access(path.join(root, artifact));
     }
-    console.log('Vexolith local visual audit smoke test passed: four viewports, reduced motion, scroll-reveal activation, full-page traversal, image loading and screenshot artifacts.');
+    console.log('Vexolith local visual audit smoke test passed: five viewport captures, mobile and desktop reduced motion, scroll-reveal activation, full-page traversal, image loading and screenshot artifacts.');
   } finally {
     await new Promise(resolve => server.close(resolve));
     
