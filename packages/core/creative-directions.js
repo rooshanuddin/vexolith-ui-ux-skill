@@ -6,12 +6,10 @@ const crypto = require('node:crypto');
 
 const STATUSES = Object.freeze(['draft', 'presented', 'approved', 'superseded']);
 const RENDERING_MODES = Object.freeze([
-  'threejs',
-  'raw-webgl',
-  'pre-rendered-webgl',
-  'video-sequence',
-  'svg-css-dom',
-  'static-media'
+  'live-threejs',
+  'threejs-with-pre-rendered-assets',
+  'threejs-shader-composite',
+  'procedural-threejs'
 ]);
 
 function isObject(value) {
