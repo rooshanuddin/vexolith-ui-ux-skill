@@ -109,7 +109,13 @@ async function validateDesignConformance(report, options = {}) {
   if (!Array.isArray(facts.testedMotionSequences)) errors.push('renderedFacts.testedMotionSequences must be an array');
 
   const design = expected || {};
-  const tokenPairs = Object.entries(design.requiredTokens || {});
+  if (design.requiredTokens !== undefined && !isObject(design.requiredTokens)) errors.push('expectedContract.requiredTokens must be an object');
+  for (const field of ['requiredFonts', 'requiredSectionIds', 'requiredAssetPaths', 'requiredInteractionIds', 'requiredMotionSequenceIds']) {
+    if (design[field] !== undefined && (!Array.isArray(design[field]) || !design[field].every(isText))) {
+      errors.push('expectedContract.' + field + ' must be an array of non-empty strings');
+    }
+  }
+  const tokenPairs = Object.entries(isObject(design.requiredTokens) ? design.requiredTokens : {});
   for (const [token, expectedValue] of tokenPairs) {
     const actualValue = facts.resolvedTokens?.[token];
     const pass = normalize(actualValue) === normalize(expectedValue);
