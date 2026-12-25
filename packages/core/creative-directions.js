@@ -151,6 +151,7 @@ function validateCreativeDirectionSet(document) {
       for (let right = left + 1; right < document.directions.length; right += 1) {
         const a = document.directions[left];
         const b = document.directions[right];
+        if (!isObject(a) || !isObject(b)) continue;
         const axes = [
           normalizeDirection(a.visualThesis) !== normalizeDirection(b.visualThesis),
           normalizeDirection(a.heroComposition) !== normalizeDirection(b.heroComposition),
@@ -350,9 +351,9 @@ async function loadApprovedCreativeDirectionSet(projectRoot, projectId, version)
 async function saveApprovedCreativeDirectionSet(projectRoot, document) {
   const validation = validateCreativeDirectionSet(document);
   if (!validation.approved) throw new Error('only a valid approved direction set can be persisted');
-  const root = path.resolve(projectRoot);
+  const { root, directory } = await ensureCreativeDirectory(projectRoot, document.projectId);
   const proposalRelativePath = directionArtifactPath(document.projectId, document.version, 'proposal');
-  const proposalPath = path.resolve(root, proposalRelativePath);
+  const proposalPath = path.join(directory, path.basename(proposalRelativePath));
   const proposalStat = await fs.lstat(proposalPath);
   if (proposalStat.isSymbolicLink() || !proposalStat.isFile()) throw new Error('approved direction requires its persisted proposal file');
   const proposalDigest = sha256(await fs.readFile(proposalPath, 'utf8'));
