@@ -8,5 +8,8 @@ module.exports = {
   ...require('./visual-system'),
   ...require('./motion-architecture'),
   ...require('./distribution-policy'),
-  ...require('./business-visual-dna')
+  ...require('./business-visual-dna'),
+  ...require('./creative-directions'),
+  ...require('./benchmark-runs'),
+  ...require('./design-conformance')
 };
