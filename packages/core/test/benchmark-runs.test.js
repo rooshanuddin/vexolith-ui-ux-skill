@@ -72,14 +72,30 @@ test('run store rejects illegal state transitions and path traversal', async t =
   }), /safe run-relative paths/);
 });
 
-test('sealed runs reject further event writes and manifest tampering blocks appends', async t => {
+test('sealed runs reject further writes, manifest tampering and changed evidence blocks sealing', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-runs-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const store = new BenchmarkRunStore(root);
   await store.create(input());
   await store.append('restaurant-website', 'run-001', { type: 'run.prepared', actor: 'operator', payload: {} });
   await store.append('restaurant-website', 'run-001', { type: 'run.started', actor: 'agent', payload: {} });
-  await store.append('restaurant-website', 'run-001', { type: 'run.evaluated', actor: 'reviewer', payload: { reportPath: 'evaluation/report.json' } });
+  const evidencePath = 'evidence/browser-audits/final.json';
+  const evidenceAbsolute = path.join(root, 'benchmarks/runs/restaurant-website/run-001', evidencePath);
+  await fs.mkdir(path.dirname(evidenceAbsolute), { recursive: true });
+  const evidenceBytes = Buffer.from('{"audit":"pass"}');
+  await fs.writeFile(evidenceAbsolute, evidenceBytes);
+  const evidenceHash = crypto.createHash('sha256').update(evidenceBytes).digest('hex');
+  await store.append('restaurant-website', 'run-001', {
+    type: 'evidence.recorded', actor: 'agent',
+    payload: { evidence: [{ path: evidencePath, sha256: evidenceHash }] }
+  });
+  await store.append('restaurant-website', 'run-001', { type: 'run.evaluated', actor: 'reviewer', payload: { reportPath: evidencePath } });
+  await fs.writeFile(evidenceAbsolute, '{"audit":"changed"}', 'utf8');
+  await assert.rejects(
+    store.append('restaurant-website', 'run-001', { type: 'run.sealed', actor: 'reviewer', payload: {} }),
+    /SHA-256 mismatch/
+  );
+  await fs.writeFile(evidenceAbsolute, evidenceBytes);
   await store.append('restaurant-website', 'run-001', { type: 'run.sealed', actor: 'reviewer', payload: {} });
   await assert.rejects(store.append('restaurant-website', 'run-001', {
     type: 'evidence.recorded', actor: 'agent', payload: { evidence: [] }
@@ -93,6 +109,21 @@ test('sealed runs reject further event writes and manifest tampering blocks appe
     type: 'evidence.recorded', actor: 'agent', payload: { evidence: [] }
   }), /manifest SHA-256/);
 });
+
+test('a run cannot be sealed before recording any evidence artifacts', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-run-seal-no-evidence-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const store = new BenchmarkRunStore(root);
+  await store.create(input());
+  await store.append('restaurant-website', 'run-001', { type: 'run.prepared', actor: 'operator', payload: {} });
+  await store.append('restaurant-website', 'run-001', { type: 'run.started', actor: 'agent', payload: {} });
+  await store.append('restaurant-website', 'run-001', { type: 'run.evaluated', actor: 'reviewer', payload: { reportPath: 'evaluation/report.json' } });
+  await assert.rejects(
+    store.append('restaurant-website', 'run-001', { type: 'run.sealed', actor: 'reviewer', payload: {} }),
+    /cannot be sealed without at least one verified evidence artifact/
+  );
+});
+
 
 test('evidence must be an array of safe run-relative paths', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-runs-'));
