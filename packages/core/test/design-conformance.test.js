@@ -101,6 +101,24 @@ test('conformance rejects implementer self-review, token drift and missing evide
   assert.ok(result.failures.some(item => item.includes('without canvas')));
 });
 
+test('malformed expected design contract is rejected instead of silently weakening checks', async () => {
+  const result = await validateDesignConformance({
+    schemaVersion: 1,
+    contract: { id: 'x', version: 1, sha256: 'c'.repeat(64) },
+    implementationAgentId: 'builder',
+    reviewer: { id: 'reviewer', reviewedAt: '2026-12-25T12:00:00.000Z', decision: 'pass', summary: 'reviewed' },
+    renderedFacts: { resolvedTokens: {}, loadedFonts: [], visibleSectionIds: [], loadedAssetPaths: [], testedInteractions: [], testedMotionSequences: [], essentialContentAvailableWithoutCanvas: true },
+    viewportEvidence: [],
+    manualChecks: []
+  }, {
+    expectedContract: { id: 'x', version: 1, sha256: 'c'.repeat(64), requiredTokens: 'not-an-object', requiredFonts: 'not-an-array' },
+    projectRoot: '/does-not-exist'
+  });
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(item => item.includes('requiredTokens must be an object')));
+  assert.ok(result.errors.some(item => item.includes('requiredFonts must be an array')));
+});
+
 test('missing independent viewport and manual evidence blocks conformance', async () => {
   const result = await validateDesignConformance({
     schemaVersion: 1,
