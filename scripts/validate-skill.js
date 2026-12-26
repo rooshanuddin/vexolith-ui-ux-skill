@@ -494,8 +494,8 @@ for (const field of ['projectId', 'version', 'visualMedium']) {
   if (!threeDToolSchema.includes(field)) errors.push('Three.js stack recommendation must require approved-project visual-medium context: ' + field);
 }
 const criticCore = read('packages/core/visual-critic.js');
-if (!criticCore.includes('viewportDimensionsMatch') || !criticCore.includes('do not match the required')) {
-  errors.push('Visual critic must verify screenshot dimensions against the requested viewport');
+if (!criticCore.includes('viewportDimensionsMatch') || !criticCore.includes('do not match the required') || !criticCore.includes('zlib.inflateSync') || !criticCore.includes('actualCrc !== expectedCrc')) {
+  errors.push('Visual critic must verify genuine PNG chunk CRCs, decoded scanlines and viewport dimensions');
 }
 if (!mcpSource.includes('persisted ready Business Visual DNA does not select live-3d')) {
   errors.push('Three.js stack recommendation must verify the persisted ready Business Visual DNA medium');

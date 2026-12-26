@@ -88,6 +88,19 @@ test('visual critic rejects a tiny PNG even when its hash is correct',()=>{
  assert.ok(result.errors.some(x=>x.includes('do not match the required desktop viewport profile')));
 });
 
+test('visual critic rejects a PNG with a corrupted chunk CRC even when its hash is correct',()=>{
+ const f=fixture();
+ const invalid=createPng(1440,900);
+ invalid[invalid.length-1]^=0xff;
+ for(const item of f.review.screenshots){
+  fs.writeFileSync(path.join(f.root,item.path),invalid);
+  item.sha256=crypto.createHash('sha256').update(invalid).digest('hex');
+ }
+ const result=evaluateVisualQuality(f.review,{projectRoot:f.root});
+ assert.equal(result.valid,false);
+ assert.ok(result.errors.some(x=>x.includes('genuine PNG')));
+});
+
 test('visual critic rejects self-review and requires repair directives for weak dimensions',()=>{
  const f=fixture();f.review.reviewerId=f.review.implementationAgentId;
  f.review.dimensions.originality={score:2.5,rationale:'The screenshots show the same familiar card layout without a distinctive business concept.',evidencePaths:['evidence/desktop.png'],repairDirective:'Replace the generic repeated cards with an original product-led visual thesis and clear section variation.',acceptanceCriterion:'A blinded reviewer can identify the unique business concept from the desktop and mobile captures.'};

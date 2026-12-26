@@ -1100,7 +1100,8 @@
                 "id": {
                   "const": "live-3d"
                 }
-              }
+              },
+              "type": "object"
             }
           },
           "required": [
@@ -1225,6 +1226,19 @@
               }
             }
           }
+        },
+        "properties": {
+          "visualMedium": {
+            "type": "object",
+            "required": [
+              "id",
+              "rationale",
+              "businessPurpose",
+              "signatureMoment",
+              "fallback",
+              "mobileAdaptation"
+            ]
+          }
         }
       }
     },
@@ -1245,7 +1259,8 @@
                   "webgl-shader"
                 ]
               }
-            }
+            },
+            "type": "object"
           }
         },
         "required": [

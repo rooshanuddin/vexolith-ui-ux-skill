@@ -3,6 +3,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const zlib = require('node:zlib');
 
 const DIMENSIONS = Object.freeze([
   { id: 'businessFit', label: 'Business fit', critical: true },
@@ -22,15 +23,81 @@ const isObject = value => !!value && typeof value === 'object' && !Array.isArray
 const isText = value => typeof value === 'string' && value.trim().length > 0;
 const normalize = value => String(value || '').trim().toLowerCase();
 
+function crc32(buffer) {
+  let crc = 0xffffffff;
+  for (const byte of buffer) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit += 1) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
 function readPngDimensions(bytes) {
   const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-  if (!Buffer.isBuffer(bytes) || bytes.length < 24 ||
-      !bytes.subarray(0, 8).equals(signature) ||
-      bytes.toString('ascii', 12, 16) !== 'IHDR') return null;
-  const width = bytes.readUInt32BE(16);
-  const height = bytes.readUInt32BE(20);
+  if (!Buffer.isBuffer(bytes) || bytes.length < 45 || !bytes.subarray(0, 8).equals(signature)) return null;
+  let offset = 8;
+  let header = null;
+  let ended = false;
+  let idatEnded = false;
+  const idat = [];
+  while (offset + 12 <= bytes.length) {
+    const length = bytes.readUInt32BE(offset);
+    if (length > 128 * 1024 * 1024 || offset + 12 + length > bytes.length) return null;
+    const type = bytes.toString('ascii', offset + 4, offset + 8);
+    const dataStart = offset + 8;
+    const dataEnd = dataStart + length;
+    const expectedCrc = bytes.readUInt32BE(dataEnd);
+    const actualCrc = crc32(bytes.subarray(offset + 4, dataEnd));
+    if (actualCrc !== expectedCrc) return null;
+    const data = bytes.subarray(dataStart, dataEnd);
+
+    if (!header && type !== 'IHDR') return null;
+    if (type === 'IHDR') {
+      if (header || offset !== 8 || length !== 13) return null;
+      header = {
+        width: data.readUInt32BE(0),
+        height: data.readUInt32BE(4),
+        bitDepth: data[8],
+        colorType: data[9],
+        compression: data[10],
+        filter: data[11],
+        interlace: data[12]
+      };
+    } else if (type === 'IDAT') {
+      if (idatEnded || ended || !header) return null;
+      idat.push(data);
+    } else if (type === 'IEND') {
+      if (length !== 0 || ended || !idat.length) return null;
+      ended = true;
+      offset = dataEnd + 4;
+      break;
+    } else if (idat.length) {
+      idatEnded = true;
+    }
+    offset = dataEnd + 4;
+  }
+  if (!header || !idat.length || !ended || offset !== bytes.length) return null;
+  const { width, height, bitDepth, colorType, compression, filter, interlace } = header;
   if (!Number.isInteger(width) || !Number.isInteger(height) ||
-      width < 1 || height < 1 || width > 16384 || height > 16384) return null;
+      width < 1 || height < 1 || width > 16384 || height > 16384 ||
+      width * height > 25000000 ||
+      bitDepth !== 8 || ![2, 6].includes(colorType) ||
+      compression !== 0 || filter !== 0 || interlace !== 0) return null;
+
+  const channels = colorType === 6 ? 4 : 3;
+  const expectedBytes = (width * channels + 1) * height;
+  if (!Number.isSafeInteger(expectedBytes) || expectedBytes > 128 * 1024 * 1024) return null;
+  let pixels;
+  try {
+    pixels = zlib.inflateSync(Buffer.concat(idat), { maxOutputLength: expectedBytes });
+  } catch {
+    return null;
+  }
+  if (pixels.length !== expectedBytes) return null;
+  const stride = width * channels + 1;
+  for (let y = 0; y < height; y += 1) {
+    if (pixels[y * stride] > 4) return null;
+  }
   return { width, height };
 }
 
