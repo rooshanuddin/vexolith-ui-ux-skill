@@ -244,7 +244,7 @@ function recommendMotionSystem(input = {}) {
     reducedMotion: input.reducedMotion === false ? 'simplified' : 'static',
     limit: input.limit || 8
   });
-  const selectedMedium = String(input.visualMedium || (input.requires3D === true ? 'live-3d' : 'unselected')).toLowerCase();
+  const selectedMedium = String(input.visualMedium || 'unselected').toLowerCase();
   const useThree = selectedMedium === 'live-3d';
   const gpuMedium = useThree || selectedMedium === 'webgl-shader';
   const stack = recommendMotionStack({
@@ -267,8 +267,11 @@ function recommendMotionSystem(input = {}) {
     physics: input.physics === true,
     reducedMotion: input.reducedMotion
   }) : null;
-  const threeDPolicyWarning = !['live-3d','pre-rendered-3d','webgl-shader','video','photography','svg-canvas','dom-css'].includes(selectedMedium)
-    ? 'Select and justify a visual medium before implementation; Vexolith does not assume Three.js by default.'
+  const supportedMedium = ['live-3d','pre-rendered-3d','webgl-shader','video','photography','svg-canvas','dom-css'].includes(selectedMedium);
+  const threeDPolicyWarning = !supportedMedium
+    ? (input.requires3D === true
+      ? 'The legacy requires3D flag cannot select Three.js. Record an evidence-backed visualMedium decision after creative direction approval.'
+      : 'Select and justify a visual medium before implementation; Vexolith does not assume Three.js by default.')
     : null;
 
   const personalityTokens = {

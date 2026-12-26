@@ -162,3 +162,17 @@ test('library registry exposes a substantial verified inventory and inspiration 
   assert.ok(result.inspirationSourceIds.includes('landing-love'));
   assert.ok(result.inspirationSourceIds.includes('motionsites-dev-domain-warning'));
 });
+
+
+test('legacy requires3D flag cannot bypass the selected-medium decision',()=>{
+  const result=recommendMotionSystem({
+    framework:'react',
+    purpose:'show the product story',
+    requires3D:true,
+    sceneIntent:'product-showcase'
+  });
+  assert.equal(result.visualMedium,'unselected');
+  assert.equal(result.threeDRequirement.required,false);
+  assert.equal(result.threeDStack,null);
+  assert.ok(result.policyWarnings.some(message=>message.includes('legacy requires3D flag cannot select Three.js')));
+});

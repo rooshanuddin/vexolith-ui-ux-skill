@@ -1324,7 +1324,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.motion.system.recommend',
-      description: 'Build a task-aware motion design system for the selected visual medium. Live Three.js is recommended only when the approved visitor task and business story justify spatial rendering. Set hasVisualAnimationBuilder=true when users can visually create, edit or manage animations; this excludes GSAP under its Standard No Charge License restriction.',
+      description: 'Build a task-aware motion design system for the selected visual medium. Live Three.js is recommended only when the approved visitor task and business story justify spatial rendering. The legacy requires3D flag cannot select a medium; set visualMedium explicitly. Set hasVisualAnimationBuilder=true when users can visually create, edit or manage animations; this excludes GSAP under its Standard No Charge License restriction.',
       inputSchema: { type: 'object', properties: {
         framework: { type: 'string', enum: ['auto','vanilla','react','vue','svelte'] },
         purpose: { type: 'string' }, context: { type: 'array', items: { type: 'string' } },

@@ -341,6 +341,10 @@ const visualSystemCode = read('packages/core/visual-system.js');
 if (!visualCraft.includes('Three.js is not universal')) {
   errors.push('Visual craft acceptance must make the selected-medium policy explicit');
 }
+const motionArchitecture = read('packages/core/motion-architecture.js');
+if (motionArchitecture.includes("input.visualMedium || (input.requires3D === true ? 'live-3d'")) {
+  errors.push('Legacy requires3D input must not bypass the explicit visual-medium decision');
+}
 if (!visualSystemCode.includes('Select live Three.js only when spatial explanation')) {
   errors.push('Visual medium recommendation must be task-selected, not universally 3D');
 }
