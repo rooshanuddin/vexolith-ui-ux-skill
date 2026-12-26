@@ -1076,5 +1076,226 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "ready",
+              "approved"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "if": {
+          "properties": {
+            "visualMedium": {
+              "properties": {
+                "id": {
+                  "const": "live-3d"
+                }
+              }
+            }
+          },
+          "required": [
+            "visualMedium"
+          ]
+        },
+        "then": {
+          "properties": {
+            "threeDScene": {
+              "required": [
+                "purpose",
+                "frameworkAdapter",
+                "renderer",
+                "sceneGraph",
+                "geometryMaterialStrategy",
+                "cameraPath",
+                "lights",
+                "interactionModel",
+                "assetPolicy",
+                "renderBudget",
+                "fallback",
+                "status"
+              ],
+              "properties": {
+                "purpose": {
+                  "type": "string",
+                  "minLength": 12
+                },
+                "frameworkAdapter": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "renderer": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "sceneGraph": {
+                  "type": "string",
+                  "minLength": 12
+                },
+                "geometryMaterialStrategy": {
+                  "type": "string",
+                  "minLength": 12
+                },
+                "cameraPath": {
+                  "type": "string",
+                  "minLength": 12
+                },
+                "lights": {
+                  "type": "string",
+                  "minLength": 6
+                },
+                "interactionModel": {
+                  "type": "string",
+                  "minLength": 12
+                },
+                "assetPolicy": {
+                  "type": "string",
+                  "minLength": 12
+                },
+                "fallback": {
+                  "type": "string",
+                  "minLength": 12
+                },
+                "status": {
+                  "enum": [
+                    "planned",
+                    "implemented"
+                  ]
+                },
+                "renderBudget": {
+                  "type": "object",
+                  "required": [
+                    "startupMs",
+                    "gpuMemoryMB",
+                    "maxDpr",
+                    "drawCalls",
+                    "assetWeightMB"
+                  ],
+                  "properties": {
+                    "startupMs": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "gpuMemoryMB": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "maxDpr": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "drawCalls": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "assetWeightMB": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "threeDScene": {
+              "required": [
+                "status",
+                "notApplicableReason"
+              ],
+              "properties": {
+                "status": {
+                  "const": "not_applicable"
+                },
+                "notApplicableReason": {
+                  "type": "string",
+                  "minLength": 35
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "ready",
+              "approved"
+            ]
+          },
+          "visualMedium": {
+            "properties": {
+              "id": {
+                "enum": [
+                  "live-3d",
+                  "webgl-shader"
+                ]
+              }
+            }
+          }
+        },
+        "required": [
+          "status",
+          "visualMedium"
+        ]
+      },
+      "then": {
+        "properties": {
+          "visualMedium": {
+            "required": [
+              "performanceBudget"
+            ],
+            "properties": {
+              "performanceBudget": {
+                "type": "object",
+                "required": [
+                  "startupMs",
+                  "gpuMemoryMB",
+                  "maxDpr",
+                  "drawCalls",
+                  "assetWeightMB"
+                ],
+                "properties": {
+                  "startupMs": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "gpuMemoryMB": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "maxDpr": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "drawCalls": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "assetWeightMB": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

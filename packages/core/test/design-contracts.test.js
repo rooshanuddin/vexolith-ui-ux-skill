@@ -49,6 +49,14 @@ test('release readiness accepts justified visual media without forcing a Three.j
   assert.equal(visual.productionReady, true, JSON.stringify(visual));
   assert.ok(visual.notApplicable.includes('threeDScene'));
 
+  const non3DButSceneMarkedPass = evaluateReleaseReadiness({
+    deliverableType: 'visual_website',
+    visualMedium: medium,
+    gates: { ...gates, threeDScene: { status: 'pass', evidence: ['reports/no-scene.json'] } }
+  });
+  assert.equal(non3DButSceneMarkedPass.productionReady, false);
+  assert.ok(non3DButSceneMarkedPass.errors.some(error => error.includes('non-live-3D visual medium must mark')));
+
   const forcedSceneWithoutJustification = evaluateReleaseReadiness({
     deliverableType: 'visual_website',
     visualMedium: { ...medium, id: 'live-3d' },

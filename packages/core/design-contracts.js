@@ -428,10 +428,15 @@ function evaluateReleaseReadiness(report) {
         blocked.push(id);
       }
     }
-    if (id === 'threeDScene' && deliverableType !== 'non_visual' &&
-        report.visualMedium && report.visualMedium.id === 'live-3d' && gate.status !== 'pass') {
-      errors.push('A live-3d visual medium requires a passing Three.js scene gate.');
-      blocked.push(id);
+    if (id === 'threeDScene' && deliverableType !== 'non_visual' && report.visualMedium) {
+      const selectedMedium = String(report.visualMedium.id || report.visualMedium.mediumId || '');
+      if (selectedMedium === 'live-3d' && gate.status !== 'pass') {
+        errors.push('A live-3d visual medium requires a passing Three.js scene gate.');
+        blocked.push(id);
+      } else if (selectedMedium && selectedMedium !== 'live-3d' && gate.status !== 'not_applicable') {
+        errors.push('A non-live-3D visual medium must mark the Three.js scene gate not_applicable with a specific reason.');
+        blocked.push(id);
+      }
     }
     if (gate.status === 'fail') failures.push(id);
     if (gate.status === 'blocked') blocked.push(id);

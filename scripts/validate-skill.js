@@ -239,6 +239,16 @@ if (verticalMatrix && designPlaybooks) {
 if (/Three\.js is mandatory for every|Three\.js scene is mandatory for every/.test(skill)) {
   errors.push('SKILL.md must not impose a universal Three.js renderer requirement');
 }
+const dnaSchema = parseJson('knowledge/business-visual-dna/schema.json');
+if (dnaSchema) {
+  const conditionText = JSON.stringify(dnaSchema.allOf || []);
+  if (!conditionText.includes('"const":"live-3d"') ||
+      !conditionText.includes('"const":"not_applicable"') ||
+      !conditionText.includes('notApplicableReason') ||
+      !conditionText.includes('performanceBudget')) {
+    errors.push('Business Visual DNA JSON Schema must condition ready scene requirements on the selected visual medium');
+  }
+}
 const archetypeRegistry = parseJson('knowledge/business-visual-dna/experience-archetypes.json');
 if (archetypeRegistry) {
   const entries = archetypeRegistry.archetypes;
