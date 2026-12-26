@@ -397,7 +397,12 @@ function evaluateReleaseReadiness(report) {
       } else {
         const medium = report.visualMedium;
         const mediumId = medium && String(medium.id || medium.mediumId || '');
-        if (!SUPPORTED_VISUAL_MEDIA.includes(mediumId) || mediumId === 'live-3d') {
+        if (mediumId === 'live-3d') {
+          errors.push('A live-3d visual medium cannot mark the Three.js scene not_applicable; a passing scene gate is required.');
+          blocked.push(id);
+          continue;
+        }
+        if (!SUPPORTED_VISUAL_MEDIA.includes(mediumId)) {
           errors.push('A visual deliverable may omit the Three.js scene only when a valid non-live-3D medium is recorded in report.visualMedium.');
           blocked.push(id);
           continue;
