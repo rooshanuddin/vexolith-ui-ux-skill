@@ -115,8 +115,8 @@ async function main() {
     console.log('MCP initialize + initialized notification + tools/list passed.');
     console.log('Server version: ' + advertisedVersion);
     console.log('Tool count: ' + tools.length);
-    if (tools.length !== 47) throw new Error('Expected 47 tools; received ' + tools.length);
-    for (const required of ['vexolith.design.catalog', 'vexolith.motion.system.recommend', 'vexolith.3d.stack.recommend']) {
+    if (tools.length !== 48) throw new Error('Expected 48 tools; received ' + tools.length);
+    for (const required of ['vexolith.design.catalog', 'vexolith.motion.system.recommend', 'vexolith.3d.stack.recommend', 'vexolith.design-brain.plan']) {
       if (!tools.some(tool => tool.name === required)) throw new Error('Missing required tool: ' + required);
     }
     console.log('Required business visual intelligence tools are available.');

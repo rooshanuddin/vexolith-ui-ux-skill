@@ -124,6 +124,8 @@ mcp:
       name: vexolith.benchmark.run.append
     - id: vexolith.benchmark.run.verify
       name: vexolith.benchmark.run.verify
+    - id: vexolith.design-brain.plan
+      name: vexolith.design-brain.plan
 
 harnesses:
   claude-code:

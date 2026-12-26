@@ -240,7 +240,7 @@ async function main() {
     const listed = await request(2, 'tools/list', {});
     const tools = listed.result && listed.result.tools;
     assert.ok(Array.isArray(tools), 'MCP tools/list returned no tools');
-    assert.equal(tools.length, 47, 'Expected 47 MCP tools');
+    assert.equal(tools.length, 48, 'Expected 48 MCP tools');
     for (const name of [
       'vexolith.reference.capture',
       'vexolith.visual.audit',
@@ -275,7 +275,8 @@ async function main() {
       'vexolith.design-conformance.evaluate',
       'vexolith.benchmark.run.create',
       'vexolith.benchmark.run.append',
-      'vexolith.benchmark.run.verify'
+      'vexolith.benchmark.run.verify',
+      'vexolith.design-brain.plan'
     ]) {
       assert.ok(tools.some(tool => tool.name === name), 'Missing MCP tool: ' + name);
     }
@@ -428,9 +429,20 @@ async function main() {
     assert.ok(visualCatalog.catalog.easingFunctions.length >= 8);
     assert.ok(visualCatalog.catalog.businessVisualDNA.verticals.length >= 20);
     assert.ok(visualCatalog.catalog.businessVisualDNA.experienceArchetypes.length >= 12);
+    assert.equal(visualCatalog.catalog.designBrain.verticalCount, 20);
+    assert.equal(visualCatalog.catalog.designBrain.subverticalProfileCount, 11);
+
+    const qsrPlaybook = await callTool(100, 'vexolith.vertical.get', { vertical: 'food-beverage', subvertical: 'quick service / QSR' });
+    assert.equal(qsrPlaybook.designPlaybook.playbookStatus, 'specialized');
+    assert.match(qsrPlaybook.designPlaybook.subverticalProfile.visual, /Product-led hero/);
+
+    const blockedBrainPlan = await callTool(101, 'vexolith.design-brain.plan', { input: { business: { vertical: 'food-beverage', subvertical: 'quick service / QSR' } } });
+    assert.equal(blockedBrainPlan.status, 'draft-blocked');
+    assert.equal(blockedBrainPlan.playbook.playbookStatus, 'specialized');
+    assert.ok(blockedBrainPlan.readiness.gaps.length > 0);
 
     const motionSystem = await callTool(33, 'vexolith.motion.system.recommend', {
-      framework: 'react', vertical: 'developer-tool',
+      framework: 'react', vertical: 'developer-tool', visualMedium: 'dom-css',
       purpose: 'explain the product and provide responsive interaction feedback',
       personality: ['precise','confident'], features: ['gesture'],
       intensity: 'balanced', reducedMotion: true,
@@ -438,8 +450,8 @@ async function main() {
     });
     assert.equal(motionSystem.status, 'motion-system-blueprint-requires-design-review');
     assert.ok(motionSystem.tokens.durationMs.normal === 280);
-    assert.equal(motionSystem.threeDRequirement.required, true);
-    assert.ok(motionSystem.threeDStack.recommendations.some(item => item.id === 'three'));
+    assert.equal(motionSystem.threeDRequirement.required, false);
+    assert.equal(motionSystem.threeDStack, null);
     assert.ok(motionSystem.accessibility.some(item => item.includes('prefers-reduced-motion')));
     assert.ok(!motionSystem.libraryStack.recommendations.some(item => item.id === 'react-bits'));
 
@@ -515,13 +527,22 @@ async function main() {
 
     const gates = {};
     for (const gate of RELEASE_GATES) gates[gate] = { status: 'pass', evidence: ['reports/' + gate + '.json'] };
-    const release = await callTool(23, 'vexolith.release.evaluate', { report: { gates } });
+    const domMedium = {
+      id: 'dom-css',
+      rationale: 'A semantic interface is the clearest way to explain the developer workflow and keeps the primary task fast.',
+      businessPurpose: 'Explain the workflow and direct users to the working quickstart.',
+      signatureMoment: 'A guided DOM workflow reveals the product steps in a readable sequence.',
+      fallback: 'The complete experience remains usable as static semantic HTML.',
+      mobileAdaptation: 'A single-column responsive flow with all actions in DOM.'
+    };
+    const visualGates = { ...gates, threeDScene: { status: 'not_applicable', reason: 'The approved DOM-led experience does not gain visitor value from a live spatial renderer.' } };
+    const release = await callTool(23, 'vexolith.release.evaluate', { report: { deliverableType: 'visual_website', visualMedium: domMedium, gates: visualGates } });
     assert.equal(release.release.productionReady, true);
 
-    const nonVisualGates = { ...gates, threeDScene: {
-      status: 'not_applicable',
-      reason: 'This artifact is a local MCP server with no user-facing visual interface.'
-    } };
+    const nonVisualGates = { ...gates,
+      visualMedium: { status: 'not_applicable', reason: 'This artifact has no user-facing visual medium.' },
+      threeDScene: { status: 'not_applicable', reason: 'This artifact is a local MCP server with no user-facing visual interface.' }
+    };
     const nonVisualRelease = await callTool(36, 'vexolith.release.evaluate', {
       report: {
         deliverableType: 'non_visual',
@@ -536,7 +557,7 @@ async function main() {
       report: { deliverableType: 'visual_website', gates: nonVisualGates }
     });
     assert.equal(invalidVisualRelease.release.productionReady, false);
-    assert.ok(invalidVisualRelease.release.errors.some(error => error.includes('only when deliverableType is explicitly non_visual')));
+    assert.ok(invalidVisualRelease.release.errors.some(error => error.includes('visual-medium gate')) || invalidVisualRelease.release.errors.some(error => error.includes('non-live-3D medium')));
     assert.ok(invalidVisualRelease.release.blocked.includes('threeDScene'));
 
     const targets = await callTool(24, 'vexolith.distribution.targets', {});
@@ -757,7 +778,7 @@ async function main() {
     assert.equal(runVerified.valid, true);
     assert.equal(runVerified.status, 'sealed');
 
-    console.log('Vexolith MCP smoke test passed: 47 tools, persisted creative direction proposal/approval, Business Visual DNA lifecycle, creative-direction validation/approval, rendered-design conformance, immutable benchmark runs, design and release gates, and provider readiness.');
+    console.log('Vexolith MCP smoke test passed: 48 tools, persisted creative direction proposal/approval, Business Visual DNA lifecycle, creative-direction validation/approval, rendered-design conformance, immutable benchmark runs, design and release gates, and provider readiness.');
   } finally {
     await new Promise(resolve => conformanceWebServer.close(() => resolve()));
     child.kill('SIGTERM');

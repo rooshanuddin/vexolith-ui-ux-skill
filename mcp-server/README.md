@@ -1,7 +1,7 @@
 # Vexolith MCP server
 
-The server exposes **47 tools**: 7 legacy SPATIAL tools, 5 Design Genome tools, 1 legacy
-federation-status tool, and 34 shared-core tools.
+The server exposes **48 tools**: 7 legacy SPATIAL tools, 5 Design Genome tools, 1 legacy
+federation-status tool, and 35 shared-core tools.
 
 ## Install
 
@@ -25,6 +25,7 @@ node index.js
   - Project and decisions: project.create, project.get, project.list, project.advance,
     decision.add, vertical.get.
   - Research and evidence: reference.capture, visual.audit, reference.add, webgl.evaluate.
+  - Design Brain: design-brain.plan (vertical playbooks, experience archetypes, evidence-backed direction specificity, visual-medium selection and implementation contract).
   - Business Visual DNA: business-dna.create, business-dna.validate, business-dna.save,
     business-dna.get.
   - Creative governance: creative-direction.validate, creative-direction.present,

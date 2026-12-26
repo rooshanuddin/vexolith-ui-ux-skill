@@ -77,6 +77,8 @@ for (const provider of providers) {
     errors.push(provider + ' bundle does not contain the current Vexolith workflow');
   }
   exists(base + skillRoot + 'knowledge/marketplace/targets.json');
+  exists(base + skillRoot + 'knowledge/design-brain/vertical-playbooks.json');
+  if (skill && !skill.includes('vexolith.design-brain.plan')) errors.push(provider + ' bundle is missing the Design Brain workflow');
   exists(base + 'assets/vexolith-mark.svg');
   if (!['openai-skills', 'opencode', 'cline'].includes(provider)) {
     exists(base + 'mcp-server/index.js');
@@ -84,10 +86,12 @@ for (const provider of providers) {
     exists(base + 'reference-engine/local-audit.js');
     const bundledMcp = fs.readFileSync(path.join(outputRoot, base, 'mcp-server/index.js'), 'utf8');
     const bundledToolCount = bundledMcp.split("name: 'vexolith.").length - 1;
-    if (bundledToolCount !== 47) errors.push(provider + ': expected 47 bundled MCP tools, found ' + bundledToolCount);
+    if (bundledToolCount !== 48) errors.push(provider + ': expected 48 bundled MCP tools, found ' + bundledToolCount);
     if (!bundledMcp.includes('vexolith.visual.audit')) errors.push(provider + ': local visual audit tool is missing');
 
     exists(base + 'packages/core/design-contracts.js');
+    exists(base + 'packages/core/design-brain.js');
+    exists(base + 'knowledge/design-brain/vertical-playbooks.json');
     exists(base + 'packages/core/visual-system.js');
     exists(base + 'packages/core/motion-architecture.js');
     exists(base + 'knowledge/motion/library-registry.json');

@@ -13,7 +13,7 @@ const { Server } = require('@modelcontextprotocol/sdk/server');
 const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');
 const { createGene, createGenome, mutateGenome, breedGenomes, scoreFitness } = require('../design-genome/engine/genome');
 const z = require('zod');
-const { ProjectStore, transitionProject, addReference, recordSubmission, addDecision, createBusinessVisualDNA, resolveBusinessTaxonomy, validateBusinessVisualDNA, getVerticalPolicy, evaluateWebGLNeed, evaluateContrast, validateTokenSystem, validatePageArchitecture, validateMotionPlan, evaluateReleaseReadiness, getDistributionTargets, evaluateDistributionReadiness, verifyEvidenceFile, PHASES, VERTICALS } = require('../packages/core');
+const { ProjectStore, transitionProject, addReference, recordSubmission, addDecision, createBusinessVisualDNA, resolveBusinessTaxonomy, validateBusinessVisualDNA, getVerticalPolicy, evaluateWebGLNeed, evaluateContrast, validateTokenSystem, validatePageArchitecture, validateMotionPlan, evaluateReleaseReadiness, getDistributionTargets, evaluateDistributionReadiness, verifyEvidenceFile, PHASES, VERTICALS, getDesignPlaybook, buildDesignBrainPlan, listDesignBrainCatalog } = require('../packages/core');
 const projectStore = new ProjectStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
 const { captureReference } = require('../reference-engine/capture');
 const { auditLocalPage } = require('../reference-engine/local-audit');
@@ -446,7 +446,8 @@ function vexolithVerticalGet(args) {
   return vexolithCoreResult({
     ok: true,
     policy: getVerticalPolicy(args.vertical),
-    taxonomy: resolveBusinessTaxonomy({ vertical: args.vertical, subvertical: args.subvertical })
+    taxonomy: resolveBusinessTaxonomy({ vertical: args.vertical, subvertical: args.subvertical }),
+    designPlaybook: getDesignPlaybook({ vertical: args.vertical, subvertical: args.subvertical })
   });
 }
 
@@ -1168,7 +1169,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.vertical.get',
-      description: 'Retrieve category-specific conversion defaults and mandatory business-specific Three.js scene guidance for any supported business vertical.',
+      description: 'Resolve a business vertical/subvertical and return its evidence-led design playbook, visitor priorities, conversion requirements and specialisation research gaps. Visual-medium choice remains business-task-led.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -1278,7 +1279,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.motion.system.recommend',
-      description: 'Build a task-aware motion design system with personality, semantic timing, page choreography, accessibility/performance contracts, license-aware library shortlist and a mandatory business-specific Three.js scene. Set hasVisualAnimationBuilder=true when users can visually create, edit or manage animations; this excludes GSAP under its Standard No Charge License restriction.',
+      description: 'Build a task-aware motion design system for the selected visual medium. Live Three.js is recommended only when the approved visitor task and business story justify spatial rendering. Set hasVisualAnimationBuilder=true when users can visually create, edit or manage animations; this excludes GSAP under its Standard No Charge License restriction.',
       inputSchema: { type: 'object', properties: {
         framework: { type: 'string', enum: ['auto','vanilla','react','vue','svelte'] },
         purpose: { type: 'string' }, context: { type: 'array', items: { type: 'string' } },
@@ -1287,6 +1288,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         features: { type: 'array', items: { type: 'string' } },
         triggers: { type: 'array', items: { type: 'string', enum: ['load','scroll','hover','focus','click','pointer','time','state'] } },
         motionFramework: { type: 'string', enum: ['css','css-scroll-timeline','css-sticky','web-animations','motion','gsap','javascript','svg','canvas','threejs','view-transitions','auto'] },
+        visualMedium: { type: 'string', enum: ['live-3d','pre-rendered-3d','webgl-shader','video','photography','svg-canvas','dom-css'] },
         requires3D: { type: 'boolean' }, sceneIntent: { type: 'string' },
         sceneComplexity: { type: 'string', enum: ['low','moderate','high'] },
         assetType: { type: 'string', enum: ['procedural','gltf','shader','mixed'] },
@@ -1301,7 +1303,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.3d.stack.recommend',
-      description: 'Recommend the mandatory framework-compatible Three.js/WebGL stack for a business-specific scene, with license metadata, optional add-ons, asset pipeline, fallback and performance warnings.',
+      description: 'Recommend a framework-compatible Three.js/WebGL stack only after the creative direction selects live-3d. Returns license metadata, optional add-ons, asset pipeline, fallback and performance warnings.',
       inputSchema: { type: 'object', properties: {
         framework: { type: 'string', enum: ['auto','vanilla','react','vue','svelte'] },
         sceneIntent: { type: 'string' },
@@ -1496,6 +1498,31 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         properties: { benchmarkId: { type: 'string' }, runId: { type: 'string' } },
         required: ['benchmarkId', 'runId']
       }
+    },
+    {
+      name: 'vexolith.design-brain.plan',
+      description: 'Compile the business brief, vertical playbook, visitor journey, Taste, observed reference cards, proposed creative direction, assets, visual-medium decision, motion and responsive rules into a Vexolith-owned implementation contract. Returns concrete readiness gaps; it does not invent missing facts or claim visual quality from a complete schema.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          input: {
+            type: 'object',
+            properties: {
+              business: { type: 'object' },
+              experience: { type: 'object' },
+              direction: { type: 'object' },
+              references: { type: 'array', items: { type: 'object' } },
+              taste: { type: 'object' },
+              medium: { type: 'object' },
+              assets: { type: 'array', items: { type: 'object' } },
+              motion: { type: 'object' },
+              responsive: { type: 'object' }
+            },
+            required: ['business']
+          }
+        },
+        required: ['input']
+      }
     }
   ]
 }));
@@ -1536,11 +1563,12 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
     case 'vexolith.benchmark.run.create': return vexolithBenchmarkRunCreate(args);
     case 'vexolith.benchmark.run.append': return vexolithBenchmarkRunAppend(args);
     case 'vexolith.benchmark.run.verify': return vexolithBenchmarkRunVerify(args);
+    case 'vexolith.design-brain.plan': return vexolithCoreResult({ ok: true, ...buildDesignBrainPlan(args.input) });
     case 'vexolith.decision.add': return vexolithDecisionAdd(args);
     case 'vexolith.project.list': return vexolithProjectList(args);
     case 'vexolith.design.palette.recommend': return vexolithCoreResult({ ok: true, ...recommendPalettes(args) });
     case 'vexolith.motion.recommend': return vexolithCoreResult({ ok: true, ...recommendMotion(args) });
-    case 'vexolith.design.catalog': return vexolithCoreResult({ ok: true, catalog: { ...listVisualCatalog(), libraries: listMotionLibraries(), businessVisualDNA: { verticals: businessVerticalMatrix.verticals, experienceArchetypes: experienceArchetypes.archetypes } } });
+    case 'vexolith.design.catalog': return vexolithCoreResult({ ok: true, catalog: { ...listVisualCatalog(), libraries: listMotionLibraries(), designBrain: listDesignBrainCatalog(), businessVisualDNA: { verticals: businessVerticalMatrix.verticals, experienceArchetypes: experienceArchetypes.archetypes } } });
     case 'vexolith.motion.system.recommend': return vexolithCoreResult({ ok: true, ...recommendMotionSystem(args) });
     case 'vexolith.3d.stack.recommend': return vexolithCoreResult({ ok: true, ...recommend3DStack(args) });
     case 'vexolith.design.contrast': return vexolithContrastCheck(args);
@@ -1558,6 +1586,6 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
 
 const transport = new StdioServerTransport();
 server.connect(transport);
-console.error('Vexolith MCP server running on stdio (47 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 34 shared-core)');
+console.error('Vexolith MCP server running on stdio (48 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 35 shared-core)');
 
 // MCP schemas defined at top of file
