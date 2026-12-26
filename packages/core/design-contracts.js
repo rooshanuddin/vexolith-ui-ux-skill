@@ -6,6 +6,8 @@ const CONTRAST_THRESHOLDS = Object.freeze({
   nonText: 3
 });
 
+const SUPPORTED_VISUAL_MEDIA = Object.freeze(['live-3d','pre-rendered-3d','webgl-shader','video','photography','svg-canvas','dom-css']);
+
 const RELEASE_GATES = Object.freeze([
   'build',
   'runtime',
@@ -232,8 +234,7 @@ function validatePageArchitecture(architecture) {
   const hasMediumContract = selectedMedium && typeof selectedMedium === 'object' && !Array.isArray(selectedMedium);
   const mediumId = hasMediumContract ? String(selectedMedium.id || '') : null;
   if (hasMediumContract) {
-    const validMedia = ['live-3d','pre-rendered-3d','webgl-shader','video','photography','svg-canvas','dom-css'];
-    if (!validMedia.includes(mediumId)) errors.push('visualMedium.id must be a registered medium');
+    if (!SUPPORTED_VISUAL_MEDIA.includes(mediumId)) errors.push('visualMedium.id must be a registered medium');
     for (const field of ['rationale','businessPurpose','fallback','mobileAdaptation']) {
       if (typeof selectedMedium[field] !== 'string' || !selectedMedium[field].trim()) errors.push('visualMedium.' + field + ' is required');
     }
@@ -377,17 +378,58 @@ function evaluateReleaseReadiness(report) {
       blocked.push(id);
       continue;
     }
-    if (id === 'threeDScene' && gate.status === 'not_applicable') {
-      if (deliverableType !== 'non_visual') {
-        errors.push('threeDScene can be not_applicable only when deliverableType is explicitly non_visual');
-        blocked.push(id);
-        continue;
-      }
+    if (id === 'visualMedium' && deliverableType === 'non_visual' && gate.status === 'not_applicable') {
       if (!report.nonVisualReason || !String(report.nonVisualReason).trim()) {
-        errors.push('non-visual deliverables must include report.nonVisualReason before the Three.js gate can be not_applicable');
+        errors.push('non-visual deliverables must include report.nonVisualReason before the visual-medium gate can be not_applicable');
         blocked.push(id);
         continue;
       }
+    }
+    if (id === 'threeDScene' && gate.status === 'not_applicable') {
+      if (deliverableType === 'non_visual') {
+        if (!report.nonVisualReason || !String(report.nonVisualReason).trim()) {
+          errors.push('non-visual deliverables must include report.nonVisualReason before the Three.js gate can be not_applicable');
+          blocked.push(id);
+          continue;
+        }
+      } else {
+        const medium = report.visualMedium;
+        const mediumId = medium && String(medium.id || medium.mediumId || '');
+        if (!SUPPORTED_VISUAL_MEDIA.includes(mediumId) || mediumId === 'live-3d') {
+          errors.push('A visual deliverable may omit the Three.js scene only when a valid non-live-3D medium is recorded in report.visualMedium.');
+          blocked.push(id);
+          continue;
+        }
+        if (!isText(medium.rationale) || !isText(medium.fallback) || !isText(medium.businessPurpose)) {
+          errors.push('A non-Three.js visual medium requires an evidence-backed rationale, businessPurpose and fallback.');
+          blocked.push(id);
+          continue;
+        }
+      }
+    }
+    if (id === 'visualMedium' && deliverableType !== 'non_visual' && gate.status === 'pass') {
+      const medium = report.visualMedium;
+      const mediumId = medium && String(medium.id || medium.mediumId || '');
+      if (!SUPPORTED_VISUAL_MEDIA.includes(mediumId)) {
+        errors.push('A visual deliverable must record a supported medium in report.visualMedium.');
+        blocked.push(id);
+        continue;
+      }
+      for (const field of ['rationale','businessPurpose','signatureMoment','fallback','mobileAdaptation']) {
+        if (!isText(medium[field])) {
+          errors.push('report.visualMedium.' + field + ' is required for visual deliverables.');
+          blocked.push(id);
+        }
+      }
+      if (['live-3d','webgl-shader'].includes(mediumId) && !isObject(medium.performanceBudget)) {
+        errors.push('GPU-dependent visual mediums require report.visualMedium.performanceBudget.');
+        blocked.push(id);
+      }
+    }
+    if (id === 'threeDScene' && deliverableType !== 'non_visual' &&
+        report.visualMedium && report.visualMedium.id === 'live-3d' && gate.status !== 'pass') {
+      errors.push('A live-3d visual medium requires a passing Three.js scene gate.');
+      blocked.push(id);
     }
     if (gate.status === 'fail') failures.push(id);
     if (gate.status === 'blocked') blocked.push(id);
@@ -407,6 +449,7 @@ function evaluateReleaseReadiness(report) {
 
 module.exports = {
   CONTRAST_THRESHOLDS,
+  SUPPORTED_VISUAL_MEDIA,
   RELEASE_GATES,
   parseHexColor,
   relativeLuminance,

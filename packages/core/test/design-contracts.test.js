@@ -33,32 +33,46 @@ test('release gate rejects not-applicable status without an explanation', () => 
   assert.ok(result.errors.some(error => error.includes('not_applicable without a reason')));
 });
 
-test('release readiness requires an explicit Three.js scene gate or reasoned not-applicable status', () => {
+test('release readiness accepts justified visual media without forcing a Three.js scene', () => {
   const gates = {};
   for (const id of RELEASE_GATES) gates[id] = { status: 'pass', evidence: ['evidence/' + id + '.json'] };
-  gates.threeDScene = { status: 'not_applicable' };
-  const blocked = evaluateReleaseReadiness({ gates });
-  assert.equal(blocked.productionReady, false);
-  assert.ok(blocked.errors.some(error => error.includes('not_applicable without a reason')));
-  gates.threeDScene = { status: 'not_applicable', reason: 'This release is an MCP-only non-visual runtime.' };
-  const visualByDefault = evaluateReleaseReadiness({ gates });
-  assert.equal(visualByDefault.productionReady, false);
-  assert.ok(visualByDefault.errors.some(error => error.includes('only when deliverableType is explicitly non_visual')));
+  const medium = {
+    id: 'photography',
+    rationale: 'Authentic photography explains the menu and product while protecting low-end mobile performance.',
+    businessPurpose: 'Show the signature product and help visitors choose quickly.',
+    signatureMoment: 'The product hero leads directly into interactive menu discovery.',
+    fallback: 'Static, optimised responsive food photography.',
+    mobileAdaptation: 'Single-column, thumb-friendly menu with a persistent order action.'
+  };
+  gates.threeDScene = { status: 'not_applicable', reason: 'The approved concept is photography-led and does not benefit from a live spatial renderer.' };
+  const visual = evaluateReleaseReadiness({ deliverableType: 'visual_website', visualMedium: medium, gates });
+  assert.equal(visual.productionReady, true, JSON.stringify(visual));
+  assert.ok(visual.notApplicable.includes('threeDScene'));
 
-  const missingProjectReason = evaluateReleaseReadiness({
-    deliverableType: 'non_visual',
-    gates
+  const forcedSceneWithoutJustification = evaluateReleaseReadiness({
+    deliverableType: 'visual_website',
+    visualMedium: { ...medium, id: 'live-3d' },
+    gates: { ...gates, threeDScene: { status: 'not_applicable', reason: 'Not implemented.' } }
   });
+  assert.equal(forcedSceneWithoutJustification.productionReady, false);
+  assert.ok(forcedSceneWithoutJustification.errors.some(error => error.includes('live-3d')));
+
+  const nonVisualGates = { ...gates,
+    visualMedium: { status: 'not_applicable', reason: 'MCP runtime has no user-facing visual medium.' },
+    threeDScene: { status: 'not_applicable', reason: 'MCP runtime has no user-facing scene.' }
+  };
+  const missingProjectReason = evaluateReleaseReadiness({ deliverableType: 'non_visual', gates: nonVisualGates });
   assert.equal(missingProjectReason.productionReady, false);
   assert.ok(missingProjectReason.errors.some(error => error.includes('report.nonVisualReason')));
 
   const valid = evaluateReleaseReadiness({
     deliverableType: 'non_visual',
     nonVisualReason: 'This release is an MCP-only runtime with no user-facing visual interface.',
-    gates
+    gates: nonVisualGates
   });
-  assert.equal(valid.productionReady, true);
+  assert.equal(valid.productionReady, true, JSON.stringify(valid));
   assert.ok(valid.notApplicable.includes('threeDScene'));
+  assert.ok(valid.notApplicable.includes('visualMedium'));
 });
 
 test('contrast ratio follows WCAG relative luminance calculation', () => {

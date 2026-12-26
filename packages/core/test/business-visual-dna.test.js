@@ -343,3 +343,26 @@ test('ProjectStore refuses a DNA artifact belonging to a different project',asyn
     /does not match project/
   );
 });
+
+
+test('legacy Business Visual DNA remains valid without a visual-medium decision',()=>{
+  const draft=createBusinessVisualDNA();
+  const result=validateBusinessVisualDNA(draft);
+  assert.equal(result.valid,true);
+  assert.equal(draft.visualMedium,null);
+});
+
+test('non-3D Business Visual DNA records a medium and permits an empty Three.js scene',()=>{
+  const draft=createBusinessVisualDNA();
+  draft.visualMedium={
+    id:'photography',
+    rationale:'Real imagery communicates the signature dish and preserves low-end mobile performance.',
+    businessPurpose:'Show food accurately and help guests choose a menu item.',
+    signatureMoment:'A signature burger portrait transitions into the live menu.',
+    fallback:'Optimised responsive still photography.',
+    mobileAdaptation:'Single-column menu with direct order actions.'
+  };
+  const result=validateBusinessVisualDNA(draft);
+  assert.equal(result.valid,true,JSON.stringify(result));
+  assert.ok(!result.readinessGaps.some(gap=>gap.includes('threeDScene')));
+});

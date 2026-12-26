@@ -211,8 +211,8 @@ function recommend3DStack(input = {}) {
   warnings.push('Keep native document scrolling. Synchronize camera state from scroll progress rather than capturing wheel/touch events.');
 
   return {
-    status: 'mandatory-threejs-architecture-shortlist-requires-asset-and-browser-validation',
-    requirement: 'A business-specific Three.js scene is mandatory for every new visual website or product experience.',
+    status: 'threejs-stack-shortlist-requires-an-approved-live-3d-medium',
+    requirement: 'Use this stack only after the creative direction selects live-3d and records its purpose, budget and fallback.',
     input: { framework: validated.framework, sceneIntent, complexity, assetType, features: [...features] },
     architecture: validated.framework === 'react'
       ? 'DOM-first React application with one lazy-loaded React Three Fiber canvas, scene components and accessible DOM controls.'

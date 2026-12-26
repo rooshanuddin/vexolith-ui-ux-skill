@@ -18,9 +18,9 @@ const REQUIRED_MANUAL_CHECKS = Object.freeze([
   'motion-quality',
   'accessibility',
   'performance',
-  'threejs-scene',
-  'webgl-fallback',
-  'visual-medium'
+  'visual-medium-justification',
+  'asset-quality',
+  'fallback-quality'
 ]);
 
 function isObject(value) {

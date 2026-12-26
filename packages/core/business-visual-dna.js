@@ -77,7 +77,7 @@ function createBusinessVisualDNA(input={},options={}){
     visualThesis:{concept:null,emotionalRegister:null,visualMetaphor:null,signatureMoment:null,differentiation:null},
     visualLanguage:{typography:null,typeScale:null,paletteRoles:null,composition:null,grid:null,surfaces:null,depth:null,materials:null,lighting:null,imageTreatment:null,artDirection:null},
     contentModel:{sections:[]},assetPlan:{assets:[]},
-    visualMedium:{id:null,rationale:null,businessPurpose:null,signatureMoment:null,fallback:null,performanceBudget:null,mobileAdaptation:null},
+    visualMedium:null,
     threeDScene:{purpose:null,frameworkAdapter:null,renderer:null,sceneGraph:null,geometryMaterialStrategy:null,cameraPath:null,lights:null,interactionModel:null,assetPolicy:null,renderBudget:{startupMs:null,gpuMemoryMB:null,maxDpr:null,drawCalls:null,assetWeightMB:null},fallback:null},
     motionScore:{triggers:[],states:{initial:null,intermediate:null,final:null},timingEasingStagger:null,scrollMapping:null,interruption:null,reducedMotion:null},
     responsiveContract:{desktop:null,tablet:null,mobile:null,touchAlternative:null},
@@ -235,17 +235,19 @@ function validateBusinessVisualDNA(doc,options={}){
   if(medium!==undefined&&medium!==null){
     if(!obj(medium,'visualMedium')){}
     else{
-      if(!['live-3d','pre-rendered-3d','webgl-shader','video','photography','svg-canvas','dom-css'].includes(medium.id))err('visualMedium.id must be a registered visual medium');
+      if(!isText(medium.id)||!['live-3d','pre-rendered-3d','webgl-shader','video','photography','svg-canvas','dom-css'].includes(medium.id))err('visualMedium.id must be a registered visual medium');
       for(const k of ['rationale','businessPurpose','signatureMoment','fallback','mobileAdaptation'])req(medium[k],'visualMedium.'+k);
       if(['live-3d','webgl-shader'].includes(medium.id)&&!isObject(medium.performanceBudget))gap('GPU-dependent visualMedium requires a measurable performanceBudget.');
     }
   }
   const scene=doc.threeDScene;
   if(obj(scene,'threeDScene')){
+    const budget=scene.renderBudget;
+    const sceneConfigured=scene.status==='not_applicable'||['purpose','frameworkAdapter','renderer','sceneGraph','geometryMaterialStrategy','cameraPath','lights','interactionModel','assetPolicy','fallback'].some(k=>isText(scene[k]))||(isObject(budget)&&Object.values(budget).some(v=>v!==null&&v!==undefined));
     if(scene.status==='not_applicable'){
       if(threeDSelected)err('threeDScene cannot be not_applicable when visualMedium selects live-3d.');
       if(!medium||!isText(medium.id)||!isText(scene.notApplicableReason))gap('A non-Three.js medium requires visualMedium and a reason why live Three.js does not improve the visitor task.');
-    }else{
+    }else if(sceneConfigured||!isText(mediumId)||threeDSelected){
       for(const k of ['purpose','frameworkAdapter','renderer','sceneGraph','geometryMaterialStrategy','cameraPath','lights','interactionModel','assetPolicy','fallback'])req(scene[k],'threeDScene.'+k);
       if(isText(scene.renderer)&&!/(three(?:\.js)?|@react-three\/fiber|react-three-fiber|threlte)/i.test(scene.renderer))err('threeDScene.renderer must identify Three.js or a supported Three.js adapter');
       if(isText(scene.frameworkAdapter)&&!/(three(?:\.js)?|@react-three\/fiber|react-three-fiber|threlte)/i.test(scene.frameworkAdapter))err('threeDScene.frameworkAdapter must identify Three.js or a supported framework adapter');
