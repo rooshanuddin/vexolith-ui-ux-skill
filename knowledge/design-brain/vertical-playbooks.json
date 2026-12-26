@@ -1,0 +1,803 @@
+{
+  "schemaVersion": 1,
+  "title": "Evidence-led business design playbooks",
+  "policy": "Research priors, not templates. The live business brief, verified facts, brand constraints and visitor tasks override category patterns.",
+  "coverage": {
+    "verticalFamilies": 20,
+    "subverticals": 138,
+    "parentProfiles": 20,
+    "specializedSubverticalProfiles": 11,
+    "unprofiledSubverticalPolicy": "Use the parent profile, mark specialization as research_required, and investigate the exact business model, visitor journey, competitors and visual references before direction approval."
+  },
+  "playbooks": {
+    "food-beverage": {
+      "visitorPriorities": [
+        "Understand offer, menu and prices quickly.",
+        "See authentic food or venue imagery.",
+        "Reach ordering, reservation, hours and location without friction."
+      ],
+      "visualGrammar": [
+        "Food/product is the primary brand asset; typography and layout support its texture and appetite appeal.",
+        "Alternate product storytelling, menu discovery, craft and conversion rather than repeating cards."
+      ],
+      "narrative": [
+        "Signature item → ingredients/craft → menu choice → order or visit.",
+        "Atmosphere → menu and service → proof → reservation."
+      ],
+      "interactions": [
+        "Product/ingredient reveal only when it explains the signature item.",
+        "Menu filtering, item detail, add-to-order and reservation feedback."
+      ],
+      "conversion": [
+        "Keep menu and primary order/reservation action reachable in the first viewport.",
+        "Expose accurate prices, opening hours, address and service availability.",
+        "Keep ordering and booking controls in semantic DOM."
+      ],
+      "trust": [
+        "Real menu and current prices.",
+        "Owner-approved food, venue and team imagery.",
+        "Verified allergen, dietary, sourcing and ingredient claims."
+      ],
+      "mobile": [
+        "One-thumb menu/order navigation.",
+        "Readable item names and prices; persistent cart access where relevant.",
+        "Fast image delivery; no cinematic intro blocking the menu."
+      ],
+      "avoid": [
+        "Cuisine-stereotype palettes without brand evidence.",
+        "A cinematic hero that hides menu, prices or ordering.",
+        "Fake dishes, reviews, allergens or checkout behavior."
+      ],
+      "research": [
+        "What makes the signature food or drink distinct?",
+        "What are the actual service and conversion modes?",
+        "What must visitors know before ordering or visiting?"
+      ]
+    },
+    "hospitality-travel": {
+      "visitorPriorities": [
+        "Understand the place, experience and location.",
+        "Verify amenities, inclusions, policies and availability.",
+        "Compare options and book or enquire."
+      ],
+      "visualGrammar": [
+        "Atmosphere-led editorial imagery with strong spatial and geographic orientation.",
+        "Balance large imagery and calm pacing with concrete facts and booking utility."
+      ],
+      "narrative": [
+        "Destination mood → property tour → rooms/amenities → practical details → availability.",
+        "Journey inspiration → itinerary → inclusions → booking."
+      ],
+      "interactions": [
+        "Spatial walkthrough, map discovery or itinerary progression when it improves orientation.",
+        "Availability and room selection with clear state."
+      ],
+      "conversion": [
+        "Availability, dates, rates, terms and booking conditions must be truthful.",
+        "Keep location, directions and contact accessible."
+      ],
+      "trust": [
+        "Real property/destination images.",
+        "Verified amenities, distances, policies and cancellation terms."
+      ],
+      "mobile": [
+        "Fast property imagery and obvious dates/availability.",
+        "No map or 3D tour as the only way to understand the property."
+      ],
+      "avoid": [
+        "Invented views, amenities, availability or distances.",
+        "Atmospheric hero with buried booking details."
+      ],
+      "research": [
+        "What is included and excluded?",
+        "Which dates, rates and restrictions matter?",
+        "Which amenities and location claims are verified?"
+      ]
+    },
+    "real-estate": {
+      "visitorPriorities": [
+        "Identify property type, location, price and availability.",
+        "Understand layout, dimensions and features.",
+        "Arrange a viewing or enquiry."
+      ],
+      "visualGrammar": [
+        "Property imagery and floor-plan hierarchy over decorative graphics.",
+        "Strong information grouping, map context and visible price/status."
+      ],
+      "narrative": [
+        "Property hero → key facts → gallery/floor plan → location → features → viewing.",
+        "Search/filter → compare → inspect details → contact."
+      ],
+      "interactions": [
+        "Floor-plan exploration, walkthrough or map filters only when real property data supports them.",
+        "Gallery comparison and concise detail states."
+      ],
+      "conversion": [
+        "Expose verified price/status, location, dimensions and viewing action.",
+        "Never imply false scarcity or investment returns."
+      ],
+      "trust": [
+        "Verified listings, floor plans, dimensions and availability.",
+        "Real photographs and clear agent identity."
+      ],
+      "mobile": [
+        "Gallery, price and contact actions work without hover.",
+        "Zoomable plans with accessible text summary."
+      ],
+      "avoid": [
+        "Fake listings, invented dimensions, false map pins or returns.",
+        "Animation that delays property facts."
+      ],
+      "research": [
+        "Which listings and property facts are verified?",
+        "What buyer/renter criteria matter?",
+        "How does viewing/enquiry work?"
+      ]
+    },
+    "architecture-interiors": {
+      "visitorPriorities": [
+        "Understand the studio point of view and capabilities.",
+        "See evidence of craft, built work and outcomes.",
+        "Evaluate fit and start a project conversation."
+      ],
+      "visualGrammar": [
+        "Portfolio-first editorial layouts, measured grids and deliberate whitespace.",
+        "Material, light, scale and spatial relationships lead the art direction."
+      ],
+      "narrative": [
+        "Design thesis → selected work → constraints/process → expertise → enquiry."
+      ],
+      "interactions": [
+        "Spatial model, plan-to-built transformation or material explorer when project assets support it."
+      ],
+      "conversion": [
+        "Make project categories, services and enquiry process easy to compare.",
+        "Distinguish concept renders from completed work."
+      ],
+      "trust": [
+        "Real projects, authorship, team roles, credits and technical facts."
+      ],
+      "mobile": [
+        "Strong image sequencing and readable project credits.",
+        "Avoid tiny plans and hover-only galleries."
+      ],
+      "avoid": [
+        "Generic luxury-serif treatment regardless of identity.",
+        "Unlabelled renders implying unbuilt work is complete."
+      ],
+      "research": [
+        "What work is completed versus conceptual?",
+        "Which disciplines and project scales are offered?",
+        "What is the studio's distinctive design position?"
+      ]
+    },
+    "agency-professional-services": {
+      "visitorPriorities": [
+        "Understand specialisation, outcomes and ideal clients.",
+        "Find proof of relevant expertise.",
+        "Understand engagement and contact path."
+      ],
+      "visualGrammar": [
+        "Distinctive typography and project evidence, not abstract agency gradients.",
+        "Editorial case-study compositions and clear service architecture."
+      ],
+      "narrative": [
+        "Point of view → problem solved → proof → method → service fit → enquiry."
+      ],
+      "interactions": [
+        "Before/after comparison, case-study walkthrough or process map grounded in real work."
+      ],
+      "conversion": [
+        "Qualify enquiries with clear scope, fit and next step.",
+        "Show outcomes only when documented."
+      ],
+      "trust": [
+        "Real case studies, named roles, client permissions and process detail."
+      ],
+      "mobile": [
+        "Services/case studies easy to scan.",
+        "Contact route persistent and forms minimal."
+      ],
+      "avoid": [
+        "Invented client logos, awards, metrics or testimonials.",
+        "The same generic services card grid repeated throughout."
+      ],
+      "research": [
+        "Which services and client types are actually served?",
+        "What work may be shown publicly?",
+        "What differentiates the engagement model?"
+      ]
+    },
+    "saas-software": {
+      "visitorPriorities": [
+        "Understand product, audience and outcome.",
+        "See interface/workflow in action.",
+        "Assess price, fit, security and adoption risk."
+      ],
+      "visualGrammar": [
+        "Product UI is primary evidence; pair it with clear narrative and restrained supporting visuals.",
+        "Show real interface states, not decorative dashboard mockups."
+      ],
+      "narrative": [
+        "Problem → product mechanism → workflow demo → outcomes/proof → pricing/security → trial/demo."
+      ],
+      "interactions": [
+        "Interactive product demo, task walkthrough or sandbox with truthful sample data."
+      ],
+      "conversion": [
+        "Primary CTA must match trial, demo or signup model.",
+        "Explain limits, integrations and availability accurately."
+      ],
+      "trust": [
+        "Real screenshots, docs, feature availability, security and verified customer evidence."
+      ],
+      "mobile": [
+        "Explain the product even when a full desktop demo cannot fit.",
+        "Pricing tables and forms reflow cleanly."
+      ],
+      "avoid": [
+        "Fake metrics, client logos or product screens.",
+        "Feature grids without an actual usage demonstration."
+      ],
+      "research": [
+        "What can the product do today?",
+        "Who uses it and what task do they complete?",
+        "What is the actual trial/demo/pricing model?"
+      ]
+    },
+    "developer-tools": {
+      "visitorPriorities": [
+        "Understand technical capability and fit.",
+        "Inspect the mechanism or test an example.",
+        "Reach docs, quickstart, API and installation."
+      ],
+      "visualGrammar": [
+        "Technical credibility through real interfaces, code, architecture and system behavior.",
+        "Precise typography and carefully explained motion."
+      ],
+      "narrative": [
+        "Technical promise → runnable example → architecture/capabilities → integration/docs → adoption."
+      ],
+      "interactions": [
+        "Live code/config demo, request-response flow, architecture explorer or API example."
+      ],
+      "conversion": [
+        "Keep install/docs/quickstart visible.",
+        "Do not hide compatibility, prerequisites or limitations."
+      ],
+      "trust": [
+        "Actual docs, public repo, tested snippets, compatibility and transparent limitations."
+      ],
+      "mobile": [
+        "Readable code and clear copy affordances.",
+        "No canvas-only architecture content."
+      ],
+      "avoid": [
+        "Fake terminal output, unsupported speed claims or particles as the only demo.",
+        "Marketing copy obscuring setup prerequisites."
+      ],
+      "research": [
+        "What does the tool do and not do?",
+        "Which environments and integrations are supported?",
+        "What is the fastest safe first-success path?"
+      ]
+    },
+    "ecommerce-cpg": {
+      "visitorPriorities": [
+        "Discover products and differentiation.",
+        "Compare variants, benefits, price and delivery.",
+        "Purchase confidently."
+      ],
+      "visualGrammar": [
+        "Product photography and clear merchandising hierarchy.",
+        "Campaign storytelling yields to shopping clarity at decision points."
+      ],
+      "narrative": [
+        "Product story → collection → comparison/detail → reviews/FAQ → purchase."
+      ],
+      "interactions": [
+        "Variant selection, bundle builder or product demo with clear price/state."
+      ],
+      "conversion": [
+        "Show price, variant, stock, shipping and returns accurately.",
+        "Cart and checkout work on touch devices."
+      ],
+      "trust": [
+        "Real images, specs, ingredients/materials, shipping and returns."
+      ],
+      "mobile": [
+        "Tap-friendly filters, variants and cart access.",
+        "Responsive image crops."
+      ],
+      "avoid": [
+        "Fake scarcity or review counts.",
+        "Lifestyle images hiding product details."
+      ],
+      "research": [
+        "Which variants and purchase constraints apply?",
+        "Which product claims have evidence?",
+        "What shipping/returns/payment methods apply?"
+      ]
+    },
+    "fashion-luxury": {
+      "visitorPriorities": [
+        "Read brand identity and collection point of view.",
+        "Inspect materials, fit and availability.",
+        "Purchase or book an appointment."
+      ],
+      "visualGrammar": [
+        "Editorial art direction, confident crops and considered typography.",
+        "Brand material language governs surfaces and motion."
+      ],
+      "narrative": [
+        "Campaign story → collection → detail/material/fit → editorial → purchase."
+      ],
+      "interactions": [
+        "Lookbook progression, garment detail reveal or accurate product configurator."
+      ],
+      "conversion": [
+        "Product details, sizes, stock, delivery and returns are clear."
+      ],
+      "trust": [
+        "Accurate photography, fabric/care, provenance where verified and sizing data."
+      ],
+      "mobile": [
+        "High-quality imagery without slow loading.",
+        "Accessible sizing and checkout."
+      ],
+      "avoid": [
+        "Trend-driven style contradicting brand positioning.",
+        "Tiny type, hidden prices or unusable galleries."
+      ],
+      "research": [
+        "What are the price/positioning and collection strategy?",
+        "Which material/provenance claims are verified?",
+        "What makes the brand recognisable?"
+      ]
+    },
+    "retail": {
+      "visitorPriorities": [
+        "Find products, services, locations and availability.",
+        "Compare options and store/pickup policies.",
+        "Purchase or visit."
+      ],
+      "visualGrammar": [
+        "Product/category discovery with strong wayfinding and clear local information."
+      ],
+      "narrative": [
+        "Campaign → category discovery → products/services → location → purchase/visit."
+      ],
+      "interactions": [
+        "Store locator, collection filters, comparison or pickup availability."
+      ],
+      "conversion": [
+        "Search, stock, location and pickup data must be accurate."
+      ],
+      "trust": [
+        "Verified inventory, prices, store hours, returns and product specs."
+      ],
+      "mobile": [
+        "Search/filter/directions/contact are thumb-accessible."
+      ],
+      "avoid": [
+        "Unmaintained grids, false stock or inaccessible filters."
+      ],
+      "research": [
+        "Is purchase online, in-store or both?",
+        "How is inventory/location data maintained?",
+        "What support is available?"
+      ]
+    },
+    "health-wellness": {
+      "visitorPriorities": [
+        "Understand services and qualifications.",
+        "Assess safety, eligibility, cost and availability.",
+        "Book or contact confidently."
+      ],
+      "visualGrammar": [
+        "Calm, clear, trust-led design; avoid unsupported outcome or clinical authority implications."
+      ],
+      "narrative": [
+        "Service/need → practitioner/process → eligibility/evidence → practical details → appointment."
+      ],
+      "interactions": [
+        "Appointment selection, service finder or educational explainer with non-diagnostic scope."
+      ],
+      "conversion": [
+        "Transparent scope, pricing/coverage and booking requirements."
+      ],
+      "trust": [
+        "Verified credentials, clinic details, privacy and evidence-based claims."
+      ],
+      "mobile": [
+        "Accessible booking controls and legible forms.",
+        "Readable safety and eligibility information."
+      ],
+      "avoid": [
+        "Guaranteed outcomes, fabricated credentials or patient endorsements.",
+        "Urgency exploiting health anxiety."
+      ],
+      "research": [
+        "Which services are offered and by whom?",
+        "Which credentials/claims are verifiable?",
+        "What privacy and booking requirements apply?"
+      ]
+    },
+    "finance-insurance": {
+      "visitorPriorities": [
+        "Understand products, fees, risk and eligibility.",
+        "Compare options and implications.",
+        "Take secure action."
+      ],
+      "visualGrammar": [
+        "High clarity, restrained visuals, legible numbers and transparent hierarchy."
+      ],
+      "narrative": [
+        "Need → product explanation → eligibility/cost/risk → comparison/calculator → secure action."
+      ],
+      "interactions": [
+        "Transparent calculator or scenario comparison with assumptions shown."
+      ],
+      "conversion": [
+        "Fees, rates, terms, risks and qualification are clear."
+      ],
+      "trust": [
+        "Regulatory status, exact terms, security practices and verified channels."
+      ],
+      "mobile": [
+        "Readable tables and numeric inputs.",
+        "Secure accessible forms and no dense hidden fine print."
+      ],
+      "avoid": [
+        "Misleading rates/returns, hidden fees or fake security badges.",
+        "Decorative charts with no explanation."
+      ],
+      "research": [
+        "Which jurisdiction/regulations apply?",
+        "What terms/fees/rates are current?",
+        "What advice or guarantees must not be claimed?"
+      ]
+    },
+    "education": {
+      "visitorPriorities": [
+        "Understand outcomes and target learners.",
+        "Inspect programme structure and teaching.",
+        "Assess schedule, fees and enrollment."
+      ],
+      "visualGrammar": [
+        "Learning hierarchy, content-led layouts and authentic instruction evidence."
+      ],
+      "narrative": [
+        "Learner goal → curriculum → instructor/outcomes → schedule/fees → enrollment."
+      ],
+      "interactions": [
+        "Course preview, curriculum explorer, progress demo or cohort selector."
+      ],
+      "conversion": [
+        "Prerequisites, duration, fees, accreditation and terms are accurate."
+      ],
+      "trust": [
+        "Verified instructor credentials, syllabus, sample lessons and authentic feedback."
+      ],
+      "mobile": [
+        "Easy curriculum scanning, captions and accessible previews."
+      ],
+      "avoid": [
+        "Invented placement stats, accreditation or guaranteed outcomes.",
+        "Video-first pages hiding course details."
+      ],
+      "research": [
+        "Which learners and prerequisites apply?",
+        "What is taught and by whom?",
+        "Which outcomes are evidenced rather than promised?"
+      ]
+    },
+    "automotive-mobility": {
+      "visitorPriorities": [
+        "Understand model, specs, price and availability.",
+        "Compare variants and ownership needs.",
+        "Book test drive, quote or service."
+      ],
+      "visualGrammar": [
+        "Industrial/product precision, controlled cinematic imagery and specification hierarchy."
+      ],
+      "narrative": [
+        "Vehicle reveal → design/performance → specs/variants → ownership/service → test drive."
+      ],
+      "interactions": [
+        "360° view, configurator or engineering cutaway with accurate model/variant logic."
+      ],
+      "conversion": [
+        "Price, range/performance, safety, availability and finance claims verified."
+      ],
+      "trust": [
+        "Official specs, certifications, warranty, dealer and real imagery."
+      ],
+      "mobile": [
+        "Price/variant and enquiry visible without complex 3D."
+      ],
+      "avoid": [
+        "Invented performance/range/safety claims.",
+        "3D model misrepresenting an actual trim."
+      ],
+      "research": [
+        "Which models/variants and market apply?",
+        "Which official specifications exist?",
+        "What is the test-drive/dealer path?"
+      ]
+    },
+    "entertainment-media": {
+      "visitorPriorities": [
+        "Understand content, creator or event proposition.",
+        "Discover and preview relevant material.",
+        "Watch/listen/follow/subscribe."
+      ],
+      "visualGrammar": [
+        "Editorial identity, content discovery, purpose-built artwork and controlled media."
+      ],
+      "narrative": [
+        "Hook/trailer → featured content → catalogue/episodes → creators/story → subscribe/watch."
+      ],
+      "interactions": [
+        "Player previews, playlist navigation, credits or media-led timeline."
+      ],
+      "conversion": [
+        "Playback, availability, subscription terms and content classification are clear."
+      ],
+      "trust": [
+        "Rights-cleared media, creator credits, release facts and truthful audience metrics."
+      ],
+      "mobile": [
+        "Touch playback controls, captions and low-bandwidth fallbacks."
+      ],
+      "avoid": [
+        "Autoplay sound, inaccessible media or unlicensed artwork.",
+        "Motion delaying access to content."
+      ],
+      "research": [
+        "What media rights/distribution rules apply?",
+        "What is the discovery/playback model?",
+        "Which audience and formats matter?"
+      ]
+    },
+    "fitness-sports": {
+      "visitorPriorities": [
+        "Understand programmes, facility, coaches and schedule.",
+        "Assess suitability and membership terms.",
+        "Book or join."
+      ],
+      "visualGrammar": [
+        "Kinetic but legible visual language, real activity imagery and clear schedules."
+      ],
+      "narrative": [
+        "Training philosophy → programmes → coach/facility → timetable/pricing → trial/join."
+      ],
+      "interactions": [
+        "Class timetable, programme selector, performance explainer or facility tour."
+      ],
+      "conversion": [
+        "Schedules, prices, eligibility and trial terms are current."
+      ],
+      "trust": [
+        "Coach qualifications, authentic facilities, programme detail and verified results."
+      ],
+      "mobile": [
+        "Fast schedule filtering and tap-to-book."
+      ],
+      "avoid": [
+        "Body-shaming claims, fake transformations or impossible promises.",
+        "Animation over class information."
+      ],
+      "research": [
+        "Which activities, levels and schedules exist?",
+        "What qualifications and safety info matter?",
+        "How do trial, membership and booking work?"
+      ]
+    },
+    "industrial-logistics": {
+      "visitorPriorities": [
+        "Understand capability, service scope and coverage.",
+        "Assess capacity, compliance and integration fit.",
+        "Request a quote or expert contact."
+      ],
+      "visualGrammar": [
+        "Engineering clarity, systems diagrams, real facilities/equipment and disciplined data."
+      ],
+      "narrative": [
+        "Operational challenge → service/process → infrastructure/coverage → compliance/capacity → enquiry."
+      ],
+      "interactions": [
+        "Process-flow explorer, service-area map, capacity calculator or system walkthrough."
+      ],
+      "conversion": [
+        "Service limits, coverage, certifications and lead times are accurate."
+      ],
+      "trust": [
+        "Verified facilities/equipment, compliance documents, process data and case studies."
+      ],
+      "mobile": [
+        "Readable diagrams with text alternative and concise enquiry."
+      ],
+      "avoid": [
+        "Stock factory photos presented as owned facilities.",
+        "Unsupported capacity, safety or certifications."
+      ],
+      "research": [
+        "Which facilities/service areas are real?",
+        "What capacity/compliance facts are documented?",
+        "Who is the buyer and what procurement proof is needed?"
+      ]
+    },
+    "local-services": {
+      "visitorPriorities": [
+        "Know service coverage.",
+        "Understand scope, price factors and availability.",
+        "Call, message or book."
+      ],
+      "visualGrammar": [
+        "Local trust, practical information and clear service categories; avoid generic stock-heavy treatment."
+      ],
+      "narrative": [
+        "Service promise → service areas → process/pricing → proof → booking/contact."
+      ],
+      "interactions": [
+        "Service-area check, estimate request, appointment or authentic before/after."
+      ],
+      "conversion": [
+        "Phone, hours, service area and response expectations are visible."
+      ],
+      "trust": [
+        "Verified licences, authentic reviews, real work photos and transparent boundaries."
+      ],
+      "mobile": [
+        "Tap-to-call, message and booking are prominent."
+      ],
+      "avoid": [
+        "Fake local addresses, fabricated reviews or unsupported 24/7 claims.",
+        "Complex animation before contact."
+      ],
+      "research": [
+        "Which areas and services are actually served?",
+        "What licence/insurance proof matters?",
+        "How does a lead become a booked job?"
+      ]
+    },
+    "events-venues": {
+      "visitorPriorities": [
+        "Understand event, atmosphere, capacity and dates.",
+        "See layout, packages, location and restrictions.",
+        "Book a tour or enquire."
+      ],
+      "visualGrammar": [
+        "Atmosphere/spatial context balanced with capacity, layout and logistics."
+      ],
+      "narrative": [
+        "Event promise → space tour → configurations/packages → logistics → availability."
+      ],
+      "interactions": [
+        "Floor-plan configuration, venue tour, date enquiry or seating layout."
+      ],
+      "conversion": [
+        "Capacity, inclusions, restrictions, pricing and availability are truthful."
+      ],
+      "trust": [
+        "Real venue images, accurate plans, packages and verified testimonials."
+      ],
+      "mobile": [
+        "Gallery/capacity/enquiry are accessible.",
+        "Plans have touch and text alternatives."
+      ],
+      "avoid": [
+        "Fake availability or capacity.",
+        "3D walkthrough with no accessible space details."
+      ],
+      "research": [
+        "Which spaces/event formats exist?",
+        "Which capacities/configurations are verified?",
+        "What are booking/package/date processes?"
+      ]
+    },
+    "nonprofit-community": {
+      "visitorPriorities": [
+        "Understand mission, community and concrete impact.",
+        "Assess legitimacy and use of funds/help.",
+        "Donate, volunteer or participate."
+      ],
+      "visualGrammar": [
+        "Human-centred storytelling, dignified imagery, transparent data and clear action."
+      ],
+      "narrative": [
+        "Mission → lived context → programmes/evidence → transparency → participation."
+      ],
+      "interactions": [
+        "Impact timeline, transparent allocation visual or donation/volunteer selector."
+      ],
+      "conversion": [
+        "Donation amount/frequency, fees, privacy and use must be transparent."
+      ],
+      "trust": [
+        "Registration, annual reports, programme evidence, financial transparency and consented stories."
+      ],
+      "mobile": [
+        "Low-friction donation/volunteer forms.",
+        "Readable reports and low-bandwidth assets."
+      ],
+      "avoid": [
+        "Exploitative imagery, fabricated impact figures or guilt-driven dark patterns."
+      ],
+      "research": [
+        "What is legal status and mission?",
+        "What impact evidence and consented stories exist?",
+        "How are donations and volunteer submissions handled?"
+      ]
+    }
+  },
+  "subverticalProfiles": {
+    "chef-led restaurant": {
+      "experience": "Chef and kitchen point of view leads; menu is seasonal and craft-led.",
+      "visual": "Chef/process detail, ingredient provenance and signature plate; editorial pacing.",
+      "interaction": "Seasonal menu, ingredient story and reservation flow.",
+      "conversion": "Reservation or tasting enquiry; confirm dietary and availability facts."
+    },
+    "fine dining": {
+      "experience": "Reservation-led, atmosphere-first dining with high-consideration guests.",
+      "visual": "Quiet editorial composition, restrained type, tactile food/interior imagery and precise detail.",
+      "interaction": "Menu progression, private dining details and accessible reservation flow.",
+      "conversion": "Reservation first; prices, tasting format, service details and policies transparent."
+    },
+    "casual dining": {
+      "experience": "Group/family meal planning with menu, value, atmosphere and location questions.",
+      "visual": "Lively human food/venue imagery balanced by clear menu pricing.",
+      "interaction": "Category menu, group/event details, directions and booking.",
+      "conversion": "Visit, order or reserve according to operating model."
+    },
+    "quick service qsr": {
+      "experience": "Fast decision and low-friction order; signature product differentiates high-throughput offer.",
+      "visual": "Product-led hero, strong item hierarchy, high-contrast price/action and energetic brand composition.",
+      "interaction": "Product reveal only when it does not delay menu discovery; sticky menu categories, item selection, cart state and pickup/delivery.",
+      "conversion": "Order first; show price, options, service modes, delivery/pickup and opening status clearly."
+    },
+    "delivery first kitchen": {
+      "experience": "Mobile ordering is primary; delivery coverage determines eligibility.",
+      "visual": "Dish photography, compact identity and little non-essential storytelling.",
+      "interaction": "Cuisine/category filters, modifiers, add/remove, cart, delivery/pickup and checkout feedback.",
+      "conversion": "Start order; show coverage, fees, minimums and verified estimated time."
+    },
+    "cafe": {
+      "experience": "Local visit, work/social occasion or takeaway coffee decision.",
+      "visual": "Lifestyle/space imagery, menu highlights, neighbourhood cues and brand-specific warmth.",
+      "interaction": "Menu, location/hours, events, loyalty or preorder if real.",
+      "conversion": "Visit, directions, reserve or pickup per model."
+    },
+    "bakery patisserie": {
+      "experience": "Craft, freshness, texture and product choice influence purchase.",
+      "visual": "Close-up texture, cutaway/preparation story and elegant product detail.",
+      "interaction": "Product detail, ingredient/allergen info and preorder/collection.",
+      "conversion": "Order/preorder or visit; collection windows and availability truthful."
+    },
+    "bar wine tea house": {
+      "experience": "Atmosphere, beverage discovery, occasion and age/location context matter.",
+      "visual": "Beverage craft, lighting, glassware and venue mood tied to actual identity.",
+      "interaction": "Menu, tasting/flight explanation, events and reservation.",
+      "conversion": "Visit/reserve; comply with age and alcohol rules."
+    },
+    "food truck pop up": {
+      "experience": "Find current location and operating window; menu changes frequently.",
+      "visual": "Bold portable brand identity, compact menu and authentic product photography.",
+      "interaction": "Current schedule/location, menu availability and social follow.",
+      "conversion": "Directions and opening window first; ordering only if available."
+    },
+    "grocery market": {
+      "experience": "Find products/categories, freshness, origin and store services.",
+      "visual": "Organised category system, produce/product imagery and clear price hierarchy.",
+      "interaction": "Search/filter, category navigation, list builder, pickup and store locator.",
+      "conversion": "Shop or visit; stock/price freshness is explicit."
+    },
+    "d2c packaged food beverage": {
+      "experience": "Understand product, ingredients, use cases, trust and repeat purchase.",
+      "visual": "Packaging-led product photos, ingredient textures, lifestyle use and SKU hierarchy.",
+      "interaction": "Variant/bundle, subscription, ingredient/spec disclosure and cart.",
+      "conversion": "Purchase/subscription with shipping, claims and returns accurately stated."
+    }
+  }
+}

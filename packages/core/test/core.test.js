@@ -66,12 +66,12 @@ test('vertical policy is specific and rejects unknown categories', () => {
   assert.throws(() => getVerticalPolicy('generic'), /unsupported vertical/);
 });
 
-test('Three.js stays mandatory while readiness requires a performance budget and fallback', () => {
+test('WebGL/Three.js is recommended only when design value justifies its measured cost', () => {
   const constrained = evaluateWebGLNeed({
     storytellingValue: 1, spatialValue: 1, interactionValue: 1, brandValue: 1,
     performanceBudgetAvailable: false, fallbackAvailable: true
   });
-  assert.equal(constrained.required, true);
+  assert.equal(constrained.required, false);
   assert.equal(constrained.justified, true);
   assert.equal(constrained.ready, false);
   assert.equal(constrained.sceneComplexity, 'low');
@@ -81,9 +81,14 @@ test('Three.js stays mandatory while readiness requires a performance budget and
     storytellingValue: 0.9, spatialValue: 0.9, interactionValue: 0.8, brandValue: 0.9,
     performanceBudgetAvailable: true, fallbackAvailable: true
   });
-  assert.equal(ready.required, true);
+  assert.equal(ready.required, false);
   assert.equal(ready.justified, true);
   assert.equal(ready.ready, true);
+
+  const lowValue = evaluateWebGLNeed({ storytellingValue: 0.1, spatialValue: 0.1, interactionValue: 0.1, brandValue: 0.1 });
+  assert.equal(lowValue.required, false);
+  assert.equal(lowValue.justified, false);
+  assert.equal(lowValue.ready, true);
   assert.equal(ready.sceneComplexity, 'rich');
 });
 

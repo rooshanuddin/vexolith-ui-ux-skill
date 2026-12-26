@@ -17,6 +17,7 @@ const RELEASE_GATES = Object.freeze([
   'security',
   'performance',
   'threeDScene',
+  'visualMedium',
   'legal',
   'documentation',
   'support'
@@ -227,9 +228,27 @@ function validatePageArchitecture(architecture) {
     errors.push('primaryConversion must match an action id in a conversion section');
   }
 
+  const selectedMedium = architecture.visualMedium;
+  const hasMediumContract = selectedMedium && typeof selectedMedium === 'object' && !Array.isArray(selectedMedium);
+  const mediumId = hasMediumContract ? String(selectedMedium.id || '') : null;
+  if (hasMediumContract) {
+    const validMedia = ['live-3d','pre-rendered-3d','webgl-shader','video','photography','svg-canvas','dom-css'];
+    if (!validMedia.includes(mediumId)) errors.push('visualMedium.id must be a registered medium');
+    for (const field of ['rationale','businessPurpose','fallback','mobileAdaptation']) {
+      if (typeof selectedMedium[field] !== 'string' || !selectedMedium[field].trim()) errors.push('visualMedium.' + field + ' is required');
+    }
+    if (['live-3d','webgl-shader'].includes(mediumId) &&
+        (!selectedMedium.performanceBudget || typeof selectedMedium.performanceBudget !== 'object')) {
+      errors.push('GPU-dependent visualMedium requires a measurable performanceBudget');
+    }
+  }
   const scene = architecture.threeDScene;
-  if (!scene || typeof scene !== 'object' || Array.isArray(scene)) {
-    errors.push('threeDScene is required for every new visual website or product architecture');
+  const sceneRequired = !hasMediumContract || mediumId === 'live-3d';
+  if (!sceneRequired) {
+    if (scene && scene.status !== 'not_applicable') warnings.push('Three.js is present although the approved medium does not require it; justify the extra renderer or remove it.');
+    if (scene && scene.status === 'not_applicable' && !String(scene.notApplicableReason || '').trim()) errors.push('threeDScene.notApplicableReason is required when the selected visual medium does not use Three.js');
+  } else if (!scene || typeof scene !== 'object' || Array.isArray(scene)) {
+    errors.push('threeDScene is required when visualMedium selects live-3d (or when using the legacy architecture contract)');
   } else {
     for (const field of ['sectionId', 'businessPurpose', 'visualMetaphor', 'fallback']) {
       if (typeof scene[field] !== 'string' || !scene[field].trim()) {
@@ -254,7 +273,7 @@ function validatePageArchitecture(architecture) {
       errors.push('threeDScene.sectionId must reference a canvas or mixed-rendering section');
     }
   }
-  if (!sceneSectionFound) errors.push('architecture must include a real Three.js scene section (canvas or mixed rendering)');
+  if (sceneRequired && !sceneSectionFound) errors.push('architecture must include a real Three.js scene section (canvas or mixed rendering)');
   return { valid: errors.length === 0, errors, warnings };
 }
 

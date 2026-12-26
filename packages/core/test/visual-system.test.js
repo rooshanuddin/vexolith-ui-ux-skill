@@ -11,10 +11,9 @@ test('catalog covers all core motion families and a substantial palette set',()=
 
 test('palette output preserves semantic brand roles and emits CSS variables',()=>{const r=recommendPalettes({vertical:'saas',scheme:'dark',brandColors:{canvas:'#101010',text:'#FDFDFD',primary:'#2468A0'}});const p=r.recommendations[0];assert.equal(p.colors.canvas,'#101010');assert.equal(p.colors.text,'#FDFDFD');assert.equal(p.colors.primary,'#2468A0');assert.ok(p.cssVariables.includes('--color-canvas: #101010;'));});
 
-test('motion recommendations obey mandatory Three.js policy and use current Motion package identifiers',()=>{
+test('motion recommendations use current Motion package identifiers and an evidence-led visual-medium policy',()=>{
  const guidance=recommendMotion({framework:'motion'}).implementationGuidance;
- assert.match(guidance.threeD,/Every new visual website or product experience must include/);
- assert.doesNotMatch(guidance.threeD,/only when spatial explanation is materially better/);
+ assert.match(guidance.threeD,/Select live Three.js only when spatial explanation/);
  assert.ok(guidance.react.includes('motion/react'));
  assert.doesNotMatch(guidance.react,/Framer Motion|React Spring/);
  assert.ok(visualCatalog.motion.every(pattern=>!pattern.implementation.includes('framer-motion')&&!pattern.implementation.includes('react-spring')));

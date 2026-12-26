@@ -125,7 +125,7 @@ test('motion system produces a coherent token and choreography contract', () => 
     framework: 'react',
     personality: ['precise', 'confident'],
     features: ['gesture', 'scroll'],
-    requires3D: true,
+    visualMedium: 'live-3d',
     sceneIntent: 'product-showcase',
     sceneComplexity: 'moderate',
     assetType: 'procedural',
@@ -139,21 +139,20 @@ test('motion system produces a coherent token and choreography contract', () => 
   assert.ok(result.motionShortlist.recommendations.some(item => item.selectedImplementation === 'motion'));
 });
 
-test('motion system always returns a business-specific Three.js scene even when requires3D is false', () => {
+test('motion system respects the selected visual medium instead of forcing Three.js', () => {
   const result = recommendMotionSystem({
     framework: 'react',
     vertical: 'restaurant',
     purpose: 'restaurant story and reservation',
-    requires3D: false,
+    visualMedium: 'dom-css',
     sceneIntent: 'signature-dish-transformation',
     sceneComplexity: 'low',
     assetType: 'procedural'
   });
-  assert.equal(result.threeDRequirement.required, true);
-  assert.ok(result.threeDStack.recommendations.some(item => item.id === 'three'));
-  assert.ok(result.threeDStack.recommendations.some(item => item.id === 'react-three-fiber'));
-  assert.ok(result.policyWarnings.some(item => item.includes('overridden')));
-  assert.ok(result.choreography.find(item => item.id === 'signature-scene').sequence.includes('business-specific Three.js'));
+  assert.equal(result.threeDRequirement.required, false);
+  assert.equal(result.threeDStack, null);
+  assert.equal(result.visualMedium, 'dom-css');
+  assert.ok(result.choreography.find(item => item.id === 'signature-experience').sequence.includes('dom-css'));
 });
 
 test('library registry exposes a substantial verified inventory and inspiration sources', () => {

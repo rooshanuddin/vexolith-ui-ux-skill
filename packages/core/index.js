@@ -11,5 +11,6 @@ module.exports = {
   ...require('./business-visual-dna'),
   ...require('./creative-directions'),
   ...require('./benchmark-runs'),
-  ...require('./design-conformance')
+  ...require('./design-conformance'),
+  ...require('./design-brain')
 };

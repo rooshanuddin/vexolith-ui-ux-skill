@@ -1,0 +1,53 @@
+'use strict';
+const test=require('node:test');const assert=require('node:assert/strict');
+const {getDesignPlaybook,recommendVisualMedium,validateSpecificity,buildDesignBrainPlan,listDesignBrainCatalog}=require('../design-brain');
+
+test('all registered business verticals resolve to their own design playbook',()=>{
+ const c=listDesignBrainCatalog();assert.equal(c.verticalCount,20);assert.equal(c.subverticalProfileCount,11);
+ for(const id of c.verticalIds){const p=getDesignPlaybook({vertical:id});assert.ok(p.playbook);assert.ok(p.playbook.visitorPriorities.length>=3);assert.ok(p.playbook.avoid.length>=2);}
+});
+test('food and beverage subverticals distinguish QSR, fine dining and delivery-first kitchens',()=>{
+ const q=getDesignPlaybook({vertical:'food-beverage',subvertical:'quick service / QSR'});
+ const f=getDesignPlaybook({vertical:'food-beverage',subvertical:'fine dining'});
+ const d=getDesignPlaybook({vertical:'food-beverage',subvertical:'delivery-first kitchen'});
+ assert.equal(q.playbookStatus,'specialized');assert.match(q.subverticalProfile.visual,/Product-led hero/);
+ assert.match(f.subverticalProfile.visual,/Quiet editorial/);assert.match(d.subverticalProfile.conversion,/delivery coverage/);
+});
+test('a subcategory without a specialised profile keeps parent guidance and demands evidence',()=>{
+ const p=getDesignPlaybook({vertical:'saas-software',subvertical:'Vertical CRM'});
+ assert.equal(p.playbookStatus,'parent-playbook');assert.equal(p.specializationStatus,'research-required');assert.ok(p.researchQuestions.length>=5);
+});
+test('live 3D is selected for a real spatial product interaction with verified geometry and budget',()=>{
+ const r=recommendVisualMedium({storyType:'assemble and inspect product layers',interactionType:'drag rotate inspect product model',signatureMoment:'Visitors separate and rotate the true product layers to inspect construction.',visitorTask:'Understand the product before purchase.',availableAssets:['verified 3d asset'],performanceBudgetAvailable:true,fallback:'A labelled exploded SVG and equivalent DOM description.'});
+ assert.equal(r.selected,'live-3d');assert.equal(r.requiresThreeJs,true);assert.equal(r.readiness.ready,true);
+});
+test('editorial ordering on constrained mobile avoids mandatory live WebGL',()=>{
+ const r=recommendVisualMedium({storyType:'editorial menu and brand story',interactionType:'browse menu order book read',signatureMoment:'The signature dish leads into immediate menu discovery.',visitorTask:'Find a dish and order quickly.',deviceProfile:'constrained',availableAssets:['photography'],fallback:'Complete semantic HTML menu and product imagery.'});
+ assert.equal(r.selected,'photography');assert.equal(r.requiresThreeJs,false);assert.equal(r.requiresGpu,false);
+});
+test('manual medium override requires rationale and measurable GPU budget',()=>{
+ const r=recommendVisualMedium({proposedMedium:'live-3d',signatureMoment:'Model separates into actual components.',visitorTask:'Inspect model.',availableAssets:['verified 3d asset'],fallback:'Static labelled diagram'});
+ assert.ok(!r.readiness.ready);assert.ok(r.readiness.gaps.some(x=>x.includes('override')));assert.ok(r.readiness.gaps.some(x=>x.includes('GPU')));
+});
+test('generic art direction and repeated layouts are rejected',()=>{
+ const r=validateSpecificity({visualThesis:'A modern and clean website that feels premium and professional.',heroComposition:'A big headline with attractive visuals and a call to action.',signatureMoment:'An engaging user experience that makes it pop.',differentiation:'A beautiful and intuitive design that stands apart.',sections:[{id:'1',visitorQuestion:'What?',contentJob:'Explain',layout:'three cards',visualRole:'feature',interaction:'hover'},{id:'2',visitorQuestion:'Why?',contentJob:'Explain',layout:'three cards',visualRole:'feature',interaction:'hover'},{id:'3',visitorQuestion:'How?',contentJob:'Explain',layout:'three cards',visualRole:'feature',interaction:'hover'}]});
+ assert.ok(r.readinessGaps.some(x=>x.includes('generic design language')));assert.ok(r.readinessGaps.some(x=>x.includes('repeat')));
+});
+test('design brain compiles a complete evidenced restaurant design plan',()=>{
+ const r=buildDesignBrainPlan({
+  business:{name:'Noirgrid Demo',vertical:'food-beverage',subvertical:'quick service / QSR',businessModel:'quick service',audience:'urban burger customers',offer:'smash burgers',primaryConversion:'order'},
+  experience:{primaryArchetype:'reveal-transformation',primaryVisitorTask:'inspect signature burger and order',visitorJobs:['inspect product','browse menu'],conversionPath:['hero','menu','cart','checkout']},
+  direction:{concept:'The Night Shift: a layered product story for a charcoal-grill burger brand.',visualThesis:'A studio-lit exploded burger becomes a tactile product diagram before collapsing into the ready-to-order signature meal.',heroComposition:'A 60/40 split with the burger in the right focal third, condensed wordmark on the left and a visible order rail.',signatureMoment:'The stack separates into bun, sauce, patty and garnish on drag, linked to accurate menu ingredients.',differentiation:'The brand identity turns its actual signature burger construction into navigation between product story and menu.',sectionNarrative:'Product reveal, menu selection, sourcing proof, location and order.',exclusions:'No generic orb, fake grill sparks or hidden menu.',designTokens:{displayFont:'Archivo Black',bodyFont:'Inter',paletteRoles:'Ink, bone, ember, stainless steel',grid:'12-column asymmetric',spacing:'8px base and 24/48/96 rhythm',surfaceLanguage:'matte steel and charcoal paper',imageTreatment:'hard side-light food macro'},sections:[{id:'hero',visitorQuestion:'What is special?',contentJob:'Make the burger tangible.',layout:'asymmetric product stage',visualRole:'signature product',interaction:'drag ingredient layers'},{id:'menu',visitorQuestion:'What can I order?',contentJob:'Help choose quickly.',layout:'compact editorial menu rail',visualRole:'menu discovery',interaction:'filter and add to cart'},{id:'visit',visitorQuestion:'Where can I get it?',contentJob:'Resolve local logistics.',layout:'map and hours split',visualRole:'local logistics',interaction:'directions and pickup'}]},
+  references:[{url:'https://noirgrid-burger.vercel.app',evidenceStatus:'observed',artifactPath:'research/noirgrid.webp',observedMechanic:'Layered burger reveal.',transferablePrinciple:'Make the product the primary visual.',originalAdaptation:'Use the new brand model and menu data.'},{url:'https://www.motionsites.ai/design/bakery-tour',evidenceStatus:'observed',artifactPath:'research/bakery.webp',observedMechanic:'Spatial frame sequence.',transferablePrinciple:'Specify initial/intermediate/final states.',originalAdaptation:'Apply a different story and asset pipeline.'}],
+  taste:{liked:['product-led hero'],disliked:['generic card grid'],rationale:['Memorable product but fast order flow.']},
+  medium:{storyType:'product layer assembly',interactionType:'drag rotate inspect product model',signatureMoment:'Separate the burger into accurate ingredients.',visitorTask:'Understand the signature burger.',availableAssets:['verified 3d asset'],proposedMedium:'live-3d',mediumRationale:'The signature interaction depends on direct manipulation of the real layered product model.',performanceBudgetAvailable:true,fallback:'Labelled static exploded view with every ingredient and order action in the DOM.'},
+  assets:[{kind:'3d-model',source:'owner-approved model',rights:'documented',purpose:'signature scene',fallback:'labelled exploded SVG'}],
+  motion:{signatureSequence:'Drag separates layers; scroll settles the product and reveals the menu.',reducedMotion:'Static labelled exploded view with full menu access.'},
+  responsive:{desktop:'Full model stage beside headline.',tablet:'Reduce model size and labels.',mobile:'Static poster and tap-expand ingredient list.',touchAlternative:'Tap ingredient rows and preserve native scroll.'}
+ });
+ assert.equal(r.status,'ready-for-direction-validation',JSON.stringify(r.readiness));assert.equal(r.contract.authority,'vexolith-design-brain');
+});
+test('unknown verticals stay research-led rather than silently borrowing a template',()=>{
+ const r=buildDesignBrainPlan({business:{vertical:'unlisted-niche'}});
+ assert.equal(r.status,'draft-blocked');assert.equal(r.playbook.playbookStatus,'research-required');
+});
