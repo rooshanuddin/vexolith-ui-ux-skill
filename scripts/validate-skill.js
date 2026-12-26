@@ -170,6 +170,22 @@ if (assetManifest) {
   }
 }
 
+const restaurantBrain = read('knowledge/business-visual-dna/restaurant-design-brain.md');
+for (const marker of [
+  'Hero composition rules',
+  'Food imagery and signature visual',
+  'Menu UX is a core product surface',
+  'Owner admin is a separate application',
+  'Restaurant visual acceptance — fail fast',
+  'Small-model execution order'
+]) {
+  if (!restaurantBrain.includes(marker)) errors.push('Restaurant design brain missing required decision rule: ' + marker);
+}
+const foodBeverageProfile = read('knowledge/verticals/food-beverage.yaml');
+for (const marker of ['quick service / QSR', 'primary_conversions:', 'visitor_questions:', 'avoid:']) {
+  if (!foodBeverageProfile.includes(marker)) errors.push('Food & beverage profile missing required field or subvertical: ' + marker);
+}
+
 const verticalMatrix = parseJson('knowledge/business-visual-dna/vertical-matrix.json');
 if (verticalMatrix) {
   const entries = verticalMatrix.verticals;
