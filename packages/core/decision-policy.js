@@ -24,18 +24,20 @@ const REFERENCE_PRIORITY = Object.freeze([
   { id: 'landing-love', priority: 3, url: 'https://www.landing.love/' }
 ]);
 
-function getVerticalPolicy(vertical) {
+function getVerticalPolicy(vertical, subvertical = null) {
   if (!VERTICALS.includes(vertical)) throw new TypeError('unsupported vertical: ' + vertical);
   const canonicalVertical = LEGACY_VERTICAL_CANONICAL[vertical] || vertical;
   const category = BUSINESS_VERTICAL_MATRIX.verticals.find(item => item.id === canonicalVertical);
   const legacy = VERTICAL_POLICY[vertical];
   if (!legacy && !category) throw new TypeError('unsupported vertical policy: ' + vertical);
+  const restaurantSubverticals = new Set(['chef-led restaurant','fine dining','casual dining','quick service / QSR','delivery-first kitchen','cafe','bakery / patisserie','bar / wine / tea house','food truck / pop-up']);
+  const restaurantDesignApplies = vertical === 'restaurant' || (canonicalVertical === 'food-beverage' && restaurantSubverticals.has(String(subvertical || '').trim().toLowerCase()));
   return {
     vertical,
     canonicalVertical,
     ...(legacy || { motion: 'business-led', webgl: 'mandatory-business-specific-threejs-scene', primaryConversion: category.primaryConversions[0] || 'derive-from-brief' }),
     threeDRequired: true,
-    ...(canonicalVertical === 'food-beverage' ? { restaurantDesignBrain: RESTAURANT_DESIGN_PROFILE } : {}),
+    ...(restaurantDesignApplies ? { restaurantDesignBrain: RESTAURANT_DESIGN_PROFILE } : {}),
     ...(category ? { businessVisualDNA: {
       label: category.label,
       subverticals: category.subverticals,
