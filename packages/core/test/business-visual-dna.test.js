@@ -258,7 +258,7 @@ test('ready status is blocked until research and production contracts are comple
   assert.ok(result.errors.some(x=>x.includes('status cannot be ready')));
   assert.ok(result.readinessGaps.some(x=>x.includes('competitors')));
   assert.ok(result.readinessGaps.some(x=>x.includes('visual exemplars')));
-  assert.ok(result.readinessGaps.some(x=>x.includes('visualMedium')));
+  assert.ok(result.readinessGaps.some(x=>x.toLowerCase().includes('selected visual medium')));
 });
 
 test('ready status accepts a complete evidence-backed business and design contract',async t=>{
