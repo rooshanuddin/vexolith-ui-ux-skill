@@ -433,7 +433,7 @@ MCP server. Preserve a trustworthy external review trail or require a genuine hu
 reviewer; do not treat two different strings as proof of two different people.
 
 After conformance capture, visually inspect the screenshots and call `vexolith.visual-critic.evaluate` with:
-- the approved direction hash and a reviewer distinct from the implementation agent;
+- the persisted approved project ID, version, selected direction ID and frozen SHA-256 (the MCP critic reloads the approved artifact and rejects a mismatched hash), plus a reviewer distinct from the implementation agent;
 - SHA-256-verified screenshot paths for desktop, tablet, mobile and reduced-motion states;
 - ten evidence-backed 0–5 scores: business fit, originality, composition, typography, media quality, narrative, interaction, conversion UX, responsive craft, and accessibility/performance;
 - every visible defect with viewport, location, severity, repair directive and acceptance criterion.

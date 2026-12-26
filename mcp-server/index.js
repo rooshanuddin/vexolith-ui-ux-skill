@@ -683,6 +683,27 @@ async function vexolithCreativeDirectionApprove(args) {
   });
 }
 
+async function vexolithVisualCriticEvaluate(args) {
+  const review = args.review || {};
+  const approved = await loadApprovedCreativeDirectionSet(projectStore.projectRoot, review.projectId, review.version);
+  if (approved.frozenHash !== review.approvedDirectionSha256) {
+    throw new Error('Visual critic approvedDirectionSha256 does not match the persisted frozen direction.');
+  }
+  if (approved.selectedDirectionId !== review.selectedDirectionId) {
+    throw new Error('Visual critic selectedDirectionId does not match the persisted approved direction.');
+  }
+  return vexolithCoreResult({
+    ok: true,
+    quality: evaluateVisualQuality(review, { projectRoot: projectStore.projectRoot }),
+    approvedContract: {
+      projectId: approved.projectId,
+      version: approved.version,
+      directionId: approved.selectedDirectionId,
+      frozenHash: approved.frozenHash
+    }
+  });
+}
+
 async function vexolithDesignConformanceEvaluate(args) {
   const approved = await loadApprovedCreativeDirectionSet(projectStore.projectRoot, args.projectId, args.version);
   await requireReadyBusinessVisualDNA(args.projectId, approved.basedOnBusinessVisualDNA);
@@ -1573,7 +1594,7 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
     case 'vexolith.benchmark.run.append': return vexolithBenchmarkRunAppend(args);
     case 'vexolith.benchmark.run.verify': return vexolithBenchmarkRunVerify(args);
     case 'vexolith.design-brain.plan': return vexolithCoreResult({ ok: true, ...buildDesignBrainPlan(args.input) });
-    case 'vexolith.visual-critic.evaluate': return vexolithCoreResult({ ok: true, quality: evaluateVisualQuality(args.review, { projectRoot: process.env.VEXOLITH_PROJECT_ROOT || process.cwd() }) });
+    case 'vexolith.visual-critic.evaluate': return vexolithVisualCriticEvaluate(args);
     case 'vexolith.decision.add': return vexolithDecisionAdd(args);
     case 'vexolith.project.list': return vexolithProjectList(args);
     case 'vexolith.design.palette.recommend': return vexolithCoreResult({ ok: true, ...recommendPalettes(args) });

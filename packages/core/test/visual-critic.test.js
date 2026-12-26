@@ -22,7 +22,7 @@ function fixture(){
   evidencePaths:[evidencePaths[0]]
  }]));
  return {root,review:{
-  projectId:'critic-test',implementationAgentId:'builder-agent',reviewerId:'independent-reviewer',
+  projectId:'critic-test',version:1,selectedDirectionId:'approved-direction',implementationAgentId:'builder-agent',reviewerId:'independent-reviewer',
   approvedDirectionSha256:'a'.repeat(64),screenshots,dimensions,defects:[]
  }};
 }

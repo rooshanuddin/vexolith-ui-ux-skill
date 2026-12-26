@@ -451,41 +451,6 @@ async function main() {
     assert.equal(blockedBrainPlan.playbook.playbookStatus, 'specialized');
     assert.ok(blockedBrainPlan.readiness.gaps.length > 0);
 
-    const blockedVisualCritic = await callTool(102, 'vexolith.visual-critic.evaluate', { review: {} });
-    assert.equal(blockedVisualCritic.quality.status, 'blocked');
-    assert.ok(blockedVisualCritic.quality.errors.some(error => error.includes('reviewerId')));
-
-    const visualCriticPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jXc8AAAAASUVORK5CYII=', 'base64');
-    const visualCriticScreenshots = [];
-    for (const viewport of VISUAL_QUALITY_VIEWPORTS) {
-      const relative = 'evidence/visual-critic/' + viewport + '.png';
-      const absolute = path.join(projectRoot, relative);
-      await fs.mkdir(path.dirname(absolute), { recursive: true });
-      await fs.writeFile(absolute, visualCriticPng);
-      visualCriticScreenshots.push({
-        viewport,
-        path: relative,
-        sha256: crypto.createHash('sha256').update(visualCriticPng).digest('hex')
-      });
-    }
-    const visualCriticDimensions = Object.fromEntries(VISUAL_QUALITY_DIMENSIONS.map(dimension => [dimension.id, {
-      score: 5,
-      rationale: 'The captured viewports demonstrate deliberate business-specific composition, clear content hierarchy and usable conversion.',
-      evidencePaths: ['evidence/visual-critic/desktop.png']
-    }]));
-    const visualCritic = await callTool(103, 'vexolith.visual-critic.evaluate', {
-      review: {
-        projectId: 'mcp-smoke-project',
-        implementationAgentId: 'implementation-agent',
-        reviewerId: 'independent-reviewer',
-        approvedDirectionSha256: 'a'.repeat(64),
-        screenshots: visualCriticScreenshots,
-        dimensions: visualCriticDimensions,
-        defects: []
-      }
-    });
-    assert.equal(visualCritic.quality.status, 'pass', JSON.stringify(visualCritic.quality));
-    assert.equal(visualCritic.quality.overallScore, 100);
 
     const motionSystem = await callTool(33, 'vexolith.motion.system.recommend', {
       framework: 'react', vertical: 'developer-tool', visualMedium: 'dom-css',
@@ -754,6 +719,51 @@ async function main() {
     assert.equal(approved.ok, true);
     assert.equal(approved.document.status, 'approved');
     assert.equal(approved.document.selectedDirectionId, 'editorial-bakery');
+
+    await assert.rejects(
+      callTool(102, 'vexolith.visual-critic.evaluate', {
+        review: {
+          projectId: 'mcp-smoke-ready-dna', version: 1,
+          selectedDirectionId: 'editorial-bakery',
+          approvedDirectionSha256: 'b'.repeat(64)
+        }
+      }),
+      /does not match the persisted frozen direction/
+    );
+
+    const visualCriticPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jXc8AAAAASUVORK5CYII=', 'base64');
+    const visualCriticScreenshots = [];
+    for (const viewport of VISUAL_QUALITY_VIEWPORTS) {
+      const relative = 'evidence/visual-critic/' + viewport + '.png';
+      const absolute = path.join(projectRoot, relative);
+      await fs.mkdir(path.dirname(absolute), { recursive: true });
+      await fs.writeFile(absolute, visualCriticPng);
+      visualCriticScreenshots.push({
+        viewport,
+        path: relative,
+        sha256: crypto.createHash('sha256').update(visualCriticPng).digest('hex')
+      });
+    }
+    const visualCriticDimensions = Object.fromEntries(VISUAL_QUALITY_DIMENSIONS.map(dimension => [dimension.id, {
+      score: 5,
+      rationale: 'The captured viewports demonstrate deliberate business-specific composition, clear content hierarchy and usable conversion.',
+      evidencePaths: ['evidence/visual-critic/desktop.png']
+    }]));
+    const visualCritic = await callTool(103, 'vexolith.visual-critic.evaluate', {
+      review: {
+        projectId: 'mcp-smoke-ready-dna',
+        version: 1,
+        selectedDirectionId: approved.document.selectedDirectionId,
+        implementationAgentId: 'implementation-agent',
+        reviewerId: 'independent-reviewer',
+        approvedDirectionSha256: approved.document.frozenHash,
+        screenshots: visualCriticScreenshots,
+        dimensions: visualCriticDimensions,
+        defects: []
+      }
+    });
+    assert.equal(visualCritic.quality.status, 'pass', JSON.stringify(visualCritic.quality));
+    assert.equal(visualCritic.quality.overallScore, 100);
 
     const conformance = await callTool(60, 'vexolith.design-conformance.evaluate', {
       projectId: 'mcp-smoke-ready-dna',
