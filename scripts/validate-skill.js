@@ -504,6 +504,9 @@ if (!criticCore.includes('viewportDimensionsMatch') || !criticCore.includes('do 
 if (!designBrain.includes('validateSubverticalResearch') || !designBrain.includes('research-validated')) {
   errors.push('Unprofiled subverticals must be able to reach research-validated through structured evidence');
 }
+if (!mcpSource.includes('verifyEvidenceFile(projectStore.projectRoot, record.artifactPath, record.sha256)')) {
+  errors.push('Design Brain MCP must verify project-local evidence artifacts and SHA-256 before compiling a plan');
+}
 if (!mcpSource.includes('persisted ready Business Visual DNA does not select live-3d')) {
   errors.push('Three.js stack recommendation must verify the persisted ready Business Visual DNA medium');
 }

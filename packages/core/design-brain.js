@@ -153,6 +153,11 @@ function validateSubverticalResearch(research = {}) {
  if(!isText(research.mobileJourney)||research.mobileJourney.trim().length<25)gaps.push('subverticalResearch.mobileJourney must describe the mobile/touch decision journey.');
  if(!Array.isArray(research.antiPatterns)||research.antiPatterns.filter(isText).length<2)gaps.push('subverticalResearch.antiPatterns must identify at least two category-specific design mistakes to avoid.');
  const competitors=Array.isArray(research.competitorPatterns)?research.competitorPatterns:[];
+ for(const [index,item] of competitors.entries()){
+  if(!isObject(item)||item.evidenceStatus!=='observed'||!host(item.url)||!isText(item.artifactPath)||!/^[a-f0-9]{64}$/i.test(item.sha256||'')||!isText(item.observedMechanic)||!isText(item.visitorNeed)||!isText(item.transferablePattern)||!isText(item.originalAdaptation)){
+   gaps.push('subverticalResearch.competitorPatterns['+index+'] must be an observed, artifact-backed competitor record with URL, SHA-256, mechanic, visitor need, transferable principle and original adaptation.');
+  }
+ }
  const observed=competitors.filter(item=>isObject(item)&&item.evidenceStatus==='observed'&&host(item.url)&&isText(item.artifactPath)&&/^[a-f0-9]{64}$/i.test(item.sha256||'')&&isText(item.observedMechanic)&&isText(item.visitorNeed)&&isText(item.transferablePattern)&&isText(item.originalAdaptation));
  const domains=new Set(observed.map(item=>host(item.url)));
  if(domains.size<2&&!isText(research.competitorsUnavailableReason))gaps.push('Record two distinct artifact-backed competitor observations or provide a specific competitorsUnavailableReason.');

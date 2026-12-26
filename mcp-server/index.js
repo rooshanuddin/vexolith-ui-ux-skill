@@ -707,6 +707,30 @@ async function vexolith3DStackRecommend(args) {
   });
 }
 
+async function vexolithDesignBrainPlan(args) {
+  const input = args.input || {};
+  const records = [
+    ...(Array.isArray(input.references) ? input.references.filter(item => item && item.evidenceStatus === 'observed') : []),
+    ...(Array.isArray(input.subverticalResearch?.competitorPatterns) ? input.subverticalResearch.competitorPatterns : [])
+  ];
+  const verifiedEvidence = [];
+  for (const [index, record] of records.entries()) {
+    if (!record || !record.artifactPath || !/^[a-f0-9]{64}$/i.test(record.sha256 || '')) {
+      throw new Error('Observed design reference ' + index + ' requires an artifactPath and SHA-256 digest.');
+    }
+    const verification = await verifyEvidenceFile(projectStore.projectRoot, record.artifactPath, record.sha256);
+    if (!verification.valid) {
+      throw new Error('Design Brain evidence verification failed for ' + record.artifactPath + ': ' + verification.reason);
+    }
+    verifiedEvidence.push({ path: record.artifactPath, sha256: verification.actualHash, bytes: verification.bytes });
+  }
+  return vexolithCoreResult({
+    ok: true,
+    ...buildDesignBrainPlan(input),
+    evidenceVerification: { valid: true, verifiedCount: verifiedEvidence.length, files: verifiedEvidence }
+  });
+}
+
 async function vexolithVisualCriticEvaluate(args) {
   const review = args.review || {};
   const approved = await loadApprovedCreativeDirectionSet(projectStore.projectRoot, review.projectId, review.version);
@@ -1558,9 +1582,39 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
             properties: {
               business: { type: 'object' },
               experience: { type: 'object' },
-              subverticalResearch: { type: 'object' },
+              subverticalResearch: { type: 'object', properties: {
+                businessModelDifferentiation: { type: 'string' },
+                decisionCriteria: { type: 'array', items: { type: 'string' } },
+                customerProof: { type: 'array', items: { type: 'string' } },
+                uniqueJourney: { type: 'string' },
+                conversionDifference: { type: 'string' },
+                mobileJourney: { type: 'string' },
+                antiPatterns: { type: 'array', items: { type: 'string' } },
+                competitorsUnavailableReason: { type: 'string' },
+                competitorPatterns: { type: 'array', items: { type: 'object', properties: {
+                  url: { type: 'string' },
+                  evidenceStatus: { type: 'string', enum: ['observed'] },
+                  artifactPath: { type: 'string' },
+                  sha256: { type: 'string' },
+                  observedMechanic: { type: 'string' },
+                  visitorNeed: { type: 'string' },
+                  transferablePattern: { type: 'string' },
+                  originalAdaptation: { type: 'string' }
+                } } }
+              } },
               direction: { type: 'object' },
-              references: { type: 'array', items: { type: 'object' } },
+              references: {
+                type: 'array',
+                items: { type: 'object', properties: {
+                  url: { type: 'string' },
+                  evidenceStatus: { type: 'string', enum: ['observed','inferred','unavailable','unverified'] },
+                  artifactPath: { type: 'string' },
+                  sha256: { type: 'string' },
+                  observedMechanic: { type: 'string' },
+                  transferablePrinciple: { type: 'string' },
+                  originalAdaptation: { type: 'string' }
+                } }
+              },
               taste: { type: 'object' },
               medium: { type: 'object' },
               assets: { type: 'array', items: { type: 'object' } },
@@ -1637,7 +1691,7 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
     case 'vexolith.benchmark.run.create': return vexolithBenchmarkRunCreate(args);
     case 'vexolith.benchmark.run.append': return vexolithBenchmarkRunAppend(args);
     case 'vexolith.benchmark.run.verify': return vexolithBenchmarkRunVerify(args);
-    case 'vexolith.design-brain.plan': return vexolithCoreResult({ ok: true, ...buildDesignBrainPlan(args.input) });
+    case 'vexolith.design-brain.plan': return vexolithDesignBrainPlan(args);
     case 'vexolith.visual-critic.evaluate': return vexolithVisualCriticEvaluate(args);
     case 'vexolith.decision.add': return vexolithDecisionAdd(args);
     case 'vexolith.project.list': return vexolithProjectList(args);

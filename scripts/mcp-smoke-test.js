@@ -487,6 +487,42 @@ async function main() {
     assert.equal(blockedBrainPlan.playbook.playbookStatus, 'specialized');
     assert.ok(blockedBrainPlan.readiness.gaps.length > 0);
 
+    const designBrainReferenceBytes = Buffer.from('inspected reference evidence: signature product reveal');
+    const designBrainReferences = [];
+    for (const [index, url] of ['https://visual-one.example', 'https://visual-two.example'].entries()) {
+      const artifactPath = 'evidence/design-brain/visual-reference-' + (index + 1) + '.bin';
+      const absolutePath = path.join(projectRoot, artifactPath);
+      await fs.mkdir(path.dirname(absolutePath), { recursive: true });
+      await fs.writeFile(absolutePath, designBrainReferenceBytes);
+      designBrainReferences.push({
+        url,
+        evidenceStatus: 'observed',
+        artifactPath,
+        sha256: crypto.createHash('sha256').update(designBrainReferenceBytes).digest('hex'),
+        observedMechanic: 'A distinctive product narrative is visible in the captured reference.',
+        transferablePrinciple: 'Make the business signature product the focal point.',
+        originalAdaptation: 'Use a new composition and the actual product assets.'
+      });
+    }
+    const verifiedBrainPlan = await callTool(104, 'vexolith.design-brain.plan', {
+      input: {
+        business: { name: 'Northstar QSR', vertical: 'food-beverage', subvertical: 'quick service / QSR', businessModel: 'quick service', audience: 'local burger customers', offer: 'signature burgers', primaryConversion: 'order' },
+        references: designBrainReferences
+      }
+    });
+    assert.equal(verifiedBrainPlan.evidenceVerification.valid, true);
+    assert.equal(verifiedBrainPlan.evidenceVerification.verifiedCount, 2);
+    assert.equal(verifiedBrainPlan.status, 'draft-blocked');
+    await assert.rejects(
+      callTool(105, 'vexolith.design-brain.plan', {
+        input: {
+          business: { vertical: 'food-beverage', subvertical: 'quick service / QSR' },
+          references: [{ ...designBrainReferences[0], sha256: 'f'.repeat(64) }, designBrainReferences[1]]
+        }
+      }),
+      /evidence SHA-256 mismatch/
+    );
+
 
     const motionSystem = await callTool(33, 'vexolith.motion.system.recommend', {
       framework: 'react', vertical: 'developer-tool', visualMedium: 'dom-css',
