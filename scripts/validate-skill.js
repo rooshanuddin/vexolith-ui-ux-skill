@@ -490,6 +490,14 @@ if (!motionToolSchema.includes('hasVisualAnimationBuilder')) {
 if (motionToolSchema.includes('framer-motion') || motionToolSchema.includes('react-spring')) {
   errors.push('Motion system MCP input must not advertise legacy/unregistered React motion engines');
 }
+const releaseToolStart = mcpSource.indexOf("name: 'vexolith.release.evaluate'");
+const releaseToolEnd = mcpSource.indexOf("name: 'vexolith.distribution.targets'", releaseToolStart);
+const releaseToolSchema = releaseToolStart >= 0 && releaseToolEnd > releaseToolStart
+  ? mcpSource.slice(releaseToolStart, releaseToolEnd)
+  : '';
+for (const field of ['visualMedium', 'performanceBudget', 'startupMs', 'gpuMemoryMB', 'maxDpr', 'drawCalls', 'assetWeightMB']) {
+  if (!releaseToolSchema.includes(field)) errors.push('Release MCP schema must expose the selected visual-medium and GPU-budget contract: ' + field);
+}
 const threeDToolStart = mcpSource.indexOf("name: 'vexolith.3d.stack.recommend'");
 const threeDToolEnd = mcpSource.indexOf("name: 'vexolith.design.contrast'", threeDToolStart);
 const threeDToolSchema = threeDToolStart >= 0 && threeDToolEnd > threeDToolStart

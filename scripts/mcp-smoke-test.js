@@ -523,6 +523,75 @@ async function main() {
       /evidence SHA-256 mismatch/
     );
 
+    const crmResearch = {
+      businessModelDifferentiation: 'A vertical CRM models account hierarchies, sales pipelines and team permissions rather than a generic productivity dashboard.',
+      decisionCriteria: ['Pipeline customisation and role permissions', 'Import quality and integrations'],
+      customerProof: ['Verified CRM feature coverage', 'Security and data migration documentation'],
+      uniqueJourney: 'A buyer compares sales workflows, tests pipeline configuration, imports data and checks team permissions before enabling a workspace.',
+      conversionDifference: 'The conversion is a qualified trial or sales demo with workspace setup rather than a generic account signup.',
+      mobileJourney: 'Mobile users scan accounts and activity and use quick communication actions; complex edits need touch-safe controls.',
+      antiPatterns: ['Decorative dashboards without actual CRM workflows', 'Hidden seat limits and ambiguous permission behaviour'],
+      competitorPatterns: []
+    };
+    for (const [index, url] of ['https://crm-one.example', 'https://crm-two.example'].entries()) {
+      const bytes = Buffer.from('inspected CRM competitor evidence ' + index);
+      const artifactPath = 'evidence/design-brain/crm-competitor-' + (index + 1) + '.bin';
+      const absolutePath = path.join(projectRoot, artifactPath);
+      await fs.mkdir(path.dirname(absolutePath), { recursive: true });
+      await fs.writeFile(absolutePath, bytes);
+      crmResearch.competitorPatterns.push({
+        url,
+        evidenceStatus: 'observed',
+        artifactPath,
+        sha256: crypto.createHash('sha256').update(bytes).digest('hex'),
+        observedMechanic: index === 0 ? 'Role-based pipeline selector.' : 'Account activity timeline.',
+        visitorNeed: index === 0 ? 'Compare team permissions.' : 'Understand account history.',
+        transferablePattern: index === 0 ? 'Expose role and scope.' : 'Make account history inspectable.',
+        originalAdaptation: index === 0 ? 'Use actual product permissions.' : 'Use the real account event model.'
+      });
+    }
+    const crmPlan = await callTool(106, 'vexolith.design-brain.plan', {
+      input: {
+        business: {
+          name: 'Northstar CRM',
+          vertical: 'saas-software',
+          subvertical: 'Vertical CRM',
+          businessModel: 'B2B subscription software',
+          audience: 'sales operations teams',
+          offer: 'account and pipeline management',
+          primaryConversion: 'qualified trial'
+        },
+        subverticalResearch: crmResearch,
+        references: designBrainReferences
+      }
+    });
+    assert.equal(crmPlan.subverticalResearch.required, true);
+    assert.equal(crmPlan.subverticalResearch.validated, true);
+    assert.equal(crmPlan.playbook.specializationStatus, 'research-validated');
+    assert.equal(crmPlan.evidenceVerification.valid, true);
+    assert.equal(crmPlan.evidenceVerification.verifiedCount, 4);
+
+    const invalidCrmResearch = structuredClone(crmResearch);
+    invalidCrmResearch.competitorPatterns[0].sha256 = 'f'.repeat(64);
+    await assert.rejects(
+      callTool(107, 'vexolith.design-brain.plan', {
+        input: {
+          business: {
+            name: 'Northstar CRM',
+            vertical: 'saas-software',
+            subvertical: 'Vertical CRM',
+            businessModel: 'B2B subscription software',
+            audience: 'sales operations teams',
+            offer: 'account and pipeline management',
+            primaryConversion: 'qualified trial'
+          },
+          subverticalResearch: invalidCrmResearch,
+          references: designBrainReferences
+        }
+      }),
+      /evidence SHA-256 mismatch/
+    );
+
 
     const motionSystem = await callTool(33, 'vexolith.motion.system.recommend', {
       framework: 'react', vertical: 'developer-tool', visualMedium: 'dom-css',
