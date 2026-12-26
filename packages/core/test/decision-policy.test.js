@@ -41,6 +41,7 @@ test('category matrix verticals receive a mandatory business-specific Three.js p
   assert.equal(getVerticalPolicy('food-beverage', 'D2C packaged food / beverage').restaurantDesignBrain, undefined);
   assert.ok(getVerticalPolicy('food-beverage', 'quick service / QSR').restaurantDesignBrain);
   assert.ok(getVerticalPolicy('food-beverage', 'burger shop').restaurantDesignBrain);
+  assert.ok(getVerticalPolicy('food-beverage', 'restaurant').restaurantDesignBrain);
 });
 
 test('legacy vertical policies retain their conversion defaults and receive canonical Business Visual DNA',()=>{
