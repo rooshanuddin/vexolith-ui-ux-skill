@@ -123,6 +123,9 @@ test('creates a complete-shape Business Visual DNA draft',()=>{
 
 test('resolves canonical and legacy vertical labels without forcing unknown subverticals into a template',()=>{
   assert.deepEqual(resolveBusinessTaxonomy({vertical:'restaurant',subvertical:'bakery'}),{status:'matched',vertical:'food-beverage',subvertical:'bakery / patisserie',matched:true,reason:null});
+  for (const label of ['burger shop','burger joint','fast food restaurant','fast casual restaurant','quick service restaurant','QSR']) {
+    assert.deepEqual(resolveBusinessTaxonomy({vertical:'restaurant',subvertical:label}),{status:'matched',vertical:'food-beverage',subvertical:'quick service / QSR',matched:true,reason:null});
+  }
   const custom=resolveBusinessTaxonomy({vertical:'food-beverage',subvertical:'fermentation lab'});
   assert.equal(custom.status,'needs-research');
   assert.equal(custom.vertical,'food-beverage');
