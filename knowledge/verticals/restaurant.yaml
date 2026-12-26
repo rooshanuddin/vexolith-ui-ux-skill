@@ -1,3 +1,5 @@
+# Legacy restaurant deep-dive profile. Canonical taxonomy is food-beverage.
+# Load alongside knowledge/verticals/food-beverage.yaml; never use as a separate vertical.
 vertical: restaurant
 primary_conversion: reservation_order_or_visit
 secondary_conversions: [menu_view, directions, event_inquiry]
@@ -17,7 +19,7 @@ visual_direction:
   emphasis: hospitality_photography_and_clear_local_information
   imagery: real_dishes_interiors_and_people_with_permission
   motion: restrained_cinematic_reveals_and_fast_navigation
-webgl: mandatory_business_specific_threejs_scene
+webgl: mandatory_business_specific_threejs_scene_supporting_the_guest_story_not_replacing_food_imagery_or_conversion
 avoid:
   - inaccessible_pdf_only_menu
   - hidden_hours_or_location
