@@ -78,6 +78,8 @@ const requiredPaths = [
   'knowledge/verticals/developer-tool.yaml',
   'knowledge/verticals/fashion.yaml',
   'knowledge/verticals/restaurant.yaml',
+  'knowledge/verticals/food-beverage.yaml',
+  'knowledge/business-visual-dna/restaurant-design-brain.md',
   'knowledge/verticals/custom.yaml',
   'knowledge/verticals/real-estate.yaml',
   'knowledge/business-visual-dna/system.md',
@@ -129,6 +131,8 @@ for (const [label, marker] of [
   ['evidence-backed production gate', 'vexolith.release.evaluate'],
   ['post-production marketplace route', 'vexolith.distribution.readiness'],
   ['owner discovery checkpoint', 'conduct a short owner-discovery checkpoint'],
+  ['restaurant design brain routing', 'restaurant-design-brain.md'],
+  ['canonical food-beverage profile routing', 'food-beverage.yaml'],
   ['explicit creative-direction approval', 'I APPROVE VEXOLITH DIRECTION'],
   ['isolated benchmark protocol', 'A benchmark run is a new experiment'],
   ['no fabricated official marketplace status', 'Never mark a submission as submitted, approved, or published']
