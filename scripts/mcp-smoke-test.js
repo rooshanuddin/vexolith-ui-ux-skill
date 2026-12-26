@@ -525,16 +525,6 @@ async function main() {
       }),
       /require projectId and the approved creative-direction version/
     );
-    const threeStack = await callTool(34, 'vexolith.3d.stack.recommend', {
-      projectId: 'mcp-smoke-ready-dna',
-      version: 1,
-      visualMedium: 'live-3d',
-      framework: 'react', sceneIntent: 'product-showcase',
-      complexity: 'moderate', assetType: 'procedural', features: []
-    });
-    assert.ok(threeStack.recommendations.some(item => item.id === 'three'));
-    assert.ok(threeStack.recommendations.some(item => item.id === 'react-three-fiber'));
-    assert.ok(threeStack.warnings.some(item => item.includes('native document scrolling')));
 
     const contrast = await callTool(19, 'vexolith.design.contrast', {
       foreground: '#000000', background: '#ffffff'
@@ -765,6 +755,17 @@ async function main() {
     assert.equal(approved.ok, true);
     assert.equal(approved.document.status, 'approved');
     assert.equal(approved.document.selectedDirectionId, 'editorial-bakery');
+
+    const threeStack = await callTool(34, 'vexolith.3d.stack.recommend', {
+      projectId: 'mcp-smoke-ready-dna',
+      version: 1,
+      visualMedium: 'live-3d',
+      framework: 'react', sceneIntent: 'product-showcase',
+      complexity: 'moderate', assetType: 'procedural', features: []
+    });
+    assert.ok(threeStack.recommendations.some(item => item.id === 'three'));
+    assert.ok(threeStack.recommendations.some(item => item.id === 'react-three-fiber'));
+    assert.ok(threeStack.warnings.some(item => item.includes('native document scrolling')));
 
     await assert.rejects(
       callTool(102, 'vexolith.visual-critic.evaluate', {
