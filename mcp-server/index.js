@@ -13,7 +13,7 @@ const { Server } = require('@modelcontextprotocol/sdk/server');
 const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');
 const { createGene, createGenome, mutateGenome, breedGenomes, scoreFitness } = require('../design-genome/engine/genome');
 const z = require('zod');
-const { ProjectStore, transitionProject, addReference, recordSubmission, addDecision, createBusinessVisualDNA, resolveBusinessTaxonomy, validateBusinessVisualDNA, getVerticalPolicy, evaluateWebGLNeed, evaluateContrast, validateTokenSystem, validatePageArchitecture, validateMotionPlan, evaluateReleaseReadiness, getDistributionTargets, evaluateDistributionReadiness, verifyEvidenceFile, PHASES, VERTICALS, getDesignPlaybook, buildDesignBrainPlan, listDesignBrainCatalog } = require('../packages/core');
+const { ProjectStore, transitionProject, addReference, recordSubmission, addDecision, createBusinessVisualDNA, resolveBusinessTaxonomy, validateBusinessVisualDNA, getVerticalPolicy, evaluateWebGLNeed, evaluateContrast, validateTokenSystem, validatePageArchitecture, validateMotionPlan, evaluateReleaseReadiness, getDistributionTargets, evaluateDistributionReadiness, verifyEvidenceFile, PHASES, VERTICALS, getDesignPlaybook, buildDesignBrainPlan, listDesignBrainCatalog, evaluateVisualQuality } = require('../packages/core');
 const projectStore = new ProjectStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
 const { captureReference } = require('../reference-engine/capture');
 const { auditLocalPage } = require('../reference-engine/local-audit');
@@ -1523,6 +1523,15 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         },
         required: ['input']
       }
+    },
+    {
+      name: 'vexolith.visual-critic.evaluate',
+      description: 'Evaluate the rendered site using ten visual/UX craft dimensions. Verify SHA-256 hashes for desktop, tablet, mobile and reduced-motion screenshots under the project root; reject self-review; require evidence-backed scores, repair directives and acceptance criteria; return pass, repair_required or blocked plus prioritised repairs. Reviewer identity remains host-asserted.',
+      inputSchema: {
+        type: 'object',
+        properties: { review: { type: 'object' } },
+        required: ['review']
+      }
     }
   ]
 }));
@@ -1564,6 +1573,7 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
     case 'vexolith.benchmark.run.append': return vexolithBenchmarkRunAppend(args);
     case 'vexolith.benchmark.run.verify': return vexolithBenchmarkRunVerify(args);
     case 'vexolith.design-brain.plan': return vexolithCoreResult({ ok: true, ...buildDesignBrainPlan(args.input) });
+    case 'vexolith.visual-critic.evaluate': return vexolithCoreResult({ ok: true, quality: evaluateVisualQuality(args.review, { projectRoot: process.env.VEXOLITH_PROJECT_ROOT || process.cwd() }) });
     case 'vexolith.decision.add': return vexolithDecisionAdd(args);
     case 'vexolith.project.list': return vexolithProjectList(args);
     case 'vexolith.design.palette.recommend': return vexolithCoreResult({ ok: true, ...recommendPalettes(args) });
@@ -1586,6 +1596,6 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
 
 const transport = new StdioServerTransport();
 server.connect(transport);
-console.error('Vexolith MCP server running on stdio (48 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 35 shared-core)');
+console.error('Vexolith MCP server running on stdio (49 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 36 shared-core)');
 
 // MCP schemas defined at top of file

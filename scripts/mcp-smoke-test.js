@@ -240,7 +240,7 @@ async function main() {
     const listed = await request(2, 'tools/list', {});
     const tools = listed.result && listed.result.tools;
     assert.ok(Array.isArray(tools), 'MCP tools/list returned no tools');
-    assert.equal(tools.length, 48, 'Expected 48 MCP tools');
+    assert.equal(tools.length, 49, 'Expected 49 MCP tools');
     for (const name of [
       'vexolith.reference.capture',
       'vexolith.visual.audit',
@@ -276,7 +276,8 @@ async function main() {
       'vexolith.benchmark.run.create',
       'vexolith.benchmark.run.append',
       'vexolith.benchmark.run.verify',
-      'vexolith.design-brain.plan'
+      'vexolith.design-brain.plan',
+      'vexolith.visual-critic.evaluate'
     ]) {
       assert.ok(tools.some(tool => tool.name === name), 'Missing MCP tool: ' + name);
     }
@@ -440,6 +441,10 @@ async function main() {
     assert.equal(blockedBrainPlan.status, 'draft-blocked');
     assert.equal(blockedBrainPlan.playbook.playbookStatus, 'specialized');
     assert.ok(blockedBrainPlan.readiness.gaps.length > 0);
+
+    const blockedVisualCritic = await callTool(102, 'vexolith.visual-critic.evaluate', { review: {} });
+    assert.equal(blockedVisualCritic.quality.status, 'blocked');
+    assert.ok(blockedVisualCritic.quality.errors.some(error => error.includes('reviewerId')));
 
     const motionSystem = await callTool(33, 'vexolith.motion.system.recommend', {
       framework: 'react', vertical: 'developer-tool', visualMedium: 'dom-css',
@@ -778,7 +783,7 @@ async function main() {
     assert.equal(runVerified.valid, true);
     assert.equal(runVerified.status, 'sealed');
 
-    console.log('Vexolith MCP smoke test passed: 48 tools, persisted creative direction proposal/approval, Business Visual DNA lifecycle, creative-direction validation/approval, rendered-design conformance, immutable benchmark runs, design and release gates, and provider readiness.');
+    console.log('Vexolith MCP smoke test passed: 49 tools, persisted creative direction proposal/approval, Business Visual DNA lifecycle, creative-direction validation/approval, rendered-design conformance, immutable benchmark runs, design and release gates, and provider readiness.');
   } finally {
     await new Promise(resolve => conformanceWebServer.close(() => resolve()));
     child.kill('SIGTERM');

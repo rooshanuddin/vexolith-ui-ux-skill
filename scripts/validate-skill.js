@@ -85,7 +85,9 @@ const requiredPaths = [
   'knowledge/business-visual-dna/experience-archetypes.json',
   'knowledge/design-brain/vertical-playbooks.json',
   'packages/core/design-brain.js',
+  'packages/core/visual-critic.js',
   'packages/core/test/design-brain.test.js',
+  'packages/core/test/visual-critic.test.js',
   'benchmarks/briefs/vertical-design-suite.json',
   'knowledge/business-visual-dna/research-protocol.md',
   'knowledge/business-visual-dna/reference-cases/motionsites-food-and-property.md',
@@ -135,6 +137,7 @@ for (const [label, marker] of [
   ['owner discovery checkpoint', 'conduct a short owner-discovery checkpoint'],
   ['explicit creative-direction approval', 'I APPROVE VEXOLITH DIRECTION'],
   ['Design Brain plan compiler', 'vexolith.design-brain.plan'],
+  ['independent evidence-backed visual critic', 'vexolith.visual-critic.evaluate']
   ['task-selected visual medium', 'Three.js is a first-class'],
   ['isolated benchmark protocol', 'A benchmark run is a new experiment'],
   ['no fabricated official marketplace status', 'Never mark a submission as submitted, approved, or published']

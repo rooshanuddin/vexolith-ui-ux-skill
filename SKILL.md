@@ -416,7 +416,7 @@ isolated per user/workspace, monitored, rate-limited, and tested.
 
 For visual products, follow the full browser proof workflow in knowledge/visual-craft/acceptance.md; a selector-only smoke test must be labelled functional, not visual QA.
 
-After implementation, run an independent rendered-design conformance review. The reviewer must
+After implementation, run an independent rendered-design conformance review and visual-quality critique. The reviewer must
 not be the implementation agent. Call `vexolith.design-conformance.evaluate` with the project ID,
 approved direction version, exact local development URL, implementation-agent ID, a distinct
 reviewer record, tested interaction/motion evidence and ten evidence-backed manual checks.
@@ -431,6 +431,13 @@ missing source file, same-agent self-review or design deviation must fail or blo
 The reviewer identity is supplied by the host and is not cryptographically authenticated by the
 MCP server. Preserve a trustworthy external review trail or require a genuine human/independent
 reviewer; do not treat two different strings as proof of two different people.
+
+After conformance capture, visually inspect the screenshots and call `vexolith.visual-critic.evaluate` with:
+- the approved direction hash and a reviewer distinct from the implementation agent;
+- SHA-256-verified screenshot paths for desktop, tablet, mobile and reduced-motion states;
+- ten evidence-backed 0–5 scores: business fit, originality, composition, typography, media quality, narrative, interaction, conversion UX, responsive craft, and accessibility/performance;
+- every visible defect with viewport, location, severity, repair directive and acceptance criterion.
+The critic passes only at 85/100 or above, with critical dimensions at 4/5 or above and no unresolved critical/high defects. A `repair_required` result is not accepted: implement the highest-priority fixes, re-capture the same states and review again. The reviewer ID is asserted by the host and does not cryptographically authenticate a person.
 
 Run existing checks first, then add task-specific tests:
 
@@ -568,7 +575,7 @@ Never mark complete when:
 - A "pass" is claimed without evidence.
 - Marketplace approval or compatibility is claimed without provider confirmation.
 
-A design score is not a substitute for release gates. A token heuristic is not an accessibility
+A visual-critic score is reviewer judgement backed by captured evidence, not an objective universal aesthetic truth or a substitute for release gates. A token heuristic is not an accessibility
 certification. A successful MCP handshake is not proof every tool has been tested.
 
 ## Output discipline
