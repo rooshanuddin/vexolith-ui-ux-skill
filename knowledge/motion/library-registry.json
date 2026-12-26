@@ -82,7 +82,10 @@
         "id": "GSAP Standard License",
         "class": "custom-free-commercial",
         "freeCommercial": true,
-        "permissiveOsi": false
+        "permissiveOsi": false,
+        "usageRestrictions": [
+          "The current GSAP Standard No Charge License permits commercial use on websites, web applications and digital interfaces, but prohibits using GSAP in tools that let users create, edit or manage visual animations in a way that competes with Webflow's visual animation builder without prior written consent."
+        ]
       },
       "install": "npm install gsap",
       "recommendedFor": [
@@ -92,9 +95,10 @@
         "motion-path"
       ],
       "notes": [
-        "The official repository states GSAP and all plugins are free for commercial use; this is a custom no-charge license, not MIT/Apache.",
         "Read the current standard license before use and retain required notices. Do not classify it as a permissive open-source dependency.",
-        "Use only when the timeline or plugin materially improves the result; avoid adding it alongside Motion for simple UI transitions."
+        "Use only when the timeline or plugin materially improves the result; avoid adding it alongside Motion for simple UI transitions.",
+        "The current GSAP Standard No Charge License permits commercial use on websites, web applications and digital interfaces, but prohibits using GSAP in tools that let users create, edit or manage visual animations in a way that competes with Webflow's visual animation builder without prior written consent.",
+        "This license is custom and revocable under its own terms; it is not an MIT/Apache permissive license."
       ]
     },
     {
@@ -556,7 +560,8 @@
         "Free components may be used in client websites/apps, but Commons Clause restricts selling, sublicensing or redistributing components and prohibits competing component-library use.",
         "Do not copy React Bits source into Vexolith or package it as part of Vexolith's own component/agent design system. Use it as inspiration or direct the agent to a specific component only after a project-scope license check.",
         "The site also sells Pro content; use only pages explicitly marked free."
-      ]
+      ],
+      "distribution": "copy-source"
     }
   ],
   "inspirationSources": [

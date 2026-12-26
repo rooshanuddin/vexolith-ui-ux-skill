@@ -1,6 +1,7 @@
 'use strict';
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
+const LEGACY_PHASES_V1 = Object.freeze(['brief', 'research', 'strategy', 'design', 'motion', 'implementation', 'verification', 'handoff', 'production', 'distribution']);
 
 const BUSINESS_VERTICAL_MATRIX = require('../../knowledge/business-visual-dna/vertical-matrix.json');
 const VERTICALS = Object.freeze([...new Set([
@@ -21,12 +22,13 @@ const PHASES = Object.freeze([
   'research',
   'strategy',
   'design',
+  'architecture',
   'motion',
   'implementation',
   'verification',
-  'handoff',
   'production',
-  'distribution'
+  'distribution',
+  'handoff'
 ]);
 
 const SUBMISSION_STATUSES = Object.freeze(['draft', 'prepared', 'submitted', 'in_review', 'approved', 'rejected', 'published', 'blocked']);
@@ -109,6 +111,28 @@ function validateReference(reference) {
     }
   }
   return true;
+}
+
+function migrateProject(project) {
+  assertObject(project, 'project');
+  if (project.schemaVersion === SCHEMA_VERSION) {
+    validateProject(project);
+    return project;
+  }
+  if (project.schemaVersion !== 1) {
+    throw new TypeError('unsupported project schemaVersion: ' + project.schemaVersion);
+  }
+  const oldPhaseIndex = LEGACY_PHASES_V1.indexOf(project.phase);
+  if (oldPhaseIndex < 0) throw new TypeError('legacy project.phase is invalid');
+  const next = JSON.parse(JSON.stringify(project));
+  const completed = new Set(Array.isArray(next.completedPhases) ? next.completedPhases : []);
+  completed.delete('handoff');
+  if (oldPhaseIndex >= LEGACY_PHASES_V1.indexOf('motion')) completed.add('architecture');
+  next.phase = next.phase === 'handoff' ? 'production' : next.phase;
+  next.completedPhases = PHASES.filter(phase => completed.has(phase));
+  next.schemaVersion = SCHEMA_VERSION;
+  validateProject(next);
+  return next;
 }
 
 function validateProject(project) {
@@ -240,6 +264,7 @@ module.exports = {
   createProject,
   validateReference,
   validateProject,
+  migrateProject,
   transitionProject,
   addReference,
   addDecision,

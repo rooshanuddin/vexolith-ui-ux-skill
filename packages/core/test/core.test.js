@@ -8,7 +8,7 @@ const path = require('node:path');
 
 const {
   createProject, validateReference, transitionProject, addReference, addArtifact,
-  ProjectStore, safeId, getVerticalPolicy, evaluateWebGLNeed, getReferencePriority, PHASES, addDecision
+  ProjectStore, safeId, getVerticalPolicy, evaluateWebGLNeed, getReferencePriority, PHASES, addDecision, migrateProject
 } = require('../index');
 
 test('creates a normalized project for a supported vertical', () => {
@@ -18,7 +18,7 @@ test('creates a normalized project for a supported vertical', () => {
   }, { now: () => '2026-12-23T12:00:00.000Z' });
   assert.equal(project.id, 'prime-n-tech');
   assert.equal(project.phase, 'brief');
-  assert.equal(project.schemaVersion, 1);
+  assert.equal(project.schemaVersion, 2);
 });
 
 test('rejects unknown verticals and missing business objectives', () => {
@@ -66,12 +66,12 @@ test('vertical policy is specific and rejects unknown categories', () => {
   assert.throws(() => getVerticalPolicy('generic'), /unsupported vertical/);
 });
 
-test('Three.js stays mandatory while readiness requires a performance budget and fallback', () => {
+test('WebGL/Three.js is recommended only when design value justifies its measured cost', () => {
   const constrained = evaluateWebGLNeed({
     storytellingValue: 1, spatialValue: 1, interactionValue: 1, brandValue: 1,
     performanceBudgetAvailable: false, fallbackAvailable: true
   });
-  assert.equal(constrained.required, true);
+  assert.equal(constrained.required, false);
   assert.equal(constrained.justified, true);
   assert.equal(constrained.ready, false);
   assert.equal(constrained.sceneComplexity, 'low');
@@ -81,9 +81,14 @@ test('Three.js stays mandatory while readiness requires a performance budget and
     storytellingValue: 0.9, spatialValue: 0.9, interactionValue: 0.8, brandValue: 0.9,
     performanceBudgetAvailable: true, fallbackAvailable: true
   });
-  assert.equal(ready.required, true);
+  assert.equal(ready.required, false);
   assert.equal(ready.justified, true);
   assert.equal(ready.ready, true);
+
+  const lowValue = evaluateWebGLNeed({ storytellingValue: 0.1, spatialValue: 0.1, interactionValue: 0.1, brandValue: 0.1 });
+  assert.equal(lowValue.required, false);
+  assert.equal(lowValue.justified, false);
+  assert.equal(lowValue.ready, true);
   assert.equal(ready.sceneComplexity, 'rich');
 });
 
@@ -127,10 +132,58 @@ test('project decisions are uniquely recorded with an audit trail', () => {
   }), /already exists/);
 });
 
-test('workflow phases continue through production readiness and distribution', () => {
-  assert.deepEqual(PHASES.slice(-2), ['production', 'distribution']);
+test('workflow phases match the documented 11-phase sequence', () => {
+  assert.deepEqual(PHASES, [
+    'brief', 'research', 'strategy', 'design', 'architecture',
+    'motion', 'implementation', 'verification', 'production', 'distribution', 'handoff'
+  ]);
   const project = createProject({ name: 'Release Test', vertical: 'saas', objective: 'Ship the product' });
   assert.throws(() => transitionProject(project, 'production'), /invalid phase transition/);
+  const research = transitionProject(project, 'research');
+  const strategy = transitionProject(research, 'strategy');
+  const design = transitionProject(strategy, 'design');
+  const architecture = transitionProject(design, 'architecture');
+  assert.equal(transitionProject(architecture, 'motion').phase, 'motion');
+});
+
+test('migrates v1 projects into the documented phase order without losing progress', () => {
+  const legacy = {
+    schemaVersion: 1, id: 'legacy-project', name: 'Legacy project',
+    vertical: 'saas', objective: 'Ship the product', audience: null, constraints: [],
+    phase: 'handoff',
+    completedPhases: ['brief', 'research', 'strategy', 'design', 'motion', 'implementation', 'verification'],
+    artifacts: {}, references: [], decisions: [], submissions: [], releaseReports: [],
+    createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-02T00:00:00.000Z'
+  };
+  const migrated = migrateProject(legacy);
+  assert.equal(migrated.schemaVersion, 2);
+  assert.equal(migrated.phase, 'production');
+  assert.ok(migrated.completedPhases.includes('architecture'));
+  assert.ok(!migrated.completedPhases.includes('handoff'));
+  assert.equal(legacy.schemaVersion, 1);
+});
+
+test('project store persists migrated legacy state on first read', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-migrate-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const file = path.join(root, '.vexolith', 'projects', 'old-project.json');
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  await fs.writeFile(file, JSON.stringify({
+    schemaVersion: 1, id: 'old-project', name: 'Old project', vertical: 'saas',
+    objective: 'Ship a product', audience: null, constraints: [],
+    phase: 'production',
+    completedPhases: ['brief', 'research', 'strategy', 'design', 'motion', 'implementation', 'verification', 'handoff'],
+    artifacts: {}, references: [], decisions: [], submissions: [], releaseReports: [],
+    createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-02T00:00:00.000Z'
+  }), 'utf8');
+  const store = new ProjectStore(root);
+  const loaded = await store.get('old-project');
+  assert.equal(loaded.schemaVersion, 2);
+  assert.equal(loaded.phase, 'production');
+  assert.ok(loaded.completedPhases.includes('architecture'));
+  assert.ok(!loaded.completedPhases.includes('handoff'));
+  const persisted = JSON.parse(await fs.readFile(file, 'utf8'));
+  assert.equal(persisted.schemaVersion, 2);
 });
 
 test('project store lists valid records with optional vertical and phase filters', async (t) => {

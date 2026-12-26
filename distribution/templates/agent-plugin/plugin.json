@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "vexolith",
-  "version": "2.2.0-alpha.1",
-  "description": "Evidence-driven design engineering for coding agents: research, architecture, motion, validation, browser capture and release gates. Includes local-only browser visual audit.",
+  "version": "2.5.0-alpha.1",
+  "description": "Business-aware design engineering Skill and local MCP server with Business Visual DNA, responsive design contracts, motion systems, mandatory business-specific Three.js, browser evidence, accessibility and production gates.",
   "author": {
     "name": "Rooshan Uddin Shaikh",
     "url": "https://github.com/rooshanuddin"

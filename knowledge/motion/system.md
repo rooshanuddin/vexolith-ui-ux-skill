@@ -81,7 +81,7 @@ A normal marketing page should use a layered motion grammar:
 6. **Exit/route:** preserve continuity with a small transition, not a full-page curtain for every route.
 7. **Ambient:** limit to one meaningful ambient layer and pause it when hidden or when reduced motion is enabled.
 
-A dashboard or enterprise app should prioritize state, focus, loading and feedback over cinematic scroll animation. Its required Three.js scene should explain a real system, workflow, data relationship or product model rather than add cinematic noise. Motion is not a visual theme applied equally to every product.
+A dashboard or enterprise app should prioritize state, focus, loading and feedback over cinematic scroll animation. Its selected signature medium should explain a real system, workflow, data relationship or product model rather than add cinematic noise. Use a live Three.js scene only when the approved medium is live-3d. Motion is not a visual theme applied equally to every product.
 
 ## 6. Implementation engine decision
 
@@ -89,7 +89,7 @@ Choose one primary DOM motion engine per page/app and a Three.js renderer for th
 - **CSS transitions/keyframes:** default for small hover, focus, press and simple state changes.
 - **Web Animations API:** imperative browser-native animation with no extra runtime package.
 - **Motion:** React/DOM choreography, gestures, layout changes and scroll-linked animation.
-- **GSAP:** detailed cross-element timelines, scroll orchestration, SVG morphing or motion paths when its additional control is justified. It is free for commercial use under the GSAP Standard License; it is not an MIT/Apache substitute.
+- **GSAP:** detailed cross-element timelines, scroll orchestration, SVG morphing or motion paths when its additional control is justified. Its Standard No Charge License permits commercial use on websites, web applications and digital interfaces, but prohibits use in tools that let users create, edit or manage visual animations in a way that competes with Webflow-style animation builders without prior written permission. It is a custom license, not an MIT/Apache substitute. Declare `hasVisualAnimationBuilder` before recommending it.
 - **Theatre.js Core:** authored keyframe/timeline choreography for 3D or DOM; Studio remains a separate AGPL development tool.
 - **Lottie player:** short, pre-rendered vector animations where vector assets are properly licensed.
 - **Lenis:** optional smooth scrolling only when the product has a genuine reason; do not hijack native scroll.
@@ -140,7 +140,7 @@ Every non-trivial project produces:
 - Page-level choreography map.
 - Component interaction-state map.
 - Motion library selection with versions, licenses and why alternatives were rejected.
-- 3D scene specification, if applicable.
+- A selected visual-medium specification for every visual website/product experience, including business purpose, signature moment, assets, performance budget, fallback and reduced-motion behavior. Only include a live Three.js scene specification when the approved medium is live-3d. Other media require their own asset/rendering and failure contract. Non-visual deliverables must record why the visual-medium gate is not applicable.
 - Reduced-motion, touch, keyboard and low-power behavior.
 - Performance budget and browser evidence.
 - A final `vexolith.motion.validate` report.

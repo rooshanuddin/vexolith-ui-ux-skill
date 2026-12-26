@@ -13,7 +13,7 @@ const { Server } = require('@modelcontextprotocol/sdk/server');
 const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');
 const { createGene, createGenome, mutateGenome, breedGenomes, scoreFitness } = require('../design-genome/engine/genome');
 const z = require('zod');
-const { ProjectStore, transitionProject, addReference, recordSubmission, addDecision, getVerticalPolicy, evaluateWebGLNeed, evaluateContrast, validateTokenSystem, validatePageArchitecture, validateMotionPlan, evaluateReleaseReadiness, getDistributionTargets, evaluateDistributionReadiness, PHASES, VERTICALS } = require('../packages/core');
+const { ProjectStore, transitionProject, addReference, recordSubmission, addDecision, createBusinessVisualDNA, resolveBusinessTaxonomy, validateBusinessVisualDNA, getVerticalPolicy, evaluateWebGLNeed, evaluateContrast, validateTokenSystem, validatePageArchitecture, validateMotionPlan, evaluateReleaseReadiness, getDistributionTargets, evaluateDistributionReadiness, verifyEvidenceFile, PHASES, VERTICALS, getDesignPlaybook, buildDesignBrainPlan, listDesignBrainCatalog, evaluateVisualQuality } = require('../packages/core');
 const projectStore = new ProjectStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
 const { captureReference } = require('../reference-engine/capture');
 const { auditLocalPage } = require('../reference-engine/local-audit');
@@ -21,6 +21,10 @@ const { recommendPalettes, recommendMotion, listVisualCatalog } = require('../pa
 const { recommendMotionStack, recommend3DStack, recommendMotionSystem, listMotionLibraries } = require('../packages/core/motion-architecture');
 const businessVerticalMatrix = require('../knowledge/business-visual-dna/vertical-matrix.json');
 const experienceArchetypes = require('../knowledge/business-visual-dna/experience-archetypes.json');
+const { BenchmarkRunStore } = require('../packages/core/benchmark-runs');
+const { validateCreativeDirectionSet, approveCreativeDirectionSet, savePresentedCreativeDirectionSet, loadPresentedCreativeDirectionSet, loadApprovedCreativeDirectionSet, saveApprovedCreativeDirectionSet, readReadyBusinessVisualDNAArtifact } = require('../packages/core/creative-directions');
+const { validateDesignConformance } = require('../packages/core/design-conformance');
+const benchmarkRunStore = new BenchmarkRunStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
 
 // ============================================================================
 // Brand Kit Registry — every harness gets its own brand kit
@@ -97,7 +101,7 @@ function hexToRgb(hex) {
 const federationRegistry = {
   harnesses: new Map(),
   skills: new Map(),
-  version: '2.2.0-alpha.1',
+  version: require('./package.json').version,
 };
 
 function registerHarness(harnessId, harnessName, version = '1.0.0') {
@@ -390,8 +394,61 @@ async function vexolithReferenceAdd(args) {
   return vexolithCoreResult({ ok: true, project });
 }
 
+
+async function vexolithBusinessDnaCreate(args) {
+  const project = await projectStore.get(args.projectId);
+  if (!project) return vexolithCoreResult({ ok: false, error: 'project_not_found', projectId: args.projectId });
+  const existing = await projectStore.getBusinessVisualDNA(args.projectId);
+  if (existing) return vexolithCoreResult({ ok: false, error: 'business_visual_dna_already_exists', projectId: args.projectId });
+  const suppliedContext = {
+    name: project.name, vertical: project.vertical, audience: project.audience,
+    offer: project.objective, ...(args.businessContext || {})
+  };
+  const taxonomy = resolveBusinessTaxonomy(suppliedContext);
+  const canonicalContext = {
+    ...suppliedContext,
+    ...(taxonomy.vertical ? { vertical: taxonomy.vertical } : {}),
+    ...(taxonomy.status === 'matched' ? { subvertical: taxonomy.subvertical } : {})
+  };
+  const document = createBusinessVisualDNA({
+    projectId: args.projectId,
+    businessContext: canonicalContext
+  });
+  const saved = await projectStore.saveBusinessVisualDNA(args.projectId, document);
+  return vexolithCoreResult({
+    ok: true, document: saved, validation: validateBusinessVisualDNA(saved, { projectRoot: projectStore.projectRoot }),
+    artifactPath: 'docs/vexolith/' + args.projectId + '/business-visual-dna.json'
+  });
+}
+
+function vexolithBusinessDnaValidate(args) {
+  return vexolithCoreResult({ ok: true, validation: validateBusinessVisualDNA(args.document, { projectRoot: projectStore.projectRoot }) });
+}
+
+async function vexolithBusinessDnaSave(args) {
+  const saved = await projectStore.saveBusinessVisualDNA(args.projectId, args.document);
+  return vexolithCoreResult({
+    ok: true, document: saved, validation: validateBusinessVisualDNA(saved, { projectRoot: projectStore.projectRoot }),
+    artifactPath: 'docs/vexolith/' + args.projectId + '/business-visual-dna.json'
+  });
+}
+
+async function vexolithBusinessDnaGet(args) {
+  const document = await projectStore.getBusinessVisualDNA(args.projectId);
+  if (!document) return vexolithCoreResult({ ok: false, error: 'business_visual_dna_not_found', projectId: args.projectId });
+  return vexolithCoreResult({
+    ok: true, document, validation: validateBusinessVisualDNA(document, { projectRoot: projectStore.projectRoot }),
+    artifactPath: 'docs/vexolith/' + args.projectId + '/business-visual-dna.json'
+  });
+}
+
 function vexolithVerticalGet(args) {
-  return vexolithCoreResult({ ok: true, policy: getVerticalPolicy(args.vertical) });
+  return vexolithCoreResult({
+    ok: true,
+    policy: getVerticalPolicy(args.vertical),
+    taxonomy: resolveBusinessTaxonomy({ vertical: args.vertical, subvertical: args.subvertical }),
+    designPlaybook: getDesignPlaybook({ vertical: args.vertical, subvertical: args.subvertical })
+  });
 }
 
 function vexolithWebGLEvaluate(args) {
@@ -438,13 +495,17 @@ async function vexolithReleaseEvaluate(args) {
   const evaluation = evaluateReleaseReadiness(args.report);
   if (args.projectId) {
     await projectStore.update(args.projectId, draft => {
+      if (!Array.isArray(draft.releaseReports)) draft.releaseReports = [];
       draft.releaseReports.push({
         evaluatedAt: new Date().toISOString(),
+        deliverableType: args.report.deliverableType || 'visual_product',
+        nonVisualReason: args.report.nonVisualReason || null,
         productionReady: evaluation.productionReady,
         status: evaluation.status,
         errors: evaluation.errors,
         blocked: evaluation.blocked,
-        failures: evaluation.failures
+        failures: evaluation.failures,
+        notApplicable: evaluation.notApplicable
       });
     });
   }
@@ -501,6 +562,12 @@ async function vexolithVisualAudit(args) {
       linksWithoutAccessibleName: report.linksWithoutAccessibleName.length,
       buttonsWithoutAccessibleName: report.buttonsWithoutAccessibleName.length,
       duplicateIds: report.duplicateIds.length,
+      resolvedTokens: report.resolvedTokens,
+      loadedFonts: report.loadedFonts,
+      computedFontFamilies: report.computedFontFamilies,
+      visibleSectionIds: report.visibleSectionIds,
+      loadedAssetPaths: report.loadedAssetPaths,
+      essentialContentAvailableWithoutCanvas: report.essentialContentAvailableWithoutCanvas,
       screenshot: report.screenshot
     }])
   );
@@ -565,6 +632,243 @@ async function vexolithReferenceCapture(args) {
   });
 }
 
+
+
+// Creative direction is a versioned approval boundary. The host must call approve only
+// after the owner explicitly sends the exact confirmation text; the MCP server cannot
+// independently authenticate the speaker behind an agent tool call.
+async function requireReadyBusinessVisualDNA(projectId, expectedPath) {
+  const document = await projectStore.getBusinessVisualDNA(projectId);
+  if (!document) throw new Error('Persist Business Visual DNA before presenting or approving creative directions.');
+  const validation = validateBusinessVisualDNA(document, { projectRoot: projectStore.projectRoot });
+  if (!validation.valid || !validation.ready) {
+    throw new Error('Creative direction workflow requires ready Business Visual DNA: ' + [...validation.errors, ...validation.readinessGaps].join('; '));
+  }
+  const artifactPath = 'docs/vexolith/' + projectId + '/business-visual-dna.json';
+  if (expectedPath !== artifactPath) throw new Error('Creative directions must link to the canonical project Business Visual DNA artifact.');
+  return { document, validation, artifactPath };
+}
+
+function vexolithCreativeDirectionValidate(args) {
+  return vexolithCoreResult({ ok: true, validation: validateCreativeDirectionSet(args.document) });
+}
+
+async function vexolithCreativeDirectionPresent(args) {
+  await requireReadyBusinessVisualDNA(args.document.projectId, args.document.basedOnBusinessVisualDNA);
+  const result = await savePresentedCreativeDirectionSet(projectStore.projectRoot, args.document);
+  return vexolithCoreResult({
+    ok: true,
+    document: result.document,
+    artifact: { path: result.path, sha256: result.sha256, bytes: result.bytes },
+    status: 'presented'
+  });
+}
+
+async function vexolithCreativeDirectionApprove(args) {
+  const proposal = await loadPresentedCreativeDirectionSet(projectStore.projectRoot, args.projectId, args.version, args.proposalSha256);
+  await requireReadyBusinessVisualDNA(args.projectId, proposal.basedOnBusinessVisualDNA);
+  const approved = approveCreativeDirectionSet(proposal, {
+    directionId: args.directionId,
+    proposalSha256: args.proposalSha256,
+    approvedBy: args.approvedBy,
+    approvalText: args.approvalText,
+    userMessageReference: args.userMessageReference
+  });
+  const artifact = await saveApprovedCreativeDirectionSet(projectStore.projectRoot, approved);
+  return vexolithCoreResult({
+    ok: true,
+    document: approved,
+    artifact,
+    note: 'Approval text was recorded. The agent must only invoke this tool immediately after explicit owner approval; this tool does not authenticate the human speaker.'
+  });
+}
+
+async function vexolith3DStackRecommend(args) {
+  if (!args.projectId || !Number.isInteger(args.version) || args.version < 1) {
+    throw new Error('3D stack recommendations require projectId and the approved creative-direction version.');
+  }
+  if (args.visualMedium !== 'live-3d') {
+    throw new Error('Three.js stack recommendations are available only when the approved visual medium is live-3d.');
+  }
+  const approved = await loadApprovedCreativeDirectionSet(projectStore.projectRoot, args.projectId, args.version);
+  const direction = approved.directions.find(item => item.id === approved.selectedDirectionId);
+  if (!direction) throw new Error('The approved creative direction does not contain its selected direction.');
+  const dna = await readReadyBusinessVisualDNAArtifact(projectStore.projectRoot, args.projectId);
+  if (!dna.document.visualMedium || dna.document.visualMedium.id !== 'live-3d') {
+    throw new Error('The persisted ready Business Visual DNA does not select live-3d.');
+  }
+  if (!/three|webgl/i.test(String(direction.renderingApproach && direction.renderingApproach.mode || ''))) {
+    throw new Error('The frozen approved direction does not define a Three.js/WebGL rendering approach.');
+  }
+  return vexolithCoreResult({
+    ok: true,
+    approvedContract: { projectId: approved.projectId, version: approved.version, directionId: approved.selectedDirectionId, frozenHash: approved.frozenHash },
+    ...recommend3DStack(args)
+  });
+}
+
+async function vexolithDesignBrainPlan(args) {
+  const input = args.input || {};
+  const records = [
+    ...(Array.isArray(input.references) ? input.references.filter(item => item && item.evidenceStatus === 'observed') : []),
+    ...(Array.isArray(input.subverticalResearch?.competitorPatterns) ? input.subverticalResearch.competitorPatterns : [])
+  ];
+  const verifiedEvidence = [];
+  for (const [index, record] of records.entries()) {
+    if (!record || !record.artifactPath || !/^[a-f0-9]{64}$/i.test(record.sha256 || '')) {
+      throw new Error('Observed design reference ' + index + ' requires an artifactPath and SHA-256 digest.');
+    }
+    const verification = await verifyEvidenceFile(projectStore.projectRoot, record.artifactPath, record.sha256);
+    if (!verification.valid) {
+      throw new Error('Design Brain evidence verification failed for ' + record.artifactPath + ': ' + verification.reason);
+    }
+    verifiedEvidence.push({ path: record.artifactPath, sha256: verification.actualHash, bytes: verification.bytes });
+  }
+  return vexolithCoreResult({
+    ok: true,
+    ...buildDesignBrainPlan(input),
+    evidenceVerification: { valid: true, verifiedCount: verifiedEvidence.length, files: verifiedEvidence }
+  });
+}
+
+async function vexolithVisualCriticEvaluate(args) {
+  const review = args.review || {};
+  const approved = await loadApprovedCreativeDirectionSet(projectStore.projectRoot, review.projectId, review.version);
+  if (approved.frozenHash !== review.approvedDirectionSha256) {
+    throw new Error('Visual critic approvedDirectionSha256 does not match the persisted frozen direction.');
+  }
+  if (approved.selectedDirectionId !== review.selectedDirectionId) {
+    throw new Error('Visual critic selectedDirectionId does not match the persisted approved direction.');
+  }
+  return vexolithCoreResult({
+    ok: true,
+    quality: evaluateVisualQuality(review, { projectRoot: projectStore.projectRoot }),
+    approvedContract: {
+      projectId: approved.projectId,
+      version: approved.version,
+      directionId: approved.selectedDirectionId,
+      frozenHash: approved.frozenHash
+    }
+  });
+}
+
+async function vexolithDesignConformanceEvaluate(args) {
+  const approved = await loadApprovedCreativeDirectionSet(projectStore.projectRoot, args.projectId, args.version);
+  await requireReadyBusinessVisualDNA(args.projectId, approved.basedOnBusinessVisualDNA);
+  const selected = approved.directions.find(direction => direction.id === approved.selectedDirectionId);
+  if (!selected) throw new Error('The approved creative direction does not contain its selected direction.');
+  const expectedContract = {
+    id: approved.id,
+    version: approved.version,
+    sha256: approved.frozenHash,
+    requiredTokens: selected.designTokens,
+    requiredFonts: selected.requiredFonts,
+    requiredSectionIds: selected.requiredSectionIds,
+    requiredAssetPaths: selected.requiredAssetPaths,
+    requiredInteractionIds: selected.requiredInteractionIds,
+    requiredMotionSequenceIds: selected.requiredMotionSequenceIds
+  };
+
+  // The MCP server, not the implementation agent, captures the running local page and derives
+  // rendered facts from Playwright. Interactions/motion and manual review still require
+  // evidence supplied by the host/reviewer because this generic audit does not click every
+  // project-specific control or authenticate the reviewer.
+  const audited = await auditLocalPage({
+    url: args.url,
+    slug: args.slug || 'conformance-' + args.projectId + '-v' + args.version
+  }, {
+    projectRoot: projectStore.projectRoot
+  });
+  const captured = audited.report;
+  const screenshotAliases = {
+    desktop: 'desktop',
+    tablet: 'tablet',
+    mobile: 'mobile',
+    reducedMotion: 'reducedMotion'
+  };
+  const viewportEvidence = [];
+  for (const [id, sourceId] of Object.entries(screenshotAliases)) {
+    const item = captured.viewports[sourceId];
+    if (!item || !item.screenshot) {
+      viewportEvidence.push({ id, width: item?.viewport?.width, height: item?.viewport?.height });
+      continue;
+    }
+    const integrity = await verifyEvidenceFile(projectStore.projectRoot, item.screenshot);
+    viewportEvidence.push({
+      id,
+      width: item.viewport.width,
+      height: item.viewport.height,
+      path: item.screenshot,
+      sha256: integrity.valid ? integrity.actualHash : null
+    });
+  }
+  const desktop = captured.viewports.desktop;
+  const renderedFacts = {
+    resolvedTokens: desktop?.resolvedTokens || {},
+    loadedFonts: desktop?.loadedFonts || [],
+    computedFontFamilies: desktop?.computedFontFamilies || [],
+    visibleSectionIds: desktop?.visibleSectionIds || [],
+    loadedAssetPaths: desktop?.loadedAssetPaths || [],
+    testedInteractions: Array.isArray(args.testedInteractions) ? args.testedInteractions : [],
+    testedMotionSequences: Array.isArray(args.testedMotionSequences) ? args.testedMotionSequences : [],
+    essentialContentAvailableWithoutCanvas: desktop?.essentialContentAvailableWithoutCanvas === true
+  };
+  const browserAudit = {
+    consoleErrors: captured.consoleErrors || [],
+    failedRequests: captured.failedRequests || [],
+    blockedExternalRequests: captured.blockedExternalRequests || [],
+    viewports: Object.fromEntries(Object.entries(captured.viewports || {}).map(([id, item]) => [id, {
+      horizontalOverflow: item.document?.horizontalOverflow === true,
+      failedImages: item.failedImages?.length || 0,
+      duplicateIds: item.duplicateIds?.length || 0,
+      linksWithoutAccessibleName: item.linksWithoutAccessibleName?.length || 0,
+      buttonsWithoutAccessibleName: item.buttonsWithoutAccessibleName?.length || 0
+    }]))
+  };
+  const report = {
+    schemaVersion: 1,
+    contract: { id: approved.id, version: approved.version, sha256: approved.frozenHash },
+    implementationAgentId: args.implementationAgentId,
+    reviewer: args.reviewer,
+    viewportEvidence,
+    renderedFacts,
+    browserAudit,
+    manualChecks: Array.isArray(args.manualChecks) ? args.manualChecks : []
+  };
+  const evaluation = await validateDesignConformance(report, {
+    expectedContract,
+    projectRoot: projectStore.projectRoot
+  });
+  return vexolithCoreResult({
+    ok: true,
+    contract: { id: approved.id, version: approved.version, sha256: approved.frozenHash },
+    browserAudit: {
+      capturedAt: captured.capturedAt,
+      viewports: browserAudit.viewports,
+      consoleErrors: browserAudit.consoleErrors,
+      failedRequests: browserAudit.failedRequests,
+      blockedExternalRequests: browserAudit.blockedExternalRequests,
+      artifacts: audited.artifacts
+    },
+    conformance: evaluation
+  });
+}
+
+async function vexolithBenchmarkRunCreate(args) {
+  const created = await benchmarkRunStore.create(args.manifest);
+  return vexolithCoreResult({ ok: true, ...created });
+}
+
+async function vexolithBenchmarkRunAppend(args) {
+  const result = await benchmarkRunStore.append(args.benchmarkId, args.runId, args.event);
+  return vexolithCoreResult({ ok: true, ...result });
+}
+
+async function vexolithBenchmarkRunVerify(args) {
+  const result = await benchmarkRunStore.verify(args.benchmarkId, args.runId);
+  return vexolithCoreResult({ ok: true, ...result });
+}
+
 // MCP Server Setup
 // ============================================================================
 
@@ -581,7 +885,7 @@ const CallToolsRequestSchema = z.object({
 const server = new Server(
   {
     name: 'vexolith-ui-ux-skill',
-    version: '1.0.0'
+    version: require('./package.json').version
   },
   {
     capabilities: {
@@ -934,11 +1238,50 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.vertical.get',
-      description: 'Retrieve category-specific conversion defaults and mandatory business-specific Three.js scene guidance for any supported business vertical.',
+      description: 'Resolve a business vertical/subvertical and return its evidence-led design playbook, visitor priorities, conversion requirements and specialisation research gaps. Visual-medium choice remains business-task-led.',
       inputSchema: {
         type: 'object',
-        properties: { vertical: { type: 'string', enum: VERTICALS } },
+        properties: {
+          vertical: { type: 'string', enum: VERTICALS },
+          subvertical: { type: 'string' }
+        },
         required: ['vertical']
+      }
+    },
+    {
+      name: 'vexolith.business-dna.create',
+      description: 'Create and persist a structured Business Visual DNA draft from a saved project brief. Seeds the business context and leaves unresolved research and design fields explicit.',
+      inputSchema: {
+        type: 'object',
+        properties: { projectId: { type: 'string' }, businessContext: { type: 'object' } },
+        required: ['projectId']
+      }
+    },
+    {
+      name: 'vexolith.business-dna.validate',
+      description: 'Validate a Business Visual DNA document, separating structural errors from readiness gaps and enforcing evidence labels, competitor/exemplar research, Three.js, DOM, responsive, rights and performance contracts.',
+      inputSchema: {
+        type: 'object',
+        properties: { document: { type: 'object' } },
+        required: ['document']
+      }
+    },
+    {
+      name: 'vexolith.business-dna.save',
+      description: 'Save or update a valid Business Visual DNA artifact under docs/vexolith/<projectId>/ and register it with the project. Ready/approved status is blocked until all readiness requirements pass.',
+      inputSchema: {
+        type: 'object',
+        properties: { projectId: { type: 'string' }, document: { type: 'object' } },
+        required: ['projectId', 'document']
+      }
+    },
+    {
+      name: 'vexolith.business-dna.get',
+      description: 'Load the persisted Business Visual DNA artifact and its validation/readiness report for a project.',
+      inputSchema: {
+        type: 'object',
+        properties: { projectId: { type: 'string' } },
+        required: ['projectId']
       }
     },
     {
@@ -994,7 +1337,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         vertical: { type: 'string' }, tags: { type: 'array', items: { type: 'string' } },
         triggers: { type: 'array', items: { type: 'string', enum: ['load','scroll','hover','focus','click','pointer','time','state'] } },
         intensity: { type: 'string', enum: ['subtle','balanced','expressive'] },
-        framework: { type: 'string', enum: ['css','web-animations','motion','framer-motion','react-spring','javascript','threejs','canvas','view-transitions','css-scroll-timeline','css-sticky','auto'] },
+        framework: { type: 'string', enum: ['css','web-animations','motion','javascript','threejs','canvas','view-transitions','css-scroll-timeline','css-sticky','auto'] },
         reducedMotion: { type: 'string', enum: ['static','simplified'] }, limit: { type: 'integer', minimum: 1, maximum: 20 }
       } }
     },
@@ -1005,7 +1348,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.motion.system.recommend',
-      description: 'Build a task-aware motion design system with personality, semantic timing, page choreography, accessibility/performance contracts, library stack and a mandatory business-specific Three.js scene.',
+      description: 'Build a task-aware motion design system for the selected visual medium. Live Three.js is recommended only when the approved visitor task and business story justify spatial rendering. The legacy requires3D flag cannot select a medium; set visualMedium explicitly. Set hasVisualAnimationBuilder=true when users can visually create, edit or manage animations; this excludes GSAP under its Standard No Charge License restriction.',
       inputSchema: { type: 'object', properties: {
         framework: { type: 'string', enum: ['auto','vanilla','react','vue','svelte'] },
         purpose: { type: 'string' }, context: { type: 'array', items: { type: 'string' } },
@@ -1013,7 +1356,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         intensity: { type: 'string', enum: ['subtle','balanced','expressive'] },
         features: { type: 'array', items: { type: 'string' } },
         triggers: { type: 'array', items: { type: 'string', enum: ['load','scroll','hover','focus','click','pointer','time','state'] } },
-        motionFramework: { type: 'string', enum: ['css','web-animations','motion','framer-motion','react-spring','javascript','auto'] },
+        motionFramework: { type: 'string', enum: ['css','css-scroll-timeline','css-sticky','web-animations','motion','gsap','javascript','svg','canvas','threejs','view-transitions','auto'] },
+        visualMedium: { type: 'string', enum: ['live-3d','pre-rendered-3d','webgl-shader','video','photography','svg-canvas','dom-css'] },
         requires3D: { type: 'boolean' }, sceneIntent: { type: 'string' },
         sceneComplexity: { type: 'string', enum: ['low','moderate','high'] },
         assetType: { type: 'string', enum: ['procedural','gltf','shader','mixed'] },
@@ -1022,13 +1366,17 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         licensePolicy: { type: 'string', enum: ['permissive-only','free-commercial'] },
         productKind: { type: 'string', enum: ['website','app','component-library','template-marketplace','agent-tool','other'] },
         allowRestrictedComponents: { type: 'boolean' },
+        hasVisualAnimationBuilder: { type: 'boolean' },
         limit: { type: 'integer', minimum: 1, maximum: 20 }
       } }
     },
     {
       name: 'vexolith.3d.stack.recommend',
-      description: 'Recommend the mandatory framework-compatible Three.js/WebGL stack for a business-specific scene, with license metadata, optional add-ons, asset pipeline, fallback and performance warnings.',
+      description: 'Recommend a framework-compatible Three.js/WebGL stack only after the creative direction selects live-3d. Returns license metadata, optional add-ons, asset pipeline, fallback and performance warnings.',
       inputSchema: { type: 'object', properties: {
+        projectId: { type: 'string' },
+        version: { type: 'integer', minimum: 1 },
+        visualMedium: { type: 'string', enum: ['live-3d'] },
         framework: { type: 'string', enum: ['auto','vanilla','react','vue','svelte'] },
         sceneIntent: { type: 'string' },
         complexity: { type: 'string', enum: ['low','moderate','high'] },
@@ -1037,7 +1385,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         physics: { type: 'boolean' }, reducedMotion: { type: 'boolean' },
         licensePolicy: { type: 'string', enum: ['permissive-only','free-commercial'] },
         productKind: { type: 'string', enum: ['website','app','component-library','template-marketplace','agent-tool','other'] }
-      } }
+      }, required: ['projectId','version','visualMedium'] }
     },
     {
       name: 'vexolith.design.contrast',
@@ -1081,12 +1429,40 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.release.evaluate',
-      description: 'Evaluate production readiness from evidence-backed release gates; missing or unsupported gates remain blocked.',
+      description: 'Evaluate production readiness from evidence-backed release gates. Every visual website/product must pass the selected visual-medium gate; live-3d requires a passing Three.js scene gate, while other approved media require a reasoned not_applicable scene gate. Non-visual deliverables must explicitly document why both visual gates are not applicable.',
       inputSchema: {
         type: 'object',
         properties: {
           projectId: { type: 'string' },
-          report: { type: 'object' }
+          report: {
+            type: 'object',
+            properties: {
+              deliverableType: { type: 'string', enum: ['visual_website', 'visual_product', 'non_visual'] },
+              nonVisualReason: { type: 'string' },
+              visualMedium: {
+                type: 'object',
+                properties: {
+                  id: { type: 'string', enum: ['live-3d','pre-rendered-3d','webgl-shader','video','photography','svg-canvas','dom-css'] },
+                  rationale: { type: 'string' },
+                  businessPurpose: { type: 'string' },
+                  signatureMoment: { type: 'string' },
+                  fallback: { type: 'string' },
+                  mobileAdaptation: { type: 'string' },
+                  performanceBudget: {
+                    type: 'object',
+                    properties: {
+                      startupMs: { type: 'number', exclusiveMinimum: 0 },
+                      gpuMemoryMB: { type: 'number', exclusiveMinimum: 0 },
+                      maxDpr: { type: 'number', exclusiveMinimum: 0 },
+                      drawCalls: { type: 'number', exclusiveMinimum: 0 },
+                      assetWeightMB: { type: 'number', exclusiveMinimum: 0 }
+                    }
+                  }
+                }
+              },
+              gates: { type: 'object' }
+            }
+          }
         },
         required: ['report']
       }
@@ -1146,6 +1522,156 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         },
         required: ['performanceBudgetAvailable', 'fallbackAvailable']
       }
+    },
+    {
+      name: 'vexolith.creative-direction.validate',
+      description: 'Validate at least two materially different creative directions against the Business Visual DNA and direction-set contract before presenting them to the owner.',
+      inputSchema: { type: 'object', properties: { document: { type: 'object' } }, required: ['document'] }
+    },
+    {
+      name: 'vexolith.creative-direction.present',
+      description: 'Persist a versioned creative-direction proposal and verify its preview files and SHA-256 digests before it can be approved.',
+      inputSchema: { type: 'object', properties: { document: { type: 'object' } }, required: ['document'] }
+    },
+    {
+      name: 'vexolith.creative-direction.approve',
+      description: 'Record an explicit owner selection, freeze the approved creative direction snapshot by SHA-256 and persist a versioned artifact. Invoke only after receiving the exact owner confirmation; this tool cannot authenticate the speaker.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          projectId: { type: 'string' },
+          version: { type: 'integer', minimum: 1 },
+          directionId: { type: 'string' },
+          proposalSha256: { type: 'string' },
+          approvedBy: { type: 'string' },
+          approvalText: { type: 'string' },
+          userMessageReference: { type: 'string' }
+        },
+        required: ['projectId', 'version', 'directionId', 'proposalSha256', 'approvedBy', 'approvalText', 'userMessageReference']
+      }
+    },
+    {
+      name: 'vexolith.design-conformance.evaluate',
+      description: 'Load the persisted approved design contract, run the local Playwright audit, derive rendered tokens/fonts/sections/assets and browser failures, then compare the result with independent reviewer notes and interaction/motion evidence. The reviewer identity is an asserted host value, not cryptographic authentication.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          projectId: { type: 'string' },
+          version: { type: 'integer', minimum: 1 },
+          url: { type: 'string' },
+          slug: { type: 'string' },
+          implementationAgentId: { type: 'string' },
+          reviewer: { type: 'object' },
+          testedInteractions: { type: 'array', items: { type: 'object' } },
+          testedMotionSequences: { type: 'array', items: { type: 'object' } },
+          manualChecks: { type: 'array', items: { type: 'object' } }
+        },
+        required: ['projectId', 'version', 'url', 'implementationAgentId', 'reviewer', 'manualChecks']
+      }
+    },
+    {
+      name: 'vexolith.benchmark.run.create',
+      description: 'Create a fresh disposable benchmark project directory and immutable run manifest with model, host, Vexolith versions, exact prompt hash and an isolated append-only event log.',
+      inputSchema: { type: 'object', properties: { manifest: { type: 'object' } }, required: ['manifest'] }
+    },
+    {
+      name: 'vexolith.benchmark.run.append',
+      description: 'Append a hash-chained benchmark event. Events are append-only; sealed or aborted runs cannot be changed.',
+      inputSchema: {
+        type: 'object',
+        properties: { benchmarkId: { type: 'string' }, runId: { type: 'string' }, event: { type: 'object' } },
+        required: ['benchmarkId', 'runId', 'event']
+      }
+    },
+    {
+      name: 'vexolith.benchmark.run.verify',
+      description: 'Verify benchmark manifest validity, fresh-project isolation and the hash chain of all recorded run events.',
+      inputSchema: {
+        type: 'object',
+        properties: { benchmarkId: { type: 'string' }, runId: { type: 'string' } },
+        required: ['benchmarkId', 'runId']
+      }
+    },
+    {
+      name: 'vexolith.design-brain.plan',
+      description: 'Compile the business brief, vertical playbook, visitor journey, Taste, observed reference cards, proposed creative direction, assets, visual-medium decision, motion and responsive rules into a Vexolith-owned implementation contract. Returns concrete readiness gaps; it does not invent missing facts or claim visual quality from a complete schema.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          input: {
+            type: 'object',
+            properties: {
+              business: { type: 'object' },
+              experience: { type: 'object' },
+              subverticalResearch: { type: 'object', properties: {
+                businessModelDifferentiation: { type: 'string' },
+                decisionCriteria: { type: 'array', items: { type: 'string' } },
+                customerProof: { type: 'array', items: { type: 'string' } },
+                uniqueJourney: { type: 'string' },
+                conversionDifference: { type: 'string' },
+                mobileJourney: { type: 'string' },
+                antiPatterns: { type: 'array', items: { type: 'string' } },
+                competitorsUnavailableReason: { type: 'string' },
+                competitorPatterns: { type: 'array', items: { type: 'object', properties: {
+                  url: { type: 'string' },
+                  evidenceStatus: { type: 'string', enum: ['observed'] },
+                  artifactPath: { type: 'string' },
+                  sha256: { type: 'string' },
+                  observedMechanic: { type: 'string' },
+                  visitorNeed: { type: 'string' },
+                  transferablePattern: { type: 'string' },
+                  originalAdaptation: { type: 'string' }
+                } } }
+              } },
+              direction: { type: 'object' },
+              references: {
+                type: 'array',
+                items: { type: 'object', properties: {
+                  url: { type: 'string' },
+                  evidenceStatus: { type: 'string', enum: ['observed','inferred','unavailable','unverified'] },
+                  artifactPath: { type: 'string' },
+                  sha256: { type: 'string' },
+                  observedMechanic: { type: 'string' },
+                  transferablePrinciple: { type: 'string' },
+                  originalAdaptation: { type: 'string' }
+                } }
+              },
+              taste: { type: 'object' },
+              medium: { type: 'object' },
+              assets: { type: 'array', items: { type: 'object' } },
+              motion: { type: 'object' },
+              responsive: { type: 'object' }
+            },
+            required: ['business']
+          }
+        },
+        required: ['input']
+      }
+    },
+    {
+      name: 'vexolith.visual-critic.evaluate',
+      description: 'Evaluate the rendered site using ten visual/UX craft dimensions. Verify SHA-256 hashes for desktop, tablet, mobile and reduced-motion screenshots under the project root; reject self-review; require evidence-backed scores, repair directives and acceptance criteria; return pass, repair_required or blocked plus prioritised repairs. Reviewer identity remains host-asserted.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          review: {
+            type: 'object',
+            properties: {
+              projectId: { type: 'string' },
+              version: { type: 'integer', minimum: 1 },
+              selectedDirectionId: { type: 'string' },
+              approvedDirectionSha256: { type: 'string' },
+              implementationAgentId: { type: 'string' },
+              reviewerId: { type: 'string' },
+              screenshots: { type: 'array', items: { type: 'object' } },
+              dimensions: { type: 'object' },
+              defects: { type: 'array', items: { type: 'object' } }
+            },
+            required: ['projectId','version','selectedDirectionId','approvedDirectionSha256','implementationAgentId','reviewerId']
+          }
+        },
+        required: ['review']
+      }
     }
   ]
 }));
@@ -1174,14 +1700,27 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
     case 'vexolith.project.advance': return vexolithProjectAdvance(args);
     case 'vexolith.reference.add': return vexolithReferenceAdd(args);
     case 'vexolith.vertical.get': return vexolithVerticalGet(args);
+    case 'vexolith.business-dna.create': return vexolithBusinessDnaCreate(args);
+    case 'vexolith.business-dna.validate': return vexolithBusinessDnaValidate(args);
+    case 'vexolith.business-dna.save': return vexolithBusinessDnaSave(args);
+    case 'vexolith.business-dna.get': return vexolithBusinessDnaGet(args);
     case 'vexolith.webgl.evaluate': return vexolithWebGLEvaluate(args);
+    case 'vexolith.creative-direction.validate': return vexolithCreativeDirectionValidate(args);
+    case 'vexolith.creative-direction.present': return vexolithCreativeDirectionPresent(args);
+    case 'vexolith.creative-direction.approve': return vexolithCreativeDirectionApprove(args);
+    case 'vexolith.design-conformance.evaluate': return vexolithDesignConformanceEvaluate(args);
+    case 'vexolith.benchmark.run.create': return vexolithBenchmarkRunCreate(args);
+    case 'vexolith.benchmark.run.append': return vexolithBenchmarkRunAppend(args);
+    case 'vexolith.benchmark.run.verify': return vexolithBenchmarkRunVerify(args);
+    case 'vexolith.design-brain.plan': return vexolithDesignBrainPlan(args);
+    case 'vexolith.visual-critic.evaluate': return vexolithVisualCriticEvaluate(args);
     case 'vexolith.decision.add': return vexolithDecisionAdd(args);
     case 'vexolith.project.list': return vexolithProjectList(args);
     case 'vexolith.design.palette.recommend': return vexolithCoreResult({ ok: true, ...recommendPalettes(args) });
     case 'vexolith.motion.recommend': return vexolithCoreResult({ ok: true, ...recommendMotion(args) });
-    case 'vexolith.design.catalog': return vexolithCoreResult({ ok: true, catalog: { ...listVisualCatalog(), libraries: listMotionLibraries(), businessVisualDNA: { verticals: businessVerticalMatrix.verticals, experienceArchetypes: experienceArchetypes.archetypes } } });
+    case 'vexolith.design.catalog': return vexolithCoreResult({ ok: true, catalog: { ...listVisualCatalog(), libraries: listMotionLibraries(), designBrain: listDesignBrainCatalog(), businessVisualDNA: { verticals: businessVerticalMatrix.verticals, experienceArchetypes: experienceArchetypes.archetypes } } });
     case 'vexolith.motion.system.recommend': return vexolithCoreResult({ ok: true, ...recommendMotionSystem(args) });
-    case 'vexolith.3d.stack.recommend': return vexolithCoreResult({ ok: true, ...recommend3DStack(args) });
+    case 'vexolith.3d.stack.recommend': return vexolith3DStackRecommend(args);
     case 'vexolith.design.contrast': return vexolithContrastCheck(args);
     case 'vexolith.design.tokens.validate': return vexolithTokenValidate(args);
     case 'vexolith.architecture.validate': return vexolithArchitectureValidate(args);
@@ -1197,6 +1736,6 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
 
 const transport = new StdioServerTransport();
 server.connect(transport);
-console.error('Vexolith MCP server running on stdio (36 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 23 shared-core)');
+console.error('Vexolith MCP server running on stdio (49 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 36 shared-core)');
 
 // MCP schemas defined at top of file

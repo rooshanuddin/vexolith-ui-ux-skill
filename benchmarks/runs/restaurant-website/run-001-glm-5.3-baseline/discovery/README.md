@@ -1,0 +1,1 @@
+The owner reports that the agent asked restaurant-specific questions before designing. The original transcript and exact answers were not supplied. Do not invent them. The next controlled run should preserve the exact discovery transcript and normalized answer fixture.

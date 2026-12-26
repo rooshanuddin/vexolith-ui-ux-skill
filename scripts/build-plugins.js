@@ -11,6 +11,7 @@ const ROOT_PACKAGE = require(path.join(ROOT, 'package.json'));
 
 const PROVIDERS = [
   { id: 'agent-plugin', template: 'agent-plugin', runtime: true, description: 'Portable local Agent Plugin for compatible local-stdio hosts.' },
+  { id: 'vscode-copilot', template: 'agent-plugin', runtime: true, description: 'VS Code Copilot Agent Plugin 1.0 bundle with a native Skill and bundled local MCP server.' },
   { id: 'qwen-code', template: 'qwen-code', runtime: true, description: 'Qwen Code distribution of the portable Agent Plugin format.' },
   { id: 'openai-skills', template: 'openai-skills', runtime: false, description: 'Skills-only OpenAI directory draft; public MCP requires a separately deployed remote endpoint.' },
   { id: 'antigravity', template: 'antigravity', runtime: true, description: 'Native Google Antigravity plugin package.' },
@@ -92,10 +93,22 @@ async function buildProvider(provider) {
   await copyDirectory(template, output);
   await copySkill(output);
 
+  if (provider.id === 'opencode') {
+    const defaultSkillRoot = path.join(output, 'skills', 'vexolith');
+    const nativeSkillRoot = path.join(output, 'skills', 'vexolith-opencode');
+    await fs.rename(defaultSkillRoot, nativeSkillRoot);
+    const skillFile = path.join(nativeSkillRoot, 'SKILL.md');
+    const skillText = await fs.readFile(skillFile, 'utf8');
+    const updatedSkill = skillText.replace(/^name:\s*vexolith\s*$/m, 'name: vexolith-opencode');
+    if (updatedSkill === skillText) throw new Error('OpenCode bundle source Skill is missing the canonical name: vexolith frontmatter.');
+    await fs.writeFile(skillFile, updatedSkill, 'utf8');
+  }
+
   if (provider.id === 'qwen-code') {
     const portableTemplate = path.join(TEMPLATE_ROOT, 'agent-plugin');
     await fs.copyFile(path.join(portableTemplate, 'plugin.json'), path.join(output, 'plugin.json'));
     await fs.copyFile(path.join(portableTemplate, 'mcp.json'), path.join(output, 'mcp.json'));
+    await fs.copyFile(path.join(portableTemplate, 'mcp-bootstrap.js'), path.join(output, 'mcp-bootstrap.js'));
   }
 
   if (provider.runtime) {
@@ -105,7 +118,7 @@ async function buildProvider(provider) {
     await fs.copyFile(await ensureExists('LICENSE'), path.join(output, 'LICENSE'));
   }
 
-  if (provider.id === 'agent-plugin' || provider.id === 'qwen-code') {
+  if (provider.id === 'agent-plugin' || provider.id === 'qwen-code' || provider.id === 'vscode-copilot') {
     await writeJson(path.join(output, 'plugin.json'), {
       $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json',
       name: 'vexolith',

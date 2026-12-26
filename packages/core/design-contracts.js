@@ -6,6 +6,10 @@ const CONTRAST_THRESHOLDS = Object.freeze({
   nonText: 3
 });
 
+const SUPPORTED_VISUAL_MEDIA = Object.freeze(['live-3d','pre-rendered-3d','webgl-shader','video','photography','svg-canvas','dom-css']);
+const isText = value => typeof value === 'string' && value.trim().length > 0;
+const isObject = value => !!value && typeof value === 'object' && !Array.isArray(value);
+
 const RELEASE_GATES = Object.freeze([
   'build',
   'runtime',
@@ -16,6 +20,8 @@ const RELEASE_GATES = Object.freeze([
   'reducedMotion',
   'security',
   'performance',
+  'threeDScene',
+  'visualMedium',
   'legal',
   'documentation',
   'support'
@@ -113,7 +119,7 @@ function validateTokenSystem(tokens) {
   if (!typography || typeof typography !== 'object' || Array.isArray(typography)) {
     errors.push('typography must be an object');
   } else if (!Object.keys(typography).length) {
-    warnings.push('typography roles are not defined');
+    errors.push('typography must define at least one role');
   } else {
     for (const [role, spec] of Object.entries(typography)) {
       const size = Number(spec && spec.sizePx);
@@ -134,7 +140,7 @@ function validateTokenSystem(tokens) {
   if (!spacing || typeof spacing !== 'object' || Array.isArray(spacing)) {
     errors.push('spacing must be an object');
   } else if (!Object.keys(spacing).length) {
-    warnings.push('spacing scale is not defined');
+    errors.push('spacing scale must define at least one role');
   } else {
     for (const [role, raw] of Object.entries(spacing)) {
       const numeric = typeof raw === 'number' ? raw : Number(String(raw).replace(/px$/, ''));
@@ -154,6 +160,7 @@ function validateTokenSystem(tokens) {
     if (motion.staticFallback !== true) {
       errors.push('motion.staticFallback must be true');
     }
+    if (!Object.keys(motion.durations || {}).length) errors.push('motion.durations must define at least one timing token');
     for (const [name, duration] of Object.entries(motion.durations || {})) {
       const value = Number(duration);
       if (!Number.isFinite(value) || value < 0 || value > 2000) {
@@ -162,7 +169,8 @@ function validateTokenSystem(tokens) {
     }
   }
 
-  if (!Object.keys(colors).length) warnings.push('color roles are not defined');
+  if (!Object.keys(colors).length) errors.push('colors must define at least one semantic role');
+  if (!pairs.length) errors.push('contrastPairs must include at least one real foreground/background pair');
   return { valid: errors.length === 0, errors, warnings, contrastChecks };
 }
 
@@ -184,6 +192,7 @@ function validatePageArchitecture(architecture) {
   const ids = new Set();
   let hasHero = false;
   let conversionFound = false;
+  let sceneSectionFound = false;
   for (const [index, section] of architecture.sections.entries()) {
     const prefix = 'sections[' + index + ']';
     if (!section || typeof section !== 'object') {
@@ -205,6 +214,9 @@ function validatePageArchitecture(architecture) {
       errors.push(prefix + '.rendering must be dom, canvas, or mixed');
     }
     if (section.type === 'hero') hasHero = true;
+    if (section.type === '3d-scene' || section.rendering === 'canvas' || section.rendering === 'mixed') {
+      sceneSectionFound = true;
+    }
     if (section.type === 'conversion' && Array.isArray(section.actions) &&
         section.actions.some(action => action && action.id === architecture.primaryConversion)) {
       conversionFound = true;
@@ -219,6 +231,52 @@ function validatePageArchitecture(architecture) {
   if (architecture.primaryConversion && !conversionFound) {
     errors.push('primaryConversion must match an action id in a conversion section');
   }
+
+  const selectedMedium = architecture.visualMedium;
+  const hasMediumContract = selectedMedium && typeof selectedMedium === 'object' && !Array.isArray(selectedMedium);
+  const mediumId = hasMediumContract ? String(selectedMedium.id || '') : null;
+  if (hasMediumContract) {
+    if (!SUPPORTED_VISUAL_MEDIA.includes(mediumId)) errors.push('visualMedium.id must be a registered medium');
+    for (const field of ['rationale','businessPurpose','fallback','mobileAdaptation']) {
+      if (typeof selectedMedium[field] !== 'string' || !selectedMedium[field].trim()) errors.push('visualMedium.' + field + ' is required');
+    }
+    if (['live-3d','webgl-shader'].includes(mediumId) &&
+        (!selectedMedium.performanceBudget || typeof selectedMedium.performanceBudget !== 'object')) {
+      errors.push('GPU-dependent visualMedium requires a measurable performanceBudget');
+    }
+  }
+  const scene = architecture.threeDScene;
+  const sceneRequired = !hasMediumContract || mediumId === 'live-3d';
+  if (!sceneRequired) {
+    if (scene && scene.status !== 'not_applicable') warnings.push('Three.js is present although the approved medium does not require it; justify the extra renderer or remove it.');
+    if (scene && scene.status === 'not_applicable' && !String(scene.notApplicableReason || '').trim()) errors.push('threeDScene.notApplicableReason is required when the selected visual medium does not use Three.js');
+  } else if (!scene || typeof scene !== 'object' || Array.isArray(scene)) {
+    errors.push('threeDScene is required when visualMedium selects live-3d (or when using the legacy architecture contract)');
+  } else {
+    for (const field of ['sectionId', 'businessPurpose', 'visualMetaphor', 'fallback']) {
+      if (typeof scene[field] !== 'string' || !scene[field].trim()) {
+        errors.push('threeDScene.' + field + ' is required');
+      }
+    }
+    if (scene.businessSpecific !== true) errors.push('threeDScene.businessSpecific must be true');
+    const renderer = String(scene.renderer || '').toLowerCase();
+    if (!['three.js', 'react-three-fiber', 'threlte'].includes(renderer)) {
+      errors.push('threeDScene.renderer must be three.js, react-three-fiber, or threlte');
+    }
+    if (!['static', 'simplified'].includes(scene.reducedMotion)) {
+      errors.push('threeDScene.reducedMotion must be static or simplified');
+    }
+    if (!scene.performanceBudget || typeof scene.performanceBudget !== 'object' ||
+        !Number.isFinite(Number(scene.performanceBudget.maxDpr)) ||
+        Number(scene.performanceBudget.maxDpr) < 1 || Number(scene.performanceBudget.maxDpr) > 2) {
+      errors.push('threeDScene.performanceBudget.maxDpr must be between 1 and 2');
+    }
+    const sceneSection = architecture.sections.find(section => section && section.id === scene.sectionId);
+    if (!sceneSection || !['canvas', 'mixed'].includes(sceneSection.rendering)) {
+      errors.push('threeDScene.sectionId must reference a canvas or mixed-rendering section');
+    }
+  }
+  if (sceneRequired && !sceneSectionFound) errors.push('architecture must include a real Three.js scene section (canvas or mixed rendering)');
   return { valid: errors.length === 0, errors, warnings };
 }
 
@@ -231,6 +289,7 @@ function validateMotionPlan(plan) {
   if (!Array.isArray(plan.sequences)) {
     return { valid: false, errors: ['sequences must be an array'], warnings };
   }
+  if (plan.sequences.length === 0) errors.push('motion plan must define at least one purposeful interaction or state sequence');
 
   const ids = new Set();
   for (const [index, sequence] of plan.sequences.entries()) {
@@ -243,7 +302,7 @@ function validateMotionPlan(plan) {
     else if (ids.has(sequence.id)) errors.push(prefix + '.id duplicates ' + sequence.id);
     else ids.add(sequence.id);
 
-    if (!['load', 'scroll', 'hover', 'click', 'pointer', 'time', 'state'].includes(sequence.trigger)) {
+    if (!['load', 'scroll', 'hover', 'focus', 'click', 'press', 'pointer', 'drag', 'touch', 'time', 'state', 'route', 'visibility', 'resize'].includes(sequence.trigger)) {
       errors.push(prefix + '.trigger is invalid');
     }
     const duration = Number(sequence.durationMs);
@@ -285,6 +344,11 @@ function evaluateReleaseReadiness(report) {
   const blocked = [];
   const failures = [];
   const gates = report && report.gates;
+  const deliverableType = report && report.deliverableType ? String(report.deliverableType) : 'visual_product';
+  const validDeliverableTypes = ['visual_website', 'visual_product', 'non_visual'];
+  if (!validDeliverableTypes.includes(deliverableType)) {
+    errors.push('deliverableType must be visual_website, visual_product, or non_visual');
+  }
   if (!gates || typeof gates !== 'object' || Array.isArray(gates)) {
     return {
       productionReady: false,
@@ -316,6 +380,94 @@ function evaluateReleaseReadiness(report) {
       blocked.push(id);
       continue;
     }
+    if (id === 'visualMedium' && deliverableType === 'non_visual') {
+      if (gate.status !== 'not_applicable') {
+        errors.push('non-visual deliverables must mark the visual-medium gate not_applicable.');
+        blocked.push(id);
+        continue;
+      }
+      if (!report.nonVisualReason || !String(report.nonVisualReason).trim()) {
+        errors.push('non-visual deliverables must include report.nonVisualReason before the visual-medium gate can be not_applicable');
+        blocked.push(id);
+        continue;
+      }
+    }
+    if (id === 'visualMedium' && deliverableType !== 'non_visual' && gate.status !== 'pass') {
+      errors.push('Visual deliverables require a passing visual-medium gate with an approved medium and rationale.');
+      blocked.push(id);
+      continue;
+    }
+    if (id === 'threeDScene' && deliverableType === 'non_visual' && gate.status !== 'not_applicable') {
+      errors.push('Non-visual deliverables must mark the Three.js scene gate not_applicable.');
+      blocked.push(id);
+      continue;
+    }
+    if (id === 'threeDScene' && gate.status === 'not_applicable') {
+      if (deliverableType === 'non_visual') {
+        if (!report.nonVisualReason || !String(report.nonVisualReason).trim()) {
+          errors.push('non-visual deliverables must include report.nonVisualReason before the Three.js gate can be not_applicable');
+          blocked.push(id);
+          continue;
+        }
+      } else {
+        const medium = report.visualMedium;
+        const mediumId = medium && String(medium.id || medium.mediumId || '');
+        if (mediumId === 'live-3d') {
+          errors.push('A live-3d visual medium cannot mark the Three.js scene not_applicable; a passing scene gate is required.');
+          blocked.push(id);
+          continue;
+        }
+        if (!SUPPORTED_VISUAL_MEDIA.includes(mediumId)) {
+          errors.push('A visual deliverable may omit the Three.js scene only when a valid non-live-3D medium is recorded in report.visualMedium.');
+          blocked.push(id);
+          continue;
+        }
+        if (!isText(medium.rationale) || !isText(medium.fallback) || !isText(medium.businessPurpose)) {
+          errors.push('A non-Three.js visual medium requires an evidence-backed rationale, businessPurpose and fallback.');
+          blocked.push(id);
+          continue;
+        }
+      }
+    }
+    if (id === 'visualMedium' && deliverableType !== 'non_visual' && gate.status === 'pass') {
+      const medium = report.visualMedium;
+      const mediumId = medium && String(medium.id || medium.mediumId || '');
+      if (!SUPPORTED_VISUAL_MEDIA.includes(mediumId)) {
+        errors.push('A visual deliverable must record a supported medium in report.visualMedium.');
+        blocked.push(id);
+        continue;
+      }
+      for (const field of ['rationale','businessPurpose','signatureMoment','fallback','mobileAdaptation']) {
+        if (!isText(medium[field])) {
+          errors.push('report.visualMedium.' + field + ' is required for visual deliverables.');
+          blocked.push(id);
+        }
+      }
+      if (['live-3d','webgl-shader'].includes(mediumId)) {
+        if (!isObject(medium.performanceBudget)) {
+          errors.push('GPU-dependent visual mediums require report.visualMedium.performanceBudget.');
+          blocked.push(id);
+        } else {
+          for (const field of ['startupMs','gpuMemoryMB','maxDpr','drawCalls','assetWeightMB']) {
+            const value = medium.performanceBudget[field];
+            if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+              errors.push('report.visualMedium.performanceBudget.' + field + ' must be a positive finite number.');
+              blocked.push(id);
+            }
+          }
+        }
+      }
+    }
+    if (id === 'threeDScene' && deliverableType !== 'non_visual' && report.visualMedium) {
+      const selectedMedium = String(report.visualMedium.id || report.visualMedium.mediumId || '');
+      if (selectedMedium === 'live-3d' && gate.status !== 'pass') {
+        errors.push('A live-3d visual medium requires a passing Three.js scene gate.');
+        blocked.push(id);
+      } else if (selectedMedium && selectedMedium !== 'live-3d' && gate.status !== 'not_applicable') {
+        errors.push('A non-live-3D visual medium must mark the Three.js scene gate not_applicable with a specific reason.');
+        blocked.push(id);
+      }
+    }
     if (gate.status === 'fail') failures.push(id);
     if (gate.status === 'blocked') blocked.push(id);
   }
@@ -334,6 +486,7 @@ function evaluateReleaseReadiness(report) {
 
 module.exports = {
   CONTRAST_THRESHOLDS,
+  SUPPORTED_VISUAL_MEDIA,
   RELEASE_GATES,
   parseHexColor,
   relativeLuminance,

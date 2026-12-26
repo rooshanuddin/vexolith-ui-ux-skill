@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "note": "The original user-supplied screenshots remain in the originating conversation attachments and are not duplicated in this public repository. Their original attachment names, pixel dimensions, formats and SHA-256 digests are recorded here and were verified against the mounted originals. For a self-contained benchmark export, include the exact originals in a private evidence archive; do not publish operational screenshots to a public repository without explicit authorization.",
+  "artifacts": [
+    {
+      "id": "owner-admin",
+      "path": "conversation-attachment:image(3).webp",
+      "role": "owner-operations-admin-screenshot",
+      "width": 1920,
+      "height": 1816,
+      "format": "WebP",
+      "sha256": "946c30a84b86447db85978e8ad4703619f3dbf6413e65abe3702fede44837882",
+      "evidenceClass": "observed"
+    },
+    {
+      "id": "public-website",
+      "path": "conversation-attachment:image(4).webp",
+      "role": "public-restaurant-website-full-page-screenshot",
+      "width": 707,
+      "height": 2047,
+      "format": "WebP",
+      "sha256": "fcf640ae79da67e4e6c72e257557589d3421f6ce883bb4d2edd3f18cf4798823",
+      "evidenceClass": "observed"
+    }
+  ]
+}

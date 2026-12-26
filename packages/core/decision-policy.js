@@ -4,16 +4,18 @@ const { VERTICALS } = require('./contracts');
 const BUSINESS_VERTICAL_MATRIX = require('../../knowledge/business-visual-dna/vertical-matrix.json');
 
 const VERTICAL_POLICY = Object.freeze({
-  agency: { motion: 'high', webgl: 'mandatory-business-specific-threejs-scene', primaryConversion: 'qualified-inquiry' },
-  freelancer: { motion: 'medium', webgl: 'mandatory-business-specific-threejs-scene', primaryConversion: 'contact' },
-  saas: { motion: 'medium', webgl: 'mandatory-business-specific-threejs-scene', primaryConversion: 'trial-or-demo' },
-  paas: { motion: 'medium-high', webgl: 'mandatory-business-specific-threejs-scene', primaryConversion: 'start-building' },
-  'developer-tool': { motion: 'medium-high', webgl: 'mandatory-business-specific-threejs-scene', primaryConversion: 'install-or-connect' },
-  fashion: { motion: 'editorial', webgl: 'mandatory-business-specific-threejs-scene', primaryConversion: 'purchase' },
-  restaurant: { motion: 'restrained', webgl: 'mandatory-business-specific-threejs-scene', primaryConversion: 'reservation-or-order' },
-  'real-estate': { motion: 'cinematic', webgl: 'mandatory-business-specific-threejs-scene', primaryConversion: 'property-inquiry-or-viewing' },
-  custom: { motion: 'brief-led', webgl: 'mandatory-business-specific-threejs-scene', primaryConversion: 'brief-led' }
+  agency: { motion: 'high', webgl: 'select-medium-from-business-task', primaryConversion: 'qualified-inquiry' },
+  freelancer: { motion: 'medium', webgl: 'select-medium-from-business-task', primaryConversion: 'contact' },
+  saas: { motion: 'medium', webgl: 'select-medium-from-business-task', primaryConversion: 'trial-or-demo' },
+  paas: { motion: 'medium-high', webgl: 'select-medium-from-business-task', primaryConversion: 'start-building' },
+  'developer-tool': { motion: 'medium-high', webgl: 'select-medium-from-business-task', primaryConversion: 'install-or-connect' },
+  fashion: { motion: 'editorial', webgl: 'select-medium-from-business-task', primaryConversion: 'purchase' },
+  restaurant: { motion: 'restrained', webgl: 'select-medium-from-business-task', primaryConversion: 'reservation-or-order' },
+  'real-estate': { motion: 'cinematic', webgl: 'select-medium-from-business-task', primaryConversion: 'property-inquiry-or-viewing' },
+  custom: { motion: 'brief-led', webgl: 'select-medium-from-business-task', primaryConversion: 'brief-led' }
 });
+
+const LEGACY_VERTICAL_CANONICAL=Object.freeze({agency:'agency-professional-services',freelancer:'agency-professional-services',saas:'saas-software',paas:'developer-tools','developer-tool':'developer-tools',fashion:'fashion-luxury',restaurant:'food-beverage'});
 
 const REFERENCE_PRIORITY = Object.freeze([
   { id: 'openrouter-universe', priority: 1, url: 'https://openrouter.ai/openrouter-universe' },
@@ -23,25 +25,25 @@ const REFERENCE_PRIORITY = Object.freeze([
 
 function getVerticalPolicy(vertical) {
   if (!VERTICALS.includes(vertical)) throw new TypeError('unsupported vertical: ' + vertical);
-  if (VERTICAL_POLICY[vertical]) {
-    return { vertical, ...VERTICAL_POLICY[vertical], threeDRequired: true };
-  }
-  const category = BUSINESS_VERTICAL_MATRIX.verticals.find(item => item.id === vertical);
-  if (!category) throw new TypeError('unsupported vertical policy: ' + vertical);
+  const canonicalVertical = LEGACY_VERTICAL_CANONICAL[vertical] || vertical;
+  const category = BUSINESS_VERTICAL_MATRIX.verticals.find(item => item.id === canonicalVertical);
+  const legacy = VERTICAL_POLICY[vertical];
+  if (!legacy && !category) throw new TypeError('unsupported vertical policy: ' + vertical);
   return {
     vertical,
-    motion: 'business-led',
-    webgl: 'mandatory-business-specific-threejs-scene',
-    threeDRequired: true,
-    primaryConversion: category.primaryConversions[0] || 'derive-from-brief',
-    businessVisualDNA: {
+    canonicalVertical,
+    ...(legacy || { motion: 'business-led', webgl: 'select-medium-from-business-task', primaryConversion: category.primaryConversions[0] || 'derive-from-brief' }),
+    threeDRequired: false,
+    threeDPreferredWhenJustified: true,
+    visualMediumPolicy: 'Select the medium from visitor task, story, verified assets, mobile constraints and measurable budgets.',
+    ...(category ? { businessVisualDNA: {
       label: category.label,
       subverticals: category.subverticals,
       visitorQuestions: category.visitorQuestions,
       evidenceTargets: category.evidenceTargets,
       threeDSceneIntents: category.threeDSceneIntents,
       avoid: category.avoid
-    }
+    } } : {})
   };
 }
 
@@ -67,21 +69,21 @@ function evaluateWebGLNeed(input = {}) {
     values.brandValue * 0.20;
   const budgetAvailable = input.performanceBudgetAvailable === true;
   const fallbackAvailable = input.fallbackAvailable === true;
-  const sceneComplexity = score >= 0.78 && budgetAvailable ? 'rich'
-    : score >= 0.45 && budgetAvailable ? 'moderate' : 'low';
-  const ready = budgetAvailable && fallbackAvailable;
-
+  const justified = score >= 0.45;
+  const sceneReady = !justified || (budgetAvailable && fallbackAvailable);
   return {
-    required: true,
-    justified: true,
-    ready,
+    required: false,
+    recommended: justified,
+    justified,
+    ready: sceneReady,
+    decision: justified ? 'threejs-eligible' : 'prefer-lighter-medium',
     score: Number(score.toFixed(2)),
-    sceneComplexity,
-    policy: 'Three.js is mandatory for every new visual website or product experience.',
+    sceneComplexity: !justified ? 'not-applicable' : !budgetAvailable ? 'low' : score >= 0.78 ? 'rich' : 'moderate',
+    policy: 'Select Three.js only when spatial storytelling, direct manipulation or business-specific scene value justifies its measured cost.',
     reasons: [
-      score < 0.45 ? 'Choose a compact, business-specific procedural Three.js scene; low visual complexity does not remove the scene requirement.' : null,
-      !budgetAvailable ? 'A performance budget is missing; keep the required scene low-complexity and block acceptance until the budget is recorded.' : null,
-      !fallbackAvailable ? 'A static poster and reduced-motion fallback are required before acceptance.' : null
+      !justified ? 'The supplied design-value scores do not justify a live Three.js renderer; compare photography, video, SVG/canvas or DOM-led alternatives.' : null,
+      justified && !budgetAvailable ? 'A performance budget is missing; Three.js is not ready for approval.' : null,
+      justified && !fallbackAvailable ? 'A meaningful static/reduced-motion fallback is required before approval.' : null
     ].filter(Boolean)
   };
 }

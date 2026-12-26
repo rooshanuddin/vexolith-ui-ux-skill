@@ -19,7 +19,10 @@ function validateInputs(input = {}) {
   if (!FRAMEWORKS.has(framework)) throw new TypeError('framework must be auto, vanilla, react, vue, or svelte');
   if (!LICENSE_POLICIES.has(licensePolicy)) throw new TypeError('licensePolicy must be permissive-only or free-commercial');
   if (!PRODUCT_KINDS.has(productKind)) throw new TypeError('productKind is invalid');
-  return { framework, licensePolicy, productKind };
+  if (input.hasVisualAnimationBuilder !== undefined && typeof input.hasVisualAnimationBuilder !== 'boolean') {
+    throw new TypeError('hasVisualAnimationBuilder must be a boolean when supplied');
+  }
+  return { framework, licensePolicy, productKind, hasVisualAnimationBuilder: input.hasVisualAnimationBuilder === true };
 }
 
 function frameworkMatches(library, framework) {
@@ -34,6 +37,12 @@ function licenseDecision(library, input) {
   }
   if (input.licensePolicy === 'permissive-only' && license.class !== 'permissive') {
     return { allowed: false, reason: 'The current license policy permits only MIT/Apache-style permissive licenses.' };
+  }
+  if (library.id === 'gsap' && input.hasVisualAnimationBuilder === true) {
+    return {
+      allowed: false,
+      reason: 'The GSAP Standard No Charge License excludes tools that let users create, edit, or manage visual animations in a way that competes with Webflow-style animation builders; obtain prior written permission or choose another engine.'
+    };
   }
   if (license.class === 'copyleft') {
     return { allowed: false, reason: 'Copyleft development tooling is excluded from the default install shortlist; review its obligations separately.' };
@@ -194,7 +203,7 @@ function recommend3DStack(input = {}) {
   const packageList = recommendations.flatMap(item => item.packages);
   const installation = recommendations.map(item => item.install).filter(Boolean);
   const warnings = [];
-  if (complexity === 'low') warnings.push('Three.js remains mandatory: use a small procedural scene, lower geometry/texture budgets and restrained motion rather than removing the renderer.');
+  if (complexity === 'low') warnings.push('Prefer the lightest implementation that satisfies the selected visual medium; do not add a 3D renderer when it does not improve the experience.');
   if (assetType === 'gltf' || assetType === 'mixed') warnings.push('Verify the GLB/GLTF model, textures, material maps and environment/HDRI licenses independently.');
   if (input.reducedMotion !== false) warnings.push('Provide a static scene poster and disable camera travel, pointer parallax and continuous object rotation under reduced motion.');
   warnings.push('Keep headings, labels, navigation, controls and essential product information in semantic DOM outside the canvas.');
@@ -202,8 +211,8 @@ function recommend3DStack(input = {}) {
   warnings.push('Keep native document scrolling. Synchronize camera state from scroll progress rather than capturing wheel/touch events.');
 
   return {
-    status: 'mandatory-threejs-architecture-shortlist-requires-asset-and-browser-validation',
-    requirement: 'A business-specific Three.js scene is mandatory for every new visual website or product experience.',
+    status: 'threejs-stack-shortlist-requires-an-approved-live-3d-medium',
+    requirement: 'Use this stack only after the creative direction selects live-3d and records its purpose, budget and fallback.',
     input: { framework: validated.framework, sceneIntent, complexity, assetType, features: [...features] },
     architecture: validated.framework === 'react'
       ? 'DOM-first React application with one lazy-loaded React Three Fiber canvas, scene components and accessible DOM controls.'
@@ -235,17 +244,21 @@ function recommendMotionSystem(input = {}) {
     reducedMotion: input.reducedMotion === false ? 'simplified' : 'static',
     limit: input.limit || 8
   });
+  const selectedMedium = String(input.visualMedium || 'unselected').toLowerCase();
+  const useThree = selectedMedium === 'live-3d';
+  const gpuMedium = useThree || selectedMedium === 'webgl-shader';
   const stack = recommendMotionStack({
     framework,
     purpose: input.purpose || '',
     context: input.context || [],
-    features: [...features, '3d'],
+    features: [...features, ...(gpuMedium ? ['3d'] : [])],
     licensePolicy: input.licensePolicy || 'free-commercial',
     productKind: input.productKind || 'website',
+    hasVisualAnimationBuilder: input.hasVisualAnimationBuilder === true,
     allowRestrictedComponents: input.allowRestrictedComponents === true,
     limit: 6
   });
-  const scene = recommend3DStack({
+  const scene = useThree ? recommend3DStack({
     framework,
     sceneIntent: input.sceneIntent || 'business-specific-experience',
     complexity: input.sceneComplexity || 'moderate',
@@ -253,9 +266,12 @@ function recommendMotionSystem(input = {}) {
     features: input.sceneFeatures || [],
     physics: input.physics === true,
     reducedMotion: input.reducedMotion
-  });
-  const threeDPolicyWarning = input.requires3D === false
-    ? 'A false requires3D input is overridden: Vexolith requires a business-specific Three.js scene for every new visual website or product experience.'
+  }) : null;
+  const supportedMedium = ['live-3d','pre-rendered-3d','webgl-shader','video','photography','svg-canvas','dom-css'].includes(selectedMedium);
+  const threeDPolicyWarning = !supportedMedium
+    ? (input.requires3D === true
+      ? 'The legacy requires3D flag cannot select Three.js. Record an evidence-backed visualMedium decision after creative direction approval.'
+      : 'Select and justify a visual medium before implementation; Vexolith does not assume Three.js by default.')
     : null;
 
   const personalityTokens = {
@@ -279,6 +295,7 @@ function recommendMotionSystem(input = {}) {
 
   return {
     status: 'motion-system-blueprint-requires-design-review',
+    visualMedium: selectedMedium,
     motionPersonality: personality,
     intensity,
     tokens: {
@@ -296,11 +313,14 @@ function recommendMotionSystem(input = {}) {
     motionShortlist,
     libraryStack: stack,
     threeDStack: scene,
-    threeDRequirement: { required: true, businessSpecific: true, userMustNotRequest: true },
+    threeDRequirement: { required: useThree, selected: useThree, businessSpecific: useThree, userMustNotRequest: false, reason: useThree ? 'Live Three.js was explicitly selected by the approved visual-medium decision.' : 'Three.js is not required for the selected medium; do not add it as decoration.' },
     policyWarnings: threeDPolicyWarning ? [threeDPolicyWarning] : [],
     choreography: [
       { id: 'page-entry', sequence: 'Short hero entrance; keep headline and primary action immediately available.', trigger: 'load', concurrency: 'low' },
-      { id: 'signature-scene', sequence: 'Render the required business-specific Three.js scene; synchronize one meaningful camera/object or model-state change with the business story and keep essential content in DOM.', trigger: 'load-or-scroll', concurrency: 'one-signature-sequence' },
+      { id: 'signature-experience', sequence: useThree
+        ? 'Render the approved business-specific Three.js scene; synchronize a meaningful model state with the business story and keep essential content in DOM.'
+        : 'Implement the approved visual medium (' + selectedMedium + ') only where it advances the story; keep essential content and conversion in semantic DOM.',
+        trigger: 'load-or-scroll', concurrency: 'one-signature-sequence' },
       { id: 'section-rhythm', sequence: 'Vary stillness, masks and small reveals; avoid a repeated fade-up on every section.', trigger: 'scroll', concurrency: 'one-section-group' },
       { id: 'micro-feedback', sequence: 'Use consistent hover, focus-visible, press and tap feedback for controls.', trigger: 'hover-focus-press', concurrency: 'immediate' },
       { id: 'route-state', sequence: 'Use a restrained crossfade/shared element only when it preserves context; retain direct navigation fallback.', trigger: 'route-or-state', concurrency: 'low' }

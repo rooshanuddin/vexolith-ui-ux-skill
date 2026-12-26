@@ -57,6 +57,66 @@ async function collectBrowserFacts(page) {
     const resources = performance.getEntriesByType('resource');
     const viewportWidth = window.innerWidth;
     const documentWidth = Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0);
+    const rootStyle = getComputedStyle(document.documentElement);
+    const resolvedTokens = {};
+    for (let index = 0; index < rootStyle.length; index += 1) {
+      const property = rootStyle[index];
+      if (property.startsWith('--')) {
+        const value = rootStyle.getPropertyValue(property).trim();
+        if (value) resolvedTokens[property] = value;
+      }
+    }
+    const loadedFonts = new Set();
+    if (document.fonts) {
+      document.fonts.forEach(font => {
+        if (font.status === 'loaded' && font.family) loadedFonts.add(font.family.replace(/^['"]|['"]$/g, ''));
+      });
+    }
+    const computedFontFamilies = new Set();
+    for (const selector of ['body', 'h1', 'h2']) {
+      const node = document.querySelector(selector);
+      if (node) {
+        const family = getComputedStyle(node).fontFamily.split(',')[0].trim().replace(/^['"]|['"]$/g, '');
+        if (family) computedFontFamilies.add(family);
+      }
+    }
+    const visibleSectionIds = [...document.querySelectorAll('section[id]')]
+      .filter(section => {
+        const rect = section.getBoundingClientRect();
+        const style = getComputedStyle(section);
+        return rect.width > 0 && rect.height > 0 && style.display !== 'none' &&
+          style.visibility !== 'hidden' && Number.parseFloat(style.opacity || '1') > 0.01;
+      })
+      .map(section => section.id);
+    const assetPaths = new Set();
+    const addLocalAsset = value => {
+      try {
+        const parsed = new URL(value, window.location.href);
+        if (parsed.origin === window.location.origin) assetPaths.add(parsed.pathname.replace(/^\/+/, ''));
+      } catch {}
+    };
+    for (const image of images) {
+      if (image.loaded) addLocalAsset(image.src);
+    }
+    for (const entry of resources) {
+      // Preserve same-origin resource evidence for fonts, CSS backgrounds, video, GLB/GLTF,
+      // textures and fetch-loaded scene assets. This is a resource inventory, not proof that
+      // each resource is semantically part of the approved design.
+      addLocalAsset(entry.name);
+    }
+    const canvases = [...document.querySelectorAll('canvas')];
+    const savedCanvasStyles = canvases.map(canvas => canvas.getAttribute('style'));
+    for (const canvas of canvases) canvas.style.setProperty('display', 'none', 'important');
+    const main = document.querySelector('main');
+    const mainText = clean(main?.innerText || '');
+    const mainHasHeading = !!main?.querySelector('h1,h2');
+    const mainHasAction = !!main?.querySelector('a[href],button,[role="button"],form,input[type="submit"]');
+    const essentialContentAvailableWithoutCanvas = !!main && mainText.length >= 20 && mainHasHeading && mainHasAction;
+    canvases.forEach((canvas, index) => {
+      if (savedCanvasStyles[index] === null) canvas.removeAttribute('style');
+      else canvas.setAttribute('style', savedCanvasStyles[index]);
+    });
+
     return {
       title: document.title,
       viewport: { width: viewportWidth, height: window.innerHeight },
@@ -76,6 +136,12 @@ async function collectBrowserFacts(page) {
       },
       headings,
       images,
+      resolvedTokens,
+      loadedFonts: [...loadedFonts].sort(),
+      computedFontFamilies: [...computedFontFamilies].sort(),
+      visibleSectionIds,
+      loadedAssetPaths: [...assetPaths].sort(),
+      essentialContentAvailableWithoutCanvas,
       linksWithoutAccessibleName: links.filter(link => !link.name),
       buttonsWithoutAccessibleName: buttons.filter(button => !button.name),
       duplicateIds: [...new Set(duplicateIds)],
@@ -94,6 +160,55 @@ async function collectBrowserFacts(page) {
       resourceTransferBytes: resources.reduce((sum, item) => sum + (item.transferSize || 0), 0)
     };
   });
+}
+
+
+async function walkPageForCapture(page, options = {}) {
+  const config = {
+    settleMs: Number.isFinite(options.settleMs) ? Math.max(0, options.settleMs) : 60,
+    stepRatio: Number.isFinite(options.stepRatio) ? Math.min(0.85, Math.max(0.25, options.stepRatio)) : 0.6,
+    maxSteps: Number.isFinite(options.maxSteps) ? Math.max(1, Math.min(240, Math.floor(options.maxSteps))) : 120
+  };
+  return page.evaluate(async ({ settleMs, stepRatio, maxSteps }) => {
+    const root = document.documentElement;
+    const previousScrollBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    const step = Math.max(240, Math.floor(window.innerHeight * stepRatio));
+    let steps = 0;
+    let height = Math.max(root.scrollHeight, document.body?.scrollHeight || 0);
+
+    const nextFrame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await nextFrame();
+
+    while (steps < maxSteps) {
+      height = Math.max(root.scrollHeight, document.body?.scrollHeight || 0);
+      const bottom = Math.max(0, height - window.innerHeight);
+      const current = Math.max(0, Math.round(window.scrollY));
+      if (current >= bottom - 2) break;
+
+      const next = Math.min(bottom, current + step);
+      window.scrollTo({ top: next, left: 0, behavior: 'auto' });
+      await nextFrame();
+      if (settleMs > 0) await new Promise(resolve => setTimeout(resolve, settleMs));
+      steps += 1;
+    }
+
+    height = Math.max(root.scrollHeight, document.body?.scrollHeight || 0);
+    const finalScrollY = Math.max(0, Math.round(window.scrollY));
+    const reachedBottom = finalScrollY + window.innerHeight >= height - 2;
+
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    await nextFrame();
+    root.style.scrollBehavior = previousScrollBehavior;
+
+    return {
+      steps,
+      reachedBottom,
+      documentHeight: height,
+      viewportHeight: window.innerHeight,
+      finalScrollY
+    };
+  }, config);
 }
 
 async function auditLocalPage(input, options = {}) {
@@ -118,10 +233,11 @@ async function auditLocalPage(input, options = {}) {
   const failedRequests = [];
   const blockedExternalRequests = [];
   const viewports = [
-    { id: 'desktop', width: 1440, height: 960, reducedMotion: 'no-preference' },
+    { id: 'desktop', width: 1440, height: 900, reducedMotion: 'no-preference' },
     { id: 'tablet', width: 768, height: 1024, reducedMotion: 'no-preference' },
-    { id: 'mobile', width: 390, height: 844, reducedMotion: 'reduce' },
-    { id: 'small-mobile', width: 360, height: 780, reducedMotion: 'reduce' }
+    { id: 'mobile', width: 390, height: 844, reducedMotion: 'no-preference' },
+    { id: 'small-mobile', width: 360, height: 780, reducedMotion: 'reduce' },
+    { id: 'reducedMotion', width: 1440, height: 900, reducedMotion: 'reduce' }
   ];
   const reports = {};
 
@@ -161,12 +277,19 @@ async function auditLocalPage(input, options = {}) {
     for (const viewport of viewports) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.emulateMedia({ reducedMotion: viewport.reducedMotion });
+      const capturePreparation = await walkPageForCapture(page, {
+        settleMs: 45,
+        stepRatio: 0.68,
+        maxSteps: 160
+      });
+      await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'auto' }));
       await page.waitForTimeout(120);
       const facts = await collectBrowserFacts(page);
       const screenshot = path.join(outputDir, viewport.id + '.png');
       await page.screenshot({ path: screenshot, fullPage: false, animations: 'disabled' });
       reports[viewport.id] = {
         ...facts,
+        capturePreparation,
         reducedMotion: viewport.reducedMotion,
         screenshot: path.relative(projectRoot, screenshot).replace(/\\/g, '/')
       };
@@ -174,10 +297,16 @@ async function auditLocalPage(input, options = {}) {
 
     const fullPageHeight = reports.desktop.document.height;
     let fullPageScreenshot = null;
+    let fullPagePreparation = null;
     if (fullPageHeight <= 16000) {
       const fullPath = path.join(outputDir, 'full-page.png');
-      await page.setViewportSize({ width: 1440, height: 960 });
+      await page.setViewportSize({ width: 1440, height: 900 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
+      fullPagePreparation = await walkPageForCapture(page, {
+        settleMs: 55,
+        stepRatio: 0.55,
+        maxSteps: 120
+      });
       await page.screenshot({ path: fullPath, fullPage: true, animations: 'disabled', timeout: 20000 });
       fullPageScreenshot = path.relative(projectRoot, fullPath).replace(/\\/g, '/');
     }
@@ -185,8 +314,8 @@ async function auditLocalPage(input, options = {}) {
     await context.close();
 
     const videoContext = await browser.newContext({
-      viewport: { width: 1440, height: 960 },
-      recordVideo: { dir: outputDir, size: { width: 1440, height: 960 } }
+      viewport: { width: 1440, height: 900 },
+      recordVideo: { dir: outputDir, size: { width: 1440, height: 900 } }
     });
     const videoPage = await videoContext.newPage();
     videoPage.on('console', message => {
@@ -208,16 +337,10 @@ async function auditLocalPage(input, options = {}) {
     });
     await videoPage.goto(url.toString(), { waitUntil: 'domcontentloaded', timeout: 30000 });
     await videoPage.evaluate(() => document.fonts ? document.fonts.ready : Promise.resolve());
-    await videoPage.evaluate(async () => {
-      const height = Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0);
-      const step = Math.max(480, Math.floor(window.innerHeight * 0.72));
-      const count = Math.min(14, Math.ceil(height / step));
-      for (let index = 0; index < count; index += 1) {
-        window.scrollTo(0, Math.min(height, index * step));
-        await new Promise(resolve => setTimeout(resolve, 850));
-      }
-      window.scrollTo(0, 0);
-      await new Promise(resolve => setTimeout(resolve, 350));
+    const scrollVideoPreparation = await walkPageForCapture(videoPage, {
+      settleMs: 700,
+      stepRatio: 0.72,
+      maxSteps: 120
     });
 
     await videoContext.close();
@@ -236,6 +359,8 @@ async function auditLocalPage(input, options = {}) {
       capturedAt: new Date().toISOString(),
       viewports: reports,
       fullPageScreenshot,
+      fullPagePreparation,
+      scrollVideoPreparation,
       scrollVideo: path.relative(projectRoot, scrollVideoPath).replace(/\\/g, '/'),
       consoleErrors: errors,
       failedRequests,
@@ -264,4 +389,4 @@ async function auditLocalPage(input, options = {}) {
   }
 }
 
-module.exports = { auditLocalPage, parseLocalUrl, collectBrowserFacts };
+module.exports = { auditLocalPage, parseLocalUrl, collectBrowserFacts, walkPageForCapture };
