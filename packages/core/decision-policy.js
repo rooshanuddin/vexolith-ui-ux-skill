@@ -2,6 +2,7 @@
 
 const { VERTICALS } = require('./contracts');
 const BUSINESS_VERTICAL_MATRIX = require('../../knowledge/business-visual-dna/vertical-matrix.json');
+const RESTAURANT_DESIGN_PROFILE = require('../../knowledge/business-visual-dna/restaurant-design-profile.json');
 
 const VERTICAL_POLICY = Object.freeze({
   agency: { motion: 'high', webgl: 'mandatory-business-specific-threejs-scene', primaryConversion: 'qualified-inquiry' },
@@ -34,6 +35,7 @@ function getVerticalPolicy(vertical) {
     canonicalVertical,
     ...(legacy || { motion: 'business-led', webgl: 'mandatory-business-specific-threejs-scene', primaryConversion: category.primaryConversions[0] || 'derive-from-brief' }),
     threeDRequired: true,
+    ...(canonicalVertical === 'food-beverage' ? { restaurantDesignBrain: RESTAURANT_DESIGN_PROFILE } : {}),
     ...(category ? { businessVisualDNA: {
       label: category.label,
       subverticals: category.subverticals,
