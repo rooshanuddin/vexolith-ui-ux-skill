@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test');const assert=require('node:assert/strict');
-const {getDesignPlaybook,recommendVisualMedium,validateSpecificity,buildDesignBrainPlan,listDesignBrainCatalog}=require('../design-brain');
+const {getDesignPlaybook,recommendVisualMedium,validateSpecificity,validateSubverticalResearch,buildDesignBrainPlan,listDesignBrainCatalog}=require('../design-brain');
 
 test('all registered business verticals resolve to their own design playbook',()=>{
  const c=listDesignBrainCatalog();assert.equal(c.verticalCount,20);assert.equal(c.subverticalProfileCount,11);
@@ -33,6 +33,46 @@ test('generic art direction and repeated layouts are rejected',()=>{
  const r=validateSpecificity({visualThesis:'A modern and clean website that feels premium and professional.',heroComposition:'A big headline with attractive visuals and a call to action.',signatureMoment:'An engaging user experience that makes it pop.',differentiation:'A beautiful and intuitive design that stands apart.',sections:[{id:'1',visitorQuestion:'What?',contentJob:'Explain',layout:'three cards',visualRole:'feature',interaction:'hover'},{id:'2',visitorQuestion:'Why?',contentJob:'Explain',layout:'three cards',visualRole:'feature',interaction:'hover'},{id:'3',visitorQuestion:'How?',contentJob:'Explain',layout:'three cards',visualRole:'feature',interaction:'hover'}]});
  assert.ok(r.readinessGaps.some(x=>x.includes('generic design language')));assert.ok(r.readinessGaps.some(x=>x.includes('repeat')));
 });
+
+test('unprofiled subvertical research can validate category-specific needs and permit direction work',()=>{
+ const research={
+  businessModelDifferentiation:'A vertical CRM models account hierarchies, sales pipelines and team permissions rather than a generic productivity dashboard.',
+  decisionCriteria:['Pipeline customisation and role permissions','Import quality and integrations'],
+  customerProof:['Verified CRM feature coverage','Security and data migration documentation'],
+  uniqueJourney:'A buyer compares sales workflows, tests pipeline configuration, imports data and checks team permissions before enabling a workspace.',
+  conversionDifference:'The conversion is a qualified trial or sales demo with workspace setup rather than a generic account signup.',
+  mobileJourney:'Mobile users scan accounts and activity and use quick communication actions; complex edits need touch-safe controls.',
+  antiPatterns:['Decorative dashboard mockups without actual CRM workflows','Hidden seat limits and ambiguous permission behavior'],
+  competitorPatterns:[
+   {url:'https://crm-one.example',evidenceStatus:'observed',artifactPath:'research/crm-one.webp',sha256:'a'.repeat(64),observedMechanic:'Role-based pipeline selector.',visitorNeed:'Compare workflow permissions.',transferablePattern:'Make pipeline scope inspectable.',originalAdaptation:'Use the product actual permission model.'},
+   {url:'https://crm-two.example',evidenceStatus:'observed',artifactPath:'research/crm-two.webp',sha256:'b'.repeat(64),observedMechanic:'Account activity timeline.',visitorNeed:'Understand account history.',transferablePattern:'Show a chronological activity view.',originalAdaptation:'Use real account events.'}
+  ]
+ };
+ assert.deepEqual(validateSubverticalResearch(research),[]);
+ assert.ok(validateSubverticalResearch({}).length>=7);
+});
+test('design brain marks an unprofiled but researched subvertical as research-validated',()=>{
+ const result=buildDesignBrainPlan({
+  business:{name:'Northstar CRM',vertical:'saas-software',subvertical:'Vertical CRM',businessModel:'B2B subscription software',audience:'sales operations teams',offer:'account and pipeline management',primaryConversion:'qualified trial'},
+  subverticalResearch:{
+   businessModelDifferentiation:'A vertical CRM models account hierarchies, pipelines and permissions rather than a generic productivity dashboard.',
+   decisionCriteria:['Pipeline customisation','Import quality'],customerProof:['Feature evidence','Security documentation'],
+   uniqueJourney:'A buyer compares workflows, tests pipeline configuration and imports data before workspace activation.',
+   conversionDifference:'Conversion is a qualified trial or sales demo with workspace setup rather than a generic signup.',
+   mobileJourney:'Mobile users scan accounts and activity and need fast follow-up actions.',
+   antiPatterns:['Decorative screens without real workflows','Hidden plan limits'],
+   competitorPatterns:[
+    {url:'https://crm-one.example',evidenceStatus:'observed',artifactPath:'research/crm-one.webp',sha256:'a'.repeat(64),observedMechanic:'Role-based selector.',visitorNeed:'Inspect permissions.',transferablePattern:'Expose roles.',originalAdaptation:'Use actual product roles.'},
+    {url:'https://crm-two.example',evidenceStatus:'observed',artifactPath:'research/crm-two.webp',sha256:'b'.repeat(64),observedMechanic:'Activity timeline.',visitorNeed:'Review history.',transferablePattern:'Chronological information.',originalAdaptation:'Use actual account events.'}
+   ]
+  }
+ });
+ assert.equal(result.subverticalResearch.required,true);
+ assert.equal(result.subverticalResearch.validated,true);
+ assert.equal(result.playbook.specializationStatus,'research-validated');
+ assert.ok(!result.readiness.gaps.some(gap=>gap.startsWith('Subvertical research:')));
+});
+
 test('design brain compiles a complete evidenced restaurant design plan',()=>{
  const r=buildDesignBrainPlan({
   business:{name:'Noirgrid Demo',vertical:'food-beverage',subvertical:'quick service / QSR',businessModel:'quick service',audience:'urban burger customers',offer:'smash burgers',primaryConversion:'order'},

@@ -141,6 +141,25 @@ function validateSpecificity(direction={}){
  return {valid:true,errors:[],readinessGaps:[...new Set(gaps)]};
 }
 
+
+function validateSubverticalResearch(research = {}) {
+ const gaps=[];
+ if(!isObject(research))return ['Provide an evidence-backed subverticalResearch record for this category without a specialist profile.'];
+ if(!isText(research.businessModelDifferentiation)||research.businessModelDifferentiation.trim().length<30)gaps.push('subverticalResearch.businessModelDifferentiation must explain what makes this business model distinct from the parent vertical.');
+ if(!Array.isArray(research.decisionCriteria)||research.decisionCriteria.filter(isText).length<2)gaps.push('subverticalResearch.decisionCriteria must list at least two subcategory-specific customer decision criteria.');
+ if(!Array.isArray(research.customerProof)||research.customerProof.filter(isText).length<2)gaps.push('subverticalResearch.customerProof must identify at least two trust/evidence requirements specific to this subcategory.');
+ if(!isText(research.uniqueJourney)||research.uniqueJourney.trim().length<30)gaps.push('subverticalResearch.uniqueJourney must describe the subcategory-specific visitor journey.');
+ if(!isText(research.conversionDifference)||research.conversionDifference.trim().length<30)gaps.push('subverticalResearch.conversionDifference must explain how the conversion path differs from the parent category.');
+ if(!isText(research.mobileJourney)||research.mobileJourney.trim().length<25)gaps.push('subverticalResearch.mobileJourney must describe the mobile/touch decision journey.');
+ if(!Array.isArray(research.antiPatterns)||research.antiPatterns.filter(isText).length<2)gaps.push('subverticalResearch.antiPatterns must identify at least two category-specific design mistakes to avoid.');
+ const competitors=Array.isArray(research.competitorPatterns)?research.competitorPatterns:[];
+ const observed=competitors.filter(item=>isObject(item)&&item.evidenceStatus==='observed'&&host(item.url)&&isText(item.artifactPath)&&/^[a-f0-9]{64}$/i.test(item.sha256||'')&&isText(item.observedMechanic)&&isText(item.visitorNeed)&&isText(item.transferablePattern)&&isText(item.originalAdaptation));
+ const domains=new Set(observed.map(item=>host(item.url)));
+ if(domains.size<2&&!isText(research.competitorsUnavailableReason))gaps.push('Record two distinct artifact-backed competitor observations or provide a specific competitorsUnavailableReason.');
+ if(isText(research.competitorsUnavailableReason)&&research.competitorsUnavailableReason.trim().length<40)gaps.push('subverticalResearch.competitorsUnavailableReason must explain why competitor evidence is unavailable in at least 40 characters.');
+ return [...new Set(gaps)];
+}
+
 function buildDesignBrainPlan(input={}){
  if(!isObject(input))throw new TypeError('design brain input must be an object');
  const business=isObject(input.business)?input.business:{};
@@ -151,10 +170,15 @@ function buildDesignBrainPlan(input={}){
  const playbook=getDesignPlaybook({vertical:business.vertical,subvertical:business.subvertical});
  const specificity=validateSpecificity(direction);
  const medium=recommendVisualMedium({...mediumArgs,signatureMoment:direction.signatureMoment||mediumArgs.signatureMoment,visitorTask:experience.primaryVisitorTask||business.primaryConversion||mediumArgs.visitorTask});
- const gaps=[...specificity.readinessGaps,...medium.readiness.gaps];
+ const subverticalResearch=isObject(input.subverticalResearch)?clone(input.subverticalResearch):{};
+ const requiresSubverticalResearch=playbook.specializationStatus==='research-required'&&playbook.playbookStatus!=='research-required';
+ const subverticalResearchGaps=requiresSubverticalResearch?validateSubverticalResearch(subverticalResearch):[];
+ const researchValidated=!requiresSubverticalResearch||subverticalResearchGaps.length===0;
+ const resolvedTaxonomy=taxonomy.status==='matched'||(taxonomy.status==='needs-research'&&researchValidated);
+ const gaps=[...specificity.readinessGaps,...medium.readiness.gaps,...subverticalResearchGaps];
  for(const field of ['name','businessModel','audience','offer','primaryConversion'])if(!isText(business[field]))gaps.push('business.'+field+' must be confirmed or explicitly labelled as a demo assumption.');
  if(taxonomy.status==='unresolved')gaps.push('Business vertical is unresolved; research the category rather than forcing a neighbouring template.');
- if(taxonomy.status==='needs-research')gaps.push('Subvertical is not an exact taxonomy match; research and preserve its actual wording.');
+ if(taxonomy.status==='needs-research'&&!researchValidated)gaps.push('Subvertical is not an exact taxonomy match; research and preserve its actual wording before approval.');
  if(!isText(experience.primaryArchetype)||!archetypes.archetypes.some(x=>x.id===experience.primaryArchetype))gaps.push('Select a registered experience archetype matched to a visitor job.');
  if(!Array.isArray(experience.visitorJobs)||!experience.visitorJobs.length)gaps.push('List visitor jobs before approving page architecture.');
  if(!Array.isArray(experience.conversionPath)||!experience.conversionPath.length)gaps.push('Specify the complete conversion path.');
@@ -170,13 +194,14 @@ function buildDesignBrainPlan(input={}){
  if(!isObject(input.responsive))gaps.push('Define explicit responsive composition rules.');
  else for(const field of ['desktop','tablet','mobile','touchAlternative'])if(!isText(input.responsive[field]))gaps.push('responsive.'+field+' must be specified.');
  for(const field of ['concept','sectionNarrative','exclusions'])if(!isText(direction[field]))gaps.push('direction.'+field+' must be specified.');
- const allGaps=[...new Set([...playbook.researchQuestions.map(q=>'Subvertical research: '+q),...gaps])];
- const ready=allGaps.length===0&&taxonomy.status==='matched'&&playbook.specializationStatus!=='research-required';
+ const allGaps=[...new Set(gaps)];
+ const specializationStatus=playbook.specializationStatus==='specialized-prior'?'specialized-prior':researchValidated?'research-validated':'research-required';
+ const ready=allGaps.length===0&&resolvedTaxonomy&&playbook.playbookStatus!=='research-required';
  const contract={
   schemaVersion:1,authority:'vexolith-design-brain',status:ready?'ready-for-direction-validation':'draft-blocked',
   business:clone(business),taxonomy,
-  playbook:{verticalId:taxonomy.vertical,specializationStatus:playbook.specializationStatus,parentRules:playbook.playbook,subverticalRules:playbook.subverticalProfile},
-  experience:clone(experience),creativeDirection:clone(direction),references:clone(refs),taste:clone(input.taste||{liked:[],disliked:[],rationale:[]}),
+  playbook:{verticalId:taxonomy.vertical,specializationStatus,parentRules:playbook.playbook,subverticalRules:playbook.subverticalProfile,subverticalResearch:clone(subverticalResearch)},
+  experience:clone(experience),creativeDirection:clone(direction),references:clone(refs),taste:clone(input.taste||{liked:[],disliked:[],rationale:[]}),subverticalResearch,
   visualMedium:medium,assets:clone(input.assets||[]),motion:clone(input.motion||{}),responsive:clone(input.responsive||{}),
   implementationRules:[
    'The implementation agent follows this contract and does not create a parallel art direction.',
@@ -196,7 +221,7 @@ function buildDesignBrainPlan(input={}){
    'An independent visual critic reviews browser captures and defects are repaired.'
   ]
  };
- return {ok:true,status:ready?'ready-for-direction-validation':'draft-blocked',taxonomy,playbook,medium,specificity,readiness:{ready,errors:[],gaps:allGaps},contract};
+ return {ok:true,status:ready?'ready-for-direction-validation':'draft-blocked',taxonomy,playbook,medium,specificity,subverticalResearch:{required:requiresSubverticalResearch,validated:researchValidated,gaps:subverticalResearchGaps},readiness:{ready,errors:[],gaps:allGaps},contract};
 }
 function listDesignBrainCatalog(){return {schemaVersion:library.schemaVersion,verticalCount:Object.keys(library.playbooks).length,subverticalProfileCount:Object.keys(library.subverticalProfiles).length,visualMedia:VISUAL_MEDIA,coverage:library.coverage,verticalIds:Object.keys(library.playbooks)};}
-module.exports={VISUAL_MEDIA,getDesignPlaybook,scoreMediums,recommendVisualMedium,validateSpecificity,buildDesignBrainPlan,listDesignBrainCatalog};
+module.exports={VISUAL_MEDIA,getDesignPlaybook,scoreMediums,recommendVisualMedium,validateSpecificity,validateSubverticalResearch,buildDesignBrainPlan,listDesignBrainCatalog};

@@ -1558,6 +1558,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
             properties: {
               business: { type: 'object' },
               experience: { type: 'object' },
+              subverticalResearch: { type: 'object' },
               direction: { type: 'object' },
               references: { type: 'array', items: { type: 'object' } },
               taste: { type: 'object' },

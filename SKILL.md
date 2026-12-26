@@ -357,8 +357,13 @@ devices and measurable budgets. Use this decision order:
 
 Call vexolith.design-brain.plan with the researched business, visitor journey, two or more
 artifact-backed references, project-scoped Taste, draft direction, visual-medium proposal, asset
-manifest, motion sequence and responsive contract. Fix its readiness gaps before presenting the
-direction. Its compiled contract is Vexolith's implementation authority; it is not proof that a
+manifest, motion sequence and responsive contract. When the exact subvertical has no dedicated
+profile, supply `subverticalResearch` covering its business-model difference, customer decision
+criteria, trust proof, competitor observations (or a documented unavailability reason), unique
+journey, conversion difference, mobile journey and anti-patterns. Competitor observations must
+have distinct source URLs, inspected mechanics, adaptation principles, artifact paths and SHA-256
+hashes. The compiler marks the parent playbook `research-validated` only when these fields are
+complete. Fix all readiness gaps before presenting the direction. Its compiled contract is Vexolith's implementation authority; it is not proof that a
 rendered page is visually excellent.
 
 A selected medium must specify business purpose, signature moment, rationale, mobile/touch
