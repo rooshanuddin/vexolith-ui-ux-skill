@@ -352,7 +352,8 @@
         "Lookbook-to-product path, accessible size/fit guide and close-up material inspection."
       ],
       "conversion": [
-        "Product details, sizes, stock, delivery and returns are clear."
+        "Product details, sizes, stock, delivery and returns are clear.",
+        "Separate direct purchase, store appointment and stockist discovery; show size/variant availability, delivery and returns before checkout."
       ],
       "trust": [
         "Accurate photography, fabric/care, provenance where verified and sizing data."
@@ -794,7 +795,8 @@
         "Donation-frequency selector, impact allocation explainer or volunteer-interest flow with clear privacy and fee details."
       ],
       "conversion": [
-        "Donation amount/frequency, fees, privacy and use must be transparent."
+        "Donation amount/frequency, fees, privacy and use must be transparent.",
+        "Keep donation, volunteering and programme participation as distinct actions; explain eligibility, privacy and what happens after submission."
       ],
       "trust": [
         "Registration, annual reports, programme evidence, financial transparency and consented stories."
