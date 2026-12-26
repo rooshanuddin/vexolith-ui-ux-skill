@@ -22,17 +22,30 @@ const isObject = value => !!value && typeof value === 'object' && !Array.isArray
 const isText = value => typeof value === 'string' && value.trim().length > 0;
 const normalize = value => String(value || '').trim().toLowerCase();
 
-function matchesImageSignature(filePath, bytes) {
-  const extension = path.extname(filePath).toLowerCase();
-  const png = bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-  const jpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  const webp = bytes.length >= 12 && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP';
-  return (extension === '.png' && png) ||
-    ((extension === '.jpg' || extension === '.jpeg') && jpeg) ||
-    (extension === '.webp' && webp);
+function readPngDimensions(bytes) {
+  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  if (!Buffer.isBuffer(bytes) || bytes.length < 24 ||
+      !bytes.subarray(0, 8).equals(signature) ||
+      bytes.toString('ascii', 12, 16) !== 'IHDR') return null;
+  const width = bytes.readUInt32BE(16);
+  const height = bytes.readUInt32BE(20);
+  if (!Number.isInteger(width) || !Number.isInteger(height) ||
+      width < 1 || height < 1 || width > 16384 || height > 16384) return null;
+  return { width, height };
 }
 
-function verifyEvidenceFile(projectRoot, evidence, label, errors) {
+function viewportDimensionsMatch(viewport, dimensions) {
+  if (!dimensions) return false;
+  const { width, height } = dimensions;
+  if (viewport === 'desktop' || viewport === 'reduced-motion') {
+    return width >= 1200 && height >= 700;
+  }
+  if (viewport === 'tablet') return width >= 700 && width < 1200 && height >= 600;
+  if (viewport === 'mobile') return width >= 320 && width < 700 && height >= 500;
+  return false;
+}
+
+function verifyEvidenceFile(projectRoot, evidence, label, errors, viewport) {
   if (!isObject(evidence) || !isText(evidence.path) || !/^[a-f0-9]{64}$/i.test(evidence.sha256 || '')) {
     errors.push(label + ' must include a safe relative path and SHA-256 digest');
     return false;
@@ -64,8 +77,13 @@ function verifyEvidenceFile(projectRoot, evidence, label, errors) {
   catch { errors.push(label + ' cannot be read: ' + relative); return false; }
   if (!stat.isFile()) { errors.push(label + ' must be a regular file: ' + relative); return false; }
   const bytes = fs.readFileSync(real);
-  if (!matchesImageSignature(relative, bytes)) {
-    errors.push(label + ' must be a genuine PNG, JPEG or WebP image matching its filename: ' + relative);
+  const dimensions = readPngDimensions(bytes);
+  if (path.extname(relative).toLowerCase() !== '.png' || !dimensions) {
+    errors.push(label + ' must be a genuine PNG screenshot matching its filename: ' + relative);
+    return false;
+  }
+  if (!viewportDimensionsMatch(viewport, dimensions)) {
+    errors.push(label + ' dimensions ' + dimensions.width + '×' + dimensions.height + ' do not match the required ' + viewport + ' viewport profile');
     return false;
   }
   const actual = crypto.createHash('sha256').update(bytes).digest('hex');
@@ -118,7 +136,7 @@ function evaluateVisualQuality(review, options = {}) {
       continue;
     }
     const item = matching[0];
-    if (verifyEvidenceFile(projectRoot, item, 'screenshots.' + viewport, errors)) verifiedScreenshotPaths.add(item.path);
+    if (verifyEvidenceFile(projectRoot, item, 'screenshots.' + viewport, errors, viewport)) verifiedScreenshotPaths.add(item.path);
   }
   for (const viewport of viewportCounts.keys()) {
     if (!REQUIRED_VIEWPORTS.includes(viewport)) warnings.push('Unrecognised screenshot viewport was ignored: ' + viewport);
@@ -222,6 +240,7 @@ function evaluateVisualQuality(review, options = {}) {
     overallScore,
     scoreScale: '0–100, arithmetic mean of ten 0–5 craft dimensions multiplied by 20',
     thresholds: { overall: 85, criticalDimension: 4, otherDimension: 3.5, unresolvedCriticalOrHighDefects: 0 },
+    screenshots: screenshots.filter(item => item && verifiedScreenshotPaths.has(item.path)).map(item => ({ viewport: item.viewport, path: item.path })),
     dimensions: dimensionScores,
     belowThreshold: belowThreshold.map(item => item.id),
     defects: defects.length,

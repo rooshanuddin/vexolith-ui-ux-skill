@@ -5,6 +5,42 @@ const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
 const crypto=require('node:crypto');
+
+function crc32(buffer) {
+ let crc=0xffffffff;
+ for(const byte of buffer){
+  crc^=byte;
+  for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+ }
+ return (crc^0xffffffff)>>>0;
+}
+function pngChunk(type,data) {
+ const typeBytes=Buffer.from(type,'ascii');
+ const length=Buffer.alloc(4);length.writeUInt32BE(data.length,0);
+ const crc=Buffer.alloc(4);crc.writeUInt32BE(crc32(Buffer.concat([typeBytes,data])),0);
+ return Buffer.concat([length,typeBytes,data,crc]);
+}
+function createPng(width,height) {
+ const ihdr=Buffer.alloc(13);
+ ihdr.writeUInt32BE(width,0);ihdr.writeUInt32BE(height,4);
+ ihdr[8]=8;ihdr[9]=6;ihdr[10]=0;ihdr[11]=0;ihdr[12]=0;
+ const stride=1+width*4;
+ const pixels=Buffer.alloc(stride*height,255);
+ for(let y=0;y<height;y++)pixels[y*stride]=0;
+ const signature=Buffer.from([137,80,78,71,13,10,26,10]);
+ return Buffer.concat([
+  signature,
+  pngChunk('IHDR',ihdr),
+  pngChunk('IDAT',require('node:zlib').deflateSync(pixels)),
+  pngChunk('IEND',Buffer.alloc(0))
+ ]);
+}
+function viewportSize(viewport) {
+ if(viewport==='desktop'||viewport==='reduced-motion')return {width:1440,height:900};
+ if(viewport==='tablet')return {width:768,height:1024};
+ return {width:390,height:844};
+}
+
 const {DIMENSIONS,REQUIRED_VIEWPORTS,evaluateVisualQuality}=require('../visual-critic');
 
 function fixture(){
@@ -12,7 +48,8 @@ function fixture(){
  const screenshots=REQUIRED_VIEWPORTS.map(viewport=>{
   const relative='evidence/'+viewport+'.png';const absolute=path.join(root,relative);
   fs.mkdirSync(path.dirname(absolute),{recursive:true});
-  const bytes=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jXc8AAAAASUVORK5CYII=','base64');
+  const size=viewportSize(viewport);
+  const bytes=createPng(size.width,size.height);
   fs.writeFileSync(absolute,bytes);
   return {viewport,path:relative,sha256:crypto.createHash('sha256').update(bytes).digest('hex')};
  });
@@ -38,6 +75,19 @@ test('visual critic requires one genuine image per viewport and rejects hash tam
  result=evaluateVisualQuality(g.review,{projectRoot:g.root});
  assert.equal(result.valid,false);assert.ok(result.errors.some(x=>x.includes('SHA-256')));
 });
+
+test('visual critic rejects a tiny PNG even when its hash is correct',()=>{
+ const f=fixture();
+ const tiny=createPng(1,1);
+ for(const item of f.review.screenshots){
+  fs.writeFileSync(path.join(f.root,item.path),tiny);
+  item.sha256=crypto.createHash('sha256').update(tiny).digest('hex');
+ }
+ const result=evaluateVisualQuality(f.review,{projectRoot:f.root});
+ assert.equal(result.valid,false);
+ assert.ok(result.errors.some(x=>x.includes('do not match the required desktop viewport profile')));
+});
+
 test('visual critic rejects self-review and requires repair directives for weak dimensions',()=>{
  const f=fixture();f.review.reviewerId=f.review.implementationAgentId;
  f.review.dimensions.originality={score:2.5,rationale:'The screenshots show the same familiar card layout without a distinctive business concept.',evidencePaths:['evidence/desktop.png'],repairDirective:'Replace the generic repeated cards with an original product-led visual thesis and clear section variation.',acceptanceCriterion:'A blinded reviewer can identify the unique business concept from the desktop and mobile captures.'};

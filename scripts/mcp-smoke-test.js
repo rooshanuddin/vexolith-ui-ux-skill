@@ -8,6 +8,42 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
+
+function crc32(buffer) {
+ let crc=0xffffffff;
+ for(const byte of buffer){
+  crc^=byte;
+  for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+ }
+ return (crc^0xffffffff)>>>0;
+}
+function pngChunk(type,data) {
+ const typeBytes=Buffer.from(type,'ascii');
+ const length=Buffer.alloc(4);length.writeUInt32BE(data.length,0);
+ const crc=Buffer.alloc(4);crc.writeUInt32BE(crc32(Buffer.concat([typeBytes,data])),0);
+ return Buffer.concat([length,typeBytes,data,crc]);
+}
+function createPng(width,height) {
+ const ihdr=Buffer.alloc(13);
+ ihdr.writeUInt32BE(width,0);ihdr.writeUInt32BE(height,4);
+ ihdr[8]=8;ihdr[9]=6;ihdr[10]=0;ihdr[11]=0;ihdr[12]=0;
+ const stride=1+width*4;
+ const pixels=Buffer.alloc(stride*height,255);
+ for(let y=0;y<height;y++)pixels[y*stride]=0;
+ const signature=Buffer.from([137,80,78,71,13,10,26,10]);
+ return Buffer.concat([
+  signature,
+  pngChunk('IHDR',ihdr),
+  pngChunk('IDAT',require('node:zlib').deflateSync(pixels)),
+  pngChunk('IEND',Buffer.alloc(0))
+ ]);
+}
+function viewportSize(viewport) {
+ if(viewport==='desktop'||viewport==='reduced-motion')return {width:1440,height:900};
+ if(viewport==='tablet')return {width:768,height:1024};
+ return {width:390,height:844};
+}
+
 const { RELEASE_GATES, DIMENSIONS: VISUAL_QUALITY_DIMENSIONS, REQUIRED_VIEWPORTS: VISUAL_QUALITY_VIEWPORTS, createBusinessVisualDNA, createCreativeDirectionSet } = require('../packages/core');
 
 const root = path.resolve(__dirname, '..');
@@ -741,9 +777,10 @@ async function main() {
       /does not match the persisted frozen direction/
     );
 
-    const visualCriticPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jXc8AAAAASUVORK5CYII=', 'base64');
     const visualCriticScreenshots = [];
     for (const viewport of VISUAL_QUALITY_VIEWPORTS) {
+      const size = viewportSize(viewport);
+      const visualCriticPng = createPng(size.width, size.height);
       const relative = 'evidence/visual-critic/' + viewport + '.png';
       const absolute = path.join(projectRoot, relative);
       await fs.mkdir(path.dirname(absolute), { recursive: true });
