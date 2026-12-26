@@ -11,6 +11,11 @@ test('WebGL score inputs are range checked', () => {
 
 test('restaurant profile defaults to restrained motion', () => {
   assert.equal(getVerticalPolicy('restaurant').motion, 'restrained');
+  const brain = getVerticalPolicy('restaurant').restaurantDesignBrain;
+  assert.equal(brain.id, 'restaurant-experience-brain');
+  assert.equal(brain.canonicalVertical, 'food-beverage');
+  assert.ok(brain.classifyBeforeDesign.some(rule => rule.subvertical === 'quick service / QSR'));
+  assert.ok(brain.automaticVisualFailures.some(rule => rule.includes('Food visual overlaps')));
 });
 
 test('WebGL policy keeps Three.js mandatory and reduces complexity when budgets are missing', () => {
