@@ -33,7 +33,8 @@ function getVerticalPolicy(vertical, subvertical = null) {
   if (!legacy && !category) throw new TypeError('unsupported vertical policy: ' + vertical);
   const restaurantSubverticals = new Set(['chef-led restaurant','fine dining','casual dining','quick service / qsr','delivery-first kitchen','cafe','bakery / patisserie','bar / wine / tea house','food truck / pop-up']);
   const resolvedSubvertical = resolveBusinessTaxonomy({ vertical, subvertical }).subvertical;
-  const restaurantDesignApplies = vertical === 'restaurant' || (canonicalVertical === 'food-beverage' && restaurantSubverticals.has(String(resolvedSubvertical || '').trim().toLowerCase()));
+  const requestedSubvertical = String(subvertical || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+  const restaurantDesignApplies = vertical === 'restaurant' || (canonicalVertical === 'food-beverage' && (restaurantSubverticals.has(String(resolvedSubvertical || '').trim().toLowerCase()) || requestedSubvertical === 'restaurant'));
   return {
     vertical,
     canonicalVertical,
