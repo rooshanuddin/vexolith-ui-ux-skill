@@ -188,7 +188,7 @@ function buildDesignBrainPlan(input={}){
  if(!Array.isArray(experience.visitorJobs)||!experience.visitorJobs.length)gaps.push('List visitor jobs before approving page architecture.');
  if(!Array.isArray(experience.conversionPath)||!experience.conversionPath.length)gaps.push('Specify the complete conversion path.');
  const refs=Array.isArray(input.references)?input.references:[];
- const observedDomains=new Set(refs.filter(x=>x&&x.evidenceStatus==='observed'&&isText(x.artifactPath)&&isText(x.observedMechanic)&&isText(x.transferablePrinciple)&&isText(x.originalAdaptation)).map(x=>host(x.url)).filter(Boolean));
+ const observedDomains=new Set(refs.filter(x=>x&&x.evidenceStatus==='observed'&&isText(x.artifactPath)&&/^[a-f0-9]{64}$/i.test(x.sha256||'')&&isText(x.observedMechanic)&&isText(x.transferablePrinciple)&&isText(x.originalAdaptation)).map(x=>host(x.url)).filter(Boolean));
  if(observedDomains.size<2)gaps.push('Record two distinct artifact-backed visual references with observed mechanics, transferable principles and original adaptations.');
  if(!isObject(input.taste))gaps.push('Record project-scoped Taste (liked, disliked and rationale), even when lists are empty.');
  else for(const field of ['liked','disliked','rationale'])if(!Array.isArray(input.taste[field]))gaps.push('taste.'+field+' must be an array.');

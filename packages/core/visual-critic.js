@@ -143,6 +143,10 @@ function verifyEvidenceFile(projectRoot, evidence, label, errors, viewport) {
   try { stat = fs.statSync(real); }
   catch { errors.push(label + ' cannot be read: ' + relative); return false; }
   if (!stat.isFile()) { errors.push(label + ' must be a regular file: ' + relative); return false; }
+  if (stat.size <= 0 || stat.size > 50 * 1024 * 1024) {
+    errors.push(label + ' screenshot must be between 1 byte and 50 MiB: ' + relative);
+    return false;
+  }
   const bytes = fs.readFileSync(real);
   const dimensions = readPngDimensions(bytes);
   if (path.extname(relative).toLowerCase() !== '.png' || !dimensions) {

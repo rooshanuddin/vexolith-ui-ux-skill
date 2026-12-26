@@ -79,6 +79,18 @@ test('release readiness accepts justified visual media without forcing a Three.j
   assert.equal(non3DButSceneMarkedPass.productionReady, false);
   assert.ok(non3DButSceneMarkedPass.errors.some(error => error.includes('non-live-3D visual medium must mark')));
 
+  const invalidGpuBudget = evaluateReleaseReadiness({
+    deliverableType: 'visual_website',
+    visualMedium: {
+      ...medium,
+      id: 'live-3d',
+      performanceBudget: { startupMs: 1200, gpuMemoryMB: 96, maxDpr: 1.5, drawCalls: 80, assetWeightMB: 0 }
+    },
+    gates: { ...gates, threeDScene: { status: 'pass', evidence: ['reports/live-scene.json'] } }
+  });
+  assert.equal(invalidGpuBudget.productionReady, false);
+  assert.ok(invalidGpuBudget.errors.some(error => error.includes('performanceBudget.assetWeightMB must be a positive finite number.')));
+
   const forcedSceneWithoutJustification = evaluateReleaseReadiness({
     deliverableType: 'visual_website',
     visualMedium: { ...medium, id: 'live-3d' },

@@ -17,6 +17,18 @@ test('a subcategory without a specialised profile keeps parent guidance and dema
  const p=getDesignPlaybook({vertical:'saas-software',subvertical:'Vertical CRM'});
  assert.equal(p.playbookStatus,'parent-playbook');assert.equal(p.specializationStatus,'research-required');assert.ok(p.researchQuestions.length>=5);
 });
+
+test('observed reference records without SHA-256 digests do not satisfy evidence coverage',()=>{
+ const result=buildDesignBrainPlan({
+  business:{name:'Example',vertical:'food-beverage',subvertical:'quick service / QSR',businessModel:'Quick service restaurant',audience:'local customers',offer:'burgers',primaryConversion:'online order'},
+  references:[
+   {url:'https://reference-one.example',evidenceStatus:'observed',artifactPath:'evidence/one.png',observedMechanic:'A product-led reveal shows the actual menu item.',transferablePrinciple:'Keep the product as the focal point.',originalAdaptation:'Use original photography and the new brand layout.'},
+   {url:'https://reference-two.example',evidenceStatus:'observed',artifactPath:'evidence/two.png',observedMechanic:'A direct order control stays visible.',transferablePrinciple:'Keep the conversion path obvious.',originalAdaptation:'Use the restaurant actual order journey.'}
+  ]
+ });
+ assert.ok(result.readiness.gaps.some(gap=>gap.includes('two distinct artifact-backed visual references')));
+});
+
 test('live 3D is selected for a real spatial product interaction with verified geometry and budget',()=>{
  const r=recommendVisualMedium({storyType:'assemble and inspect product layers',interactionType:'drag rotate inspect product model',signatureMoment:'Visitors separate and rotate the true product layers to inspect construction.',visitorTask:'Understand the product before purchase.',availableAssets:['verified 3d asset'],performanceBudgetAvailable:true,fallback:'A labelled exploded SVG and equivalent DOM description.'});
  assert.equal(r.selected,'live-3d');assert.equal(r.requiresThreeJs,true);assert.equal(r.readiness.ready,true);

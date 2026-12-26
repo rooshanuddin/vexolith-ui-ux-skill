@@ -1429,7 +1429,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.release.evaluate',
-      description: 'Evaluate production readiness from evidence-backed release gates. Visual websites/products require the Three.js scene gate; only an explicitly non_visual deliverable with nonVisualReason may mark that gate not_applicable.',
+      description: 'Evaluate production readiness from evidence-backed release gates. Every visual website/product must pass the selected visual-medium gate; live-3d requires a passing Three.js scene gate, while other approved media require a reasoned not_applicable scene gate. Non-visual deliverables must explicitly document why both visual gates are not applicable.',
       inputSchema: {
         type: 'object',
         properties: {

@@ -76,6 +76,18 @@ test('visual critic requires one genuine image per viewport and rejects hash tam
  assert.equal(result.valid,false);assert.ok(result.errors.some(x=>x.includes('SHA-256')));
 });
 
+
+test('visual critic rejects screenshots above the bounded evidence size',()=>{
+ const f=fixture();
+ const item=f.review.screenshots[0];
+ const absolute=path.join(f.root,item.path);
+ fs.writeFileSync(absolute,Buffer.alloc(50*1024*1024+1));
+ item.sha256=crypto.createHash('sha256').update(fs.readFileSync(absolute)).digest('hex');
+ const result=evaluateVisualQuality(f.review,{projectRoot:f.root});
+ assert.equal(result.valid,false);
+ assert.ok(result.errors.some(error=>error.includes('between 1 byte and 50 MiB')));
+});
+
 test('visual critic rejects a tiny PNG even when its hash is correct',()=>{
  const f=fixture();
  const tiny=createPng(1,1);

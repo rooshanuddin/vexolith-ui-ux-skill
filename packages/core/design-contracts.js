@@ -443,9 +443,19 @@ function evaluateReleaseReadiness(report) {
           blocked.push(id);
         }
       }
-      if (['live-3d','webgl-shader'].includes(mediumId) && !isObject(medium.performanceBudget)) {
-        errors.push('GPU-dependent visual mediums require report.visualMedium.performanceBudget.');
-        blocked.push(id);
+      if (['live-3d','webgl-shader'].includes(mediumId)) {
+        if (!isObject(medium.performanceBudget)) {
+          errors.push('GPU-dependent visual mediums require report.visualMedium.performanceBudget.');
+          blocked.push(id);
+        } else {
+          for (const field of ['startupMs','gpuMemoryMB','maxDpr','drawCalls','assetWeightMB']) {
+            const value = medium.performanceBudget[field];
+            if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+              errors.push('report.visualMedium.performanceBudget.' + field + ' must be a positive finite number.');
+              blocked.push(id);
+            }
+          }
+        }
       }
     }
     if (id === 'threeDScene' && deliverableType !== 'non_visual' && report.visualMedium) {
