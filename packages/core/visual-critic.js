@@ -22,6 +22,16 @@ const isObject = value => !!value && typeof value === 'object' && !Array.isArray
 const isText = value => typeof value === 'string' && value.trim().length > 0;
 const normalize = value => String(value || '').trim().toLowerCase();
 
+function matchesImageSignature(filePath, bytes) {
+  const extension = path.extname(filePath).toLowerCase();
+  const png = bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  const jpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  const webp = bytes.length >= 12 && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP';
+  return (extension === '.png' && png) ||
+    ((extension === '.jpg' || extension === '.jpeg') && jpeg) ||
+    (extension === '.webp' && webp);
+}
+
 function verifyEvidenceFile(projectRoot, evidence, label, errors) {
   if (!isObject(evidence) || !isText(evidence.path) || !/^[a-f0-9]{64}$/i.test(evidence.sha256 || '')) {
     errors.push(label + ' must include a safe relative path and SHA-256 digest');
@@ -53,7 +63,12 @@ function verifyEvidenceFile(projectRoot, evidence, label, errors) {
   try { stat = fs.statSync(real); }
   catch { errors.push(label + ' cannot be read: ' + relative); return false; }
   if (!stat.isFile()) { errors.push(label + ' must be a regular file: ' + relative); return false; }
-  const actual = crypto.createHash('sha256').update(fs.readFileSync(real)).digest('hex');
+  const bytes = fs.readFileSync(real);
+  if (!matchesImageSignature(relative, bytes)) {
+    errors.push(label + ' must be a genuine PNG, JPEG or WebP image matching its filename: ' + relative);
+    return false;
+  }
+  const actual = crypto.createHash('sha256').update(bytes).digest('hex');
   if (actual !== evidence.sha256.toLowerCase()) {
     errors.push(label + ' SHA-256 does not match the file contents: ' + relative);
     return false;
@@ -71,30 +86,43 @@ function evaluateVisualQuality(review, options = {}) {
   }
   const projectRoot = options.projectRoot || process.cwd();
   for (const field of ['projectId', 'implementationAgentId', 'reviewerId', 'approvedDirectionSha256']) {
-    if (field === 'approvedDirectionSha256' && review[field] === undefined) continue;
     if (!isText(review[field])) errors.push(field + ' is required');
   }
   if (isText(review.implementationAgentId) && isText(review.reviewerId) &&
       normalize(review.implementationAgentId) === normalize(review.reviewerId)) {
     errors.push('Visual quality reviewer must be independent from the implementation agent');
   }
-  if (review.approvedDirectionSha256 !== undefined && !/^[a-f0-9]{64}$/i.test(review.approvedDirectionSha256 || '')) {
-    errors.push('approvedDirectionSha256 must be a SHA-256 digest when supplied');
+  if (!/^[a-f0-9]{64}$/i.test(review.approvedDirectionSha256 || '')) {
+    errors.push('approvedDirectionSha256 must be a SHA-256 digest of the frozen approved direction');
   }
 
   const screenshots = Array.isArray(review.screenshots) ? review.screenshots : [];
-  const captured = new Set();
+  const viewportCounts = new Map();
+  const screenshotPaths = new Set();
+  const verifiedScreenshotPaths = new Set();
+  for (const screenshot of screenshots) {
+    if (!screenshot || !isText(screenshot.viewport)) continue;
+    viewportCounts.set(screenshot.viewport, (viewportCounts.get(screenshot.viewport) || 0) + 1);
+    if (isText(screenshot.path)) {
+      if (screenshotPaths.has(screenshot.path)) errors.push('Screenshot paths must be unique across viewports: ' + screenshot.path);
+      screenshotPaths.add(screenshot.path);
+    }
+  }
   for (const viewport of REQUIRED_VIEWPORTS) {
-    const item = screenshots.find(entry => entry && entry.viewport === viewport);
-    if (!item) {
-      errors.push('A screenshot for the ' + viewport + ' viewport is required');
+    const matching = screenshots.filter(entry => entry && entry.viewport === viewport);
+    if (matching.length !== 1) {
+      errors.push(matching.length === 0
+        ? 'A screenshot for the ' + viewport + ' viewport is required'
+        : 'Exactly one screenshot for the ' + viewport + ' viewport is required');
       continue;
     }
-    if (captured.has(viewport)) errors.push('Duplicate screenshot viewport: ' + viewport);
-    captured.add(viewport);
-    verifyEvidenceFile(projectRoot, item, 'screenshots.' + viewport, errors);
+    const item = matching[0];
+    if (verifyEvidenceFile(projectRoot, item, 'screenshots.' + viewport, errors)) verifiedScreenshotPaths.add(item.path);
   }
-  const validScreenshotPaths = new Set(screenshots.filter(item => item && isText(item.path)).map(item => item.path));
+  for (const viewport of viewportCounts.keys()) {
+    if (!REQUIRED_VIEWPORTS.includes(viewport)) warnings.push('Unrecognised screenshot viewport was ignored: ' + viewport);
+  }
+  const validScreenshotPaths = verifiedScreenshotPaths;
 
   if (!isObject(review.dimensions)) {
     errors.push('dimensions must contain the ten independent craft scores');
@@ -149,8 +177,8 @@ function evaluateVisualQuality(review, options = {}) {
     for (const field of ['location', 'problem', 'repair', 'acceptanceCriterion']) {
       if (!isText(defect[field])) errors.push(label + '.' + field + ' is required');
     }
-    if (isText(defect.evidencePath) && !validScreenshotPaths.has(defect.evidencePath)) {
-      errors.push(label + '.evidencePath must point to one of the captured screenshots');
+    if (!isText(defect.evidencePath) || !validScreenshotPaths.has(defect.evidencePath)) {
+      errors.push(label + '.evidencePath must point to a hash-verified captured screenshot');
     }
     if (Object.prototype.hasOwnProperty.call(SEVERITY_RANK, defect.severity) && isText(defect.repair) && isText(defect.acceptanceCriterion)) {
       repairPlan.push({

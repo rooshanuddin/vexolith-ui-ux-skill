@@ -8,7 +8,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { RELEASE_GATES, createBusinessVisualDNA, createCreativeDirectionSet } = require('../packages/core');
+const { RELEASE_GATES, DIMENSIONS: VISUAL_QUALITY_DIMENSIONS, REQUIRED_VIEWPORTS: VISUAL_QUALITY_VIEWPORTS, createBusinessVisualDNA, createCreativeDirectionSet } = require('../packages/core');
 
 const root = path.resolve(__dirname, '..');
 const serverPath = path.join(root, 'mcp-server', 'index.js');
@@ -17,6 +17,15 @@ const projectRootPromise = fs.mkdtemp(path.join(os.tmpdir(), 'vexolith-mcp-smoke
 
 function createReadyBusinessVisualDNA(projectId) {
   const dna = createBusinessVisualDNA({ status: 'ready', projectId });
+  dna.visualMedium = {
+    id: 'live-3d',
+    rationale: 'A spatial cutaway makes the signature pastry layers understandable before reservation.',
+    businessPurpose: 'Explain the layered pastry craft accurately.',
+    signatureMoment: 'The pastry separates into inspectable layers and returns to the finished dish.',
+    fallback: 'Static labelled cutaway and complete semantic DOM content.',
+    mobileAdaptation: 'Tap ingredient rows with the menu and reservation action retained in DOM.',
+    performanceBudget: { startupMs: 1200, gpuMemoryMB: 96, maxDpr: 1.5, drawCalls: 80, assetWeightMB: 2.5 }
+  };
   Object.assign(dna.businessContext, {
     name: 'Northstar Cafe', vertical: 'food-beverage', subvertical: 'bakery',
     businessModel: 'local cafe', market: 'Karachi, Pakistan',
@@ -445,6 +454,38 @@ async function main() {
     const blockedVisualCritic = await callTool(102, 'vexolith.visual-critic.evaluate', { review: {} });
     assert.equal(blockedVisualCritic.quality.status, 'blocked');
     assert.ok(blockedVisualCritic.quality.errors.some(error => error.includes('reviewerId')));
+
+    const visualCriticPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jXc8AAAAASUVORK5CYII=', 'base64');
+    const visualCriticScreenshots = [];
+    for (const viewport of VISUAL_QUALITY_VIEWPORTS) {
+      const relative = 'evidence/visual-critic/' + viewport + '.png';
+      const absolute = path.join(projectRoot, relative);
+      await fs.mkdir(path.dirname(absolute), { recursive: true });
+      await fs.writeFile(absolute, visualCriticPng);
+      visualCriticScreenshots.push({
+        viewport,
+        path: relative,
+        sha256: crypto.createHash('sha256').update(visualCriticPng).digest('hex')
+      });
+    }
+    const visualCriticDimensions = Object.fromEntries(VISUAL_QUALITY_DIMENSIONS.map(dimension => [dimension.id, {
+      score: 5,
+      rationale: 'The captured viewports demonstrate deliberate business-specific composition, clear content hierarchy and usable conversion.',
+      evidencePaths: ['evidence/visual-critic/desktop.png']
+    }]));
+    const visualCritic = await callTool(103, 'vexolith.visual-critic.evaluate', {
+      review: {
+        projectId: 'mcp-smoke-project',
+        implementationAgentId: 'implementation-agent',
+        reviewerId: 'independent-reviewer',
+        approvedDirectionSha256: 'a'.repeat(64),
+        screenshots: visualCriticScreenshots,
+        dimensions: visualCriticDimensions,
+        defects: []
+      }
+    });
+    assert.equal(visualCritic.quality.status, 'pass', JSON.stringify(visualCritic.quality));
+    assert.equal(visualCritic.quality.overallScore, 100);
 
     const motionSystem = await callTool(33, 'vexolith.motion.system.recommend', {
       framework: 'react', vertical: 'developer-tool', visualMedium: 'dom-css',

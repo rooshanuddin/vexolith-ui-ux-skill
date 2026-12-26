@@ -21,6 +21,12 @@ async function writeEvidenceFiles(root,dna){
 }
 function readyDna(){
   const d=createBusinessVisualDNA({status:'ready',projectId:'northstar-cafe'});
+  d.visualMedium={
+    id:'live-3d',rationale:'Direct spatial inspection makes the pastry layers understandable before reservation.',
+    businessPurpose:'Explain the signature pastry construction.',signatureMoment:'The pastry layers separate into an inspectable ingredient stack.',
+    fallback:'Static labelled cutaway with the same ingredient information.',mobileAdaptation:'Replace orbit controls with tap-to-inspect ingredient rows.',
+    performanceBudget:{startupMs:1200,gpuMemoryMB:96,maxDpr:1.5,drawCalls:80,assetWeightMB:2.5}
+  };
   Object.assign(d.businessContext,{
     name:'Northstar Cafe',vertical:'food-beverage',subvertical:'bakery',businessModel:'local cafe',
     market:'Karachi, Pakistan',audience:'local coffee and dessert customers',positioning:'craft-led neighborhood cafe',
@@ -345,11 +351,19 @@ test('ProjectStore refuses a DNA artifact belonging to a different project',asyn
 });
 
 
-test('legacy Business Visual DNA remains valid without a visual-medium decision',()=>{
+test('legacy draft Business Visual DNA remains structurally valid without a visual-medium decision',()=>{
   const draft=createBusinessVisualDNA();
   const result=validateBusinessVisualDNA(draft);
   assert.equal(result.valid,true);
   assert.equal(draft.visualMedium,null);
+});
+
+test('ready Business Visual DNA cannot omit its selected visual medium',()=>{
+  const draft=readyDna();
+  draft.visualMedium=null;
+  const result=validateBusinessVisualDNA(draft,{projectRoot:undefined});
+  assert.equal(result.valid,false);
+  assert.ok(result.errors.some(error=>error.includes('status cannot be ready')));
 });
 
 test('non-3D Business Visual DNA records a medium and permits an empty Three.js scene',()=>{

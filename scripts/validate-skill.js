@@ -137,7 +137,7 @@ for (const [label, marker] of [
   ['owner discovery checkpoint', 'conduct a short owner-discovery checkpoint'],
   ['explicit creative-direction approval', 'I APPROVE VEXOLITH DIRECTION'],
   ['Design Brain plan compiler', 'vexolith.design-brain.plan'],
-  ['independent evidence-backed visual critic', 'vexolith.visual-critic.evaluate']
+  ['independent evidence-backed visual critic', 'vexolith.visual-critic.evaluate'],
   ['task-selected visual medium', 'Three.js is a first-class'],
   ['isolated benchmark protocol', 'A benchmark run is a new experiment'],
   ['no fabricated official marketplace status', 'Never mark a submission as submitted, approved, or published']

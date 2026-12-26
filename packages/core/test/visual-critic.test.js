@@ -12,7 +12,7 @@ function fixture(){
  const screenshots=REQUIRED_VIEWPORTS.map(viewport=>{
   const relative='evidence/'+viewport+'.png';const absolute=path.join(root,relative);
   fs.mkdirSync(path.dirname(absolute),{recursive:true});
-  const bytes=Buffer.from('fixture-screenshot:'+viewport);
+  const bytes=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jXc8AAAAASUVORK5CYII=','base64');
   fs.writeFileSync(absolute,bytes);
   return {viewport,path:relative,sha256:crypto.createHash('sha256').update(bytes).digest('hex')};
  });
@@ -30,7 +30,7 @@ test('visual critic accepts a complete high-quality review with hash-verified vi
  const f=fixture();const result=evaluateVisualQuality(f.review,{projectRoot:f.root});
  assert.equal(result.valid,true,JSON.stringify(result));assert.equal(result.status,'pass');assert.equal(result.overallScore,100);
 });
-test('visual critic requires all four viewports and rejects hash tampering',()=>{
+test('visual critic requires one genuine image per viewport and rejects hash tampering',()=>{
  const f=fixture();f.review.screenshots=f.review.screenshots.filter(item=>item.viewport!=='mobile');
  let result=evaluateVisualQuality(f.review,{projectRoot:f.root});
  assert.equal(result.valid,false);assert.ok(result.errors.some(x=>x.includes('mobile viewport')));

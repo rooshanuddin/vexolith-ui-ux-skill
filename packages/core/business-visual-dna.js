@@ -232,6 +232,7 @@ function validateBusinessVisualDNA(doc,options={}){
   const medium=doc.visualMedium;
   const mediumId=isObject(medium)?String(medium.id||''):'';
   const threeDSelected=mediumId==='live-3d';
+  if((doc.status==='ready'||doc.status==='approved')&&!isText(mediumId))gap('Ready/approved Business Visual DNA must record the selected visual medium and its rationale.');
   if(medium!==undefined&&medium!==null){
     if(!obj(medium,'visualMedium')){}
     else{
@@ -247,7 +248,7 @@ function validateBusinessVisualDNA(doc,options={}){
     if(scene.status==='not_applicable'){
       if(threeDSelected)err('threeDScene cannot be not_applicable when visualMedium selects live-3d.');
       if(!medium||!isText(medium.id)||!isText(scene.notApplicableReason))gap('A non-Three.js medium requires visualMedium and a reason why live Three.js does not improve the visitor task.');
-    }else if(sceneConfigured||!isText(mediumId)||threeDSelected){
+    }else if(sceneConfigured||threeDSelected){
       for(const k of ['purpose','frameworkAdapter','renderer','sceneGraph','geometryMaterialStrategy','cameraPath','lights','interactionModel','assetPolicy','fallback'])req(scene[k],'threeDScene.'+k);
       if(isText(scene.renderer)&&!/(three(?:\.js)?|@react-three\/fiber|react-three-fiber|threlte)/i.test(scene.renderer))err('threeDScene.renderer must identify Three.js or a supported Three.js adapter');
       if(isText(scene.frameworkAdapter)&&!/(three(?:\.js)?|@react-three\/fiber|react-three-fiber|threlte)/i.test(scene.frameworkAdapter))err('threeDScene.frameworkAdapter must identify Three.js or a supported framework adapter');
