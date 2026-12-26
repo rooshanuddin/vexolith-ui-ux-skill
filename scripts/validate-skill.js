@@ -475,6 +475,17 @@ if (!motionToolSchema.includes('hasVisualAnimationBuilder')) {
 if (motionToolSchema.includes('framer-motion') || motionToolSchema.includes('react-spring')) {
   errors.push('Motion system MCP input must not advertise legacy/unregistered React motion engines');
 }
+const threeDToolStart = mcpSource.indexOf("name: 'vexolith.3d.stack.recommend'");
+const threeDToolEnd = mcpSource.indexOf("name: 'vexolith.design.contrast'", threeDToolStart);
+const threeDToolSchema = threeDToolStart >= 0 && threeDToolEnd > threeDToolStart
+  ? mcpSource.slice(threeDToolStart, threeDToolEnd)
+  : '';
+for (const field of ['projectId', 'version', 'visualMedium']) {
+  if (!threeDToolSchema.includes(field)) errors.push('Three.js stack recommendation must require approved-project visual-medium context: ' + field);
+}
+if (!mcpSource.includes('persisted ready Business Visual DNA does not select live-3d')) {
+  errors.push('Three.js stack recommendation must verify the persisted ready Business Visual DNA medium');
+}
 const motionRecommendStart = mcpSource.indexOf("name: 'vexolith.motion.recommend'");
 const motionRecommendEnd = mcpSource.indexOf("name: 'vexolith.design.catalog'", motionRecommendStart);
 const motionRecommendSchema = motionRecommendStart >= 0 && motionRecommendEnd > motionRecommendStart

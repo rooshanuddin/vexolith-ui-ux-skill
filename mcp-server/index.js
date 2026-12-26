@@ -22,7 +22,7 @@ const { recommendMotionStack, recommend3DStack, recommendMotionSystem, listMotio
 const businessVerticalMatrix = require('../knowledge/business-visual-dna/vertical-matrix.json');
 const experienceArchetypes = require('../knowledge/business-visual-dna/experience-archetypes.json');
 const { BenchmarkRunStore } = require('../packages/core/benchmark-runs');
-const { validateCreativeDirectionSet, approveCreativeDirectionSet, savePresentedCreativeDirectionSet, loadPresentedCreativeDirectionSet, loadApprovedCreativeDirectionSet, saveApprovedCreativeDirectionSet } = require('../packages/core/creative-directions');
+const { validateCreativeDirectionSet, approveCreativeDirectionSet, savePresentedCreativeDirectionSet, loadPresentedCreativeDirectionSet, loadApprovedCreativeDirectionSet, saveApprovedCreativeDirectionSet, readReadyBusinessVisualDNAArtifact } = require('../packages/core/creative-directions');
 const { validateDesignConformance } = require('../packages/core/design-conformance');
 const benchmarkRunStore = new BenchmarkRunStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
 
@@ -683,6 +683,30 @@ async function vexolithCreativeDirectionApprove(args) {
   });
 }
 
+async function vexolith3DStackRecommend(args) {
+  if (!args.projectId || !Number.isInteger(args.version) || args.version < 1) {
+    throw new Error('3D stack recommendations require projectId and the approved creative-direction version.');
+  }
+  if (args.visualMedium !== 'live-3d') {
+    throw new Error('Three.js stack recommendations are available only when the approved visual medium is live-3d.');
+  }
+  const approved = await loadApprovedCreativeDirectionSet(projectStore.projectRoot, args.projectId, args.version);
+  const direction = approved.directions.find(item => item.id === approved.selectedDirectionId);
+  if (!direction) throw new Error('The approved creative direction does not contain its selected direction.');
+  const dna = await readReadyBusinessVisualDNAArtifact(projectStore.projectRoot, args.projectId);
+  if (!dna.document.visualMedium || dna.document.visualMedium.id !== 'live-3d') {
+    throw new Error('The persisted ready Business Visual DNA does not select live-3d.');
+  }
+  if (!/three|webgl/i.test(String(direction.renderingApproach && direction.renderingApproach.mode || ''))) {
+    throw new Error('The frozen approved direction does not define a Three.js/WebGL rendering approach.');
+  }
+  return vexolithCoreResult({
+    ok: true,
+    approvedContract: { projectId: approved.projectId, version: approved.version, directionId: approved.selectedDirectionId, frozenHash: approved.frozenHash },
+    ...recommend3DStack(args)
+  });
+}
+
 async function vexolithVisualCriticEvaluate(args) {
   const review = args.review || {};
   const approved = await loadApprovedCreativeDirectionSet(projectStore.projectRoot, review.projectId, review.version);
@@ -1326,6 +1350,9 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       name: 'vexolith.3d.stack.recommend',
       description: 'Recommend a framework-compatible Three.js/WebGL stack only after the creative direction selects live-3d. Returns license metadata, optional add-ons, asset pipeline, fallback and performance warnings.',
       inputSchema: { type: 'object', properties: {
+        projectId: { type: 'string' },
+        version: { type: 'integer', minimum: 1 },
+        visualMedium: { type: 'string', enum: ['live-3d'] },
         framework: { type: 'string', enum: ['auto','vanilla','react','vue','svelte'] },
         sceneIntent: { type: 'string' },
         complexity: { type: 'string', enum: ['low','moderate','high'] },
@@ -1334,7 +1361,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         physics: { type: 'boolean' }, reducedMotion: { type: 'boolean' },
         licensePolicy: { type: 'string', enum: ['permissive-only','free-commercial'] },
         productKind: { type: 'string', enum: ['website','app','component-library','template-marketplace','agent-tool','other'] }
-      } }
+      }, required: ['projectId','version','visualMedium'] }
     },
     {
       name: 'vexolith.design.contrast',
@@ -1550,7 +1577,23 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       description: 'Evaluate the rendered site using ten visual/UX craft dimensions. Verify SHA-256 hashes for desktop, tablet, mobile and reduced-motion screenshots under the project root; reject self-review; require evidence-backed scores, repair directives and acceptance criteria; return pass, repair_required or blocked plus prioritised repairs. Reviewer identity remains host-asserted.',
       inputSchema: {
         type: 'object',
-        properties: { review: { type: 'object' } },
+        properties: {
+          review: {
+            type: 'object',
+            properties: {
+              projectId: { type: 'string' },
+              version: { type: 'integer', minimum: 1 },
+              selectedDirectionId: { type: 'string' },
+              approvedDirectionSha256: { type: 'string' },
+              implementationAgentId: { type: 'string' },
+              reviewerId: { type: 'string' },
+              screenshots: { type: 'array', items: { type: 'object' } },
+              dimensions: { type: 'object' },
+              defects: { type: 'array', items: { type: 'object' } }
+            },
+            required: ['projectId','version','selectedDirectionId','approvedDirectionSha256','implementationAgentId','reviewerId']
+          }
+        },
         required: ['review']
       }
     }
@@ -1601,7 +1644,7 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
     case 'vexolith.motion.recommend': return vexolithCoreResult({ ok: true, ...recommendMotion(args) });
     case 'vexolith.design.catalog': return vexolithCoreResult({ ok: true, catalog: { ...listVisualCatalog(), libraries: listMotionLibraries(), designBrain: listDesignBrainCatalog(), businessVisualDNA: { verticals: businessVerticalMatrix.verticals, experienceArchetypes: experienceArchetypes.archetypes } } });
     case 'vexolith.motion.system.recommend': return vexolithCoreResult({ ok: true, ...recommendMotionSystem(args) });
-    case 'vexolith.3d.stack.recommend': return vexolithCoreResult({ ok: true, ...recommend3DStack(args) });
+    case 'vexolith.3d.stack.recommend': return vexolith3DStackRecommend(args);
     case 'vexolith.design.contrast': return vexolithContrastCheck(args);
     case 'vexolith.design.tokens.validate': return vexolithTokenValidate(args);
     case 'vexolith.architecture.validate': return vexolithArchitectureValidate(args);

@@ -482,7 +482,17 @@ async function main() {
     assert.ok(animationBuilderSystem.libraryStack.rejected.some(item => item.id === 'gsap'));
     assert.ok(!animationBuilderSystem.libraryStack.recommendations.some(item => item.id === 'gsap'));
 
+    await assert.rejects(
+      callTool(34, 'vexolith.3d.stack.recommend', {
+        framework: 'react', sceneIntent: 'product-showcase',
+        complexity: 'moderate', assetType: 'procedural', features: []
+      }),
+      /require projectId and the approved creative-direction version/
+    );
     const threeStack = await callTool(34, 'vexolith.3d.stack.recommend', {
+      projectId: 'mcp-smoke-ready-dna',
+      version: 1,
+      visualMedium: 'live-3d',
       framework: 'react', sceneIntent: 'product-showcase',
       complexity: 'moderate', assetType: 'procedural', features: []
     });

@@ -85,7 +85,7 @@ function evaluateVisualQuality(review, options = {}) {
     return { valid: false, status: 'blocked', errors: ['review must be an object'], warnings, failures, repairPlan };
   }
   const projectRoot = options.projectRoot || process.cwd();
-  for (const field of ['projectId', 'version', 'selectedDirectionId', 'implementationAgentId', 'reviewerId', 'approvedDirectionSha256']) {
+  for (const field of ['projectId', 'selectedDirectionId', 'implementationAgentId', 'reviewerId', 'approvedDirectionSha256']) {
     if (!isText(review[field])) errors.push(field + ' is required');
   }
   if (!Number.isInteger(review.version) || review.version < 1) errors.push('version must be a positive approved-direction version');
