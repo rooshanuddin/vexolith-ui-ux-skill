@@ -445,7 +445,7 @@ async function vexolithBusinessDnaGet(args) {
 function vexolithVerticalGet(args) {
   return vexolithCoreResult({
     ok: true,
-    policy: getVerticalPolicy(args.vertical),
+    policy: getVerticalPolicy(args.vertical, args.subvertical),
     taxonomy: resolveBusinessTaxonomy({ vertical: args.vertical, subvertical: args.subvertical })
   });
 }
@@ -1168,7 +1168,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'vexolith.vertical.get',
-      description: 'Retrieve category-specific conversion defaults and mandatory business-specific Three.js scene guidance for any supported business vertical.',
+      description: 'Retrieve category-specific conversion defaults, business-specific Three.js guidance, and the structured restaurant design brain when the canonical vertical is food-beverage.',
       inputSchema: {
         type: 'object',
         properties: {

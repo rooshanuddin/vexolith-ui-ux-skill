@@ -1,0 +1,72 @@
+vertical: food-beverage
+purpose: >
+  Canonical design and experience profile for restaurants, cafes, bakeries, bars,
+  food trucks, delivery kitchens and packaged food businesses. This profile supplies
+  decision rules, not a fixed visual template.
+primary_conversions:
+  - reserve
+  - order
+  - visit
+  - buy
+secondary_conversions:
+  - view_menu
+  - directions
+  - call
+  - event_enquiry
+business_model_decision:
+  - when: "table service, chef-led, tasting menu or premium dining"
+    subvertical: "chef-led restaurant"
+    archetypes: [editorial-campaign, process-craft-story, book-reserve]
+  - when: "broad everyday menu, families or neighborhood dining"
+    subvertical: "casual dining"
+    archetypes: [editorial-campaign, marketplace-catalog, book-reserve]
+  - when: "burger, fried chicken, pizza, fast casual or counter service"
+    subvertical: "quick service / QSR"
+    archetypes: [reveal-transformation, marketplace-catalog, build-bundle]
+  - when: "delivery and takeaway are the primary business"
+    subvertical: "delivery-first kitchen"
+    archetypes: [marketplace-catalog, build-bundle]
+  - when: "coffee, tea, light food and a place to spend time"
+    subvertical: "cafe"
+    archetypes: [editorial-campaign, marketplace-catalog]
+  - when: "bread, pastries, cakes or desserts are the signature offer"
+    subvertical: "bakery / patisserie"
+    archetypes: [reveal-transformation, process-craft-story, marketplace-catalog]
+visitor_questions:
+  - "What kind of food and experience is this?"
+  - "What should I order, and what does it cost?"
+  - "Can I order, reserve or visit now?"
+  - "Where is it, when is it open and how do I contact it?"
+evidence_targets:
+  - verified menu items, descriptions, prices and dietary/allergen facts
+  - real address, hours, phone and service area
+  - owner-approved food, interior and team photography or licensed assets
+  - actual ordering/reservation destination and operational status
+  - business model, price positioning and signature offer
+experience_rules:
+  - "Choose the primary archetype from the conversion path, not from the word restaurant."
+  - "Keep menu, prices, hours, location, contact and conversion controls in semantic DOM."
+  - "Use food photography or an original, deliberate product visual; never use generic flat food placeholders."
+  - "Use a Three.js scene only when it explains the signature dish, ingredient, craft or dining space."
+  - "A 3D scene is supporting art direction, never a replacement for appetite-inducing imagery, menu clarity or ordering."
+  - "Use a fast, direct order path for QSR and delivery-first businesses; use reservation storytelling only when booking is a real service."
+  - "Do not fabricate reviews, awards, allergens, dietary suitability, opening hours, prices or availability."
+avoid:
+  - generic floating burger, food orb or particle field without a story
+  - fine-dining visual language applied to every burger or QSR brand
+  - cartoon food illustrations used as fake product photography
+  - repeated identical card grids for every section
+  - menu information hidden in images, canvas or inaccessible PDFs
+  - invented location, map pins, opening hours, prices or booking availability
+  - decorative motion that delays menu access or primary conversion
+responsive_requirements:
+  desktop: "Use deliberate editorial/product composition; keep menu scanning and primary action obvious."
+  tablet: "Recompose hero and menu columns; do not merely shrink desktop spacing."
+  mobile: "Prioritize menu, price, order/reserve, tap-to-call and directions; use touch-safe controls."
+  reduced_motion: "Keep all content visible; replace scene choreography with a composed static state."
+admin_experience:
+  - "Treat owner operations as a separate product, not as an extension of the public landing page."
+  - "Use structured order and booking records with status, customer, time, details and next action."
+  - "Group menu editing into clear fields and categories; avoid a dense horizontally scrolling form."
+  - "Make hours, address, phone and service settings editable through the UI when those features are in scope."
+  - "Provide save state, validation, empty states, filters and responsive layouts."

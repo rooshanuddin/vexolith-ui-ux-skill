@@ -36,7 +36,7 @@ global OpenCode configuration.
 1. Clone the exact review branch containing the installer and native plugin:
 
 ```bash
-git clone --branch feat/design-workflow-governance --single-branch https://github.com/rooshanuddin/vexolith-ui-ux-skill.git vexolith
+git clone --branch feat/restaurant-design-brain --single-branch https://github.com/rooshanuddin/vexolith-ui-ux-skill.git vexolith
 cd vexolith
 npm ci
 npm ci --prefix mcp-server

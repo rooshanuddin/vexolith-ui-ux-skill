@@ -65,7 +65,7 @@ OpenCode must:
 
 1. Inspect the target repository and identify existing framework, routing, styling, build/test scripts and constraints. Preserve working code and data; do not replace the project architecture without a concrete reason.
 2. Interview the owner conversationally before selecting a visual direction. Ask a small number of high-impact restaurant questions about the business identity, location/market, cuisine and actual menu, signature dish or experience, target guests, service model, differentiator, price positioning and desired action (reservation, ordering, visit or enquiry). Ask follow-ups only for material unknowns; do not turn discovery into a lengthy form or ask the owner to choose technical frameworks. Summarize the answers and confirm material assumptions before research and design. Record each item as owner-confirmed fact, preference, assumption, research task or unresolved question. If the owner skips a question, use an explicitly labeled fictional demo assumption; never invent real facts.
-3. Read the Business Visual DNA vertical matrix and select the best experience archetype. A restaurant category by itself is not a layout or visual direction.
+3. Read `knowledge/business-visual-dna/restaurant-design-brain.md`, `knowledge/verticals/food-beverage.yaml`, the Business Visual DNA vertical matrix and experience archetypes. Resolve the canonical `food-beverage` vertical while preserving the original restaurant niche wording; for a burger/QSR brief, select `quick service / QSR` only when the service model supports it. A restaurant category by itself is not a layout or visual direction.
    - Call `vexolith.design.catalog`, then `vexolith.vertical.get` with the inferred vertical and subvertical.
    - Record the resolver result. For `matched`, use canonical values. For `needs-research`, preserve the niche wording and collect evidence; never silently substitute a nearby subvertical. For `custom` or `unresolved`, state the reasoning and keep the category brief-led.
 4. Research 2–3 relevant restaurants or food brands for category conventions, information architecture and conversion patterns. Research 2–4 visual references selected for the inferred archetype, including the MotionSites case-study file and relevant Awwwards/Landing Love examples. Use official technical documentation for the actual scene implementation.
@@ -127,7 +127,17 @@ Record:
 
 ## 6. Pass/fail gates
 
-**Automatic fail** if any of the following is true:
+**Restaurant-specific automatic fail** if any of the following is true:
+- The hero food visual overlaps or competes with the headline, supporting copy or primary action.
+- Food is represented by low-fidelity primitive stacks, generic clip-art or placeholder illustrations instead of credible, art-directed imagery/scene work.
+- The hero does not establish a clear focal point and a primary order/reserve/visit action appropriate to the actual business model.
+- Multiple sections repeat the same card-grid composition without a distinct content or storytelling purpose.
+- Menu item, description and price are difficult to scan or associate, especially on mobile.
+- Location, hours, phone, menu, price or booking/order details remain unresolved placeholders or are fabricated.
+- An in-scope owner dashboard uses dense horizontal edit forms, raw message dumps or direct JSON editing for routine operations.
+- The Three.js scene is a decorative checkbox that damages hero hierarchy, blocks content or slows the primary guest journey.
+
+**General automatic fail** if any of the following is true:
 - No real Three.js scene is mounted in the actual page.
 - The 3D scene is generic decoration unrelated to the restaurant.
 - The agent only writes a 3D plan but does not implement the scene.
@@ -140,11 +150,11 @@ Record:
 - Premium/unclear-license assets or paid services are required.
 
 **Quality assessment (score each 0–5, total 25):**
-1. Business inference and evidence quality.
-2. Originality and category-specific visual thesis.
-3. Composition, typography, content hierarchy and responsive craft.
-4. Business-specific Three.js scene quality and its relationship to the story.
-5. Functional conversion flow, accessibility, performance and browser evidence.
+1. Business inference and evidence quality, including correct service-model/subvertical classification.
+2. Originality and category-specific visual thesis, including credible food art direction.
+3. Composition, typography, menu hierarchy, section rhythm and responsive craft.
+4. Business-specific Three.js scene quality and its relationship to the story, without sacrificing hero or menu UX.
+5. Functional order/reservation/visit flow, location trust, accessibility, performance and browser evidence.
 
 A passing demo needs every automatic gate cleared and at least 20/25. A visually striking page that fails the business flow or accessibility gates does not pass.
 

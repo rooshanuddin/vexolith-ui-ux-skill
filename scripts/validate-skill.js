@@ -78,6 +78,9 @@ const requiredPaths = [
   'knowledge/verticals/developer-tool.yaml',
   'knowledge/verticals/fashion.yaml',
   'knowledge/verticals/restaurant.yaml',
+  'knowledge/verticals/food-beverage.yaml',
+  'knowledge/business-visual-dna/restaurant-design-brain.md',
+  'knowledge/business-visual-dna/restaurant-design-profile.json',
   'knowledge/verticals/custom.yaml',
   'knowledge/verticals/real-estate.yaml',
   'knowledge/business-visual-dna/system.md',
@@ -129,6 +132,8 @@ for (const [label, marker] of [
   ['evidence-backed production gate', 'vexolith.release.evaluate'],
   ['post-production marketplace route', 'vexolith.distribution.readiness'],
   ['owner discovery checkpoint', 'conduct a short owner-discovery checkpoint'],
+  ['restaurant design brain routing', 'restaurant-design-brain.md'],
+  ['canonical food-beverage profile routing', 'food-beverage.yaml'],
   ['explicit creative-direction approval', 'I APPROVE VEXOLITH DIRECTION'],
   ['isolated benchmark protocol', 'A benchmark run is a new experiment'],
   ['no fabricated official marketplace status', 'Never mark a submission as submitted, approved, or published']
@@ -166,6 +171,32 @@ if (assetManifest) {
   }
 }
 
+const restaurantBrain = read('knowledge/business-visual-dna/restaurant-design-brain.md');
+for (const marker of [
+  'Hero composition rules',
+  'Food imagery and signature visual',
+  'Menu UX is a core product surface',
+  'Owner admin is a separate application',
+  'Restaurant visual acceptance — fail fast',
+  'Small-model execution order'
+]) {
+  if (!restaurantBrain.includes(marker)) errors.push('Restaurant design brain missing required decision rule: ' + marker);
+}
+const foodBeverageProfile = read('knowledge/verticals/food-beverage.yaml');
+for (const marker of ['quick service / QSR', 'primary_conversions:', 'visitor_questions:', 'avoid:']) {
+  if (!foodBeverageProfile.includes(marker)) errors.push('Food & beverage profile missing required field or subvertical: ' + marker);
+}
+
+const restaurantDesignProfile = parseJson('knowledge/business-visual-dna/restaurant-design-profile.json');
+if (restaurantDesignProfile) {
+  if (restaurantDesignProfile.canonicalVertical !== 'food-beverage') errors.push('Restaurant design profile must bind to food-beverage');
+  for (const field of ['classifyBeforeDesign', 'decisionRules', 'automaticVisualFailures', 'executionOrder']) {
+    if (!Array.isArray(restaurantDesignProfile[field]) || !restaurantDesignProfile[field].length) errors.push('Restaurant design profile must define ' + field);
+  }
+  if (!restaurantDesignProfile.threeDScenePolicy || !Array.isArray(restaurantDesignProfile.threeDScenePolicy.prohibited)) {
+    errors.push('Restaurant design profile must define its Three.js hierarchy and prohibited patterns');
+  }
+}
 const verticalMatrix = parseJson('knowledge/business-visual-dna/vertical-matrix.json');
 if (verticalMatrix) {
   const entries = verticalMatrix.verticals;

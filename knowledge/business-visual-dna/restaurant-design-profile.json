@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "id": "restaurant-experience-brain",
+  "canonicalVertical": "food-beverage",
+  "knowledgePath": "knowledge/business-visual-dna/restaurant-design-brain.md",
+  "canonicalProfilePath": "knowledge/verticals/food-beverage.yaml",
+  "purpose": "Turn a restaurant brief into a business-model-specific guest journey, visual thesis, composition and menu UX. These are decision rules, not a fixed template.",
+  "classifyBeforeDesign": [
+    {
+      "signals": [
+        "counter service",
+        "burger shop",
+        "fast food",
+        "fast casual",
+        "quick service"
+      ],
+      "subvertical": "quick service / QSR",
+      "primaryVisitorJob": "Choose food and order quickly",
+      "archetypes": [
+        "reveal-transformation",
+        "marketplace-catalog",
+        "build-bundle"
+      ],
+      "conversion": "order"
+    },
+    {
+      "signals": [
+        "table service",
+        "family dining",
+        "neighborhood restaurant",
+        "broad menu"
+      ],
+      "subvertical": "casual dining",
+      "primaryVisitorJob": "Understand atmosphere, menu and visit options",
+      "archetypes": [
+        "editorial-campaign",
+        "marketplace-catalog",
+        "book-reserve"
+      ],
+      "conversion": "reserve-or-visit"
+    },
+    {
+      "signals": [
+        "tasting menu",
+        "chef-led",
+        "fine dining",
+        "prix fixe"
+      ],
+      "subvertical": "chef-led restaurant",
+      "primaryVisitorJob": "Trust the craft and reserve",
+      "archetypes": [
+        "editorial-campaign",
+        "process-craft-story",
+        "book-reserve"
+      ],
+      "conversion": "reserve"
+    },
+    {
+      "signals": [
+        "delivery-first",
+        "takeaway-only",
+        "cloud kitchen"
+      ],
+      "subvertical": "delivery-first kitchen",
+      "primaryVisitorJob": "Find an item, customize and place an order",
+      "archetypes": [
+        "marketplace-catalog",
+        "build-bundle"
+      ],
+      "conversion": "order"
+    },
+    {
+      "signals": [
+        "coffee",
+        "tea",
+        "cafe",
+        "coffee shop"
+      ],
+      "subvertical": "cafe",
+      "primaryVisitorJob": "Understand the space, offer and daily menu",
+      "archetypes": [
+        "editorial-campaign",
+        "marketplace-catalog"
+      ],
+      "conversion": "visit-or-order"
+    },
+    {
+      "signals": [
+        "bakery",
+        "patisserie",
+        "pastry",
+        "dessert shop"
+      ],
+      "subvertical": "bakery / patisserie",
+      "primaryVisitorJob": "See the product and choose an item or box",
+      "archetypes": [
+        "reveal-transformation",
+        "process-craft-story",
+        "marketplace-catalog"
+      ],
+      "conversion": "buy-or-visit"
+    }
+  ],
+  "decisionRules": [
+    "Use owner-confirmed service model and evidence to choose a subvertical; if ambiguous, ask one focused question or preserve an explicit assumption.",
+    "Choose one primary conversion from order, reserve, visit or buy; do not show competing primary CTAs.",
+    "Do not apply fine-dining visual language to every restaurant or one QSR template to every burger business.",
+    "The hero must have one dominant food/space focal point, a specific promise, a clear primary action and readable supporting copy.",
+    "Food imagery must show believable texture, lighting, camera angle, crop and material; primitive stacks and clip-art are not product photography.",
+    "The menu is a decision interface: item, description and price stay associated; categories are easy to scan; mobile controls are touch-safe.",
+    "Vary section composition by content job; do not repeat the same card grid and reveal animation down the page.",
+    "Location, hours, phone, service availability and transaction destinations must be verified or visibly marked as demo.",
+    "Owner admin is a separate operational interface with structured order/booking records, statuses, filters, edit forms and save feedback."
+  ],
+  "threeDScenePolicy": {
+    "requiredByGlobalVexolithPolicy": true,
+    "purpose": "Explain the actual signature dish, ingredient/craft process or dining space.",
+    "hierarchy": "The scene supports the food art direction; it must never compete with the headline, CTA, menu or location information.",
+    "prohibited": [
+      "generic orb",
+      "random particle field",
+      "floating food object without a narrative",
+      "low-fidelity primitive food stack"
+    ],
+    "fallback": "A composed static poster with all essential DOM content and conversion controls available.",
+    "review": "Judge scene quality separately from food-image quality and guest-task usability."
+  },
+  "automaticVisualFailures": [
+    "Food visual overlaps or competes with headline, supporting copy or primary action.",
+    "Low-fidelity primitive stacks, generic clip-art or placeholder illustrations stand in for food imagery.",
+    "No clear hero focal point or no business-model-appropriate primary action.",
+    "Repeated card-grid sections with no distinct content purpose.",
+    "Menu item, description and price are difficult to scan or associate on mobile.",
+    "Unresolved/fabricated address, hours, phone, menu, prices or availability.",
+    "In-scope owner admin relies on dense horizontal forms, raw message dumps or direct JSON editing.",
+    "Three.js is decorative compliance work that damages the guest journey."
+  ],
+  "executionOrder": [
+    "Read this structured profile and the linked restaurant design brain.",
+    "Complete owner discovery and classify the service model.",
+    "Choose the primary conversion and one primary plus at most two supporting archetypes.",
+    "Write the visual thesis and hero/menu/location composition before component code.",
+    "Resolve food imagery source and rights; create the asset manifest.",
+    "Present distinct directions and wait for explicit owner approval.",
+    "Implement hero, menu, conversion/location, supporting story and owner admin only if scoped.",
+    "Capture desktop/mobile evidence, fix the highest-impact visual defect, then run conformance and independent review."
+  ]
+}

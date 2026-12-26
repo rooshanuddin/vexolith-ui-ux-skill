@@ -11,6 +11,11 @@ test('WebGL score inputs are range checked', () => {
 
 test('restaurant profile defaults to restrained motion', () => {
   assert.equal(getVerticalPolicy('restaurant').motion, 'restrained');
+  const brain = getVerticalPolicy('restaurant').restaurantDesignBrain;
+  assert.equal(brain.id, 'restaurant-experience-brain');
+  assert.equal(brain.canonicalVertical, 'food-beverage');
+  assert.ok(brain.classifyBeforeDesign.some(rule => rule.subvertical === 'quick service / QSR'));
+  assert.ok(brain.automaticVisualFailures.some(rule => rule.includes('Food visual overlaps')));
 });
 
 test('WebGL policy keeps Three.js mandatory and reduces complexity when budgets are missing', () => {
@@ -33,6 +38,10 @@ test('category matrix verticals receive a mandatory business-specific Three.js p
   const food = getVerticalPolicy('food-beverage');
   assert.equal(food.threeDRequired, true);
   assert.ok(food.businessVisualDNA.threeDSceneIntents.length >= 2);
+  assert.equal(getVerticalPolicy('food-beverage', 'D2C packaged food / beverage').restaurantDesignBrain, undefined);
+  assert.ok(getVerticalPolicy('food-beverage', 'quick service / QSR').restaurantDesignBrain);
+  assert.ok(getVerticalPolicy('food-beverage', 'burger shop').restaurantDesignBrain);
+  assert.ok(getVerticalPolicy('food-beverage', 'restaurant').restaurantDesignBrain);
 });
 
 test('legacy vertical policies retain their conversion defaults and receive canonical Business Visual DNA',()=>{
