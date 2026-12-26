@@ -130,12 +130,23 @@ Before selecting visual references, read:
 - knowledge/business-visual-dna/experience-archetypes.json for visitor-task archetypes.
 - knowledge/business-visual-dna/research-protocol.md for evidence capture and video decomposition.
 - knowledge/business-visual-dna/reference-cases/motionsites-food-and-property.md for evidence-graded food and property exemplars.
+- knowledge/verticals/food-beverage.yaml when the business is in food and beverage.
+- knowledge/business-visual-dna/restaurant-design-brain.md whenever the business is a restaurant, burger shop, cafe, bakery, bar, food truck, takeaway or delivery kitchen.
 
 Classify both the business vertical/subvertical and the visitor's experience archetype. An
 industry name is not a visual template. A restaurant may need a dish transformation, flavor
-configurator, booking flow, delivery funnel or chef/process story; a property business may need
-a map-led discovery, floor-plan explorer, room walkthrough or stay booking. Infer this from the
+configurator, booking flow, delivery funnel or chef/process story; a property business may need a
+map-led discovery, floor-plan explorer, room walkthrough or stay booking. Infer this from the
 offer, audience, market and conversion goal—not the category label alone.
+
+For food-and-beverage work, apply the restaurant playbook before choosing a direction. Resolve
+`restaurant` to canonical `food-beverage`, retain the owner's original niche wording, and select
+the exact supported subvertical when evidence allows (for example quick service / QSR for a
+burger counter). Load the canonical `knowledge/verticals/food-beverage.yaml` profile and the
+conditional restaurant playbook. The playbook is the small-model decision layer for guest journey,
+hero composition, food imagery, menu UX, section rhythm, location trust and owner-admin UX; it is
+not a fixed layout. Do not let a mandatory 3D scene displace credible food imagery or the primary
+conversion.
 
 Default reference priority:
 
@@ -241,7 +252,7 @@ Create structured design tokens. Use \`vexolith.design.contrast\` for direct col
 and \`vexolith.design.tokens.validate\` for the full token contract. A computed contrast ratio
 is not a complete WCAG audit; inspect actual rendered states and semantic content too.
 
-Always load knowledge/business-visual-dna/vertical-matrix.json as the canonical category source. Load knowledge/verticals/<vertical>.yaml only when that supplemental profile actually exists; the directory intentionally contains selected legacy/deep-dive profiles, not one file for every matrix category. When no exact profile exists, use the matrix's subverticals, conversion defaults, visitor questions, evidence targets, Three.js scene intents and avoid list, then verify them through business-specific research. A nearby legacy profile may contribute transferable patterns only; never treat it as the canonical category or force an unrelated profile. For an unlisted business niche, use the closest evidence-supported parent category and record a justified custom subvertical.
+Always load knowledge/business-visual-dna/vertical-matrix.json as the canonical category source. Then load the exact canonical supplemental profile at knowledge/verticals/<vertical>.yaml when it exists. Also resolve explicit legacy aliases to their matching deep-dive profile when present: for example, `restaurant` resolves to canonical `food-beverage`, loads `knowledge/verticals/food-beverage.yaml`, and additionally loads `knowledge/verticals/restaurant.yaml` as a restaurant-specific legacy supplement. For food-and-beverage businesses, also load `knowledge/business-visual-dna/restaurant-design-brain.md` when its scope matches. A legacy supplement may refine the canonical profile but must not override taxonomy, invent a category or silently change the business model. When no exact profile exists, use the matrix's subverticals, conversion defaults, visitor questions, evidence targets, Three.js scene intents and avoid list, then verify them through business-specific research. For an unlisted business niche, use the closest evidence-supported parent category and record a justified custom subvertical.
 
 #### Visual craft acceptance
 
