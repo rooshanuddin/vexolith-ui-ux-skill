@@ -380,12 +380,27 @@ function evaluateReleaseReadiness(report) {
       blocked.push(id);
       continue;
     }
-    if (id === 'visualMedium' && deliverableType === 'non_visual' && gate.status === 'not_applicable') {
+    if (id === 'visualMedium' && deliverableType === 'non_visual') {
+      if (gate.status !== 'not_applicable') {
+        errors.push('non-visual deliverables must mark the visual-medium gate not_applicable.');
+        blocked.push(id);
+        continue;
+      }
       if (!report.nonVisualReason || !String(report.nonVisualReason).trim()) {
         errors.push('non-visual deliverables must include report.nonVisualReason before the visual-medium gate can be not_applicable');
         blocked.push(id);
         continue;
       }
+    }
+    if (id === 'visualMedium' && deliverableType !== 'non_visual' && gate.status !== 'pass') {
+      errors.push('Visual deliverables require a passing visual-medium gate with an approved medium and rationale.');
+      blocked.push(id);
+      continue;
+    }
+    if (id === 'threeDScene' && deliverableType === 'non_visual' && gate.status !== 'not_applicable') {
+      errors.push('Non-visual deliverables must mark the Three.js scene gate not_applicable.');
+      blocked.push(id);
+      continue;
     }
     if (id === 'threeDScene' && gate.status === 'not_applicable') {
       if (deliverableType === 'non_visual') {

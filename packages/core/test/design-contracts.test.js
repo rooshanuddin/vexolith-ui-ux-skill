@@ -49,6 +49,28 @@ test('release readiness accepts justified visual media without forcing a Three.j
   assert.equal(visual.productionReady, true, JSON.stringify(visual));
   assert.ok(visual.notApplicable.includes('threeDScene'));
 
+  const visualMediumNotApplicable = evaluateReleaseReadiness({
+    deliverableType: 'visual_website',
+    visualMedium: medium,
+    gates: {
+      ...gates,
+      visualMedium: { status: 'not_applicable', reason: 'The model chose to skip this gate.' }
+    }
+  });
+  assert.equal(visualMediumNotApplicable.productionReady, false);
+  assert.ok(visualMediumNotApplicable.errors.some(error => error.includes('passing visual-medium gate')));
+
+  const nonVisualFalsePass = evaluateReleaseReadiness({
+    deliverableType: 'non_visual',
+    nonVisualReason: 'This is an MCP-only runtime with no user-facing visual interface.',
+    gates: {
+      ...gates,
+      visualMedium: { status: 'pass', evidence: ['evidence/visual-medium.json'] }
+    }
+  });
+  assert.equal(nonVisualFalsePass.productionReady, false);
+  assert.ok(nonVisualFalsePass.errors.some(error => error.includes('mark the visual-medium gate not_applicable')));
+
   const non3DButSceneMarkedPass = evaluateReleaseReadiness({
     deliverableType: 'visual_website',
     visualMedium: medium,
