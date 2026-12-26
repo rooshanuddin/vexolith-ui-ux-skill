@@ -380,3 +380,28 @@ test('non-3D Business Visual DNA records a medium and permits an empty Three.js 
   assert.equal(result.valid,true,JSON.stringify(result));
   assert.ok(!result.readinessGaps.some(gap=>gap.includes('threeDScene')));
 });
+
+
+test('ready non-live-3D Business Visual DNA must explicitly close the Three.js scene gate',()=>{
+  const draft=readyDna();
+  draft.visualMedium={
+    id:'photography',
+    rationale:'Real product photography explains the pastry with less runtime cost and better mobile fidelity.',
+    businessPurpose:'Show the authentic pastry appearance before the menu and reservation flow.',
+    signatureMoment:'The real pastry portrait leads into the live menu.',
+    fallback:'Optimised responsive still photography with descriptive alt text.',
+    mobileAdaptation:'Single-column image and menu layout with direct reservation action.'
+  };
+  draft.threeDScene={status:'not_applicable',notApplicableReason:'A live spatial model does not help visitors inspect or choose a real pastry more accurately than authentic photography.'};
+  const result=validateBusinessVisualDNA(draft);
+  assert.equal(result.ready,true,JSON.stringify(result));
+  assert.deepEqual(result.readinessGaps,[]);
+  draft.threeDScene={};
+  const missingReason=validateBusinessVisualDNA(draft);
+  assert.equal(missingReason.ready,false);
+  assert.ok(missingReason.readinessGaps.some(gap=>gap.includes('threeDScene.status not_applicable')));
+  draft.threeDScene={status:'not_applicable'};
+  const noReason=validateBusinessVisualDNA(draft);
+  assert.equal(noReason.ready,false);
+  assert.ok(noReason.readinessGaps.some(gap=>gap.includes('reason why live Three.js does not improve')));
+});

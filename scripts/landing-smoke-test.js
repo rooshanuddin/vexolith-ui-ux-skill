@@ -71,7 +71,7 @@ async function main() {
     const heading = await page.locator('h1').innerText();
     assert.match(heading, /Design engineering for the/);
     assert.match(heading, /agents/);
-    assert.equal(await page.locator('.tool-list code').count(), 42);
+    assert.equal(await page.locator('.tool-list code').count(), 49);
     assert.equal(await page.locator('#ecosystem .ecosystem-card').count(), 10);
     assert.equal(await page.locator('.cap-card h3').filter({ hasText: 'Business Visual DNA' }).count(), 1);
     assert.equal(await page.locator('.tool-group h3').filter({ hasText: 'Business Visual DNA' }).count(), 1);

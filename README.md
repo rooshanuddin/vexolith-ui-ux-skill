@@ -133,7 +133,6 @@ Captures remain \`captured_unverified\` until the agent reviews the artifacts.
 | Experimental Design Genome / legacy federation | genome.create, genome.mutate, genome.breed, genome.fitness, genome.list, federation.status | 6 |
 | Business Visual DNA | business-dna.create, business-dna.validate, business-dna.save, business-dna.get | 4 |
 | Creative governance | creative-direction.validate, creative-direction.present, creative-direction.approve, design-conformance.evaluate | 4 |
-| Creative governance | creative-direction.validate, creative-direction.present, creative-direction.approve, design-conformance.evaluate | 4 |
 | Benchmark evidence | benchmark.run.create, benchmark.run.append, benchmark.run.verify | 3 |
 | **Total** | | **49** |
 

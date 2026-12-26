@@ -140,7 +140,7 @@ Every non-trivial project produces:
 - Page-level choreography map.
 - Component interaction-state map.
 - Motion library selection with versions, licenses and why alternatives were rejected.
-- A selected visual-medium specification for every visual website/product experience, including business purpose, signature moment, assets, performance budget, fallback and reduced-motion behavior. Include a Three.js scene specification only when the approved medium is live-3d; other media require their own asset/rendering and failure contract. Non-visual deliverables must record why the visual-medium gate is not applicable.
+- A selected visual-medium specification for every visual website/product experience, including business purpose, signature moment, assets, performance budget, fallback and reduced-motion behavior. Only include a live Three.js scene specification when the approved medium is live-3d. Other media require their own asset/rendering and failure contract. Non-visual deliverables must record why the visual-medium gate is not applicable.
 - Reduced-motion, touch, keyboard and low-power behavior.
 - Performance budget and browser evidence.
 - A final `vexolith.motion.validate` report.

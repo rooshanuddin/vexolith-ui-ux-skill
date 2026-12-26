@@ -242,6 +242,7 @@ function validateBusinessVisualDNA(doc,options={}){
     }
   }
   const scene=doc.threeDScene;
+  if((doc.status==='ready'||doc.status==='approved')&&isText(mediumId)&&!threeDSelected&&(!isObject(scene)||scene.status!=='not_applicable'))gap('Ready/approved non-live-3D DNA must mark threeDScene.status not_applicable and record why a live Three.js scene does not improve the visitor task.');
   if(obj(scene,'threeDScene')){
     const budget=scene.renderBudget;
     const sceneConfigured=scene.status==='not_applicable'||['purpose','frameworkAdapter','renderer','sceneGraph','geometryMaterialStrategy','cameraPath','lights','interactionModel','assetPolicy','fallback'].some(k=>isText(scene[k]))||(isObject(budget)&&Object.values(budget).some(v=>v!==null&&v!==undefined));
