@@ -80,6 +80,7 @@ const requiredPaths = [
   'knowledge/verticals/restaurant.yaml',
   'knowledge/verticals/food-beverage.yaml',
   'knowledge/business-visual-dna/restaurant-design-brain.md',
+  'knowledge/business-visual-dna/restaurant-design-profile.json',
   'knowledge/verticals/custom.yaml',
   'knowledge/verticals/real-estate.yaml',
   'knowledge/business-visual-dna/system.md',
@@ -186,6 +187,16 @@ for (const marker of ['quick service / QSR', 'primary_conversions:', 'visitor_qu
   if (!foodBeverageProfile.includes(marker)) errors.push('Food & beverage profile missing required field or subvertical: ' + marker);
 }
 
+const restaurantDesignProfile = parseJson('knowledge/business-visual-dna/restaurant-design-profile.json');
+if (restaurantDesignProfile) {
+  if (restaurantDesignProfile.canonicalVertical !== 'food-beverage') errors.push('Restaurant design profile must bind to food-beverage');
+  for (const field of ['classifyBeforeDesign', 'decisionRules', 'automaticVisualFailures', 'executionOrder']) {
+    if (!Array.isArray(restaurantDesignProfile[field]) || !restaurantDesignProfile[field].length) errors.push('Restaurant design profile must define ' + field);
+  }
+  if (!restaurantDesignProfile.threeDScenePolicy || !Array.isArray(restaurantDesignProfile.threeDScenePolicy.prohibited)) {
+    errors.push('Restaurant design profile must define its Three.js hierarchy and prohibited patterns');
+  }
+}
 const verticalMatrix = parseJson('knowledge/business-visual-dna/vertical-matrix.json');
 if (verticalMatrix) {
   const entries = verticalMatrix.verticals;
