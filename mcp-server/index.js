@@ -445,7 +445,7 @@ async function vexolithBusinessDnaGet(args) {
 function vexolithVerticalGet(args) {
   return vexolithCoreResult({
     ok: true,
-    policy: getVerticalPolicy(args.vertical),
+    policy: getVerticalPolicy(args.vertical, args.subvertical),
     taxonomy: resolveBusinessTaxonomy({ vertical: args.vertical, subvertical: args.subvertical })
   });
 }
