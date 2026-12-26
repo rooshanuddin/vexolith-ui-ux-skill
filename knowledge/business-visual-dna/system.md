@@ -30,20 +30,20 @@ Infer, then verify:
 - digital journey (browse, compare, configure, reserve, order, inquire, subscribe, visit);
 - brand maturity, asset ownership and existing implementation constraints;
 - experience archetype and its best evidence-backed visual metaphor;
-- a distinctive 3D scene, its role, interactions and responsive equivalent.
+- a signature visual experience, the medium that best expresses it, its interactions and responsive equivalent.
 
 Ask a question only when an unknown changes the core experience or factual content. Otherwise state assumptions in the brief, use neutral placeholders, and keep fabricated details visibly marked as demo content.
 
 ## 3. Category research matrix
 
-Always load `vertical-matrix.json` as the canonical category source. Load `knowledge/verticals/<vertical>.yaml` only when that supplemental profile exists; the YAML directory intentionally contains selected legacy/deep-dive profiles, not one file per matrix category. If no exact profile exists, use the matrix's subverticals, conversion defaults, visitor questions, evidence targets, Three.js scene intents and avoid list, then verify them through business-specific research. A nearby legacy profile may be consulted only for transferable patterns, never as a substitute category or assumed source of truth. The matrix covers restaurants/food, hospitality/travel, real estate, architecture/interiors, agencies/professional services, SaaS, developer tools, e-commerce/CPG, fashion/luxury, retail, health/wellness, finance/insurance, education, automotive/mobility, entertainment/media, fitness/sports, industrial/logistics, local services, events/venues and nonprofit/community.
+Always load `vertical-matrix.json` as the canonical category source. Load `knowledge/verticals/<vertical>.yaml` only when that supplemental profile exists; the YAML directory intentionally contains selected legacy/deep-dive profiles, not one file per matrix category. If no exact profile exists, use the matrix's subverticals, conversion defaults, visitor questions, evidence targets, visual-medium intents, optional Three.js scene intents and avoid list, then verify them through business-specific research. A nearby legacy profile may be consulted only for transferable patterns, never as a substitute category or assumed source of truth. The matrix covers restaurants/food, hospitality/travel, real estate, architecture/interiors, agencies/professional services, SaaS, developer tools, e-commerce/CPG, fashion/luxury, retail, health/wellness, finance/insurance, education, automotive/mobility, entertainment/media, fitness/sports, industrial/logistics, local services, events/venues and nonprofit/community.
 
 For every category research:
 - customer decision criteria and common objections;
 - primary conversion and its shortest credible path;
 - category vocabulary, information conventions and trust evidence;
 - competitive sameness and whitespace (what most sites repeat versus what a brand can own);
-- physical/digital product, spatial context, materials, movement and scale that can become a meaningful 3D metaphor;
+- physical/digital product, context, materials, movement and scale that could become a meaningful visual metaphor; decide whether spatial depth is truly needed;
 - legal, regulatory, safety, privacy and factual constraints;
 - mobile-first and local-market behavior.
 
@@ -121,11 +121,11 @@ Before writing UI code, create a versioned `business-visual-dna.json` artifact w
 
 Keep assumptions and verified facts in separate fields. Persist the artifact with the project so the agent can resume without repeating research.
 
-## 7. Mandatory Three.js product principle
+## 7. Evidence-led visual-medium principle
 
-For every new visual website or product experience created under Vexolith, a meaningful Three.js scene is a required deliverable. The user does not need to ask for Three.js, 3D, WebGL, parallax or scroll animation.
+Every new visual project needs an original, business-specific signature experience. Its medium is selected from the visitor task, narrative, verified assets, rights, device constraints and measurable performance budgets. Three.js is a first-class capability, not a universal deliverable. The user does not need to name a technology; Vexolith should infer and justify the medium.
 
-**Mandatory does not mean indiscriminate.** The 3D work must directly express the business offer or visitor task. Examples:
+Consider live Three.js only when direct spatial inspection, assembly, configuration or camera motion materially improves understanding or action. Consider pre-rendered 3D when a fixed transformation tells the story without real-time manipulation; video for truthful temporal footage; photography for authentic products, people and places; SVG/canvas for precise diagrams and data; and DOM/CSS for editorial content, menus, forms, pricing and conversion. Examples of potential spatial stories when live-3D is actually justified:
 - restaurant / food: ingredient-to-dish transformation, signature dish/product reveal, spatial dining atmosphere, menu item material study or an interactive flavor/meal composition;
 - real estate / hospitality: property massing, spatial room/cabin tour, site/map discovery or an honest floor-plan/room configurator;
 - agency: a crafted representation of the agency's actual process, portfolio system or capabilities;
@@ -136,15 +136,13 @@ For every new visual website or product experience created under Vexolith, a mea
 The scene can be one controlled hero, a scroll-linked story, a section-level explainer or a configurator. Do not turn the entire website into a canvas. Navigation, readable content, menus, forms, prices, inventory, booking, checkout and accessibility controls remain semantic DOM.
 
 Every project must:
-- have a scene visible in the actual implementation, not just a plan or decorative CSS approximation;
-- include a business-specific visual rationale and camera/interaction storyboard;
-- use Three.js directly, or the appropriate adapter (React Three Fiber for React, Threlte for Svelte);
-- use original procedural geometry or properly licensed assets; never rely on inaccessible/premium models;
-- remain usable without WebGL through a clear poster/static presentation and DOM content;
-- respect `prefers-reduced-motion`, keyboard and touch, preserve native scrolling, handle context loss, pause offscreen work and dispose GPU resources;
-- set an explicit performance budget and test on a constrained device profile.
+- name the signature moment and explain why the selected medium serves the visitor task;
+- verify media authenticity, rights, source, responsive variants and failure fallback;
+- keep essential content, navigation, labels and conversion controls in semantic DOM;
+- provide touch, keyboard and reduced-motion equivalents for meaningful interactions;
+- test the selected medium on the target device profile and measure its relevant performance costs.
 
-If a high-complexity scene is inappropriate for a constrained device, reduce geometry, textures, animation or DPR; do **not** skip Three.js. The fallback changes the scene's rendering and motion complexity, not the mandatory scene requirement.
+A live-3D decision additionally requires a verified model or a specific procedural-geometry plan, a meaningful spatial interaction/storyboard, measured GPU/asset budgets, bounded DPR, a tested WebGL-unavailable/context-loss poster, offscreen pause and GPU-resource disposal. If those costs outweigh the user value, choose a lighter medium rather than a token 3D scene.
 
 ## 8. Originality, rights and safety
 
@@ -160,10 +158,10 @@ For sensitive categories, keep the design factual, avoid unsubstantiated outcome
 4. Inspect captures/videos and create evidence cards.
 5. Select experience archetype and write Business Visual DNA.
 6. Define content, design tokens, assets and responsive behavior.
-7. Design the required Three.js scene and its camera/motion storyboard.
-8. Build DOM architecture and the Three.js scene as one coordinated experience.
+7. Select the visual medium, signature moment, responsive treatment and motion storyboard; design a Three.js scene only when live-3D is justified.
+8. Build the semantic DOM architecture and integrate the selected medium as one coordinated experience.
 9. Integrate conversion actions, data and real business facts.
-10. Validate functional behavior, visual quality, accessibility, mobile, reduced motion, WebGL failure and performance.
+10. Validate functional behavior, visual quality, accessibility, mobile, reduced motion, the selected medium's failure fallback and performance.
 11. Record results, screenshots and a paced scroll recording.
 
-A release is blocked if the Business Visual DNA artifact, real Three.js scene, DOM/fallback contract, rights evidence, responsive proof or required browser validation is missing. Do not call a decorative sphere or unrelated particle cloud a business-specific scene.
+A release is blocked if the Business Visual DNA artifact, justified visual-medium decision, DOM/fallback contract, rights evidence, responsive proof or required browser validation is missing. When live-3D is selected, the rendered business-specific scene and its GPU/WebGL evidence are mandatory. Never count a decorative sphere or unrelated particle cloud as business-specific.

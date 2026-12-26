@@ -21,7 +21,7 @@ node index.js
 - 7 SPATIAL tools: strategy, reference, architecture, tokens, scene, audit, role-map.
 - 5 experimental Design Genome tools: create, mutate, breed, fitness, list.
 - 1 legacy federation-status tool (in-memory only).
-- 33 shared-core tools:
+- 36 shared-core tools:
   - Project and decisions: project.create, project.get, project.list, project.advance,
     decision.add, vertical.get.
   - Research and evidence: reference.capture, visual.audit, reference.add, webgl.evaluate.

@@ -1,17 +1,17 @@
 # Vexolith 3D Scene Architecture
 
-Use this guide for every new visual website or product experience. Vexolith requires at least one meaningful, business-specific Three.js scene by default; the brief determines the scene's role and complexity. This guide complements `knowledge/motion/system.md` and does not replace semantic HTML, CSS, SVG or accessible DOM controls.
+Use this guide only when the approved visual-medium decision selects live-3d. Three.js is a first-class capability, not a default requirement for every visual project. The brief, visitor task, asset evidence and performance budget determine whether a live scene is justified. This guide complements `knowledge/motion/system.md` and does not replace semantic HTML, CSS, SVG or accessible DOM controls.
 
-## 1. Business-purpose and scene-integrity gate
+## 1. Live-3D business-purpose and scene-integrity gate
 
-Three.js is mandatory for each new visual website or product experience. Before implementation, answer:
+Before selecting live-3d, answer:
 - What does depth, camera motion, geometry or spatial arrangement help the user understand?
 - Could a static image, SVG diagram, CSS perspective or short video explain it with less cost?
 - What is interactive: camera, object, material, lighting, model state, data layer or DOM overlay?
 - What is the expected scene lifetime and how large is the visible area?
 - What happens without WebGL, with reduced motion, on touch devices and on low-power hardware?
 
-If a high-fidelity model, camera tour or complex simulation does not materially improve the experience, keep the required Three.js scene simple: use original procedural geometry, a low-cost material study, a compact spatial diagram or a restrained business-specific scene. Do not remove Three.js or replace it with unrelated decoration.
+If spatial depth, camera motion or manipulation does not materially improve the visitor task, do not choose live-3d. Use a better-fit medium such as pre-rendered frames/video, photography, SVG/canvas or DOM/CSS. Do not add a small decorative scene merely to satisfy a renderer requirement.
 
 ## 2. Choose the renderer
 

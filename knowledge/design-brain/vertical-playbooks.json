@@ -145,17 +145,20 @@
         "Material, light, scale and spatial relationships lead the art direction."
       ],
       "narrative": [
-        "Design thesis → selected work → constraints/process → expertise → enquiry."
+        "Design thesis → selected work → constraints/process → expertise → enquiry.",
+        "Studio thesis → built project case studies → material/technical decisions → collaborative process → qualified brief."
       ],
       "interactions": [
-        "Spatial model, plan-to-built transformation or material explorer when project assets support it."
+        "Spatial model, plan-to-built transformation or material explorer when project assets support it.",
+        "Plan-to-built slider, material selector or before/after spatial comparison using owner-approved project evidence."
       ],
       "conversion": [
         "Make project categories, services and enquiry process easy to compare.",
         "Distinguish concept renders from completed work."
       ],
       "trust": [
-        "Real projects, authorship, team roles, credits and technical facts."
+        "Real projects, authorship, team roles, credits and technical facts.",
+        "Project status, role, location, scale, consultant credits and photography authorship are explicit."
       ],
       "mobile": [
         "Strong image sequencing and readable project credits.",
@@ -182,17 +185,20 @@
         "Editorial case-study compositions and clear service architecture."
       ],
       "narrative": [
-        "Point of view → problem solved → proof → method → service fit → enquiry."
+        "Point of view → problem solved → proof → method → service fit → enquiry.",
+        "Client problem → decision framework → documented case study → delivery method → service fit → discovery call."
       ],
       "interactions": [
-        "Before/after comparison, case-study walkthrough or process map grounded in real work."
+        "Before/after comparison, case-study walkthrough or process map grounded in real work.",
+        "Case-study filter by industry/problem, scoping selector or annotated process walkthrough."
       ],
       "conversion": [
         "Qualify enquiries with clear scope, fit and next step.",
         "Show outcomes only when documented."
       ],
       "trust": [
-        "Real case studies, named roles, client permissions and process detail."
+        "Real case studies, named roles, client permissions and process detail.",
+        "Named delivery roles, dated outcomes, scope boundaries and client permissions are recorded."
       ],
       "mobile": [
         "Services/case studies easy to scan.",
@@ -219,17 +225,20 @@
         "Show real interface states, not decorative dashboard mockups."
       ],
       "narrative": [
-        "Problem → product mechanism → workflow demo → outcomes/proof → pricing/security → trial/demo."
+        "Problem → product mechanism → workflow demo → outcomes/proof → pricing/security → trial/demo.",
+        "User pain → product workflow → in-context interface proof → integration/security fit → pricing or demo."
       ],
       "interactions": [
-        "Interactive product demo, task walkthrough or sandbox with truthful sample data."
+        "Interactive product demo, task walkthrough or sandbox with truthful sample data.",
+        "A realistic task-oriented product walkthrough with resettable sample data and truthful unavailable states."
       ],
       "conversion": [
         "Primary CTA must match trial, demo or signup model.",
         "Explain limits, integrations and availability accurately."
       ],
       "trust": [
-        "Real screenshots, docs, feature availability, security and verified customer evidence."
+        "Real screenshots, docs, feature availability, security and verified customer evidence.",
+        "Current product screenshots, plan limits, support policy, privacy/security documentation and tested compatibility."
       ],
       "mobile": [
         "Explain the product even when a full desktop demo cannot fit.",
@@ -256,17 +265,20 @@
         "Precise typography and carefully explained motion."
       ],
       "narrative": [
-        "Technical promise → runnable example → architecture/capabilities → integration/docs → adoption."
+        "Technical promise → runnable example → architecture/capabilities → integration/docs → adoption.",
+        "Developer pain → minimal runnable quickstart → live request or code example → architecture/limits → adoption path."
       ],
       "interactions": [
-        "Live code/config demo, request-response flow, architecture explorer or API example."
+        "Live code/config demo, request-response flow, architecture explorer or API example.",
+        "Copyable code sample, request/response playground or configuration preview with deterministic fixture data."
       ],
       "conversion": [
         "Keep install/docs/quickstart visible.",
         "Do not hide compatibility, prerequisites or limitations."
       ],
       "trust": [
-        "Actual docs, public repo, tested snippets, compatibility and transparent limitations."
+        "Actual docs, public repo, tested snippets, compatibility and transparent limitations.",
+        "Version-pinned docs, verified install command, tested code snippets, supported runtimes and explicit known limits."
       ],
       "mobile": [
         "Readable code and clear copy affordances.",
@@ -293,10 +305,12 @@
         "Campaign storytelling yields to shopping clarity at decision points."
       ],
       "narrative": [
-        "Product story → collection → comparison/detail → reviews/FAQ → purchase."
+        "Product story → collection → comparison/detail → reviews/FAQ → purchase.",
+        "Need/occasion → product family → product detail and comparison → proof/FAQ → cart and checkout."
       ],
       "interactions": [
-        "Variant selection, bundle builder or product demo with clear price/state."
+        "Variant selection, bundle builder or product demo with clear price/state.",
+        "Variant/size selection, bundle builder or product comparison that updates price, availability and cart state."
       ],
       "conversion": [
         "Show price, variant, stock, shipping and returns accurately.",
@@ -330,10 +344,12 @@
         "Brand material language governs surfaces and motion."
       ],
       "narrative": [
-        "Campaign story → collection → detail/material/fit → editorial → purchase."
+        "Campaign story → collection → detail/material/fit → editorial → purchase.",
+        "Campaign idea → collection edit → garment detail/fit → care and provenance → purchase or appointment."
       ],
       "interactions": [
-        "Lookbook progression, garment detail reveal or accurate product configurator."
+        "Lookbook progression, garment detail reveal or accurate product configurator.",
+        "Lookbook-to-product path, accessible size/fit guide and close-up material inspection."
       ],
       "conversion": [
         "Product details, sizes, stock, delivery and returns are clear."
@@ -362,25 +378,33 @@
         "Purchase or visit."
       ],
       "visualGrammar": [
-        "Product/category discovery with strong wayfinding and clear local information."
+        "Product/category discovery with strong wayfinding and clear local information.",
+        "Lead with a useful category and product taxonomy; use clear merchandising hierarchy and store wayfinding.",
+        "Distinguish shopping, service discovery, local inventory and physical-store journeys instead of blending them into one generic grid."
       ],
       "narrative": [
-        "Campaign → category discovery → products/services → location → purchase/visit."
+        "Campaign → category discovery → products/services → location → purchase/visit.",
+        "Search or campaign entry → category and filter discovery → product/service detail → stock/store/pickup check → purchase or visit."
       ],
       "interactions": [
-        "Store locator, collection filters, comparison or pickup availability."
+        "Store locator, collection filters, comparison or pickup availability.",
+        "Search suggestions, filter/sort states, store locator and pickup/availability checks backed by real inventory data."
       ],
       "conversion": [
-        "Search, stock, location and pickup data must be accurate."
+        "Search, stock, location and pickup data must be accurate.",
+        "Make online purchase, store visit, pickup and service booking distinct actions with accurate fulfilment details."
       ],
       "trust": [
-        "Verified inventory, prices, store hours, returns and product specs."
+        "Verified inventory, prices, store hours, returns and product specs.",
+        "Show verified stock freshness, price date, returns/warranty, store hours and contact details."
       ],
       "mobile": [
-        "Search/filter/directions/contact are thumb-accessible."
+        "Search/filter/directions/contact are thumb-accessible.",
+        "Keep search/filter and pickup choices usable one-handed; make filter state and selected store visible."
       ],
       "avoid": [
-        "Unmaintained grids, false stock or inaccessible filters."
+        "Unmaintained grids, false stock or inaccessible filters.",
+        "False stock scarcity, hidden delivery costs, dead filters or location selectors with unverified data."
       ],
       "research": [
         "Is purchase online, in-store or both?",
@@ -395,16 +419,21 @@
         "Book or contact confidently."
       ],
       "visualGrammar": [
-        "Calm, clear, trust-led design; avoid unsupported outcome or clinical authority implications."
+        "Calm, clear, trust-led design; avoid unsupported outcome or clinical authority implications.",
+        "Prioritise readable service scope, practitioner identity and evidence over decorative clinical motifs.",
+        "Use calm visual pacing without obscuring eligibility, safety information, pricing or booking terms."
       ],
       "narrative": [
-        "Service/need → practitioner/process → eligibility/evidence → practical details → appointment."
+        "Service/need → practitioner/process → eligibility/evidence → practical details → appointment.",
+        "Visitor need → service scope and eligibility → practitioner credentials → evidence/approach → fees and booking."
       ],
       "interactions": [
-        "Appointment selection, service finder or educational explainer with non-diagnostic scope."
+        "Appointment selection, service finder or educational explainer with non-diagnostic scope.",
+        "Appointment selection and service matching; educational interactions must not imply diagnosis or substitute professional advice."
       ],
       "conversion": [
-        "Transparent scope, pricing/coverage and booking requirements."
+        "Transparent scope, pricing/coverage and booking requirements.",
+        "Make eligibility, consultation format, pricing/coverage and cancellation/booking requirements explicit."
       ],
       "trust": [
         "Verified credentials, clinic details, privacy and evidence-based claims."
@@ -430,16 +459,21 @@
         "Take secure action."
       ],
       "visualGrammar": [
-        "High clarity, restrained visuals, legible numbers and transparent hierarchy."
+        "High clarity, restrained visuals, legible numbers and transparent hierarchy.",
+        "Use high-contrast typographic hierarchy, legible numeric tables and transparent risk disclosure.",
+        "Keep charts subordinate to assumptions, units, date and interpretation."
       ],
       "narrative": [
-        "Need → product explanation → eligibility/cost/risk → comparison/calculator → secure action."
+        "Need → product explanation → eligibility/cost/risk → comparison/calculator → secure action.",
+        "Financial need → product mechanism → eligibility and cost → scenario comparison → risks/disclosures → secure next step."
       ],
       "interactions": [
-        "Transparent calculator or scenario comparison with assumptions shown."
+        "Transparent calculator or scenario comparison with assumptions shown.",
+        "Transparent fee/repayment/coverage calculator with editable assumptions, formula explanation and no implied guaranteed result."
       ],
       "conversion": [
-        "Fees, rates, terms, risks and qualification are clear."
+        "Fees, rates, terms, risks and qualification are clear.",
+        "Separate information, quote and application; expose required documents and the secure hand-off before data entry."
       ],
       "trust": [
         "Regulatory status, exact terms, security practices and verified channels."
@@ -465,22 +499,29 @@
         "Assess schedule, fees and enrollment."
       ],
       "visualGrammar": [
-        "Learning hierarchy, content-led layouts and authentic instruction evidence."
+        "Learning hierarchy, content-led layouts and authentic instruction evidence.",
+        "Organise information as a curriculum and learner journey, not a generic course-card catalogue.",
+        "Use authentic instructor and lesson media with readable academic and scheduling facts."
       ],
       "narrative": [
-        "Learner goal → curriculum → instructor/outcomes → schedule/fees → enrollment."
+        "Learner goal → curriculum → instructor/outcomes → schedule/fees → enrollment.",
+        "Learner goal → programme pathway → curriculum samples → instructors and support → schedule/fees → enrollment."
       ],
       "interactions": [
-        "Course preview, curriculum explorer, progress demo or cohort selector."
+        "Course preview, curriculum explorer, progress demo or cohort selector.",
+        "Curriculum explorer, lesson preview or cohort timetable with clear prerequisites and progress/state feedback."
       ],
       "conversion": [
-        "Prerequisites, duration, fees, accreditation and terms are accurate."
+        "Prerequisites, duration, fees, accreditation and terms are accurate.",
+        "Make prerequisites, duration, tuition, accreditation status and enrollment dates visible before application."
       ],
       "trust": [
-        "Verified instructor credentials, syllabus, sample lessons and authentic feedback."
+        "Verified instructor credentials, syllabus, sample lessons and authentic feedback.",
+        "Show current syllabus, instructor qualifications, awarding body and outcomes with the methodology/date behind each claim."
       ],
       "mobile": [
-        "Easy curriculum scanning, captions and accessible previews."
+        "Easy curriculum scanning, captions and accessible previews.",
+        "Support captions, readable course outlines and simple application steps on narrow screens."
       ],
       "avoid": [
         "Invented placement stats, accreditation or guaranteed outcomes.",
@@ -499,19 +540,25 @@
         "Book test drive, quote or service."
       ],
       "visualGrammar": [
-        "Industrial/product precision, controlled cinematic imagery and specification hierarchy."
+        "Industrial/product precision, controlled cinematic imagery and specification hierarchy.",
+        "Prioritise accurate model photography, variant differences and specification hierarchy.",
+        "Use engineering detail and controlled motion to explain verified features, not imply unverified performance."
       ],
       "narrative": [
-        "Vehicle reveal → design/performance → specs/variants → ownership/service → test drive."
+        "Vehicle reveal → design/performance → specs/variants → ownership/service → test drive.",
+        "Model/vehicle identity → design and verified capability → variant/spec comparison → ownership/support → test drive or enquiry."
       ],
       "interactions": [
-        "360° view, configurator or engineering cutaway with accurate model/variant logic."
+        "360° view, configurator or engineering cutaway with accurate model/variant logic.",
+        "Variant configurator, drivetrain/range comparison or 360-degree inspection using accurate market-specific model data."
       ],
       "conversion": [
-        "Price, range/performance, safety, availability and finance claims verified."
+        "Price, range/performance, safety, availability and finance claims verified.",
+        "Separate test drive, dealer contact, service appointment and quote; label price/availability by market and date."
       ],
       "trust": [
-        "Official specs, certifications, warranty, dealer and real imagery."
+        "Official specs, certifications, warranty, dealer and real imagery.",
+        "Link official manufacturer specifications, warranty, safety certification and dealer identity."
       ],
       "mobile": [
         "Price/variant and enquiry visible without complex 3D."
@@ -533,22 +580,28 @@
         "Watch/listen/follow/subscribe."
       ],
       "visualGrammar": [
-        "Editorial identity, content discovery, purpose-built artwork and controlled media."
+        "Editorial identity, content discovery, purpose-built artwork and controlled media.",
+        "Let licensed key art and actual content genres shape discovery; use editorial hierarchy that keeps playback access clear."
       ],
       "narrative": [
-        "Hook/trailer → featured content → catalogue/episodes → creators/story → subscribe/watch."
+        "Hook/trailer → featured content → catalogue/episodes → creators/story → subscribe/watch.",
+        "Featured story/trailer → new and curated catalogue → creator/episode context → availability → subscribe or play."
       ],
       "interactions": [
-        "Player previews, playlist navigation, credits or media-led timeline."
+        "Player previews, playlist navigation, credits or media-led timeline.",
+        "Accessible player preview, episode/playlist selection and watchlist state with captions and clear playback controls."
       ],
       "conversion": [
-        "Playback, availability, subscription terms and content classification are clear."
+        "Playback, availability, subscription terms and content classification are clear.",
+        "Distinguish free, paid, region-restricted and unavailable content before play or subscription."
       ],
       "trust": [
-        "Rights-cleared media, creator credits, release facts and truthful audience metrics."
+        "Rights-cleared media, creator credits, release facts and truthful audience metrics.",
+        "Record rights windows, territory availability, release data and creator credits for promoted content."
       ],
       "mobile": [
-        "Touch playback controls, captions and low-bandwidth fallbacks."
+        "Touch playback controls, captions and low-bandwidth fallbacks.",
+        "Prioritise captions, touch playback controls and low-bandwidth artwork/poster fallbacks."
       ],
       "avoid": [
         "Autoplay sound, inaccessible media or unlicensed artwork.",
@@ -567,19 +620,25 @@
         "Book or join."
       ],
       "visualGrammar": [
-        "Kinetic but legible visual language, real activity imagery and clear schedules."
+        "Kinetic but legible visual language, real activity imagery and clear schedules.",
+        "Show real training, facility and coach evidence with clear intensity and programme hierarchy.",
+        "Use kinetic motion for activity feedback, not to overwhelm schedule, price and safety details."
       ],
       "narrative": [
-        "Training philosophy → programmes → coach/facility → timetable/pricing → trial/join."
+        "Training philosophy → programmes → coach/facility → timetable/pricing → trial/join.",
+        "Training goal → programme/level → coach/facility proof → timetable and membership terms → trial or booking."
       ],
       "interactions": [
-        "Class timetable, programme selector, performance explainer or facility tour."
+        "Class timetable, programme selector, performance explainer or facility tour.",
+        "Timetable filters, class booking and programme selector with clear capacity, eligibility and cancellation state."
       ],
       "conversion": [
-        "Schedules, prices, eligibility and trial terms are current."
+        "Schedules, prices, eligibility and trial terms are current.",
+        "Show schedule, membership cost, trial limits and required equipment before joining."
       ],
       "trust": [
-        "Coach qualifications, authentic facilities, programme detail and verified results."
+        "Coach qualifications, authentic facilities, programme detail and verified results.",
+        "Coach credentials, facility safety, class level and consented results imagery are verified."
       ],
       "mobile": [
         "Fast schedule filtering and tap-to-book."
@@ -601,19 +660,25 @@
         "Request a quote or expert contact."
       ],
       "visualGrammar": [
-        "Engineering clarity, systems diagrams, real facilities/equipment and disciplined data."
+        "Engineering clarity, systems diagrams, real facilities/equipment and disciplined data.",
+        "Use engineering diagrams, real operational photography and measurable process facts.",
+        "Make capacity, service coverage and compliance easy to audit rather than hiding them in abstract animation."
       ],
       "narrative": [
-        "Operational challenge → service/process → infrastructure/coverage → compliance/capacity → enquiry."
+        "Operational challenge → service/process → infrastructure/coverage → compliance/capacity → enquiry.",
+        "Buyer requirement → service/process flow → facilities and network coverage → capacity/compliance proof → procurement enquiry."
       ],
       "interactions": [
-        "Process-flow explorer, service-area map, capacity calculator or system walkthrough."
+        "Process-flow explorer, service-area map, capacity calculator or system walkthrough.",
+        "Service-area lookup, process-flow explorer or capacity estimator with units and assumptions exposed."
       ],
       "conversion": [
-        "Service limits, coverage, certifications and lead times are accurate."
+        "Service limits, coverage, certifications and lead times are accurate.",
+        "Make RFQ requirements, supported regions, minimum volumes and lead-time caveats explicit."
       ],
       "trust": [
-        "Verified facilities/equipment, compliance documents, process data and case studies."
+        "Verified facilities/equipment, compliance documents, process data and case studies.",
+        "Show dated certifications, facility ownership/partners, operating limits and evidence-backed performance metrics."
       ],
       "mobile": [
         "Readable diagrams with text alternative and concise enquiry."
@@ -635,19 +700,25 @@
         "Call, message or book."
       ],
       "visualGrammar": [
-        "Local trust, practical information and clear service categories; avoid generic stock-heavy treatment."
+        "Local trust, practical information and clear service categories; avoid generic stock-heavy treatment.",
+        "Use local proof, recognizable job outcomes and clear coverage wayfinding.",
+        "Make contact and availability more prominent than abstract brand graphics."
       ],
       "narrative": [
-        "Service promise → service areas → process/pricing → proof → booking/contact."
+        "Service promise → service areas → process/pricing → proof → booking/contact.",
+        "Local service need → service-area confirmation → process and pricing factors → real job evidence → booking/contact."
       ],
       "interactions": [
-        "Service-area check, estimate request, appointment or authentic before/after."
+        "Service-area check, estimate request, appointment or authentic before/after.",
+        "Postcode/service-area check, estimate request or appointment selection with a truthful response expectation."
       ],
       "conversion": [
-        "Phone, hours, service area and response expectations are visible."
+        "Phone, hours, service area and response expectations are visible.",
+        "State service area, call/message availability, quote steps and emergency-service limits clearly."
       ],
       "trust": [
-        "Verified licences, authentic reviews, real work photos and transparent boundaries."
+        "Verified licences, authentic reviews, real work photos and transparent boundaries.",
+        "Verify licence, insurance, authentic review source, service address and work-photo permissions."
       ],
       "mobile": [
         "Tap-to-call, message and booking are prominent."
@@ -669,19 +740,25 @@
         "Book a tour or enquire."
       ],
       "visualGrammar": [
-        "Atmosphere/spatial context balanced with capacity, layout and logistics."
+        "Atmosphere/spatial context balanced with capacity, layout and logistics.",
+        "Balance atmosphere imagery with floor-plan readability, capacity and logistics.",
+        "Differentiate event formats through actual room configurations rather than decorative venue cards."
       ],
       "narrative": [
-        "Event promise → space tour → configurations/packages → logistics → availability."
+        "Event promise → space tour → configurations/packages → logistics → availability.",
+        "Event occasion → venue/space options → layout and package inclusions → logistics and restrictions → tour/date enquiry."
       ],
       "interactions": [
-        "Floor-plan configuration, venue tour, date enquiry or seating layout."
+        "Floor-plan configuration, venue tour, date enquiry or seating layout.",
+        "Room configuration preview, floor-plan comparison, date enquiry or seating-capacity estimator using verified venue data."
       ],
       "conversion": [
-        "Capacity, inclusions, restrictions, pricing and availability are truthful."
+        "Capacity, inclusions, restrictions, pricing and availability are truthful.",
+        "Separate venue tour, availability enquiry and paid booking; show deposits, inclusions and restrictions."
       ],
       "trust": [
-        "Real venue images, accurate plans, packages and verified testimonials."
+        "Real venue images, accurate plans, packages and verified testimonials.",
+        "Use current floor plans, licensed venue photos, accurate capacity and written package terms."
       ],
       "mobile": [
         "Gallery/capacity/enquiry are accessible.",
@@ -704,13 +781,17 @@
         "Donate, volunteer or participate."
       ],
       "visualGrammar": [
-        "Human-centred storytelling, dignified imagery, transparent data and clear action."
+        "Human-centred storytelling, dignified imagery, transparent data and clear action.",
+        "Use dignified participant-led storytelling with consent and transparent reporting.",
+        "Make governance, programme detail and financial accountability discoverable without an emotional-pressure design."
       ],
       "narrative": [
-        "Mission → lived context → programmes/evidence → transparency → participation."
+        "Mission → lived context → programmes/evidence → transparency → participation.",
+        "Mission and community need → programme activities → documented results → financial/governance transparency → donate or participate."
       ],
       "interactions": [
-        "Impact timeline, transparent allocation visual or donation/volunteer selector."
+        "Impact timeline, transparent allocation visual or donation/volunteer selector.",
+        "Donation-frequency selector, impact allocation explainer or volunteer-interest flow with clear privacy and fee details."
       ],
       "conversion": [
         "Donation amount/frequency, fees, privacy and use must be transparent."
@@ -723,7 +804,8 @@
         "Readable reports and low-bandwidth assets."
       ],
       "avoid": [
-        "Exploitative imagery, fabricated impact figures or guilt-driven dark patterns."
+        "Exploitative imagery, fabricated impact figures or guilt-driven dark patterns.",
+        "Unconsented beneficiary imagery, inflated impact claims, guilt-based urgency or ambiguous donation allocation."
       ],
       "research": [
         "What is legal status and mission?",

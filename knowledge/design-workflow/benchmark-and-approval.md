@@ -186,13 +186,13 @@ When an approved choice is technically impossible or harmful, the agent records 
 explains the evidence and proposes a revised direction. It does not silently substitute its own
 design system.
 
-The current branch's mandatory business-specific Three.js policy remains in effect. MotionSites'
-Bakery Tour demonstrates a high-quality raw-WebGL/pre-rendered-video pipeline, but its source is
-not a Three.js implementation. Do not represent that implementation as Three.js or quietly bypass
-the current contract. A future policy change must update the Business Visual DNA schema, page
-architecture validator, release gate, scene recommendations, Skill, documentation and tests
-together. The current creative-direction renderer modes therefore describe supported Three.js
-approaches only.
+The selected visual medium is now an explicit Business Visual DNA and page-architecture contract.
+Three.js is selected only when spatial inspection, direct manipulation or a business-specific
+camera journey materially improves the visitor task and a measurable GPU budget plus fallback
+support it. Pre-rendered 3D/video, photography, SVG/canvas or DOM/CSS may be the correct choice.
+MotionSites' Bakery Tour is a useful example of a prepared-frame/raw-WebGL sequence, but the
+reference's implementation must not be mislabelled as Three.js. Keep the observed mechanic,
+transferable principle and original adaptation separate in the reference card.
 
 ## 6. Independent rendered-design conformance
 
@@ -208,10 +208,10 @@ expected contract. The conformance report must bind to that exact approved contr
 - Browser-measured computed design tokens, computed font families and loaded font faces.
 - Visible required section IDs and loaded asset paths.
 - Tested required interactions and motion-sequence evidence.
-- Proof essential content and conversion actions work without canvas/WebGL.
+- Proof essential content and conversion actions work without a canvas or other media runtime.
 - Desktop (1440×900), tablet (768×1024), mobile (390×844) and reduced-motion screenshots.
 - Independent manual checks for composition, brand alignment, content hierarchy, interaction
-  quality, motion quality, accessibility, performance, the business-specific Three.js scene, WebGL-unavailable fallback and visual-medium quality.
+  quality, motion quality, accessibility, performance, visual-medium justification, media/asset quality and the selected medium's failure fallback.
 - Exact evidence paths and SHA-256 digests where available.
 
 The reviewer must not be the implementation agent. The reviewer ID is still a host-supplied assertion, not cryptographic authentication; a human review process or trusted second agent/host is required. Manual checks must contain notes and evidence.

@@ -203,8 +203,17 @@ if (verticalMatrix && designPlaybooks) {
   for (const vertical of matrixEntries) {
     const playbook = playbookEntries[vertical.id];
     if (!playbook) { errors.push('Design Brain is missing parent playbook: ' + vertical.id); continue; }
-    for (const field of ['visitorPriorities','visualGrammar','narrative','interactions','conversion','trust','mobile','avoid','research']) {
-      if (!Array.isArray(playbook[field]) || playbook[field].length < 2) errors.push('Design Brain playbook ' + vertical.id + ' needs an evidence-led ' + field + ' list');
+    const requiredPlaybookFields = ['visitorPriorities','visualGrammar','narrative','interactions','conversion','trust','mobile','avoid','research'];
+    for (const field of requiredPlaybookFields) {
+      const entries = playbook[field];
+      if (!Array.isArray(entries) || entries.length < 1 || entries.some(item => typeof item !== 'string' || !item.trim())) {
+        errors.push('Design Brain playbook ' + vertical.id + ' needs a non-empty, readable ' + field + ' list');
+      }
+    }
+    for (const field of ['visitorPriorities','conversion','research','avoid']) {
+      if (Array.isArray(playbook[field]) && playbook[field].length < 2) {
+        errors.push('Design Brain playbook ' + vertical.id + ' must provide at least two distinct ' + field + ' decisions');
+      }
     }
   }
   if (!designPlaybooks.subverticalProfiles || Object.keys(designPlaybooks.subverticalProfiles).length !== 11) {
@@ -307,7 +316,9 @@ if (visualCatalog) {
 }
 
 for (const [label, marker] of [
-  ['Business Visual DNA mandatory Three.js policy', 'Three.js is mandatory for every new visual website'],
+  ['task-selected visual medium', 'Choose the visual medium from the business experience'],
+  ['Design Brain vertical playbooks', 'knowledge/design-brain/vertical-playbooks.json'],
+  ['Visual Critic', 'vexolith.visual-critic.evaluate'],
   ['business category inference', 'vertical-matrix.json'],
   ['experience archetype selection', 'experience-archetypes.json'],
   ['video decomposition protocol', 'video decomposition']
@@ -317,23 +328,21 @@ for (const [label, marker] of [
 const visualCraft = read('knowledge/visual-craft/acceptance.md');
 const motionSystem = read('knowledge/motion/system.md');
 const visualSystemCode = read('packages/core/visual-system.js');
-if (/Three\.js\/WebGL only when spatial depth materially improves/i.test(visualCraft)) {
-  errors.push('Visual craft acceptance contradicts the mandatory Three.js policy');
+if (!visualCraft.includes('Three.js is not universal')) {
+  errors.push('Visual craft acceptance must make the selected-medium policy explicit');
 }
-if (!visualSystemCode.includes('Every new visual website or product experience must include')) {
-  errors.push('Motion recommender guidance must preserve the mandatory Three.js policy');
+if (!visualSystemCode.includes('Select live Three.js only when spatial explanation')) {
+  errors.push('Visual medium recommendation must be task-selected, not universally 3D');
 }
-if (!motionSystem.includes('the required business-specific 3D scene')) {
-  errors.push('Motion system must describe the required business-specific Three.js scene');
-}
-if (/3D scene specification, if applicable/i.test(motionSystem)) {
-  errors.push('Motion system must not treat the required visual Three.js scene as optional');
-}
-if (!motionSystem.includes('for every visual website/product experience')) {
-  errors.push('Motion system must require a scene specification for every visual website/product experience');
+if (!motionSystem.includes('Only include a live Three.js scene specification when the approved medium is live-3d')) {
+  errors.push('Motion system must condition Three.js scene architecture on the approved visual medium');
 }
 const visualDna = read('knowledge/business-visual-dna/system.md');
-if (!visualDna.includes('Mandatory Three.js product principle')) errors.push('Business Visual DNA has no mandatory Three.js contract');
+if (!visualDna.includes('Evidence-led visual-medium principle')) errors.push('Business Visual DNA must define the task-selected visual-medium principle');
+const sceneGuide = read('knowledge/3d/scene-architecture.md');
+if (!sceneGuide.includes('only when the approved visual-medium decision selects live-3d')) {
+  errors.push('3D scene architecture guide must apply only to approved live-3D work');
+}
 
 for (const [label, marker] of [
   ['creative direction comparison and explicit owner approval', 'vexolith.creative-direction.approve'],
@@ -476,8 +485,8 @@ if (motionRecommendSchema.includes('framer-motion') || motionRecommendSchema.inc
 }
 
 const toolCount = [...mcpSource.matchAll(/^\s*name: '(vexolith\.[^']+)'/gm)].length;
-if (toolCount !== 47) errors.push('Expected 47 MCP tools, found ' + toolCount);
-if (!mcpSource.includes('47 tools')) errors.push('MCP startup tool inventory message is stale');
+if (toolCount !== 49) errors.push('Expected 49 MCP tools, found ' + toolCount);
+if (!mcpSource.includes('49 tools')) errors.push('MCP startup tool inventory message is stale');
 
 if (skill.includes('Prime N Tech')) warnings.push('Legacy Prime N Tech benchmark text still appears in the skill');
 
@@ -487,4 +496,4 @@ if (errors.length) {
   process.exit(1);
 }
 warnings.forEach(warning => console.warn('WARNING: ' + warning));
-console.log('Vexolith skill, Business Visual DNA, 20 verticals, 12 archetypes, 47-tool MCP inventory, versioned plugin manifests, and marketplace registry validated.');
+console.log('Vexolith skill, Business Visual DNA, 20 verticals, 12 archetypes, 49-tool MCP inventory, versioned plugin manifests, and marketplace registry validated.');

@@ -81,7 +81,7 @@ A normal marketing page should use a layered motion grammar:
 6. **Exit/route:** preserve continuity with a small transition, not a full-page curtain for every route.
 7. **Ambient:** limit to one meaningful ambient layer and pause it when hidden or when reduced motion is enabled.
 
-A dashboard or enterprise app should prioritize state, focus, loading and feedback over cinematic scroll animation. Its required Three.js scene should explain a real system, workflow, data relationship or product model rather than add cinematic noise. Motion is not a visual theme applied equally to every product.
+A dashboard or enterprise app should prioritize state, focus, loading and feedback over cinematic scroll animation. Its selected signature medium should explain a real system, workflow, data relationship or product model rather than add cinematic noise. Use a live Three.js scene only when the approved medium is live-3d. Motion is not a visual theme applied equally to every product.
 
 ## 6. Implementation engine decision
 
@@ -140,7 +140,7 @@ Every non-trivial project produces:
 - Page-level choreography map.
 - Component interaction-state map.
 - Motion library selection with versions, licenses and why alternatives were rejected.
-- A business-specific Three.js scene specification for every visual website/product experience, including renderer, scene purpose, performance budget, fallback and reduced-motion behavior. Non-visual deliverables must record why the scene gate is not applicable.
+- A selected visual-medium specification for every visual website/product experience, including business purpose, signature moment, assets, performance budget, fallback and reduced-motion behavior. Include a Three.js scene specification only when the approved medium is live-3d; other media require their own asset/rendering and failure contract. Non-visual deliverables must record why the visual-medium gate is not applicable.
 - Reduced-motion, touch, keyboard and low-power behavior.
 - Performance budget and browser evidence.
 - A final `vexolith.motion.validate` report.

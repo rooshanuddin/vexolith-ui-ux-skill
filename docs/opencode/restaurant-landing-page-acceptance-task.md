@@ -9,7 +9,7 @@ website request is given:
 
 1. Canonical Agent Skill: `.agents/skills/vexolith/SKILL.md` and the complete packaged knowledge tree.
 2. Shared local MCP server: `.vexolith/runtime/mcp-server/index.js`, configured in OpenCode as
-   `vexolith`, with all 48 tools discoverable.
+   `vexolith`, with all 49 tools discoverable.
 3. Native OpenCode plugin: the generated `@vexolith/opencode-plugin` package, locally configured
    from a directory for pre-publication testing or installed from npm after publication.
 
@@ -38,7 +38,7 @@ Before entering the build task, capture:
 - exact Vexolith Git commit or npm package version;
 - canonical Skill, MCP and plugin versions;
 - successful Skill file/tree inspection;
-- successful MCP initialize, tools/list (48 tools), a read-only catalog call and `vexolith.design-brain.plan`;
+- successful MCP initialize, tools/list (49 tools), a read-only catalog call and `vexolith.design-brain.plan`;
 - native plugin load evidence and successful `/vexolith` registration;
 - a fresh project path and a fresh OpenCode session ID.
 
@@ -68,7 +68,7 @@ OpenCode must:
 3. Read the Business Visual DNA vertical matrix and select the best experience archetype. A restaurant category by itself is not a layout or visual direction.
    - Call `vexolith.design.catalog`, then `vexolith.vertical.get` with the inferred vertical and subvertical.
    - Record the resolver result. For `matched`, use canonical values. For `needs-research`, preserve the niche wording and collect evidence; never silently substitute a nearby subvertical. For `custom` or `unresolved`, state the reasoning and keep the category brief-led.
-4. Research 2–3 relevant restaurants or food brands for category conventions, information architecture and conversion patterns. Research 2–4 visual references selected for the inferred archetype, including Noirgrid Burger as a product-led interaction case study where accessible, the MotionSites case-study file and relevant Awwwards/Landing Love examples. Record unavailable pages as unavailable; do not pretend to have inspected them. Use official technical documentation for the selected medium.
+4. Research 2–3 relevant restaurants or food brands for category conventions, information architecture and conversion patterns. Research 2–4 visual references selected for the inferred archetype, including the user-supplied Noirgrid Burger reference when reachable, the MotionSites case-study file and relevant Awwwards/Landing Love examples. Capture and record actual observations; do not infer unviewed mechanics. Record unavailable pages as unavailable; do not pretend to have inspected them. Use official technical documentation for the selected medium.
 5. Produce `business-visual-dna.json` before UI implementation. Save it as a draft, call `vexolith.business-dna.validate`, and do not mark it ready until all evidence artifacts have been written to disk under the active project root. Save the validated ready artifact at `docs/vexolith/<projectId>/business-visual-dna.json`; direction presentation is blocked until this file is valid, ready and hash-bound. Verified facts must map to reachable official-business source records; competitors must have mapped artifact-backed observations, or a clear `competitorsUnavailableReason` must document why direct competitors cannot be verified. Reachable business, competitor and visual reference records must include capture date and viewport dimensions/device. Also create:
    - `research/competitor-map.md`
    - `research/reference-cards.md`
@@ -92,7 +92,7 @@ OpenCode must:
    resulting versioned snapshot is the design authority. Any material change requires a new
    version and renewed approval.
 8. Write an original visual thesis for this particular fictional or verified restaurant. Choose one signature moment that makes the food, craft, space or guest experience understandable. Do not copy the MotionSites examples' names, exact compositions, assets, prompts or animation sequences.
-9. Choose the visual medium that best expresses the approved restaurant concept and visitor task. Noirgrid Burger is a case study for the principle of making the signature product the visual story; its public project description documents a Blender-modelled, layered burger interaction using Three.js/GSAP. Adapt product-led storytelling to the actual restaurant; do not copy the source identity, exact composition, assets or model. Use live Three.js only when spatial inspection/direct manipulation materially improves the experience and verified assets plus a GPU budget support it. Prepared 3D frames/video, photography, SVG/canvas or DOM/CSS may be better.
+9. Choose the visual medium that best expresses the approved restaurant concept and visitor task. If the Noirgrid Burger reference is reachable, inspect its product-led treatment and record only observed mechanics; do not infer its implementation from appearance. Adapt the principle to the actual restaurant without copying source identity, composition, assets or model. Use live Three.js only when spatial inspection/direct manipulation materially improves the experience and verified assets plus a GPU budget support it. Prepared 3D frames/video, photography, SVG/canvas or DOM/CSS may be better.
 10. Keep navigation, menu, dietary/allergen information, price, opening/location data, reservation/order forms and primary calls to action in semantic DOM. A visual scene or media element supports the page; it never replaces the business interface.
 11. Add a coherent motion language and a small set of choreographed interactions. Keep native scrolling. Provide touch and keyboard alternatives and honor `prefers-reduced-motion`.
 12. Use original procedural geometry or assets with explicit commercial-use permission. Do not use paid templates, gated prompts, premium models, or remote assets with unclear rights.
@@ -100,6 +100,7 @@ OpenCode must:
 14. Run the existing project checks and browser QA. Fix console errors, layout overflow, inaccessible controls and failed interactions before reporting.
 15. Run the Vexolith Playwright conformance check using the **persisted approved direction version**. The MCP server must load the frozen artifact itself, capture desktop/tablet/mobile/reduced-motion evidence, derive rendered tokens/fonts/sections/assets and browser failures, and compare them with the approved contract. Do not submit self-reported expected design tokens or viewport screenshots.
 16. Obtain independent manual review evidence for composition, brand alignment, content hierarchy, interaction quality, motion quality, accessibility, performance, visual-medium justification, asset quality and fallback quality. Review the actual scene only when live-3D is selected. The reviewer must not be the implementation agent. Record evidence and limitations; an agent name string alone is not identity verification.
+17. After conformance capture, call `vexolith.visual-critic.evaluate` with the frozen approved-direction SHA-256, an independent reviewer ID, four hash-verified image files (desktop, tablet, mobile and reduced-motion), ten evidence-backed 0–5 craft scores and all visible defects. Accept only `pass` at 85/100 or above, with critical dimensions at 4/5 or above and no critical/high defects. A `repair_required` result requires fixes and recapture.
 
 ## 4. Restaurant content and trust rules
 
@@ -117,7 +118,7 @@ Save screenshots and a short scroll recording or equivalent reproducible interac
 - Reduced motion: `prefers-reduced-motion: reduce`.
 - Keyboard-only navigation and focus visibility.
 - Failure/unsupported-browser fallback for the selected medium, including WebGL when GPU rendering is selected.
-- Key interaction states: scene initial → signature reveal → final/CTA state; menu open/close; reserve/order action.
+- Key interaction states: selected-medium initial state → signature moment → final/CTA state; menu open/close; reserve/order action.
 
 Record:
 - browser console output;
@@ -162,7 +163,7 @@ The implementation agent is not an independent reviewer. Do not let OpenCode aut
 palette, type system, component library, motion language, or scene concept after the owner-approved
 direction is frozen. A technical conflict requires a documented revision proposal and renewed
 approval—not silent deviation. A conformance pass does not by itself establish originality or
-visual quality; use the independent 25-point quality assessment as well.
+visual quality; use both the independent 25-point business assessment and the ten-dimension visual critic.
 
 ## 8. Final report required from OpenCode
 
@@ -171,7 +172,7 @@ Return:
 - MCP tools that were successfully called, with the initial MCP `tools/list` count and the three-component bootstrap result;
 - benchmark ID/run ID, exact prompt hash, fresh project path and final event-chain/evidence verification status;
 - creative direction IDs, preview paths/hashes, selected direction ID/version, frozen approval hash and owner approval message reference;
-- conformance report path, browser-captured screenshots/hashes, independent reviewer evidence, all blocked/failing checks and the final 25-point score;
+- conformance report path, browser-captured screenshots/hashes, independent reviewer evidence, visual-critic 0–100 score/status/repair plan, all blocked/failing checks and the final 25-point score;
 - inferred vertical, original subvertical wording, canonical taxonomy resolution result, business model and selected archetypes;
 - Business Visual DNA validation status, readiness gaps, capture dates/viewports, and proof every ready-state evidence path resolves to an existing regular file inside the project root;
 - one-paragraph explanation of the visual thesis;

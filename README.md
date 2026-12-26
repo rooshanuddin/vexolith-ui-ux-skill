@@ -62,7 +62,7 @@ node scripts/landing-smoke-test.js
 
 Browser-capture dependencies are optional during setup. For local browser research, install them with npm ci in reference-engine and then install Chromium through Playwright.
 
-The build generates ten provider bundles, including a VS Code Copilot Agent Plugin 1.0 package with its native Skill and MCP configuration. The shared MCP tool count is 47. The shared MCP server exposes 47 tools, including Business Visual DNA, persisted creative-direction comparison and approval, rendered-design conformance and isolated benchmark evidence lifecycle tools. The motion-system recommender always includes a business-specific Three.js scene plan. Project data defaults to the current working directory's .vexolith/projects/ folder; set VEXOLITH_PROJECT_ROOT only when the host runs from a different working directory.
+The build generates ten provider bundles, including a VS Code Copilot Agent Plugin 1.0 package with its native Skill and MCP configuration. The shared MCP server exposes 49 tools, including the Design Brain contract compiler, evidence-led visual-medium selection, independent visual critic, Business Visual DNA, creative-direction approval, rendered-design conformance and isolated benchmark evidence. Three.js is recommended only when the approved visitor task and performance budget justify live spatial rendering. Project data defaults to the current working directory's .vexolith/projects/ folder; set VEXOLITH_PROJECT_ROOT only when the host runs from a different working directory.
 ## What's in this alpha
 
 ### Canonical skill
@@ -90,18 +90,18 @@ own landing page; no NestJS visual identity, wording, code or artwork is reused.
 - Versioned project contracts, automatic v1-to-v2 migration, and the documented 11-phase workflow through handoff.
 - Local persistence, project listing and auditable decisions.
 - Reference evidence states: observed, inferred, unavailable and unverified.
-- A 20-family extensible business vertical matrix plus vertical profiles and 12 experience archetypes; business category and visitor experience are classified independently.
-- A persisted Business Visual DNA contract for category research, competitor mapping, visual thesis, asset rights, 3D scene, motion score, DOM boundaries and measurable acceptance.
+- A 20-family business vertical matrix, 20 parent playbooks, 11 specialised food-and-beverage profiles and a 138-subvertical benchmark suite; category and visitor experience are classified independently.
+- A persisted Business Visual DNA contract for category research, competitive evidence, Taste, original visual thesis, selected visual medium, asset rights, optional live-3D scene, motion, DOM boundaries and measurable acceptance.
 - Contextual color palette recommendation, semantic role tokens and contrast validation.
 - An 85-pattern motion catalogue spanning ten interaction families, with nine easing functions and reduced-motion alternatives.
 - A motion design system with personality, semantic timing tokens, section choreography, focus/touch parity, scroll contracts and performance lifecycle.
 - A license-aware motion/3D library registry covering Motion, GSAP, Three.js, React Three Fiber, Drei, Threlte, Theatre.js, Lottie, React Bits and optional scene helpers.
-- Framework-aware Three.js/WebGL scene recommendations with DOM boundaries, GLTF asset pipeline, fallback, reduced-motion, GPU and cleanup requirements.
+- Framework-aware Three.js/WebGL recommendations for projects that select live-3D, with DOM boundaries, GLTF pipeline, GPU budgets, fallback, reduced-motion and cleanup.
 - Page-architecture and motion-plan validators.
 - Versioned creative-direction comparison, explicit owner approval and frozen design snapshots.
 - Rendered design-conformance checks bound to the approved contract, independent reviewer and browser evidence.
 - Isolated benchmark runs with fresh projects, append-only SHA-256 event logs and run verification.
-- Mandatory business-specific Three.js scene for every new visual website/product experience, with framework adapters, lower-complexity procedural scenes, semantic DOM and tested fallback.
+- Deterministic Design Brain contract compilation, task-based visual-medium ranking, generic-direction rejection and an independent visual-quality critic with hashed viewport evidence and prioritised repairs.
 - Evidence-backed production release gates.
 - Provider-specific distribution readiness and local submission tracking.
 
@@ -126,15 +126,16 @@ Captures remain \`captured_unverified\` until the agent reviews the artifacts.
 |---|---|---:|
 | Project and decisions | project.create, project.get, project.list, project.advance, decision.add, vertical.get | 6 |
 | Research and evidence | reference.capture, reference.add, visual.audit, webgl.evaluate | 4 |
-| Design intelligence and validation | design.palette.recommend, motion.recommend, design.catalog, design.contrast, design.tokens.validate, architecture.validate, motion.validate | 7 |
+| Design intelligence and validation | design.palette.recommend, motion.recommend, design.catalog, design-brain.plan, visual-critic.evaluate, design.contrast, design.tokens.validate, architecture.validate, motion.validate | 9 |
 | Motion system and 3D architecture | motion.system.recommend, 3d.stack.recommend | 2 |
 | Release and distribution | release.evaluate, distribution.targets, distribution.readiness, distribution.record | 4 |
 | Original SPATIAL tools | strategy, reference, architecture, tokens, scene, audit, role-map | 7 |
 | Experimental Design Genome / legacy federation | genome.create, genome.mutate, genome.breed, genome.fitness, genome.list, federation.status | 6 |
 | Business Visual DNA | business-dna.create, business-dna.validate, business-dna.save, business-dna.get | 4 |
 | Creative governance | creative-direction.validate, creative-direction.present, creative-direction.approve, design-conformance.evaluate | 4 |
+| Creative governance | creative-direction.validate, creative-direction.present, creative-direction.approve, design-conformance.evaluate | 4 |
 | Benchmark evidence | benchmark.run.create, benchmark.run.append, benchmark.run.verify | 3 |
-| **Total** | | **47** |
+| **Total** | | **49** |
 
 The Design Genome fitness value is a token heuristic. It is not a browser performance
 measurement, WCAG certification or objective measure of visual quality. The SPATIAL and
