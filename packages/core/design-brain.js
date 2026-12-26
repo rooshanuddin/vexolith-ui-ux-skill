@@ -226,7 +226,7 @@ function buildDesignBrainPlan(input={}){
    'An independent visual critic reviews browser captures and defects are repaired.'
   ]
  };
- return {ok:true,status:ready?'ready-for-direction-validation':'draft-blocked',taxonomy,playbook,medium,specificity,subverticalResearch:{required:requiresSubverticalResearch,validated:researchValidated,gaps:subverticalResearchGaps},readiness:{ready,errors:[],gaps:allGaps},contract};
+ return {ok:true,status:ready?'ready-for-direction-validation':'draft-blocked',taxonomy,playbook:{...playbook,specializationStatus},medium,specificity,subverticalResearch:{required:requiresSubverticalResearch,validated:researchValidated,gaps:subverticalResearchGaps},readiness:{ready,errors:[],gaps:allGaps},contract};
 }
 function listDesignBrainCatalog(){return {schemaVersion:library.schemaVersion,verticalCount:Object.keys(library.playbooks).length,subverticalProfileCount:Object.keys(library.subverticalProfiles).length,visualMedia:VISUAL_MEDIA,coverage:library.coverage,verticalIds:Object.keys(library.playbooks)};}
 module.exports={VISUAL_MEDIA,getDesignPlaybook,scoreMediums,recommendVisualMedium,validateSpecificity,validateSubverticalResearch,buildDesignBrainPlan,listDesignBrainCatalog};
