@@ -342,6 +342,7 @@ if (!visualCraft.includes('Three.js is not universal')) {
   errors.push('Visual craft acceptance must make the selected-medium policy explicit');
 }
 const motionArchitecture = read('packages/core/motion-architecture.js');
+const designBrain = read('packages/core/design-brain.js');
 if (motionArchitecture.includes("input.visualMedium || (input.requires3D === true ? 'live-3d'")) {
   errors.push('Legacy requires3D input must not bypass the explicit visual-medium decision');
 }
