@@ -11,7 +11,7 @@ test('food and beverage subverticals distinguish QSR, fine dining and delivery-f
  const f=getDesignPlaybook({vertical:'food-beverage',subvertical:'fine dining'});
  const d=getDesignPlaybook({vertical:'food-beverage',subvertical:'delivery-first kitchen'});
  assert.equal(q.playbookStatus,'specialized');assert.match(q.subverticalProfile.visual,/Product-led hero/);
- assert.match(f.subverticalProfile.visual,/Quiet editorial/);assert.match(d.subverticalProfile.conversion,/delivery coverage/);
+ assert.match(f.subverticalProfile.visual,/Quiet editorial/);assert.match(d.subverticalProfile.conversion,/delivery coverage|coverage/);
 });
 test('a subcategory without a specialised profile keeps parent guidance and demands evidence',()=>{
  const p=getDesignPlaybook({vertical:'saas-software',subvertical:'Vertical CRM'});

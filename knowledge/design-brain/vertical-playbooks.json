@@ -845,7 +845,7 @@
       "experience": "Mobile ordering is primary; delivery coverage determines eligibility.",
       "visual": "Dish photography, compact identity and little non-essential storytelling.",
       "interaction": "Cuisine/category filters, modifiers, add/remove, cart, delivery/pickup and checkout feedback.",
-      "conversion": "Start order; show coverage, fees, minimums and verified estimated time."
+      "conversion": "Start order; show verified delivery coverage, fees, minimums and estimated time."
     },
     "cafe": {
       "experience": "Local visit, work/social occasion or takeaway coffee decision.",

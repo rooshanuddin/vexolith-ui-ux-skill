@@ -147,16 +147,26 @@ test('motion validator requires reduced-motion, mobile fallback and native scrol
 test('release gate cannot pass without evidence or all required gates', () => {
   const gates = {};
   for (const id of RELEASE_GATES) gates[id] = { status: 'pass', evidence: ['reports/' + id + '.json'] };
-  const good = evaluateReleaseReadiness({ gates });
-  assert.equal(good.productionReady, true);
+  const visualMedium = {
+    id: 'dom-css',
+    rationale: 'Semantic DOM content and CSS composition serve the user's editorial and conversion tasks without a GPU dependency.',
+    businessPurpose: 'Present clear product content and a direct conversion path.',
+    signatureMoment: 'A typographic narrative reveals the product proposition before the primary action.',
+    fallback: 'The complete experience remains usable as semantic HTML without animation or media runtime.',
+    mobileAdaptation: 'Single-column touch-first composition with every primary action in the DOM.'
+  };
+  gates.threeDScene = { status: 'not_applicable', reason: 'The approved DOM/CSS direction has no spatial task that benefits from a live Three.js renderer.' };
+  const good = evaluateReleaseReadiness({ deliverableType: 'visual_product', visualMedium, gates });
+  assert.equal(good.productionReady, true, JSON.stringify(good));
 
   delete gates.security;
-  const missing = evaluateReleaseReadiness({ gates });
+  const missing = evaluateReleaseReadiness({ deliverableType: 'visual_product', visualMedium, gates });
   assert.equal(missing.productionReady, false);
   assert.ok(missing.blocked.includes('security'));
 
   gates.security = { status: 'pass' };
-  const noEvidence = evaluateReleaseReadiness({ gates });
+  gates.build = { status: 'pass' };
+  const noEvidence = evaluateReleaseReadiness({ deliverableType: 'visual_product', visualMedium, gates });
   assert.equal(noEvidence.productionReady, false);
   assert.ok(noEvidence.errors.some(error => error.includes('without evidence')));
 });

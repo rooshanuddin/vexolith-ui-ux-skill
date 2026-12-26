@@ -7,6 +7,8 @@ const CONTRAST_THRESHOLDS = Object.freeze({
 });
 
 const SUPPORTED_VISUAL_MEDIA = Object.freeze(['live-3d','pre-rendered-3d','webgl-shader','video','photography','svg-canvas','dom-css']);
+const isText = value => typeof value === 'string' && value.trim().length > 0;
+const isObject = value => !!value && typeof value === 'object' && !Array.isArray(value);
 
 const RELEASE_GATES = Object.freeze([
   'build',

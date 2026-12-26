@@ -78,7 +78,7 @@ function evaluateWebGLNeed(input = {}) {
     ready: sceneReady,
     decision: justified ? 'threejs-eligible' : 'prefer-lighter-medium',
     score: Number(score.toFixed(2)),
-    sceneComplexity: !justified ? 'not-applicable' : score >= 0.78 ? 'rich' : 'moderate',
+    sceneComplexity: !justified ? 'not-applicable' : !budgetAvailable ? 'low' : score >= 0.78 ? 'rich' : 'moderate',
     policy: 'Select Three.js only when spatial storytelling, direct manipulation or business-specific scene value justifies its measured cost.',
     reasons: [
       !justified ? 'The supplied design-value scores do not justify a live Three.js renderer; compare photography, video, SVG/canvas or DOM-led alternatives.' : null,
