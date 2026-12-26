@@ -75,10 +75,11 @@ clipped essential labels, hover-only interactions, or tiny controls.
 
 - Keep essential content and actions in semantic HTML.
 - Use SVG for crisp diagrams, icons, and vector identity where appropriate.
-- Use CSS/GSAP for DOM motion and include a meaningful business-specific Three.js scene in
-  every new visual website/product experience. Keep complexity proportional to the task; when
-  spatial storytelling is subtle, use a compact procedural scene rather than skipping the renderer.
-  Keep essential information in semantic DOM and provide a tested static fallback.
+- Select the visual medium from the actual visitor task and signature moment: live Three.js,
+  pre-rendered 3D, shader, video, photography, SVG/canvas, or DOM/CSS. Three.js is not universal.
+  A live scene needs meaningful spatial/interaction value, a measurable GPU budget and a tested
+  fallback. Other media still require verified assets, responsive variants, reduced-motion behavior
+  and a meaningful failure fallback.
 - Lazy-load expensive scenes and pause offscreen render loops.
 - Avoid mandatory third-party CDNs for core visuals or interactions.
 - Respect reduced motion, keyboard input, touch, and low-power devices.

@@ -9,7 +9,7 @@ website request is given:
 
 1. Canonical Agent Skill: `.agents/skills/vexolith/SKILL.md` and the complete packaged knowledge tree.
 2. Shared local MCP server: `.vexolith/runtime/mcp-server/index.js`, configured in OpenCode as
-   `vexolith`, with all 47 tools discoverable.
+   `vexolith`, with all 48 tools discoverable.
 3. Native OpenCode plugin: the generated `@vexolith/opencode-plugin` package, locally configured
    from a directory for pre-publication testing or installed from npm after publication.
 
@@ -29,7 +29,7 @@ opencode plugin check
 ```
 
 Restart OpenCode and confirm that the package loads its own `SKILL.md` and the complete
-`knowledge/business-visual-dna/`, `knowledge/motion/`, `knowledge/3d/` and
+`knowledge/business-visual-dna/`, `knowledge/design-brain/`, `knowledge/motion/`, `knowledge/3d/` and
 `knowledge/design-workflow/` trees. The npm plugin and the local MCP server remain separate;
 installing the plugin does not silently install or connect the MCP server.
 
@@ -38,7 +38,7 @@ Before entering the build task, capture:
 - exact Vexolith Git commit or npm package version;
 - canonical Skill, MCP and plugin versions;
 - successful Skill file/tree inspection;
-- successful MCP initialize, tools/list and a read-only catalog call;
+- successful MCP initialize, tools/list (48 tools), a read-only catalog call and `vexolith.design-brain.plan`;
 - native plugin load evidence and successful `/vexolith` registration;
 - a fresh project path and a fresh OpenCode session ID.
 
@@ -68,18 +68,20 @@ OpenCode must:
 3. Read the Business Visual DNA vertical matrix and select the best experience archetype. A restaurant category by itself is not a layout or visual direction.
    - Call `vexolith.design.catalog`, then `vexolith.vertical.get` with the inferred vertical and subvertical.
    - Record the resolver result. For `matched`, use canonical values. For `needs-research`, preserve the niche wording and collect evidence; never silently substitute a nearby subvertical. For `custom` or `unresolved`, state the reasoning and keep the category brief-led.
-4. Research 2–3 relevant restaurants or food brands for category conventions, information architecture and conversion patterns. Research 2–4 visual references selected for the inferred archetype, including the MotionSites case-study file and relevant Awwwards/Landing Love examples. Use official technical documentation for the actual scene implementation.
+4. Research 2–3 relevant restaurants or food brands for category conventions, information architecture and conversion patterns. Research 2–4 visual references selected for the inferred archetype, including Noirgrid Burger as a product-led interaction case study where accessible, the MotionSites case-study file and relevant Awwwards/Landing Love examples. Record unavailable pages as unavailable; do not pretend to have inspected them. Use official technical documentation for the selected medium.
 5. Produce `business-visual-dna.json` before UI implementation. Save it as a draft, call `vexolith.business-dna.validate`, and do not mark it ready until all evidence artifacts have been written to disk under the active project root. Save the validated ready artifact at `docs/vexolith/<projectId>/business-visual-dna.json`; direction presentation is blocked until this file is valid, ready and hash-bound. Verified facts must map to reachable official-business source records; competitors must have mapped artifact-backed observations, or a clear `competitorsUnavailableReason` must document why direct competitors cannot be verified. Reachable business, competitor and visual reference records must include capture date and viewport dimensions/device. Also create:
    - `research/competitor-map.md`
    - `research/reference-cards.md`
-   - `design/three-scene-storyboard.md`
+   - `design/design-brain-plan.json`
+   - `design/visual-medium-decision.md`
+   - `design/scene-storyboard.md` (only for live-3D or pre-rendered-3D)
    - `design/section-choreography.md`
    - `design/asset-manifest.json`
 
 6. Create at least two materially different creative directions. Each must specify its visual thesis,
    audience fit, hero composition, typography, named palette roles and exact design tokens,
    composition, section narrative, signature interaction, mobile adaptation, exclusions, preview
-   file/hash, and Three.js scene/rendering approach. Use the user's observed preferences (liked,
+   file/hash, and a justified visual-medium approach. Include a Three.js scene/rendering approach only if live-3D is selected. Use the user's observed preferences (liked,
    disliked, and why) as a project-scoped Taste profile.
 7. Call `vexolith.creative-direction.validate`, persist both previewed directions using
    `vexolith.creative-direction.present`, and show the owner the actual previews. Wait for a named
@@ -90,14 +92,14 @@ OpenCode must:
    resulting versioned snapshot is the design authority. Any material change requires a new
    version and renewed approval.
 8. Write an original visual thesis for this particular fictional or verified restaurant. Choose one signature moment that makes the food, craft, space or guest experience understandable. Do not copy the MotionSites examples' names, exact compositions, assets, prompts or animation sequences.
-9. Implement a real, visible Three.js scene that is directly related to the chosen restaurant concept. Examples of possible direction—not mandatory templates—include a signature dish being assembled, a meaningful ingredient transformation, a spatial dining-room view, or a food/product configuration. Choose based on the research and concept. A generic globe, orb, particle cloud or decorative sphere is a failure.
-10. Keep navigation, typography, menu items, dietary/allergen information, price, opening/location data, reservation/order forms and primary calls to action in semantic DOM. The Three.js canvas must support the page, not replace the business interface.
+9. Choose the visual medium that best expresses the approved restaurant concept and visitor task. Noirgrid Burger is a case study for the principle of making the signature product the visual story; its public project description documents a Blender-modelled, layered burger interaction using Three.js/GSAP. Adapt product-led storytelling to the actual restaurant; do not copy the source identity, exact composition, assets or model. Use live Three.js only when spatial inspection/direct manipulation materially improves the experience and verified assets plus a GPU budget support it. Prepared 3D frames/video, photography, SVG/canvas or DOM/CSS may be better.
+10. Keep navigation, menu, dietary/allergen information, price, opening/location data, reservation/order forms and primary calls to action in semantic DOM. A visual scene or media element supports the page; it never replaces the business interface.
 11. Add a coherent motion language and a small set of choreographed interactions. Keep native scrolling. Provide touch and keyboard alternatives and honor `prefers-reduced-motion`.
 12. Use original procedural geometry or assets with explicit commercial-use permission. Do not use paid templates, gated prompts, premium models, or remote assets with unclear rights.
-13. Implement a useful static poster/scene fallback. Simulate WebGL unavailable/context failure and confirm that all business content and conversion actions still work.
+13. Implement a useful fallback for the selected medium. If GPU rendering is selected, simulate WebGL unavailable/context failure; if video/pre-rendered frames are selected, test poster/decoder failure; if photography is selected, test broken/slow assets. Confirm all business content and conversion actions still work.
 14. Run the existing project checks and browser QA. Fix console errors, layout overflow, inaccessible controls and failed interactions before reporting.
 15. Run the Vexolith Playwright conformance check using the **persisted approved direction version**. The MCP server must load the frozen artifact itself, capture desktop/tablet/mobile/reduced-motion evidence, derive rendered tokens/fonts/sections/assets and browser failures, and compare them with the approved contract. Do not submit self-reported expected design tokens or viewport screenshots.
-16. Obtain independent manual review evidence for composition, brand alignment, content hierarchy, interaction quality, motion quality, accessibility, performance, the business-specific Three.js scene, WebGL-unavailable fallback and visual-medium quality. The reviewer must not be the implementation agent. Record its actual evidence and limitations; an agent name string alone is not identity verification.
+16. Obtain independent manual review evidence for composition, brand alignment, content hierarchy, interaction quality, motion quality, accessibility, performance, visual-medium justification, asset quality and fallback quality. Review the actual scene only when live-3D is selected. The reviewer must not be the implementation agent. Record evidence and limitations; an agent name string alone is not identity verification.
 
 ## 4. Restaurant content and trust rules
 
@@ -110,40 +112,38 @@ If a booking or ordering backend is absent, show a truthful demo interaction and
 Save screenshots and a short scroll recording or equivalent reproducible interaction evidence for:
 
 - Desktop: 1440×900 initial viewport and full page.
-- Mobile: 390×844, including navigation, primary action and 3D scene behavior.
+- Mobile: 390×844, including navigation, primary action and selected signature-media behavior.
 - Tablet: 768px wide.
 - Reduced motion: `prefers-reduced-motion: reduce`.
 - Keyboard-only navigation and focus visibility.
-- WebGL failure or unsupported browser fallback.
+- Failure/unsupported-browser fallback for the selected medium, including WebGL when GPU rendering is selected.
 - Key interaction states: scene initial → signature reveal → final/CTA state; menu open/close; reserve/order action.
 
 Record:
 - browser console output;
 - failed network requests;
 - page build/test results;
-- Three.js renderer and canvas mount confirmation;
-- scene load time, approximate model/texture weight, DPR cap and render-performance observations;
-- proof that offscreen rendering pauses and resources are disposed on unmount where applicable.
+- selected visual medium, rationale, asset evidence and fallback;
+- when live-3D is selected: renderer/canvas mount, scene load time, model/texture weight, DPR cap, GPU budget, offscreen pause and resource-disposal evidence;
 
 ## 6. Pass/fail gates
 
 **Automatic fail** if any of the following is true:
-- No real Three.js scene is mounted in the actual page.
-- The 3D scene is generic decoration unrelated to the restaurant.
-- The agent only writes a 3D plan but does not implement the scene.
-- The scene is the only way to read the menu or use the primary action.
+- The selected visual medium is missing, unsupported or has no evidence-backed business purpose.
+- A live-3D choice has no meaningful spatial task, rendered scene, measurable budget or tested fallback.
+- The scene/media is generic decoration unrelated to the restaurant or blocks menu/order discovery.
 - The system skips business research or the Business Visual DNA artifact.
 - The Business Visual DNA artifact claims ready/approved while source or asset evidence files are missing, outside the project root, or reached through symlinks.
 - The artifact silently maps an unlisted subvertical to a different registered subvertical without evidence and an explicit decision.
 - It presents fabricated business facts as real.
-- Reduced-motion, mobile/touch, keyboard or WebGL-fallback behavior is broken.
+- Reduced-motion, mobile/touch, keyboard or selected-medium fallback behavior is broken.
 - Premium/unclear-license assets or paid services are required.
 
 **Quality assessment (score each 0–5, total 25):**
 1. Business inference and evidence quality.
 2. Originality and category-specific visual thesis.
 3. Composition, typography, content hierarchy and responsive craft.
-4. Business-specific Three.js scene quality and its relationship to the story.
+4. Signature experience and visual-medium quality: does the chosen medium make the food, craft or guest experience more understandable and memorable?
 5. Functional conversion flow, accessibility, performance and browser evidence.
 
 A passing demo needs every automatic gate cleared and at least 20/25. A visually striking page that fails the business flow or accessibility gates does not pass.
@@ -176,8 +176,8 @@ Return:
 - Business Visual DNA validation status, readiness gaps, capture dates/viewports, and proof every ready-state evidence path resolves to an existing regular file inside the project root;
 - one-paragraph explanation of the visual thesis;
 - path to every Business Visual DNA/research/scene artifact;
-- exact Three.js scene implementation location and proof it rendered;
-- desktop/mobile/reduced-motion/WebGL-fallback test results;
+- selected visual medium and rationale; exact live-3D scene location and proof it rendered only when live-3D was selected;
+- desktop/mobile/reduced-motion and selected-medium fallback test results;
 - all build, test and browser errors (including fixed issues);
 - the 25-point assessment and any remaining blockers.
 

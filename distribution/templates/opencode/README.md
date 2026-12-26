@@ -131,7 +131,7 @@ opencode plugin add @vexolith/opencode-plugin@alpha
 opencode plugin list
 ```
 
-Then restart OpenCode. Confirm that Vexolith appears in the native Skills list and that `/vexolith` is available for explicit activation. Verify the native Skill loads the complete Business Visual DNA, category matrix, experience archetypes, motion system and Three.js scene policy.
+Then restart OpenCode. Confirm that Vexolith appears in the native Skills list and that `/vexolith` is available for explicit activation. Verify the native Skill loads the complete Business Visual DNA, 20-category playbooks, experience archetypes, Design Brain workflow, motion system and task-selected visual-medium policy.
 Use `opencode plugin check` to verify package update status.
 
 ## Connect the Vexolith MCP server

@@ -83,6 +83,10 @@ const requiredPaths = [
   'knowledge/business-visual-dna/system.md',
   'knowledge/business-visual-dna/vertical-matrix.json',
   'knowledge/business-visual-dna/experience-archetypes.json',
+  'knowledge/design-brain/vertical-playbooks.json',
+  'packages/core/design-brain.js',
+  'packages/core/test/design-brain.test.js',
+  'benchmarks/briefs/vertical-design-suite.json',
   'knowledge/business-visual-dna/research-protocol.md',
   'knowledge/business-visual-dna/reference-cases/motionsites-food-and-property.md',
   'knowledge/design-workflow/benchmark-and-approval.md',
@@ -130,6 +134,8 @@ for (const [label, marker] of [
   ['post-production marketplace route', 'vexolith.distribution.readiness'],
   ['owner discovery checkpoint', 'conduct a short owner-discovery checkpoint'],
   ['explicit creative-direction approval', 'I APPROVE VEXOLITH DIRECTION'],
+  ['Design Brain plan compiler', 'vexolith.design-brain.plan'],
+  ['task-selected visual medium', 'Three.js is a first-class'],
   ['isolated benchmark protocol', 'A benchmark run is a new experiment'],
   ['no fabricated official marketplace status', 'Never mark a submission as submitted, approved, or published']
 ]) {
@@ -183,6 +189,43 @@ if (verticalMatrix) {
       }
     }
   }
+}
+const designPlaybooks = parseJson('knowledge/design-brain/vertical-playbooks.json');
+const verticalSuite = parseJson('benchmarks/briefs/vertical-design-suite.json');
+if (verticalMatrix && designPlaybooks) {
+  const matrixEntries = verticalMatrix.verticals || [];
+  const expectedSubverticals = matrixEntries.reduce((sum, item) => sum + (Array.isArray(item.subverticals) ? item.subverticals.length : 0), 0);
+  const playbookEntries = designPlaybooks.playbooks || {};
+  if (Object.keys(playbookEntries).length !== matrixEntries.length) errors.push('Design Brain must provide one parent playbook for every registered vertical');
+  for (const vertical of matrixEntries) {
+    const playbook = playbookEntries[vertical.id];
+    if (!playbook) { errors.push('Design Brain is missing parent playbook: ' + vertical.id); continue; }
+    for (const field of ['visitorPriorities','visualGrammar','narrative','interactions','conversion','trust','mobile','avoid','research']) {
+      if (!Array.isArray(playbook[field]) || playbook[field].length < 2) errors.push('Design Brain playbook ' + vertical.id + ' needs an evidence-led ' + field + ' list');
+    }
+  }
+  if (!designPlaybooks.subverticalProfiles || Object.keys(designPlaybooks.subverticalProfiles).length !== 11) {
+    errors.push('Design Brain must contain 11 specialised food-and-beverage subvertical profiles');
+  }
+  if (verticalSuite) {
+    const cases = verticalSuite.cases || [];
+    if (verticalSuite.verticalCount !== matrixEntries.length || verticalSuite.subverticalCount !== expectedSubverticals || cases.length !== expectedSubverticals) {
+      errors.push('Vertical design benchmark must cover every registered subvertical (expected ' + expectedSubverticals + ')');
+    }
+    const keys = new Set();
+    for (const item of cases) {
+      const key = item.verticalId + '/' + item.subvertical;
+      if (!item.id || keys.has(key)) errors.push('Vertical design benchmark IDs/subvertical pairs must be present and unique');
+      keys.add(key);
+      if (!matrixEntries.some(v => v.id === item.verticalId && v.subverticals.includes(item.subvertical))) errors.push('Benchmark case is not in the canonical vertical matrix: ' + key);
+      for (const field of ['prompt','profileStatus','expectedVisitorPriorities','requiredEvidence']) {
+        if (!item[field] || (Array.isArray(item[field]) && !item[field].length)) errors.push('Benchmark case ' + key + ' is missing ' + field);
+      }
+    }
+  }
+}
+if (/Three\.js is mandatory for every|Three\.js scene is mandatory for every/.test(skill)) {
+  errors.push('SKILL.md must not impose a universal Three.js renderer requirement');
 }
 const archetypeRegistry = parseJson('knowledge/business-visual-dna/experience-archetypes.json');
 if (archetypeRegistry) {

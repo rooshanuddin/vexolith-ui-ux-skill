@@ -17,8 +17,11 @@ visual_direction:
   emphasis: hospitality_photography_and_clear_local_information
   imagery: real_dishes_interiors_and_people_with_permission
   motion: restrained_cinematic_reveals_and_fast_navigation
-webgl: mandatory_business_specific_threejs_scene
+visual_medium: select_from_business_task
+three_d: use_only_when_spatial_value_and_performance_budget_justify_it
+media_options: [live_3d, pre_rendered_3d, video, photography, svg_canvas, dom_css]
 avoid:
   - inaccessible_pdf_only_menu
   - hidden_hours_or_location
   - decorative_effects_delaying_reservation_or_ordering
+  - mandatory_renderer_without_business_or_visitor_value
