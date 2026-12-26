@@ -1439,6 +1439,27 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
             properties: {
               deliverableType: { type: 'string', enum: ['visual_website', 'visual_product', 'non_visual'] },
               nonVisualReason: { type: 'string' },
+              visualMedium: {
+                type: 'object',
+                properties: {
+                  id: { type: 'string', enum: ['live-3d','pre-rendered-3d','webgl-shader','video','photography','svg-canvas','dom-css'] },
+                  rationale: { type: 'string' },
+                  businessPurpose: { type: 'string' },
+                  signatureMoment: { type: 'string' },
+                  fallback: { type: 'string' },
+                  mobileAdaptation: { type: 'string' },
+                  performanceBudget: {
+                    type: 'object',
+                    properties: {
+                      startupMs: { type: 'number', exclusiveMinimum: 0 },
+                      gpuMemoryMB: { type: 'number', exclusiveMinimum: 0 },
+                      maxDpr: { type: 'number', exclusiveMinimum: 0 },
+                      drawCalls: { type: 'number', exclusiveMinimum: 0 },
+                      assetWeightMB: { type: 'number', exclusiveMinimum: 0 }
+                    }
+                  }
+                }
+              },
               gates: { type: 'object' }
             }
           }
