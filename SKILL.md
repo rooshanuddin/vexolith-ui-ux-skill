@@ -132,6 +132,7 @@ Before selecting visual references, read:
 - knowledge/business-visual-dna/reference-cases/motionsites-food-and-property.md for evidence-graded food and property exemplars.
 - knowledge/verticals/food-beverage.yaml when the business is in food and beverage.
 - knowledge/business-visual-dna/restaurant-design-brain.md whenever the business is a restaurant, burger shop, cafe, bakery, bar, food truck, takeaway or delivery kitchen.
+- knowledge/business-visual-dna/restaurant-design-profile.json for the structured restaurant decision rules returned by `vexolith.vertical.get`.
 
 Classify both the business vertical/subvertical and the visitor's experience archetype. An
 industry name is not a visual template. A restaurant may need a dish transformation, flavor
