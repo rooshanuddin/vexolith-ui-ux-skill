@@ -12,5 +12,6 @@ module.exports = {
   ...require('./creative-directions'),
   ...require('./benchmark-runs'),
   ...require('./design-conformance'),
-  ...require('./design-brain')
+  ...require('./design-brain'),
+  ...require('./visual-critic')
 };
