@@ -538,13 +538,17 @@ def _inspect_project() -> dict[str, Any]:
         except OSError:
             continue
 
-    package_files = [path for path in files if path.name == "package.json" and path.parent == root]
+    package_files = [path for path in files if path.name == "package.json"]
     dependencies: dict[str, str] = {}
-    for package_path in package_files[:1]:
+    package_manifests_inspected = 0
+    for package_path in package_files[:100]:
         text = _safe_text_file(package_path, root, MAX_TEXT_FILE_BYTES)
         if text:
             try:
                 package = json.loads(text)
+                if not isinstance(package, dict):
+                    continue
+                package_manifests_inspected += 1
                 declared = package.get("dependencies", {})
                 development = package.get("devDependencies", {})
                 if isinstance(declared, dict):
@@ -626,6 +630,7 @@ def _inspect_project() -> dict[str, Any]:
         },
         "stack": {
             "frameworksAndLibraries": frameworks,
+            "packageManifestsInspected": package_manifests_inspected,
             "declaredDependencyCount": len(dependencies),
         },
         "styles": {

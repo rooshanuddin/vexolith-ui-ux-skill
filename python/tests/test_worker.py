@@ -180,7 +180,7 @@ class WorkerTests(unittest.TestCase):
             response = worker.handle_request({
                 "protocolVersion": "1",
                 "requestId": "unknown",
-                "method": "intelligence.reference.analyze",
+                "method": "intelligence.model.invoke",
                 "params": {},
             })
         self.assertFalse(response["ok"])

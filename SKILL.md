@@ -166,6 +166,15 @@ Default reference priority:
 Use relevant category filters and add first-party product/documentation sources where the task
 requires technical accuracy. Do not force a reference into an unrelated business category.
 
+When `vexolith.intelligence.context` is available, retrieve relevant Vexolith
+knowledge before making a design or implementation decision. Build the query from the actual
+business model, visitor job, conversion objective and experience archetype; pass the resolved
+vertical and archetype where known. For an existing project or audit, set `inspectProject=true`
+to obtain deterministic source facts. For a new project, leave it false. Treat returned BM25
+matches as knowledge sources and project metrics as static evidence—not as design decisions,
+visual critique or proof of runtime behaviour. The active harness model must interpret the
+results and verify important claims against browser evidence.
+
 When \`vexolith.reference.capture\` is available:
 - Capture one public URL at a time.
 - Review \`viewport.png\`, \`full-page.png\`, \`scroll.webm\` when present, and \`report.json\`.
