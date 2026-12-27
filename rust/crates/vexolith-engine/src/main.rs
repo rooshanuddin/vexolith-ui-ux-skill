@@ -63,6 +63,17 @@ fn main() {
 }
 
 fn process_line(line: &str) -> Value {
+    if line.len() > MAX_REQUEST_BYTES {
+        return error_response(
+            "invalid-request",
+            WorkerError::new(
+                "REQUEST_TOO_LARGE",
+                format!("Worker requests are limited to {MAX_REQUEST_BYTES} bytes."),
+                false,
+            ),
+        );
+    }
+
     let request: Value = match serde_json::from_str(line) {
         Ok(value) => value,
         Err(error) => {
@@ -76,17 +87,6 @@ fn process_line(line: &str) -> Value {
             )
         }
     };
-
-    if line.len() > MAX_REQUEST_BYTES {
-        return error_response(
-            request_id(&request),
-            WorkerError::new(
-                "REQUEST_TOO_LARGE",
-                format!("Worker requests are limited to {MAX_REQUEST_BYTES} bytes."),
-                false,
-            ),
-        );
-    }
 
     let id = request_id(&request);
     match handle_request(&request) {

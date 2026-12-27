@@ -234,7 +234,7 @@ def _validate_analysis(analysis: Any, references: list[dict[str, Any]]) -> dict[
         schema = json.loads(schema_file.read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(schema)
         validator = Draft202012Validator(schema)
-        errors = sorted(validator.iter_errors(analysis), key=lambda item: list(item.absolute_path))
+        errors = sorted(validator.iter_errors(analysis), key=lambda item: tuple(str(part) for part in item.absolute_path))
     except (OSError, json.JSONDecodeError, ValueError) as exc:
         raise WorkerFault("CONTRACT_SCHEMA_UNAVAILABLE", f"Could not load the reference-analysis contract: {exc}") from exc
 

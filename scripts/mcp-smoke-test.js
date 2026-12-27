@@ -286,6 +286,27 @@ async function main() {
     const tools = listed.result && listed.result.tools;
     assert.ok(Array.isArray(tools), 'MCP tools/list returned no tools');
     assert.equal(tools.length, 52, 'Expected 52 MCP tools');
+    for (const name of ['vexolith.runtime.status', 'vexolith.evidence.verify', 'vexolith.reference.analyze']) {
+      assert.ok(tools.some(tool => tool.name === name), 'Missing worker tool: ' + name);
+    }
+
+    const workerStatus = await callTool(50, 'vexolith.runtime.status', {});
+    assert.equal(workerStatus.ok, true);
+    assert.equal(workerStatus.workers.python.available, true, 'Python worker should answer health without provider credentials.');
+    assert.equal(workerStatus.workers.rust.configured, false, 'Rust worker is optional in the Node-only MCP smoke environment.');
+
+    const referenceRejected = await callTool(51, 'vexolith.reference.analyze', {
+      business: {
+        name: 'Smoke Business',
+        category: 'professional-services',
+        offering: 'Advisory services',
+        audience: 'Business owners',
+        objective: 'Generate qualified enquiries'
+      },
+      references: []
+    });
+    assert.equal(referenceRejected.ok, false);
+    assert.equal(referenceRejected.error.code, 'INVALID_ARGUMENT', 'Invalid reference input must be rejected before provider access.');
     for (const name of [
       'vexolith.runtime.status',
       'vexolith.evidence.verify',
