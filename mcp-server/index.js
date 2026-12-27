@@ -1020,7 +1020,6 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         required: ['query']
       }
     },
-    },
     {
       name: 'vexolith.strategy',
       description: 'Define CTA, audience, journey, and conversion goal (SPATIAL stage S)',
