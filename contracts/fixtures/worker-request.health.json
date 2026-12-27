@@ -1,0 +1,6 @@
+{
+  "protocolVersion": "1",
+  "requestId": "fixture-health-001",
+  "method": "health",
+  "params": {}
+}

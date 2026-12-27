@@ -285,8 +285,11 @@ async function main() {
     const listed = await request(2, 'tools/list', {});
     const tools = listed.result && listed.result.tools;
     assert.ok(Array.isArray(tools), 'MCP tools/list returned no tools');
-    assert.equal(tools.length, 49, 'Expected 49 MCP tools');
+    assert.equal(tools.length, 52, 'Expected 52 MCP tools');
     for (const name of [
+      'vexolith.runtime.status',
+      'vexolith.evidence.verify',
+      'vexolith.reference.analyze',
       'vexolith.reference.capture',
       'vexolith.visual.audit',
       'vexolith.decision.add',

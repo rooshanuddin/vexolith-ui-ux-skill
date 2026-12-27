@@ -62,7 +62,38 @@ node scripts/landing-smoke-test.js
 
 Browser-capture dependencies are optional during setup. For local browser research, install them with npm ci in reference-engine and then install Chromium through Playwright.
 
-The build generates ten provider bundles, including a VS Code Copilot Agent Plugin 1.0 package with its native Skill and MCP configuration. The shared MCP server exposes 49 tools, including the Design Brain contract compiler, evidence-led visual-medium selection, independent visual critic, Business Visual DNA, creative-direction approval, rendered-design conformance and isolated benchmark evidence. Three.js is recommended only when the approved visitor task and performance budget justify live spatial rendering. Project data defaults to the current working directory's .vexolith/projects/ folder; set VEXOLITH_PROJECT_ROOT only when the host runs from a different working directory.
+The build generates ten provider bundles, including a VS Code Copilot Agent Plugin 1.0 package with its native Skill and MCP configuration. The shared MCP server exposes 52 tools, including the Design Brain contract compiler, evidence-led visual-medium selection, independent visual critic, Business Visual DNA, creative-direction approval, rendered-design conformance, isolated benchmark evidence, Python reference analysis and Rust evidence verification. Three.js is recommended only when the approved visitor task and performance budget justify live spatial rendering. Project data defaults to the current working directory's .vexolith/projects/ folder; set VEXOLITH_PROJECT_ROOT only when the host runs from a different working directory.
+## Optional Rust and Python engines
+
+The existing JavaScript core and MCP interface remain the compatibility layer. The optional
+Rust worker provides deterministic contract validation and project-scoped SHA-256 evidence
+verification. The Python worker provides evidence-grounded reference analysis through a
+configurable OpenAI-compatible chat-completions endpoint. Neither worker is required for
+the base skill or existing MCP tools.
+
+Developer setup (from the repository root):
+
+```bash
+cargo build --release --manifest-path rust/Cargo.toml
+python -m pip install -e ./python
+```
+
+Set VEXOLITH_RUST_ENGINE when the compiled binary is not at the default Cargo release path.
+Set VEXOLITH_PYTHON when Python is not available as python3 (or python on Windows).
+Configure VEXOLITH_AI_API_KEY and VEXOLITH_AI_MODEL to enable reference analysis; optionally
+set VEXOLITH_AI_BASE_URL for an OpenAI-compatible provider. The Python worker supports
+verified PNG, JPEG and WebP reference images. These images and the supplied business context
+are sent to the configured provider during analysis. Review your provider's data-handling
+terms before using confidential project evidence.
+
+Use vexolith.runtime.status to inspect worker availability, vexolith.evidence.verify to
+verify project-relative files, and vexolith.reference.analyze to obtain a structured
+Reference Analysis. A missing worker or missing provider is reported explicitly; existing
+tools continue to work.
+
+See [the worker architecture and protocol guide](docs/architecture/rust-python-runtime.md)
+for the protocol, security model, limits and troubleshooting.
+
 ## What's in this alpha
 
 ### Canonical skill

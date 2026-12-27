@@ -1,7 +1,7 @@
 # Vexolith MCP server
 
-The server exposes **49 tools**: 7 legacy SPATIAL tools, 5 Design Genome tools, 1 legacy
-federation-status tool, and 36 shared-core tools.
+The server exposes **52 tools**: 7 legacy SPATIAL tools, 5 Design Genome tools, 1 legacy
+federation-status tool, 36 shared-core tools, and 3 optional Rust/Python worker tools.
 
 ## Install
 
@@ -37,6 +37,34 @@ node index.js
     architecture.validate, motion.validate.
   - Release and distribution: release.evaluate, distribution.targets,
     distribution.readiness, distribution.record.
+
+## Rust and Python workers
+
+The MCP server supervises two optional JSON Lines workers. The Rust worker validates
+shared JSON contracts and verifies project-relative evidence files. The Python worker
+analyses supplied business and reference evidence through the configured AI provider.
+
+Build and install from the repository root:
+
+    cargo build --release --manifest-path rust/Cargo.toml
+    python -m pip install -e ./python
+
+Set VEXOLITH_RUST_ENGINE or VEXOLITH_PYTHON to override executable discovery.
+Set VEXOLITH_AI_API_KEY and VEXOLITH_AI_MODEL to enable reference analysis.
+VEXOLITH_AI_BASE_URL can point to another OpenAI-compatible chat-completions endpoint.
+
+The new tools are:
+- vexolith.runtime.status — reports worker availability and whether an AI provider is configured.
+- vexolith.evidence.verify — verifies SHA-256 hashes for files under the configured project root.
+- vexolith.reference.analyze — analyses a business brief and supplied reference evidence.
+
+The Python worker accepts PNG, JPEG and WebP image artifacts only when their relative
+paths and SHA-256 hashes are supplied. It verifies these files before sending them to
+the configured model provider. This transfers the supplied business context and image
+evidence to that provider. API credentials are never returned by the worker.
+
+A worker that is not installed or configured does not prevent the existing MCP tools
+from running. See docs/architecture/rust-python-runtime.md for protocol and security details.
 
 Project files are persisted locally under .vexolith/projects/ in the configured project root.
 Set VEXOLITH_PROJECT_ROOT when the MCP server's working directory is not the project root.

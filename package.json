@@ -2,7 +2,7 @@
   "name": "vexolith-design-engineering",
   "version": "2.5.0-alpha.1",
   "private": true,
-  "description": "Cross-agent design engineering system with business-aware visual intelligence, mandatory Three.js scenes, shared MCP runtime and universal installer.",
+  "description": "Cross-agent design engineering system with Python design intelligence, a Rust verification engine, optional business-specific 3D, shared MCP runtime and universal installer.",
   "license": "MIT",
   "engines": {
     "node": ">=20"
@@ -28,6 +28,9 @@
     "mcp-server",
     "packages",
     "reference-engine",
+    "contracts",
+    "rust",
+    "python",
     "design-genome",
     "assets",
     "distribution",

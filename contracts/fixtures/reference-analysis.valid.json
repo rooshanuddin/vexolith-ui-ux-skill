@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "summary": "The reference makes the product discovery process tangible through direct, task-focused interaction.",
+  "businessUnderstanding": "The supplied business brief describes a specialist company whose customers need to inspect options before making an enquiry.",
+  "visitorNeeds": [
+    "Understand the offer before contacting the business.",
+    "Compare the important differences between available options."
+  ],
+  "referenceMechanics": [
+    {
+      "evidenceId": "ref-home-desktop",
+      "mechanic": "The captured page presents the primary product as an interactive object with independently selectable parts.",
+      "visitorValue": "Visitors can inspect the composition rather than relying only on a static photograph.",
+      "evidenceStatus": "observed",
+      "transferablePrinciple": "Make the product's meaningful structure directly inspectable."
+    }
+  ],
+  "experienceOpportunities": [
+    {
+      "opportunity": "Build a business-specific interactive product inspection.",
+      "rationale": "The visitor needs to understand the product's construction before deciding.",
+      "originalAdaptation": "Use the actual product structure and brand materials rather than copying the reference object's appearance.",
+      "requiredAssets": ["verified product model", "material references", "interaction state map"]
+    }
+  ],
+  "unknowns": ["The supplied evidence does not establish the product's final configuration options."],
+  "confidenceNotes": ["The selectable parts are visible in the supplied capture; the commercial impact is a design hypothesis."]
+}

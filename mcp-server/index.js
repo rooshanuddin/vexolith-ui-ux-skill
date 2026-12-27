@@ -1736,6 +1736,10 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
 
 const transport = new StdioServerTransport();
 server.connect(transport);
+const closeWorkers = () => { rustEngine.close(); pythonEngine.close(); };
+process.stdin.once('end', closeWorkers);
+process.once('SIGINT', () => { closeWorkers(); process.exit(130); });
+process.once('SIGTERM', () => { closeWorkers(); process.exit(143); });
 console.error('Vexolith MCP server running on stdio (49 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 36 shared-core)');
 
 // MCP schemas defined at top of file
