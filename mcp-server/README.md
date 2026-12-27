@@ -1,7 +1,7 @@
 # Vexolith MCP server
 
-The server exposes **49 tools**: 7 legacy SPATIAL tools, 5 Design Genome tools, 1 legacy
-federation-status tool, and 36 shared-core tools.
+The server exposes **52 tools**: 7 legacy SPATIAL tools, 5 Design Genome tools, 1 legacy
+federation-status tool, 36 shared-core tools, and 3 optional Rust/Python worker tools.
 
 ## Install
 
@@ -38,9 +38,40 @@ node index.js
   - Release and distribution: release.evaluate, distribution.targets,
     distribution.readiness, distribution.record.
 
-Project files are persisted locally under .vexolith/projects/ in the configured project root.
-Set VEXOLITH_PROJECT_ROOT when the MCP server's working directory is not the project root.
-Genome and legacy federation registries remain in-memory only.
+## Rust and Python workers
+
+The MCP server supervises two optional local JSON Lines workers:
+
+- Rust validates shared JSON contracts and verifies project-relative evidence hashes.
+- Python retrieves relevant Vexolith knowledge using BM25 and profiles the local project
+  without executing its code.
+
+Build and install from the repository root:
+
+    cargo build --release --manifest-path rust/Cargo.toml
+    python -m pip install -e ./python
+
+Set VEXOLITH_RUST_ENGINE or VEXOLITH_PYTHON only when the executable cannot be discovered
+by default. The MCP host passes VEXOLITH_PROJECT_ROOT, VEXOLITH_KNOWLEDGE_DIR and
+VEXOLITH_CONTRACTS_DIR to the Python worker.
+
+**These workers do not invoke an AI model or contact a model provider.** The active agent
+harness is the only reasoning engine. There are no VEXOLITH_AI_API_KEY, VEXOLITH_AI_MODEL
+or VEXOLITH_AI_BASE_URL settings.
+
+The new tools are:
+- vexolith.runtime.status — reports optional Rust and Python worker availability.
+- vexolith.evidence.verify — verifies SHA-256 hashes for files under the configured project root.
+- vexolith.intelligence.context — returns BM25 knowledge matches and, when requested, static
+  source/project facts such as framework dependencies, CSS tokens, markup and asset metadata.
+
+The Python inspector never executes project code. Its report is not a rendered-browser audit,
+a visual-quality opinion or proof that interactions work. The connected agent interprets the
+returned facts and uses Playwright/browser evidence for runtime review. The Python worker does
+not send project contents or screenshots to any remote service.
+
+A worker that is not installed does not prevent the existing MCP tools from running. See
+docs/architecture/rust-python-runtime.md for protocol, security and limitations.
 
 ## Creative direction and review
 

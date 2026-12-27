@@ -10,3 +10,11 @@ coverage/
 *.local
 mcp-server/node_modules/
 .dist/
+
+# Rust and Python worker build/runtime artifacts
+/rust/target/
+/python/.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/

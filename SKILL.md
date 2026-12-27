@@ -6,7 +6,7 @@ description: >-
   motion systems, and purposeful Three.js/WebGL. Use when planning, creating, improving,
   auditing, releasing, or distributing a web product or AI-agent extension.
 license: MIT
-compatibility: Node.js 20+ for the reference engine and MCP tools.
+compatibility: Node.js 20+; optional Python 3.10+ and Rust toolchain for local intelligence and deterministic verification.
 metadata:
   author: rooshanuddin
   version: 2.5.0-alpha.1
@@ -21,6 +21,19 @@ product understandable, useful, coherent, testable, and releasable.
 Vexolith is model-independent. Never depend on hidden model behavior, a particular provider,
 or an unverified claim about model capability. Use explicit project state, evidence, reusable
 contracts, deterministic validation, and the host's available tools.
+
+**Host-owned reasoning boundary:** The model already running inside the connected agent harness
+is the only reasoning engine. Vexolith must never require a second model provider, API key,
+inference endpoint, embedding service or separate LLM configuration. MCP tools return local
+knowledge, structured project facts, browser evidence and deterministic validation results.
+The host agent interprets those results, evaluates references, forms the creative direction,
+and makes implementation decisions. Python and Rust extend the toolchain; they do not replace
+or proxy the host model.
+
+When `vexolith.intelligence.context` is available, use it to retrieve relevant Vexolith
+knowledge and optionally inspect the current project. Treat its output as source evidence and
+measurements—not as an AI-generated design opinion. Perform all design reasoning in the active
+harness and corroborate static project facts with rendered browser evidence.
 
 ## Operating principles
 
@@ -73,7 +86,7 @@ Select only the modes required by the request:
 - **Design audit:** collect screenshots, DOM facts, runtime evidence, and measurements; separate
   measured failures from subjective design observations.
 - **MCP / plugin engineering:** inspect host-specific specifications and transport constraints;
-  implement a shared core plus thin provider adapters; test clean installation and real tool calls.
+  implement a shared domain core plus thin host-harness adapters; keep reasoning inside the connected agent model and test clean installation and real tool calls.
 - **Production release:** evaluate every release gate with evidence. A missing gate is blocked,
   not passed.
 - **Marketplace distribution:** this is a post-production phase. Do not submit a draft, alpha,
@@ -152,6 +165,15 @@ Default reference priority:
 
 Use relevant category filters and add first-party product/documentation sources where the task
 requires technical accuracy. Do not force a reference into an unrelated business category.
+
+When `vexolith.intelligence.context` is available, retrieve relevant Vexolith
+knowledge before making a design or implementation decision. Build the query from the actual
+business model, visitor job, conversion objective and experience archetype; pass the resolved
+vertical and archetype where known. For an existing project or audit, set `inspectProject=true`
+to obtain deterministic source facts. For a new project, leave it false. Treat returned BM25
+matches as knowledge sources and project metrics as static evidence—not as design decisions,
+visual critique or proof of runtime behaviour. The active harness model must interpret the
+results and verify important claims against browser evidence.
 
 When \`vexolith.reference.capture\` is available:
 - Capture one public URL at a time.

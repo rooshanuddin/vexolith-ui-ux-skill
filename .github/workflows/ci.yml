@@ -57,11 +57,21 @@ jobs:
       - name: Exercise Vexolith product landing in browser
         run: node scripts/landing-smoke-test.js
 
+      - name: Set up Python for local intelligence smoke test
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install optional Python local-intelligence worker
+        run: python -m pip install -e ./python
+
       - name: Exercise MCP stdio tools end-to-end
         run: node scripts/mcp-smoke-test.js
 
       - name: Syntax-check project JavaScript
         run: |
+          node -c packages/core/worker-client.js
+          node -c packages/core/test/worker-client.test.js
           node -c packages/core/contracts.js
           node -c packages/core/business-visual-dna.js
           node -c packages/core/creative-directions.js
@@ -107,6 +117,11 @@ jobs:
 
       - name: Validate JSON manifests
         run: |
+          node -e "JSON.parse(require('fs').readFileSync('contracts/schemas/worker-request.schema.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('contracts/schemas/worker-response.schema.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('contracts/schemas/intelligence-context.schema.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('contracts/fixtures/intelligence-context.valid.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('contracts/schemas/evidence-manifest.schema.json','utf8'))"
           node -e "JSON.parse(require('fs').readFileSync('package.json','utf8'))"
           node -e "JSON.parse(require('fs').readFileSync('mcp-server/package.json','utf8'))"
           node -e "JSON.parse(require('fs').readFileSync('.claude-plugin/plugin.json','utf8'))"
@@ -121,8 +136,8 @@ jobs:
           const fs = require('node:fs');
           const source = fs.readFileSync('mcp-server/index.js', 'utf8');
           const count = source.split("name: 'vexolith.").length - 1;
-          if (count !== 49) throw new Error('Expected 49 declared MCP tools, found ' + count);
-          if (!source.includes('49 tools')) throw new Error('MCP startup tool-count message is stale');
+          if (count !== 52) throw new Error('Expected 52 declared MCP tools, found ' + count);
+          if (!source.includes('52 tools')) throw new Error('MCP startup tool-count message is stale');
           NODE
       - name: Upload browser evidence artifacts
         if: always()
@@ -155,3 +170,28 @@ jobs:
         run: |
           node scripts/cli.js list
           node scripts/cli.js setup --scope project --project "$env:RUNNER_TEMP" --agent cursor --no-deps --dry-run
+
+  rust-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+      - name: Test Rust evidence and contract engine
+        run: cargo test --manifest-path rust/Cargo.toml
+
+  python-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install intelligence worker
+        run: python -m pip install -e ./python
+      - name: Test Python intelligence worker
+        env:
+          PYTHONPATH: python/src
+          VEXOLITH_CONTRACTS_DIR: contracts/schemas
+        run: python -m unittest discover -s python/tests -v

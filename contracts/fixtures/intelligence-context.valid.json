@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "query": "premium real estate spatial discovery property walkthrough",
+  "retrieval": {
+    "method": "bm25",
+    "corpusFiles": 2,
+    "indexedSections": 2,
+    "matchedSections": 1,
+    "results": [
+      {
+        "path": "design-workflow/spatial-discovery.md",
+        "title": "Spatial Discovery",
+        "heading": "Property navigation",
+        "score": 2.1543,
+        "excerpt": "Use spatial navigation when visitors need to explore a property, understand relationships between rooms and locations, or inspect a place before contacting the business."
+      }
+    ]
+  },
+  "projectInspection": null,
+  "agentBoundary": {
+    "reasoningOwner": "active-agent-harness",
+    "modelInvocations": 0,
+    "providerCalls": 0,
+    "note": "This context contains local retrieval and deterministic project facts only. The active host agent performs interpretation and design reasoning."
+  },
+  "nextSteps": [
+    "Treat retrieved documents as curated design knowledge, not as proof of current website behaviour.",
+    "Inspect reference screenshots and browser evidence before making claims about interactions."
+  ]
+}

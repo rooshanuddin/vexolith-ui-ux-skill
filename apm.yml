@@ -30,6 +30,12 @@ mcp:
   server: mcp-server/index.js
   transport: stdio
   tools:
+    - id: vexolith.runtime.status
+      name: vexolith.runtime.status
+    - id: vexolith.evidence.verify
+      name: vexolith.evidence.verify
+    - id: vexolith.intelligence.context
+      name: vexolith.intelligence.context
     - id: vexolith.strategy
       name: vexolith.strategy
     - id: vexolith.reference

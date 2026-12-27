@@ -30,8 +30,11 @@ async function copyDirectory(source, destination, options = {}) {
       const relative = path.relative(source, entry).split(path.sep).join('/');
       if (!relative) return true;
       if (relative.split('/').some(part =>
-        part === 'node_modules' || part === '.git' || part === '.vexolith' || part === '.dist'
+        part === 'node_modules' || part === '.git' || part === '.vexolith' ||
+        part === '.dist' || part === 'target' || part === '__pycache__' ||
+        part === '.venv' || part === '.pytest_cache' || part.endsWith('.egg-info')
       )) return false;
+      if (relative.endsWith('.pyc') || relative.endsWith('.pyo')) return false;
       if (options.excludePackageLock && relative.endsWith('package-lock.json')) return false;
       return true;
     }
@@ -70,6 +73,9 @@ async function copyRuntime(providerRoot) {
     'mcp-server',
     'packages',
     'reference-engine',
+    'contracts',
+    'python',
+    'rust',
     'design-genome',
     'knowledge'
   ]) {

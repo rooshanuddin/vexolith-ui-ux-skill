@@ -84,9 +84,15 @@ for (const provider of providers) {
     exists(base + 'mcp-server/index.js');
     exists(base + 'reference-engine/capture.js');
     exists(base + 'reference-engine/local-audit.js');
+    exists(base + 'contracts/schemas/intelligence-context.schema.json');
+    exists(base + 'contracts/schemas/worker-request.schema.json');
+    exists(base + 'python/src/vexolith_intelligence/worker.py');
+    exists(base + 'python/pyproject.toml');
+    exists(base + 'rust/Cargo.toml');
+    exists(base + 'rust/crates/vexolith-engine/src/main.rs');
     const bundledMcp = fs.readFileSync(path.join(outputRoot, base, 'mcp-server/index.js'), 'utf8');
     const bundledToolCount = bundledMcp.split("name: 'vexolith.").length - 1;
-    if (bundledToolCount !== 49) errors.push(provider + ': expected 49 bundled MCP tools, found ' + bundledToolCount);
+    if (bundledToolCount !== 52) errors.push(provider + ': expected 52 bundled MCP tools, found ' + bundledToolCount);
     if (!bundledMcp.includes('vexolith.visual.audit')) errors.push(provider + ': local visual audit tool is missing');
     if (!bundledMcp.includes('vexolith.visual-critic.evaluate')) errors.push(provider + ': independent visual critic tool is missing');
 

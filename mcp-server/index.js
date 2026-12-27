@@ -11,10 +11,53 @@
 
 const { Server } = require('@modelcontextprotocol/sdk/server');
 const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');
+const nodeFs = require('node:fs');
+const nodePath = require('node:path');
+const { JsonlWorkerClient } = require('../packages/core/worker-client');
 const { createGene, createGenome, mutateGenome, breedGenomes, scoreFitness } = require('../design-genome/engine/genome');
 const z = require('zod');
 const { ProjectStore, transitionProject, addReference, recordSubmission, addDecision, createBusinessVisualDNA, resolveBusinessTaxonomy, validateBusinessVisualDNA, getVerticalPolicy, evaluateWebGLNeed, evaluateContrast, validateTokenSystem, validatePageArchitecture, validateMotionPlan, evaluateReleaseReadiness, getDistributionTargets, evaluateDistributionReadiness, verifyEvidenceFile, PHASES, VERTICALS, getDesignPlaybook, buildDesignBrainPlan, listDesignBrainCatalog, evaluateVisualQuality } = require('../packages/core');
 const projectStore = new ProjectStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
+
+const workerSystemEnvKeys = [
+  'PATH', 'Path', 'PATHEXT', 'SystemRoot', 'WINDIR',
+  'HOME', 'USERPROFILE', 'TMP', 'TEMP', 'ComSpec',
+  'LD_LIBRARY_PATH', 'DYLD_LIBRARY_PATH',
+  'SSL_CERT_FILE', 'SSL_CERT_DIR',
+  'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY',
+  'https_proxy', 'http_proxy', 'no_proxy',
+  'LANG', 'LC_ALL', 'LC_CTYPE'
+];
+const workerSystemEnv = Object.fromEntries(
+  workerSystemEnvKeys
+    .filter(key => process.env[key] !== undefined)
+    .map(key => [key, process.env[key]])
+);
+const rustBinaryName = process.platform === 'win32' ? 'vexolith-engine.exe' : 'vexolith-engine';
+const rustBinaryCandidate = nodePath.join(__dirname, '..', 'rust', 'target', 'release', rustBinaryName);
+const rustEngine = new JsonlWorkerClient({
+  name: 'Vexolith Rust engine',
+  command: process.env.VEXOLITH_RUST_ENGINE || (nodeFs.existsSync(rustBinaryCandidate) ? rustBinaryCandidate : null),
+  cwd: projectStore.projectRoot,
+  inheritEnv: false,
+  env: { ...workerSystemEnv, VEXOLITH_PROJECT_ROOT: projectStore.projectRoot }
+});
+const pythonSourceRoot = nodePath.join(__dirname, '..', 'python', 'src');
+const pythonEngine = new JsonlWorkerClient({
+  name: 'Vexolith Python local intelligence worker',
+  command: process.env.VEXOLITH_PYTHON || (process.platform === 'win32' ? 'python' : 'python3'),
+  args: ['-m', 'vexolith_intelligence'],
+  cwd: projectStore.projectRoot,
+  inheritEnv: false,
+  env: {
+    ...workerSystemEnv,
+    VEXOLITH_PROJECT_ROOT: projectStore.projectRoot,
+    VEXOLITH_KNOWLEDGE_DIR: nodePath.join(__dirname, '..', 'knowledge'),
+    VEXOLITH_CONTRACTS_DIR: nodePath.join(__dirname, '..', 'contracts', 'schemas'),
+    PYTHONPATH: pythonSourceRoot
+  },
+  timeoutMs: 120000
+});
 const { captureReference } = require('../reference-engine/capture');
 const { auditLocalPage } = require('../reference-engine/local-audit');
 const { recommendPalettes, recommendMotion, listVisualCatalog } = require('../packages/core/visual-system');
@@ -371,6 +414,44 @@ function vexolithFederationStatus(args) {
 
 function vexolithCoreResult(value) {
   return { content: [{ type: 'text', text: JSON.stringify(value, null, 2) }] };
+}
+
+async function vexolithRuntimeStatus() {
+  const [rust, python] = await Promise.all([
+    rustEngine.health().then(result => ({ available: true, configured: rustEngine.isConfigured, ...result }))
+      .catch(error => ({ available: false, configured: rustEngine.isConfigured, error: { code: error.code || 'WORKER_ERROR', message: error.message } })),
+    pythonEngine.health().then(result => ({ available: true, configured: pythonEngine.isConfigured, ...result }))
+      .catch(error => ({ available: false, configured: pythonEngine.isConfigured, error: { code: error.code || 'WORKER_ERROR', message: error.message } }))
+  ]);
+  return vexolithCoreResult({ ok: true, protocolVersion: '1', projectRoot: projectStore.projectRoot, workers: { rust, python } });
+}
+
+async function vexolithEvidenceVerify(args) {
+  try {
+    const verification = await rustEngine.request('evidence.verify_batch', { artifacts: args.artifacts });
+    return vexolithCoreResult({ ok: true, verification });
+  } catch (error) {
+    return vexolithCoreResult({ ok: false, error: { code: error.code || 'RUST_ENGINE_ERROR', message: error.message, retryable: error.retryable === true } });
+  }
+}
+
+async function vexolithIntelligenceContext(args) {
+  try {
+    const context = await pythonEngine.request('intelligence.context.build', {
+      query: args.query,
+      vertical: args.vertical || '',
+      archetype: args.archetype || '',
+      topK: args.topK || 6,
+      inspectProject: args.inspectProject === true
+    }, { timeoutMs: 120000 });
+    return vexolithCoreResult({
+      ok: true,
+      context,
+      note: 'This is deterministic local context retrieval and project profiling. The active agent harness performs all interpretation and design reasoning.'
+    });
+  } catch (error) {
+    return vexolithCoreResult({ ok: false, error: { code: error.code || 'PYTHON_INTELLIGENCE_ERROR', message: error.message, retryable: error.retryable === true } });
+  }
 }
 
 async function vexolithProjectCreate(args) {
@@ -896,6 +977,49 @@ const server = new Server(
 
 server.setRequestHandler(ListToolsRequestSchema, async () => ({
   tools: [
+    {
+      name: 'vexolith.runtime.status',
+      description: 'Check optional Rust deterministic-engine and Python local-intelligence availability. Neither worker calls an AI model.',
+      inputSchema: { type: 'object', properties: {} }
+    },
+    {
+      name: 'vexolith.evidence.verify',
+      description: 'Verify project-relative evidence artifact paths and SHA-256 digests with the Rust engine. Symlinks and paths outside the configured project root are rejected.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          artifacts: {
+            type: 'array',
+            minItems: 1,
+            maxItems: 1000,
+            items: {
+              type: 'object',
+              properties: {
+                path: { type: 'string', minLength: 1, maxLength: 512 },
+                sha256: { type: 'string', pattern: '^[a-fA-F0-9]{64}$' }
+              },
+              required: ['path', 'sha256']
+            }
+          }
+        },
+        required: ['artifacts']
+      }
+    },
+    {
+      name: 'vexolith.intelligence.context',
+      description: 'Prepare deterministic local context for the active agent: retrieve relevant Vexolith knowledge with BM25 and optionally inspect local project structure, CSS tokens, markup, assets and glTF/GLB model metadata. This tool never invokes an AI model, contacts a model provider or requires an AI API key; the connected agent performs the reasoning.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', minLength: 1, maxLength: 2000 },
+          vertical: { type: 'string', maxLength: 120 },
+          archetype: { type: 'string', maxLength: 120 },
+          topK: { type: 'integer', minimum: 1, maximum: 12 },
+          inspectProject: { type: 'boolean', default: false }
+        },
+        required: ['query']
+      }
+    },
     {
       name: 'vexolith.strategy',
       description: 'Define CTA, audience, journey, and conversion goal (SPATIAL stage S)',
@@ -1680,6 +1804,9 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
   const { name, arguments: args } = request.params;
 
   switch (name) {
+    case 'vexolith.runtime.status': return vexolithRuntimeStatus();
+    case 'vexolith.evidence.verify': return vexolithEvidenceVerify(args);
+    case 'vexolith.intelligence.context': return vexolithIntelligenceContext(args);
     case 'vexolith.strategy': return vexolithStrategy(args);
     case 'vexolith.reference': return vexolithReference(args);
     case 'vexolith.architecture': return vexolithArchitecture(args);
@@ -1736,6 +1863,10 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
 
 const transport = new StdioServerTransport();
 server.connect(transport);
-console.error('Vexolith MCP server running on stdio (49 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 36 shared-core)');
+const closeWorkers = () => { rustEngine.close(); pythonEngine.close(); };
+process.stdin.once('end', closeWorkers);
+process.once('SIGINT', () => { closeWorkers(); process.exit(130); });
+process.once('SIGTERM', () => { closeWorkers(); process.exit(143); });
+console.error('Vexolith MCP server running on stdio (52 tools, including optional Rust/Python workers)');
 
 // MCP schemas defined at top of file

@@ -62,7 +62,38 @@ node scripts/landing-smoke-test.js
 
 Browser-capture dependencies are optional during setup. For local browser research, install them with npm ci in reference-engine and then install Chromium through Playwright.
 
-The build generates ten provider bundles, including a VS Code Copilot Agent Plugin 1.0 package with its native Skill and MCP configuration. The shared MCP server exposes 49 tools, including the Design Brain contract compiler, evidence-led visual-medium selection, independent visual critic, Business Visual DNA, creative-direction approval, rendered-design conformance and isolated benchmark evidence. Three.js is recommended only when the approved visitor task and performance budget justify live spatial rendering. Project data defaults to the current working directory's .vexolith/projects/ folder; set VEXOLITH_PROJECT_ROOT only when the host runs from a different working directory.
+The build generates ten harness bundles, including a VS Code Copilot Agent Plugin 1.0 package with its native Skill and MCP configuration. The shared MCP server exposes 52 tools, including the Design Brain contract compiler, evidence-led visual-medium selection, independent visual critic, Business Visual DNA, creative-direction approval, rendered-design conformance, isolated benchmark evidence, Python local knowledge/project intelligence and Rust evidence verification. The connected agent harness supplies the only reasoning model; Vexolith does not require a second model provider or AI API key. Three.js is recommended only when the approved visitor task and performance budget justify live spatial rendering. Project data defaults to the current working directory's .vexolith/projects/ folder; set VEXOLITH_PROJECT_ROOT only when the host runs from a different working directory.
+## Optional Rust and Python engines
+
+The existing JavaScript MCP runtime remains the agent-facing interface. The optional Rust
+worker provides deterministic contract validation and project-root-scoped SHA-256 evidence
+verification. The optional Python worker provides local BM25 retrieval over Vexolith's
+knowledge base and static profiling of the current project (CSS tokens, markup, dependencies,
+assets and glTF/GLB structure).
+
+**The host harness model remains the only reasoning engine.** Python and Rust never call,
+proxy or configure another AI model. No AI API key, model identifier or inference endpoint
+is required. Python makes no external network requests.
+
+Developer setup from the repository root:
+
+```bash
+cargo build --release --manifest-path rust/Cargo.toml
+python -m pip install -e ./python
+```
+
+Set VEXOLITH_RUST_ENGINE or VEXOLITH_PYTHON only when an executable is not found through
+the default runtime discovery. The Python worker receives local paths for the knowledge base,
+project root and shared contracts.
+
+Use vexolith.runtime.status to inspect optional worker availability, vexolith.evidence.verify
+to verify project-relative files, and vexolith.intelligence.context to retrieve relevant
+Vexolith knowledge and optionally profile the project. The resulting context includes an
+explicit host-owned reasoning boundary and zero model/provider invocations.
+
+See [the worker architecture and protocol guide](docs/architecture/rust-python-runtime.md)
+for details.
+
 ## What's in this alpha
 
 ### Canonical skill
@@ -134,7 +165,7 @@ Captures remain \`captured_unverified\` until the agent reviews the artifacts.
 | Business Visual DNA | business-dna.create, business-dna.validate, business-dna.save, business-dna.get | 4 |
 | Creative governance | creative-direction.validate, creative-direction.present, creative-direction.approve, design-conformance.evaluate | 4 |
 | Benchmark evidence | benchmark.run.create, benchmark.run.append, benchmark.run.verify | 3 |
-| **Total** | | **49** |
+| **Total** | | **52** |
 
 The Design Genome fitness value is a token heuristic. It is not a browser performance
 measurement, WCAG certification or objective measure of visual quality. The SPATIAL and
