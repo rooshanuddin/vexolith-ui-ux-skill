@@ -1011,7 +1011,7 @@ async function main() {
     assert.equal(runVerified.valid, true);
     assert.equal(runVerified.status, 'sealed');
 
-    console.log('Vexolith MCP smoke test passed: 49 tools, persisted creative direction proposal/approval, Business Visual DNA lifecycle, creative-direction validation/approval, rendered-design conformance, immutable benchmark runs, design and release gates, and provider readiness.');
+    console.log('Vexolith MCP smoke test passed: 52 tools, persisted creative direction proposal/approval, Business Visual DNA lifecycle, creative-direction validation/approval, rendered-design conformance, immutable benchmark runs, design and release gates, and provider readiness.');
   } finally {
     await new Promise(resolve => conformanceWebServer.close(() => resolve()));
     child.kill('SIGTERM');

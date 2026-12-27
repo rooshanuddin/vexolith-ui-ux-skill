@@ -165,7 +165,7 @@ Captures remain \`captured_unverified\` until the agent reviews the artifacts.
 | Business Visual DNA | business-dna.create, business-dna.validate, business-dna.save, business-dna.get | 4 |
 | Creative governance | creative-direction.validate, creative-direction.present, creative-direction.approve, design-conformance.evaluate | 4 |
 | Benchmark evidence | benchmark.run.create, benchmark.run.append, benchmark.run.verify | 3 |
-| **Total** | | **49** |
+| **Total** | | **52** |
 
 The Design Genome fitness value is a token heuristic. It is not a browser performance
 measurement, WCAG certification or objective measure of visual quality. The SPATIAL and
