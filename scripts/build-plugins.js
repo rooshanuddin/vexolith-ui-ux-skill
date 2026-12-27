@@ -72,6 +72,7 @@ async function copyRuntime(providerRoot) {
     'reference-engine',
     'contracts',
     'python',
+    'rust',
     'design-genome',
     'knowledge'
   ]) {

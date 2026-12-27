@@ -84,6 +84,12 @@ for (const provider of providers) {
     exists(base + 'mcp-server/index.js');
     exists(base + 'reference-engine/capture.js');
     exists(base + 'reference-engine/local-audit.js');
+    exists(base + 'contracts/schemas/reference-analysis.schema.json');
+    exists(base + 'contracts/schemas/worker-request.schema.json');
+    exists(base + 'python/src/vexolith_intelligence/worker.py');
+    exists(base + 'python/pyproject.toml');
+    exists(base + 'rust/Cargo.toml');
+    exists(base + 'rust/crates/vexolith-engine/src/main.rs');
     const bundledMcp = fs.readFileSync(path.join(outputRoot, base, 'mcp-server/index.js'), 'utf8');
     const bundledToolCount = bundledMcp.split("name: 'vexolith.").length - 1;
     if (bundledToolCount !== 52) errors.push(provider + ': expected 52 bundled MCP tools, found ' + bundledToolCount);
