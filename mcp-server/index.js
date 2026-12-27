@@ -11,10 +11,35 @@
 
 const { Server } = require('@modelcontextprotocol/sdk/server');
 const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');
+const nodeFs = require('node:fs');
+const nodePath = require('node:path');
+const { JsonlWorkerClient } = require('../packages/core/worker-client');
 const { createGene, createGenome, mutateGenome, breedGenomes, scoreFitness } = require('../design-genome/engine/genome');
 const z = require('zod');
 const { ProjectStore, transitionProject, addReference, recordSubmission, addDecision, createBusinessVisualDNA, resolveBusinessTaxonomy, validateBusinessVisualDNA, getVerticalPolicy, evaluateWebGLNeed, evaluateContrast, validateTokenSystem, validatePageArchitecture, validateMotionPlan, evaluateReleaseReadiness, getDistributionTargets, evaluateDistributionReadiness, verifyEvidenceFile, PHASES, VERTICALS, getDesignPlaybook, buildDesignBrainPlan, listDesignBrainCatalog, evaluateVisualQuality } = require('../packages/core');
 const projectStore = new ProjectStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
+
+const rustBinaryName = process.platform === 'win32' ? 'vexolith-engine.exe' : 'vexolith-engine';
+const rustBinaryCandidate = nodePath.join(__dirname, '..', 'rust', 'target', 'release', rustBinaryName);
+const rustEngine = new JsonlWorkerClient({
+  name: 'Vexolith Rust engine',
+  command: process.env.VEXOLITH_RUST_ENGINE || (nodeFs.existsSync(rustBinaryCandidate) ? rustBinaryCandidate : null),
+  cwd: projectStore.projectRoot,
+  env: { VEXOLITH_PROJECT_ROOT: projectStore.projectRoot }
+});
+const pythonSourceRoot = nodePath.join(__dirname, '..', 'python', 'src');
+const pythonEngine = new JsonlWorkerClient({
+  name: 'Vexolith Python intelligence worker',
+  command: process.env.VEXOLITH_PYTHON || (process.platform === 'win32' ? 'python' : 'python3'),
+  args: ['-m', 'vexolith_intelligence'],
+  cwd: projectStore.projectRoot,
+  env: {
+    VEXOLITH_PROJECT_ROOT: projectStore.projectRoot,
+    VEXOLITH_CONTRACTS_DIR: nodePath.join(__dirname, '..', 'contracts', 'schemas'),
+    PYTHONPATH: [pythonSourceRoot, process.env.PYTHONPATH].filter(Boolean).join(nodePath.delimiter)
+  },
+  timeoutMs: 120000
+});
 const { captureReference } = require('../reference-engine/capture');
 const { auditLocalPage } = require('../reference-engine/local-audit');
 const { recommendPalettes, recommendMotion, listVisualCatalog } = require('../packages/core/visual-system');
@@ -371,6 +396,37 @@ function vexolithFederationStatus(args) {
 
 function vexolithCoreResult(value) {
   return { content: [{ type: 'text', text: JSON.stringify(value, null, 2) }] };
+}
+
+async function vexolithRuntimeStatus() {
+  const [rust, python] = await Promise.all([
+    rustEngine.health().then(result => ({ available: true, configured: rustEngine.isConfigured, ...result }))
+      .catch(error => ({ available: false, configured: rustEngine.isConfigured, error: { code: error.code || 'WORKER_ERROR', message: error.message } })),
+    pythonEngine.health().then(result => ({ available: true, configured: pythonEngine.isConfigured, ...result }))
+      .catch(error => ({ available: false, configured: pythonEngine.isConfigured, error: { code: error.code || 'WORKER_ERROR', message: error.message } }))
+  ]);
+  return vexolithCoreResult({ ok: true, protocolVersion: '1', projectRoot: projectStore.projectRoot, workers: { rust, python } });
+}
+
+async function vexolithEvidenceVerify(args) {
+  try {
+    const verification = await rustEngine.request('evidence.verify_batch', { artifacts: args.artifacts });
+    return vexolithCoreResult({ ok: true, verification });
+  } catch (error) {
+    return vexolithCoreResult({ ok: false, error: { code: error.code || 'RUST_ENGINE_ERROR', message: error.message, retryable: error.retryable === true } });
+  }
+}
+
+async function vexolithReferenceAnalyze(args) {
+  try {
+    const analysis = await pythonEngine.request('intelligence.reference.analyze', {
+      business: args.business,
+      references: args.references
+    }, { timeoutMs: 120000 });
+    return vexolithCoreResult({ ok: true, analysis });
+  } catch (error) {
+    return vexolithCoreResult({ ok: false, error: { code: error.code || 'PYTHON_INTELLIGENCE_ERROR', message: error.message, retryable: error.retryable === true } });
+  }
 }
 
 async function vexolithProjectCreate(args) {
@@ -896,6 +952,84 @@ const server = new Server(
 
 server.setRequestHandler(ListToolsRequestSchema, async () => ({
   tools: [
+    {
+      name: 'vexolith.runtime.status',
+      description: 'Check optional Rust and Python worker availability without exposing provider credentials.',
+      inputSchema: { type: 'object', properties: {} }
+    },
+    {
+      name: 'vexolith.evidence.verify',
+      description: 'Verify project-relative evidence artifact paths and SHA-256 digests with the Rust engine. Symlinks and paths outside the configured project root are rejected.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          artifacts: {
+            type: 'array',
+            minItems: 1,
+            maxItems: 1000,
+            items: {
+              type: 'object',
+              properties: {
+                path: { type: 'string', minLength: 1, maxLength: 512 },
+                sha256: { type: 'string', pattern: '^[a-fA-F0-9]{64}$' }
+              },
+              required: ['path', 'sha256']
+            }
+          }
+        },
+        required: ['artifacts']
+      }
+    },
+    {
+      name: 'vexolith.reference.analyze',
+      description: 'Analyse a business brief and supplied reference evidence with the configured Python AI worker. Supplied screenshots are read only from the project root after path and SHA-256 verification, then sent to the configured AI provider.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          business: {
+            type: 'object',
+            properties: {
+              name: { type: 'string', minLength: 1 },
+              category: { type: 'string', minLength: 1 },
+              offering: { type: 'string', minLength: 1 },
+              audience: { type: 'string', minLength: 1 },
+              objective: { type: 'string', minLength: 1 }
+            },
+            required: ['name', 'category', 'offering', 'audience', 'objective']
+          },
+          references: {
+            type: 'array',
+            minItems: 1,
+            maxItems: 20,
+            items: {
+              type: 'object',
+              properties: {
+                id: { type: 'string', minLength: 1, maxLength: 100 },
+                url: { type: 'string' },
+                pageType: { type: 'string' },
+                evidenceStatus: { type: 'string', enum: ['observed', 'inferred', 'unavailable', 'unverified'] },
+                observations: { type: 'array', items: { type: 'string' }, maxItems: 30 },
+                artifacts: {
+                  type: 'array',
+                  maxItems: 6,
+                  items: {
+                    type: 'object',
+                    properties: {
+                      path: { type: 'string', minLength: 1, maxLength: 512 },
+                      sha256: { type: 'string', pattern: '^[a-fA-F0-9]{64}$' },
+                      mediaType: { type: 'string', enum: ['image/png', 'image/jpeg', 'image/webp'] }
+                    },
+                    required: ['path', 'sha256']
+                  }
+                }
+              },
+              required: ['id', 'evidenceStatus']
+            }
+          }
+        },
+        required: ['business', 'references']
+      }
+    },
     {
       name: 'vexolith.strategy',
       description: 'Define CTA, audience, journey, and conversion goal (SPATIAL stage S)',
@@ -1680,6 +1814,9 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
   const { name, arguments: args } = request.params;
 
   switch (name) {
+    case 'vexolith.runtime.status': return vexolithRuntimeStatus();
+    case 'vexolith.evidence.verify': return vexolithEvidenceVerify(args);
+    case 'vexolith.reference.analyze': return vexolithReferenceAnalyze(args);
     case 'vexolith.strategy': return vexolithStrategy(args);
     case 'vexolith.reference': return vexolithReference(args);
     case 'vexolith.architecture': return vexolithArchitecture(args);
@@ -1740,6 +1877,6 @@ const closeWorkers = () => { rustEngine.close(); pythonEngine.close(); };
 process.stdin.once('end', closeWorkers);
 process.once('SIGINT', () => { closeWorkers(); process.exit(130); });
 process.once('SIGTERM', () => { closeWorkers(); process.exit(143); });
-console.error('Vexolith MCP server running on stdio (49 tools: 7 SPATIAL + 5 genome + 1 legacy federation + 36 shared-core)');
+console.error('Vexolith MCP server running on stdio (52 tools, including optional Rust/Python workers)');
 
 // MCP schemas defined at top of file
