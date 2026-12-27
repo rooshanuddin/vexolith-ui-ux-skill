@@ -77,6 +77,37 @@ test('rejects malformed stdout instead of accepting log text as a result', async
   );
 });
 
+test('can launch a worker without inheriting unrelated parent secrets', async t => {
+  const key = 'VEXOLITH_WORKER_CLIENT_TEST_SECRET';
+  const previous = process.env[key];
+  process.env[key] = 'must-not-leak';
+  t.after(() => {
+    if (previous === undefined) delete process.env[key];
+    else process.env[key] = previous;
+  });
+
+  const worker = new JsonlWorkerClient({
+    name: 'isolated-test-worker',
+    command: process.execPath,
+    args: ['-e', [
+      "const readline = require('node:readline');",
+      "const rl = readline.createInterface({ input: process.stdin });",
+      "rl.on('line', line => {",
+      "  const request = JSON.parse(line);",
+      "  process.stdout.write(JSON.stringify({ protocolVersion: '1', requestId: request.requestId, ok: true, result: { secret: process.env.VEXOLITH_WORKER_CLIENT_TEST_SECRET || null, custom: process.env.VEXOLITH_WORKER_CUSTOM } }) + '\\\\n');",
+      "});"
+    ].join('\\n')],
+    inheritEnv: false,
+    env: { VEXOLITH_WORKER_CUSTOM: 'allowed' },
+    timeoutMs: 1000
+  });
+  t.after(() => worker.close());
+
+  const result = await worker.request('inspect-env', {});
+  assert.equal(result.secret, null);
+  assert.equal(result.custom, 'allowed');
+});
+
 test('reports a missing optional worker without crashing the host', async () => {
   const worker = new JsonlWorkerClient({ name: 'not-installed', command: null });
   await assert.rejects(

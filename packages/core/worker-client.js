@@ -27,6 +27,7 @@ class JsonlWorkerClient {
     this.args = Array.isArray(options.args) ? [...options.args] : [];
     this.cwd = options.cwd || process.cwd();
     this.env = options.env || {};
+    this.inheritEnv = options.inheritEnv !== false;
     this.timeoutMs = Number.isInteger(options.timeoutMs) && options.timeoutMs > 0
       ? options.timeoutMs
       : DEFAULT_TIMEOUT_MS;
@@ -138,7 +139,7 @@ class JsonlWorkerClient {
     try {
       child = spawn(this.command, this.args, {
         cwd: this.cwd,
-        env: { ...process.env, ...this.env },
+        env: { ...(this.inheritEnv ? process.env : {}), ...this.env },
         stdio: ['pipe', 'pipe', 'pipe'],
         windowsHide: true,
         shell: false

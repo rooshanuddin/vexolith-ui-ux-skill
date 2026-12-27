@@ -19,13 +19,34 @@ const z = require('zod');
 const { ProjectStore, transitionProject, addReference, recordSubmission, addDecision, createBusinessVisualDNA, resolveBusinessTaxonomy, validateBusinessVisualDNA, getVerticalPolicy, evaluateWebGLNeed, evaluateContrast, validateTokenSystem, validatePageArchitecture, validateMotionPlan, evaluateReleaseReadiness, getDistributionTargets, evaluateDistributionReadiness, verifyEvidenceFile, PHASES, VERTICALS, getDesignPlaybook, buildDesignBrainPlan, listDesignBrainCatalog, evaluateVisualQuality } = require('../packages/core');
 const projectStore = new ProjectStore(process.env.VEXOLITH_PROJECT_ROOT || process.cwd());
 
+const workerSystemEnvKeys = [
+  'PATH', 'Path', 'PATHEXT', 'SystemRoot', 'WINDIR',
+  'HOME', 'USERPROFILE', 'TMP', 'TEMP', 'ComSpec',
+  'LD_LIBRARY_PATH', 'DYLD_LIBRARY_PATH',
+  'SSL_CERT_FILE', 'SSL_CERT_DIR',
+  'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY',
+  'https_proxy', 'http_proxy', 'no_proxy',
+  'LANG', 'LC_ALL', 'LC_CTYPE'
+];
+const workerSystemEnv = Object.fromEntries(
+  workerSystemEnvKeys
+    .filter(key => process.env[key] !== undefined)
+    .map(key => [key, process.env[key]])
+);
+const providerEnv = Object.fromEntries(
+  ['VEXOLITH_AI_API_KEY', 'VEXOLITH_AI_MODEL', 'VEXOLITH_AI_BASE_URL', 'VEXOLITH_AI_TIMEOUT_SECONDS']
+    .filter(key => process.env[key] !== undefined)
+    .map(key => [key, process.env[key]])
+);
+
 const rustBinaryName = process.platform === 'win32' ? 'vexolith-engine.exe' : 'vexolith-engine';
 const rustBinaryCandidate = nodePath.join(__dirname, '..', 'rust', 'target', 'release', rustBinaryName);
 const rustEngine = new JsonlWorkerClient({
   name: 'Vexolith Rust engine',
   command: process.env.VEXOLITH_RUST_ENGINE || (nodeFs.existsSync(rustBinaryCandidate) ? rustBinaryCandidate : null),
   cwd: projectStore.projectRoot,
-  env: { VEXOLITH_PROJECT_ROOT: projectStore.projectRoot }
+  inheritEnv: false,
+  env: { ...workerSystemEnv, VEXOLITH_PROJECT_ROOT: projectStore.projectRoot }
 });
 const pythonSourceRoot = nodePath.join(__dirname, '..', 'python', 'src');
 const pythonEngine = new JsonlWorkerClient({
@@ -33,7 +54,10 @@ const pythonEngine = new JsonlWorkerClient({
   command: process.env.VEXOLITH_PYTHON || (process.platform === 'win32' ? 'python' : 'python3'),
   args: ['-m', 'vexolith_intelligence'],
   cwd: projectStore.projectRoot,
+  inheritEnv: false,
   env: {
+    ...workerSystemEnv,
+    ...providerEnv,
     VEXOLITH_PROJECT_ROOT: projectStore.projectRoot,
     VEXOLITH_CONTRACTS_DIR: nodePath.join(__dirname, '..', 'contracts', 'schemas'),
     PYTHONPATH: [pythonSourceRoot, process.env.PYTHONPATH].filter(Boolean).join(nodePath.delimiter)
