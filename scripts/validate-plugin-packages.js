@@ -84,7 +84,7 @@ for (const provider of providers) {
     exists(base + 'mcp-server/index.js');
     exists(base + 'reference-engine/capture.js');
     exists(base + 'reference-engine/local-audit.js');
-    exists(base + 'contracts/schemas/reference-analysis.schema.json');
+    exists(base + 'contracts/schemas/intelligence-context.schema.json');
     exists(base + 'contracts/schemas/worker-request.schema.json');
     exists(base + 'python/src/vexolith_intelligence/worker.py');
     exists(base + 'python/pyproject.toml');

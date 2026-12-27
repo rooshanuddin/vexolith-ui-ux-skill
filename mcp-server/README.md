@@ -40,35 +40,38 @@ node index.js
 
 ## Rust and Python workers
 
-The MCP server supervises two optional JSON Lines workers. The Rust worker validates
-shared JSON contracts and verifies project-relative evidence files. The Python worker
-analyses supplied business and reference evidence through the configured AI provider.
+The MCP server supervises two optional local JSON Lines workers:
+
+- Rust validates shared JSON contracts and verifies project-relative evidence hashes.
+- Python retrieves relevant Vexolith knowledge using BM25 and profiles the local project
+  without executing its code.
 
 Build and install from the repository root:
 
     cargo build --release --manifest-path rust/Cargo.toml
     python -m pip install -e ./python
 
-Set VEXOLITH_RUST_ENGINE or VEXOLITH_PYTHON to override executable discovery.
-Set VEXOLITH_AI_API_KEY and VEXOLITH_AI_MODEL to enable reference analysis.
-VEXOLITH_AI_BASE_URL can point to another OpenAI-compatible chat-completions endpoint.
+Set VEXOLITH_RUST_ENGINE or VEXOLITH_PYTHON only when the executable cannot be discovered
+by default. The MCP host passes VEXOLITH_PROJECT_ROOT, VEXOLITH_KNOWLEDGE_DIR and
+VEXOLITH_CONTRACTS_DIR to the Python worker.
+
+**These workers do not invoke an AI model or contact a model provider.** The active agent
+harness is the only reasoning engine. There are no VEXOLITH_AI_API_KEY, VEXOLITH_AI_MODEL
+or VEXOLITH_AI_BASE_URL settings.
 
 The new tools are:
-- vexolith.runtime.status — reports worker availability and whether an AI provider is configured.
+- vexolith.runtime.status — reports optional Rust and Python worker availability.
 - vexolith.evidence.verify — verifies SHA-256 hashes for files under the configured project root.
-- vexolith.reference.analyze — analyses a business brief and supplied reference evidence.
+- vexolith.intelligence.context — returns BM25 knowledge matches and, when requested, static
+  source/project facts such as framework dependencies, CSS tokens, markup and asset metadata.
 
-The Python worker accepts PNG, JPEG and WebP image artifacts only when their relative
-paths and SHA-256 hashes are supplied. It verifies these files before sending them to
-the configured model provider. This transfers the supplied business context and image
-evidence to that provider. API credentials are never returned by the worker.
+The Python inspector never executes project code. Its report is not a rendered-browser audit,
+a visual-quality opinion or proof that interactions work. The connected agent interprets the
+returned facts and uses Playwright/browser evidence for runtime review. The Python worker does
+not send project contents or screenshots to any remote service.
 
-A worker that is not installed or configured does not prevent the existing MCP tools
-from running. See docs/architecture/rust-python-runtime.md for protocol and security details.
-
-Project files are persisted locally under .vexolith/projects/ in the configured project root.
-Set VEXOLITH_PROJECT_ROOT when the MCP server's working directory is not the project root.
-Genome and legacy federation registries remain in-memory only.
+A worker that is not installed does not prevent the existing MCP tools from running. See
+docs/architecture/rust-python-runtime.md for protocol, security and limitations.
 
 ## Creative direction and review
 

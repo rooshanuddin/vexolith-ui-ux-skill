@@ -17,8 +17,8 @@ const WORKER_REQUEST_SCHEMA: &str =
     include_str!("../../../../contracts/schemas/worker-request.schema.json");
 const WORKER_RESPONSE_SCHEMA: &str =
     include_str!("../../../../contracts/schemas/worker-response.schema.json");
-const REFERENCE_ANALYSIS_SCHEMA: &str =
-    include_str!("../../../../contracts/schemas/reference-analysis.schema.json");
+const INTELLIGENCE_CONTEXT_SCHEMA: &str =
+    include_str!("../../../../contracts/schemas/intelligence-context.schema.json");
 const EVIDENCE_MANIFEST_SCHEMA: &str =
     include_str!("../../../../contracts/schemas/evidence-manifest.schema.json");
 
@@ -152,9 +152,9 @@ fn handle_request(request: &Value) -> Result<Value, WorkerError> {
         })),
         "contracts.validate" => validate_contract(params),
         "evidence.verify_batch" => verify_evidence_batch(params),
-        "intelligence.reference.analyze" => Err(WorkerError::new(
+        "intelligence.context.build" => Err(WorkerError::new(
             "METHOD_NOT_SUPPORTED",
-            "Reference analysis is provided by the Python intelligence worker.",
+            "Local knowledge retrieval and project profiling are provided by the Python worker; the active host agent owns reasoning.",
             false,
         )),
         _ => Err(WorkerError::new(
@@ -169,7 +169,7 @@ fn schema_source(name: &str) -> Option<&'static str> {
     match name {
         "worker-request" => Some(WORKER_REQUEST_SCHEMA),
         "worker-response" => Some(WORKER_RESPONSE_SCHEMA),
-        "reference-analysis" => Some(REFERENCE_ANALYSIS_SCHEMA),
+        "intelligence-context" => Some(INTELLIGENCE_CONTEXT_SCHEMA),
         "evidence-manifest" => Some(EVIDENCE_MANIFEST_SCHEMA),
         _ => None,
     }
@@ -430,11 +430,11 @@ mod tests {
     }
 
     #[test]
-    fn validates_the_reference_analysis_fixture() {
-        let schema: Value = serde_json::from_str(REFERENCE_ANALYSIS_SCHEMA).unwrap();
+    fn validates_the_agent_intelligence_context_fixture() {
+        let schema: Value = serde_json::from_str(INTELLIGENCE_CONTEXT_SCHEMA).unwrap();
         let validator = validator_for(&schema).unwrap();
         let fixture: Value = serde_json::from_str(include_str!(
-            "../../../../contracts/fixtures/reference-analysis.valid.json"
+            "../../../../contracts/fixtures/intelligence-context.valid.json"
         ))
         .unwrap();
         assert!(validator.is_valid(&fixture));

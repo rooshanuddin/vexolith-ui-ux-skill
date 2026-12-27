@@ -136,7 +136,7 @@ async function launchAndVerify(label) {
     assert.ok(listed.result.tools.some(tool => tool.name === 'vexolith.3d.stack.recommend'));
     assert.ok(listed.result.tools.some(tool => tool.name === 'vexolith.design-brain.plan'));
     assert.ok(listed.result.tools.some(tool => tool.name === 'vexolith.visual-critic.evaluate'));
-    assert.ok(listed.result.tools.some(tool => tool.name === 'vexolith.reference.analyze'));
+    assert.ok(listed.result.tools.some(tool => tool.name === 'vexolith.intelligence.context'));
     assert.ok(listed.result.tools.some(tool => tool.name === 'vexolith.evidence.verify'));
     assert.ok(listed.result.tools.some(tool => tool.name === 'vexolith.runtime.status'));
     return { version: initialized.result.serverInfo.version, toolCount: listed.result.tools.length };

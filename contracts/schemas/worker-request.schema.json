@@ -19,7 +19,7 @@
         "health",
         "contracts.validate",
         "evidence.verify_batch",
-        "intelligence.reference.analyze"
+        "intelligence.context.build"
       ]
     },
     "params": { "type": "object" }

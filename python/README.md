@@ -1,37 +1,60 @@
-# Vexolith Python Intelligence Worker
+# Vexolith Python Local Intelligence Worker
 
-The worker provides evidence-grounded reference analysis through a configurable
-OpenAI-compatible chat-completions endpoint. It uses the standard library for process
-and HTTP handling; jsonschema validates model output against the canonical Vexolith contract.
+This package is a deterministic local capability used by the Vexolith MCP server. It is
+**not an AI model, model gateway, provider adapter or inference service**.
 
-## Development
+The active agent harness (OpenCode, Claude Code, Antigravity, Cursor or another supported
+host) supplies the model and performs all reasoning. Python only prepares local information
+for that agent.
+
+## Capabilities
+
+- BM25 retrieval over the bundled Vexolith knowledge base.
+- Static project profiling: declared framework/library dependencies, CSS custom properties,
+  colour literals, font families, breakpoints, static HTML landmarks, headings and images
+  missing alt text.
+- Image/video/font/3D asset inventory.
+- Structural inspection of glTF and GLB JSON metadata, including mesh, node, material,
+  texture, image, animation and scene counts.
+
+The results are evidence and measurements, not model-generated judgements or quality scores.
+The host agent must interpret them alongside live browser captures, screenshots and tested
+interactions.
+
+## Development setup
 
 From the repository root:
 
     python -m pip install -e ./python
     PYTHONPATH=python/src python -m vexolith_intelligence
 
-The worker speaks the versioned JSON Lines protocol in contracts/schemas/. It writes
-protocol responses to stdout and diagnostics to stderr.
+The worker uses the Python standard library plus jsonschema for the shared contract.
+It communicates with the Node.js MCP host through versioned JSON Lines on stdin/stdout.
+Stdout is reserved for protocol responses; diagnostics go to stderr.
 
-## Provider configuration
+## MCP usage
 
-Configure the MCP server process with:
+The host exposes this capability through `vexolith.intelligence.context`:
 
-- VEXOLITH_AI_API_KEY — API key for the configured endpoint.
-- VEXOLITH_AI_MODEL — model identifier.
-- VEXOLITH_AI_BASE_URL — optional API base URL; defaults to https://api.openai.com/v1.
-  Non-loopback endpoints must use HTTPS; HTTP is accepted only for local inference on loopback.
-- VEXOLITH_AI_TIMEOUT_SECONDS — optional request timeout; defaults to 90.
+    {
+      "query": "luxury property spatial discovery and walkthrough",
+      "vertical": "real-estate",
+      "archetype": "spatial exploration",
+      "topK": 6,
+      "inspectProject": true
+    }
 
-The endpoint must implement the OpenAI-compatible /chat/completions API and JSON
-object response mode. When evidence images are supplied, the selected model must support
-image input. Vexolith does not send screenshots unless their project-relative paths and
-SHA-256 hashes are supplied with the request and locally verified.
+Set `VEXOLITH_KNOWLEDGE_DIR`, `VEXOLITH_PROJECT_ROOT` and
+`VEXOLITH_CONTRACTS_DIR` through the MCP host. No AI API key, model name, provider URL,
+external network access or second model installation is required.
 
-Business context and supplied evidence are sent to the configured provider for analysis.
-Do not provide confidential customer information unless the project's data-handling
-policy permits that transfer. API keys are never included in worker responses or logs.
+## Boundaries
 
-Without a configured key and model, the health method remains available, but analysis
-returns PROVIDER_NOT_CONFIGURED; it does not substitute a fabricated analysis.
+- BM25 is lexical retrieval, not semantic embedding search.
+- Project inspection is static and never executes project code.
+- It does not inspect rendered layout, runtime JavaScript state, animation behaviour or
+  accessibility conformance. Use the existing Playwright browser audit and the agent's
+  visual review for those tasks.
+- The worker does not send project files, screenshots or prompts anywhere.
+- The active harness model is the only reasoning engine; do not ask Python to invent design
+  recommendations or infer unobserved behaviour.

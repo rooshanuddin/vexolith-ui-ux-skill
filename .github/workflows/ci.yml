@@ -57,6 +57,14 @@ jobs:
       - name: Exercise Vexolith product landing in browser
         run: node scripts/landing-smoke-test.js
 
+      - name: Set up Python for local intelligence smoke test
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install optional Python local-intelligence worker
+        run: python -m pip install -e ./python
+
       - name: Exercise MCP stdio tools end-to-end
         run: node scripts/mcp-smoke-test.js
 
@@ -111,7 +119,8 @@ jobs:
         run: |
           node -e "JSON.parse(require('fs').readFileSync('contracts/schemas/worker-request.schema.json','utf8'))"
           node -e "JSON.parse(require('fs').readFileSync('contracts/schemas/worker-response.schema.json','utf8'))"
-          node -e "JSON.parse(require('fs').readFileSync('contracts/schemas/reference-analysis.schema.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('contracts/schemas/intelligence-context.schema.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('contracts/fixtures/intelligence-context.valid.json','utf8'))"
           node -e "JSON.parse(require('fs').readFileSync('contracts/schemas/evidence-manifest.schema.json','utf8'))"
           node -e "JSON.parse(require('fs').readFileSync('package.json','utf8'))"
           node -e "JSON.parse(require('fs').readFileSync('mcp-server/package.json','utf8'))"

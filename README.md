@@ -62,37 +62,37 @@ node scripts/landing-smoke-test.js
 
 Browser-capture dependencies are optional during setup. For local browser research, install them with npm ci in reference-engine and then install Chromium through Playwright.
 
-The build generates ten provider bundles, including a VS Code Copilot Agent Plugin 1.0 package with its native Skill and MCP configuration. The shared MCP server exposes 52 tools, including the Design Brain contract compiler, evidence-led visual-medium selection, independent visual critic, Business Visual DNA, creative-direction approval, rendered-design conformance, isolated benchmark evidence, Python reference analysis and Rust evidence verification. Three.js is recommended only when the approved visitor task and performance budget justify live spatial rendering. Project data defaults to the current working directory's .vexolith/projects/ folder; set VEXOLITH_PROJECT_ROOT only when the host runs from a different working directory.
+The build generates ten harness bundles, including a VS Code Copilot Agent Plugin 1.0 package with its native Skill and MCP configuration. The shared MCP server exposes 52 tools, including the Design Brain contract compiler, evidence-led visual-medium selection, independent visual critic, Business Visual DNA, creative-direction approval, rendered-design conformance, isolated benchmark evidence, Python local knowledge/project intelligence and Rust evidence verification. The connected agent harness supplies the only reasoning model; Vexolith does not require a second model provider or AI API key. Three.js is recommended only when the approved visitor task and performance budget justify live spatial rendering. Project data defaults to the current working directory's .vexolith/projects/ folder; set VEXOLITH_PROJECT_ROOT only when the host runs from a different working directory.
 ## Optional Rust and Python engines
 
-The existing JavaScript core and MCP interface remain the compatibility layer. The optional
-Rust worker provides deterministic contract validation and project-scoped SHA-256 evidence
-verification. The Python worker provides evidence-grounded reference analysis through a
-configurable OpenAI-compatible chat-completions endpoint. Neither worker is required for
-the base skill or existing MCP tools.
+The existing JavaScript MCP runtime remains the agent-facing interface. The optional Rust
+worker provides deterministic contract validation and project-root-scoped SHA-256 evidence
+verification. The optional Python worker provides local BM25 retrieval over Vexolith's
+knowledge base and static profiling of the current project (CSS tokens, markup, dependencies,
+assets and glTF/GLB structure).
 
-Developer setup (from the repository root):
+**The host harness model remains the only reasoning engine.** Python and Rust never call,
+proxy or configure another AI model. No AI API key, model identifier or inference endpoint
+is required. Python makes no external network requests.
+
+Developer setup from the repository root:
 
 ```bash
 cargo build --release --manifest-path rust/Cargo.toml
 python -m pip install -e ./python
 ```
 
-Set VEXOLITH_RUST_ENGINE when the compiled binary is not at the default Cargo release path.
-Set VEXOLITH_PYTHON when Python is not available as python3 (or python on Windows).
-Configure VEXOLITH_AI_API_KEY and VEXOLITH_AI_MODEL to enable reference analysis; optionally
-set VEXOLITH_AI_BASE_URL for an OpenAI-compatible provider. The Python worker supports
-verified PNG, JPEG and WebP reference images. These images and the supplied business context
-are sent to the configured provider during analysis. Review your provider's data-handling
-terms before using confidential project evidence.
+Set VEXOLITH_RUST_ENGINE or VEXOLITH_PYTHON only when an executable is not found through
+the default runtime discovery. The Python worker receives local paths for the knowledge base,
+project root and shared contracts.
 
-Use vexolith.runtime.status to inspect worker availability, vexolith.evidence.verify to
-verify project-relative files, and vexolith.reference.analyze to obtain a structured
-Reference Analysis. A missing worker or missing provider is reported explicitly; existing
-tools continue to work.
+Use vexolith.runtime.status to inspect optional worker availability, vexolith.evidence.verify
+to verify project-relative files, and vexolith.intelligence.context to retrieve relevant
+Vexolith knowledge and optionally profile the project. The resulting context includes an
+explicit host-owned reasoning boundary and zero model/provider invocations.
 
 See [the worker architecture and protocol guide](docs/architecture/rust-python-runtime.md)
-for the protocol, security model, limits and troubleshooting.
+for details.
 
 ## What's in this alpha
 

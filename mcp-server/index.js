@@ -33,12 +33,6 @@ const workerSystemEnv = Object.fromEntries(
     .filter(key => process.env[key] !== undefined)
     .map(key => [key, process.env[key]])
 );
-const providerEnv = Object.fromEntries(
-  ['VEXOLITH_AI_API_KEY', 'VEXOLITH_AI_MODEL', 'VEXOLITH_AI_BASE_URL', 'VEXOLITH_AI_TIMEOUT_SECONDS']
-    .filter(key => process.env[key] !== undefined)
-    .map(key => [key, process.env[key]])
-);
-
 const rustBinaryName = process.platform === 'win32' ? 'vexolith-engine.exe' : 'vexolith-engine';
 const rustBinaryCandidate = nodePath.join(__dirname, '..', 'rust', 'target', 'release', rustBinaryName);
 const rustEngine = new JsonlWorkerClient({
@@ -50,17 +44,17 @@ const rustEngine = new JsonlWorkerClient({
 });
 const pythonSourceRoot = nodePath.join(__dirname, '..', 'python', 'src');
 const pythonEngine = new JsonlWorkerClient({
-  name: 'Vexolith Python intelligence worker',
+  name: 'Vexolith Python local intelligence worker',
   command: process.env.VEXOLITH_PYTHON || (process.platform === 'win32' ? 'python' : 'python3'),
   args: ['-m', 'vexolith_intelligence'],
   cwd: projectStore.projectRoot,
   inheritEnv: false,
   env: {
     ...workerSystemEnv,
-    ...providerEnv,
     VEXOLITH_PROJECT_ROOT: projectStore.projectRoot,
+    VEXOLITH_KNOWLEDGE_DIR: nodePath.join(__dirname, '..', 'knowledge'),
     VEXOLITH_CONTRACTS_DIR: nodePath.join(__dirname, '..', 'contracts', 'schemas'),
-    PYTHONPATH: [pythonSourceRoot, process.env.PYTHONPATH].filter(Boolean).join(nodePath.delimiter)
+    PYTHONPATH: pythonSourceRoot
   },
   timeoutMs: 120000
 });
@@ -441,13 +435,20 @@ async function vexolithEvidenceVerify(args) {
   }
 }
 
-async function vexolithReferenceAnalyze(args) {
+async function vexolithIntelligenceContext(args) {
   try {
-    const analysis = await pythonEngine.request('intelligence.reference.analyze', {
-      business: args.business,
-      references: args.references
+    const context = await pythonEngine.request('intelligence.context.build', {
+      query: args.query,
+      vertical: args.vertical || '',
+      archetype: args.archetype || '',
+      topK: args.topK || 6,
+      inspectProject: args.inspectProject === true
     }, { timeoutMs: 120000 });
-    return vexolithCoreResult({ ok: true, analysis });
+    return vexolithCoreResult({
+      ok: true,
+      context,
+      note: 'This is deterministic local context retrieval and project profiling. The active agent harness performs all interpretation and design reasoning.'
+    });
   } catch (error) {
     return vexolithCoreResult({ ok: false, error: { code: error.code || 'PYTHON_INTELLIGENCE_ERROR', message: error.message, retryable: error.retryable === true } });
   }
@@ -978,7 +979,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
   tools: [
     {
       name: 'vexolith.runtime.status',
-      description: 'Check optional Rust and Python worker availability without exposing provider credentials.',
+      description: 'Check optional Rust deterministic-engine and Python local-intelligence availability. Neither worker calls an AI model.',
       inputSchema: { type: 'object', properties: {} }
     },
     {
@@ -1005,54 +1006,20 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       }
     },
     {
-      name: 'vexolith.reference.analyze',
-      description: 'Analyse a business brief and supplied reference evidence with the configured Python AI worker. Supplied screenshots are read only from the project root after path and SHA-256 verification, then sent to the configured AI provider.',
+      name: 'vexolith.intelligence.context',
+      description: 'Prepare deterministic local context for the active agent: retrieve relevant Vexolith knowledge with BM25 and optionally inspect local project structure, CSS tokens, markup, assets and glTF/GLB model metadata. This tool never invokes an AI model, contacts a model provider or requires an AI API key; the connected agent performs the reasoning.',
       inputSchema: {
         type: 'object',
         properties: {
-          business: {
-            type: 'object',
-            properties: {
-              name: { type: 'string', minLength: 1 },
-              category: { type: 'string', minLength: 1 },
-              offering: { type: 'string', minLength: 1 },
-              audience: { type: 'string', minLength: 1 },
-              objective: { type: 'string', minLength: 1 }
-            },
-            required: ['name', 'category', 'offering', 'audience', 'objective']
-          },
-          references: {
-            type: 'array',
-            minItems: 1,
-            maxItems: 20,
-            items: {
-              type: 'object',
-              properties: {
-                id: { type: 'string', minLength: 1, maxLength: 100 },
-                url: { type: 'string' },
-                pageType: { type: 'string' },
-                evidenceStatus: { type: 'string', enum: ['observed', 'inferred', 'unavailable', 'unverified'] },
-                observations: { type: 'array', items: { type: 'string' }, maxItems: 30 },
-                artifacts: {
-                  type: 'array',
-                  maxItems: 6,
-                  items: {
-                    type: 'object',
-                    properties: {
-                      path: { type: 'string', minLength: 1, maxLength: 512 },
-                      sha256: { type: 'string', pattern: '^[a-fA-F0-9]{64}$' },
-                      mediaType: { type: 'string', enum: ['image/png', 'image/jpeg', 'image/webp'] }
-                    },
-                    required: ['path', 'sha256']
-                  }
-                }
-              },
-              required: ['id', 'evidenceStatus']
-            }
-          }
+          query: { type: 'string', minLength: 1, maxLength: 2000 },
+          vertical: { type: 'string', maxLength: 120 },
+          archetype: { type: 'string', maxLength: 120 },
+          topK: { type: 'integer', minimum: 1, maximum: 12 },
+          inspectProject: { type: 'boolean', default: false }
         },
-        required: ['business', 'references']
+        required: ['query']
       }
+    },
     },
     {
       name: 'vexolith.strategy',
@@ -1840,7 +1807,7 @@ server.setRequestHandler(CallToolsRequestSchema, async (request) => {
   switch (name) {
     case 'vexolith.runtime.status': return vexolithRuntimeStatus();
     case 'vexolith.evidence.verify': return vexolithEvidenceVerify(args);
-    case 'vexolith.reference.analyze': return vexolithReferenceAnalyze(args);
+    case 'vexolith.intelligence.context': return vexolithIntelligenceContext(args);
     case 'vexolith.strategy': return vexolithStrategy(args);
     case 'vexolith.reference': return vexolithReference(args);
     case 'vexolith.architecture': return vexolithArchitecture(args);

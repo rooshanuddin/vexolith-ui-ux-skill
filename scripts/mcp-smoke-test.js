@@ -286,31 +286,32 @@ async function main() {
     const tools = listed.result && listed.result.tools;
     assert.ok(Array.isArray(tools), 'MCP tools/list returned no tools');
     assert.equal(tools.length, 52, 'Expected 52 MCP tools');
-    for (const name of ['vexolith.runtime.status', 'vexolith.evidence.verify', 'vexolith.reference.analyze']) {
+    for (const name of ['vexolith.runtime.status', 'vexolith.evidence.verify', 'vexolith.intelligence.context']) {
       assert.ok(tools.some(tool => tool.name === name), 'Missing worker tool: ' + name);
     }
 
     const workerStatus = await callTool(50, 'vexolith.runtime.status', {});
     assert.equal(workerStatus.ok, true);
-    assert.equal(workerStatus.workers.python.available, true, 'Python worker should answer health without provider credentials.');
+    assert.equal(workerStatus.workers.python.available, true, 'Python local-intelligence worker should answer health without separate model configuration.');
     assert.equal(workerStatus.workers.rust.configured, false, 'Rust worker is optional in the Node-only MCP smoke environment.');
 
-    const referenceRejected = await callTool(51, 'vexolith.reference.analyze', {
-      business: {
-        name: 'Smoke Business',
-        category: 'professional-services',
-        offering: 'Advisory services',
-        audience: 'Business owners',
-        objective: 'Generate qualified enquiries'
-      },
-      references: []
+    const intelligenceContext = await callTool(51, 'vexolith.intelligence.context', {
+      query: 'professional services website trust and responsive navigation',
+      vertical: 'professional-services',
+      archetype: 'evaluation',
+      topK: 4,
+      inspectProject: true
     });
-    assert.equal(referenceRejected.ok, false);
-    assert.equal(referenceRejected.error.code, 'INVALID_ARGUMENT', 'Invalid reference input must be rejected before provider access.');
+    assert.equal(intelligenceContext.ok, true, JSON.stringify(intelligenceContext.error || {}));
+    assert.equal(intelligenceContext.context.agentBoundary.reasoningOwner, 'active-agent-harness');
+    assert.equal(intelligenceContext.context.agentBoundary.modelInvocations, 0);
+    assert.equal(intelligenceContext.context.agentBoundary.providerCalls, 0);
+    assert.ok(intelligenceContext.context.retrieval.results.length > 0, 'Python should retrieve local Vexolith knowledge.');
+    assert.ok(intelligenceContext.context.projectInspection, 'Python should return deterministic project facts when requested.');
     for (const name of [
       'vexolith.runtime.status',
       'vexolith.evidence.verify',
-      'vexolith.reference.analyze',
+      'vexolith.intelligence.context',
       'vexolith.reference.capture',
       'vexolith.visual.audit',
       'vexolith.decision.add',
@@ -1011,7 +1012,7 @@ async function main() {
     assert.equal(runVerified.valid, true);
     assert.equal(runVerified.status, 'sealed');
 
-    console.log('Vexolith MCP smoke test passed: 52 tools, persisted creative direction proposal/approval, Business Visual DNA lifecycle, creative-direction validation/approval, rendered-design conformance, immutable benchmark runs, design and release gates, and provider readiness.');
+    console.log('Vexolith MCP smoke test passed: 52 tools, persisted creative direction proposal/approval, Business Visual DNA lifecycle, creative-direction validation/approval, rendered-design conformance, immutable benchmark runs, design and release gates, and local worker readiness.');
   } finally {
     await new Promise(resolve => conformanceWebServer.close(() => resolve()));
     child.kill('SIGTERM');
