@@ -94,9 +94,9 @@ test('can launch a worker without inheriting unrelated parent secrets', async t 
       "const rl = readline.createInterface({ input: process.stdin });",
       "rl.on('line', line => {",
       "  const request = JSON.parse(line);",
-      "  process.stdout.write(JSON.stringify({ protocolVersion: '1', requestId: request.requestId, ok: true, result: { secret: process.env.VEXOLITH_WORKER_CLIENT_TEST_SECRET || null, custom: process.env.VEXOLITH_WORKER_CUSTOM } }) + '\\\\n');",
+      "  process.stdout.write(JSON.stringify({ protocolVersion: '1', requestId: request.requestId, ok: true, result: { secret: process.env.VEXOLITH_WORKER_CLIENT_TEST_SECRET || null, custom: process.env.VEXOLITH_WORKER_CUSTOM } }) + String.fromCharCode(10));",
       "});"
-    ].join('\\n')],
+    ].join('\n')],
     inheritEnv: false,
     env: { VEXOLITH_WORKER_CUSTOM: 'allowed' },
     timeoutMs: 1000
