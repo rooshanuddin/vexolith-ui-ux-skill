@@ -70,6 +70,8 @@ async function copyRuntime(providerRoot) {
     'mcp-server',
     'packages',
     'reference-engine',
+    'contracts',
+    'python',
     'design-genome',
     'knowledge'
   ]) {

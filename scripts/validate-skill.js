@@ -529,8 +529,8 @@ if (motionRecommendSchema.includes('framer-motion') || motionRecommendSchema.inc
 }
 
 const toolCount = [...mcpSource.matchAll(/^\s*name: '(vexolith\.[^']+)'/gm)].length;
-if (toolCount !== 49) errors.push('Expected 49 MCP tools, found ' + toolCount);
-if (!mcpSource.includes('49 tools')) errors.push('MCP startup tool inventory message is stale');
+if (toolCount !== 52) errors.push('Expected 52 MCP tools, found ' + toolCount);
+if (!mcpSource.includes('52 tools')) errors.push('MCP startup tool inventory message is stale');
 
 if (skill.includes('Prime N Tech')) warnings.push('Legacy Prime N Tech benchmark text still appears in the skill');
 
@@ -540,4 +540,4 @@ if (errors.length) {
   process.exit(1);
 }
 warnings.forEach(warning => console.warn('WARNING: ' + warning));
-console.log('Vexolith skill, Business Visual DNA, 20 verticals, 12 archetypes, 49-tool MCP inventory, versioned plugin manifests, and marketplace registry validated.');
+console.log('Vexolith skill, Business Visual DNA, 20 verticals, 12 archetypes, 52-tool MCP inventory, versioned plugin manifests, and marketplace registry validated.');

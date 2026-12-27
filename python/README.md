@@ -21,6 +21,7 @@ Configure the MCP server process with:
 - VEXOLITH_AI_API_KEY — API key for the configured endpoint.
 - VEXOLITH_AI_MODEL — model identifier.
 - VEXOLITH_AI_BASE_URL — optional API base URL; defaults to https://api.openai.com/v1.
+  Non-loopback endpoints must use HTTPS; HTTP is accepted only for local inference on loopback.
 - VEXOLITH_AI_TIMEOUT_SECONDS — optional request timeout; defaults to 90.
 
 The endpoint must implement the OpenAI-compatible /chat/completions API and JSON

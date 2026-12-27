@@ -12,6 +12,7 @@ from vexolith_intelligence.worker import (
     _validate_reference_params,
     _validate_analysis,
     handle_request,
+    _call_provider,
 )
 
 
@@ -112,6 +113,16 @@ class WorkerTests(unittest.TestCase):
         with self.assertRaises(WorkerFault) as escalated:
             _validate_analysis(fixture, [{"id": "ref-home-desktop", "evidenceStatus": "inferred"}])
         self.assertEqual(escalated.exception.code, "EVIDENCE_STATUS_ESCALATION")
+
+    def test_provider_rejects_plain_http_except_loopback(self):
+        with patch.dict(os.environ, {
+            "VEXOLITH_AI_API_KEY": "test-key",
+            "VEXOLITH_AI_MODEL": "test-model",
+            "VEXOLITH_AI_BASE_URL": "http://example.com/v1",
+        }, clear=True):
+            with self.assertRaises(WorkerFault) as raised:
+                _call_provider("test", [])
+        self.assertEqual(raised.exception.code, "INSECURE_PROVIDER_URL")
 
     def test_protocol_version_is_enforced(self):
         response = handle_request({

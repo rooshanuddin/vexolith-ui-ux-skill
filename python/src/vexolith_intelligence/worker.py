@@ -264,8 +264,23 @@ def _call_provider(prompt: str, images: list[tuple[str, str, str]]) -> str:
         raise WorkerFault("PROVIDER_NOT_CONFIGURED", "Set VEXOLITH_AI_API_KEY and VEXOLITH_AI_MODEL to enable reference intelligence.")
 
     base_url = os.environ.get("VEXOLITH_AI_BASE_URL", "https://api.openai.com/v1").strip().rstrip("/")
-    if not base_url.startswith(("https://", "http://")):
-        raise WorkerFault("INVALID_PROVIDER_CONFIGURATION", "VEXOLITH_AI_BASE_URL must be an HTTP(S) URL.")
+    from urllib.parse import urlsplit
+    try:
+        parsed_base = urlsplit(base_url)
+        hostname = (parsed_base.hostname or "").lower()
+        local_http = parsed_base.scheme == "http" and hostname in ("localhost", "127.0.0.1", "::1")
+        if parsed_base.scheme != "https" and not local_http:
+            raise WorkerFault(
+                "INSECURE_PROVIDER_URL",
+                "AI provider URLs must use HTTPS; plain HTTP is allowed only for loopback local inference endpoints.",
+            )
+        if not hostname or parsed_base.username or parsed_base.password or parsed_base.fragment:
+            raise WorkerFault(
+                "INVALID_PROVIDER_CONFIGURATION",
+                "VEXOLITH_AI_BASE_URL must contain a host and must not contain credentials or a fragment.",
+            )
+    except ValueError as exc:
+        raise WorkerFault("INVALID_PROVIDER_CONFIGURATION", "VEXOLITH_AI_BASE_URL is malformed.") from exc
     try:
         timeout = float(os.environ.get("VEXOLITH_AI_TIMEOUT_SECONDS", "90"))
     except ValueError as exc:

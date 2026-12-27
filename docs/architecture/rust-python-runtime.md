@@ -112,6 +112,7 @@ MCP layer routes each method to the correct process.
 - A request may include up to 6 images, with an 8 MiB per-image limit and 20 MiB combined decoded image limit.
 - Image bytes are converted to data URLs and sent to the configured AI provider. This is an external data transfer; the caller must ensure the project's data-handling policy permits it.
 - API credentials are read from the worker environment and are never included in output or logs.
+- Provider endpoints must use HTTPS; plain HTTP is accepted only for loopback endpoints (`localhost`, `127.0.0.1` or `::1`) used by local inference servers.
 - Model output is validated against the shared reference-analysis contract. The worker rejects invented evidence IDs, citations to unavailable evidence and claims that upgrade non-observed evidence to observed.
 - The analysis is a model-generated interpretation, not proof that an interaction works. A screenshot cannot establish drag, hover, keyboard, touch or scroll behaviour unless those interactions were separately tested and recorded.
 
